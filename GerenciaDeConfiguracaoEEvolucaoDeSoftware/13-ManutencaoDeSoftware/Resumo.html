@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Manutenção de Software (PDF 11) · Prova 2</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a>
+  <a href="#fundamentos">1. Fundamentos<span class="tag">pág. S2–S6 · base</span></a>
+  <a href="#tipos">2. Os 4 tipos de manutenção<span class="tag">pág. S7–S11 · alta</span></a>
+  <a href="#previsao">3. Previsão de manutenção<span class="tag">pág. S12–S13 · complementar</span></a>
+  <a href="#tecnicas">4. Técnicas e compreensão<span class="tag">pág. S14–S15 · complementar</span></a>
+  <a href="#reeng">5. Reengenharia<span class="tag">pág. S15–S26 · máxima</span></a>
+  <a href="#refat">6. Refatoração e code smells<span class="tag">pág. S27–S33 · alta</span></a>
+  <a href="#resumo">7. Revisão relâmpago</a>
+  <a href="#treino">8. Treinamento</a>
+  <a href="#gabarito">9. Gabarito comentado</a>
+  <a href="#checklist">10. Checklist</a>
+  <a href="#notas">11. Notas e divergências</a>
+  </div>
+</nav>
+<main>
+
+<h1>Manutenção de Software</h1>
+<p class="sub">Aula escrita baseada no PDF <b>11_manutenção_de_software</b> (prof. Diego A. Barros) · Prova 2 de Gerência de Configuração e Evolução de Software</p>
+
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Este PDF é curto (35 páginas) e apoia duas questões da Prova 2 fotografada (segundo o guia estratégico): a <b>vantagem da reengenharia</b> frente a um sistema substituto e o <b>reparo emergencial</b>, que aqui aparece como manutenção de emergência. O resto (tipos de manutenção, refatoração, code smells) não apareceu nas fotos, mas é matéria de listas cobráveis.</p>
+<ul>
+<li><b>Atenção à numeração:</b> este PDF <b>não tem número de slide impresso</b>. Cito a <b>página do PDF</b> (<span class="src">pág. S15</span>). Cada página traz 2 slides.</li>
+<li><b>Quadro roxo</b> = explicação didática minha (não está nos slides). <b>Quadro vermelho</b> = como o assunto pode virar questão. <b>Quadro amarelo</b> = detalhe ou dúvida a conferir.</li>
+<li>Prioridade: <b>máxima</b> = seção 5 (reengenharia); <b>alta</b> = 2 e 6; <b>base/complementar</b> = 1, 3 e 4.</li>
+</ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>
+Depois da entrega, o software precisa <b>mudar</b> (manutenção) por quatro razões: corrigir, adaptar, melhorar e prevenir. Quando a estrutura se degrada, há duas respostas de "limpeza": a <b>reengenharia</b> (reconstituir o sistema em nova forma, quando o custo de manter já cresceu) e a <b>refatoração</b> (melhorar continuamente para evitar a degradação).</div>
+
+<h2 class="sec" id="fundamentos">1. Fundamentos da manutenção</h2>
+<p><span class="src">pág. S2–S6</span></p>
+<ul>
+<li><b>Manutenção de software:</b> o processo geral de <b>modificar um sistema após a sua entrega</b> <span class="src">S2</span>. Geralmente se aplica a software personalizado, no qual grupos de desenvolvimento diferentes podem atuar antes e depois da entrega <span class="src">S3</span>.</li>
+<li><b>Objetivo:</b> modificar o software existente, <b>preservando sua integridade</b> <span class="src">S3</span>.</li>
+<li><b>Mudanças</b> são feitas modificando componentes existentes e adicionando novos quando necessário <span class="src">S4</span>. Podem ser <b>simples</b> (corrigir erros de código), <b>extensas</b> (corrigir erros de projeto) ou <b>significativas</b> (corrigir erros de especificação ou adicionar novos requisitos) <span class="src">S4</span>.</li>
+<li><b>Necessidade:</b> garantir que o software continue satisfazendo os requisitos dos usuários; vale para qualquer modelo de ciclo de vida (espiral, linear); o software muda por ações <b>corretivas e não corretivas</b> <span class="src">S5</span>.</li>
+</ul>
+<h3>A manutenção deve ser feita para</h3>
+<p>Corrigir falhas; melhorar o design; implementar melhorias; integrar com outros softwares <span class="src">S5</span>; adaptar programas a diferentes hardwares, softwares, funcionalidades de sistema e instalações de telecomunicações; <b>migrar software legado</b>; <b>desativar software</b> <span class="src">S6</span>.</p>
+<h3>5 características da atividade de manutenção <span class="src">S6–S7</span></h3>
+<ol>
+<li>Manter controle sobre as funções diárias do software.</li>
+<li>Manter controle sobre a modificação do software.</li>
+<li>Aperfeiçoar funções existentes.</li>
+<li>Identificar ameaças de segurança e corrigir vulnerabilidades.</li>
+<li>Prevenir que o desempenho do software degrade a níveis inaceitáveis.</li>
+</ol>
+<div class="box did"><b class="t">Conexão com o PDF 10</b>
+No PDF 10 (evolução), a modificação após a entrega "quando a transição não é suave" é chamada de manutenção (slide 56). Aqui o professor usa "manutenção" como o processo geral de modificar o sistema após a entrega. Trate as duas definições como compatíveis; a questão costuma usar o termo do slide em que se apoia.</div>
+<div class="rev"><b>Revisão:</b> manutenção = modificar após a entrega, preservando a integridade; mudanças simples, extensas ou significativas; serve para corrigir, melhorar, integrar, adaptar, migrar legado e desativar; 5 características de controle, segurança e desempenho.</div>
+
+<h2 class="sec" id="tipos">2. Os quatro tipos de manutenção</h2>
+<p><span class="src">pág. S7–S11</span> Quatro tipos: <b>adaptativa, corretiva, preventiva e perfectiva</b> <span class="src">S7</span>.</p>
+<div class="tw"><table>
+<tr><th>Tipo</th><th>O que é</th><th>Exemplo / detalhe</th></tr>
+<tr><td><b>Corretiva</b> <span class="src">S8</span></td><td>Modificação <b>reativa</b> (reparos) de um produto de software, realizada <b>após a entrega</b> para corrigir problemas descobertos</td><td>Inclui a <b>manutenção de emergência</b> (abaixo)</td></tr>
+<tr><td><b>Adaptativa</b> <span class="src">S9</span></td><td>Manter o software <b>utilizável em um ambiente alterado ou em mudança</b></td><td>Atualização do sistema operacional que exige mudanças no software</td></tr>
+<tr><td><b>Perfectiva</b> <span class="src">S9</span></td><td>Fornecer <b>melhorias aos usuários</b>; melhorar a documentação; recodificar para melhorar desempenho, manutenibilidade ou outros atributos</td><td>Aprimorar, não consertar nem se adaptar</td></tr>
+<tr><td><b>Preventiva</b> <span class="src">S10</span></td><td><b>Detectar e corrigir falhas latentes</b> antes que se tornem falhas operacionais</td><td>A refatoração é considerada preventiva (seção 6)</td></tr>
+</table></div>
+<h3>Manutenção de emergência</h3>
+<p>Fica dentro da corretiva: modificação <b>não programada</b>, realizada para manter temporariamente um produto <b>operacional</b> enquanto se aguarda a manutenção corretiva <span class="src">S8</span>. É o mesmo cenário do <b>reparo emergencial</b> do PDF 10 (slides 98–109): resolve-se rápido, e a solução definitiva e a documentação ficam para depois.</p>
+<h3>Reativa × proativa</h3>
+<p>O professor ainda agrupa os tipos em <b>correção</b> e <b>aprimoramento</b>, e em <b>reativa</b> × <b>proativa</b> <span class="src">S10–S11</span>: proativa é focada em <b>antecipar e prevenir falhas</b>; reativa é realizada <b>após a ocorrência de uma falha</b>.</p>
+<div class="tw"><table>
+<tr><th></th><th>Reativa</th><th>Proativa</th></tr>
+<tr><td><b>Correção</b></td><td>Corretiva</td><td>Preventiva</td></tr>
+<tr><td><b>Aprimoramento</b></td><td>Adaptativa</td><td>Perfectiva</td></tr></table></div>
+<div class="box warn"><b class="t">Atenção</b>
+O texto do diagrama (S10–S11) não preserva a posição das caixas. A grade acima segue o diagrama do SWEBOK (a fonte citada no PDF) e é consistente com o que os slides afirmam em texto: corretiva é "reativa" (S8) e preventiva é "proativa" (S10). A posição de adaptativa e perfectiva é a que mais merece conferir no PDF original, pois não consegui confirmá-la só pelo texto.</div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Cenário curto + "qual tipo de manutenção": SO novo exige mudança → adaptativa; usuário pede relatório melhor → perfectiva; defeito encontrado após entrega → corretiva; refatorar para reduzir futuros problemas → preventiva; correção provisória não programada → emergência (corretiva). A troca clássica: <b>preventiva</b> (falhas latentes) × <b>perfectiva</b> (melhorias).</div>
+<div class="rev"><b>Revisão:</b> corretiva (conserta problemas, inclui emergência) · adaptativa (novo ambiente) · perfectiva (melhoria, documentação, recodificar) · preventiva (falhas latentes antes de virarem operacionais).</div>
+
+<h2 class="sec" id="previsao">3. Previsão de manutenção</h2>
+<p><span class="src">pág. S12–S13</span> Prever é avaliar as mudanças necessárias e <b>identificar as partes mais caras de alterar</b>, o que permite projetar componentes mais fáceis de modificar e adaptáveis <span class="src">S12</span>. Investir na melhoria desses componentes pode <b>reduzir os custos de manutenção</b> ao longo da vida do sistema <span class="src">S12</span>. A previsão também ajuda a <b>avaliar os custos globais</b> e a <b>estabelecer um orçamento</b> de manutenção <span class="src">S13</span>.</p>
+<div class="rev"><b>Revisão:</b> prever mudanças → achar partes caras → projetar componentes mais fáceis de modificar → custos globais e orçamento.</div>
+
+<h2 class="sec" id="tecnicas">4. Técnicas de manutenção e compreensão de programas</h2>
+<p><span class="src">pág. S14–S15</span> O professor lista <b>cinco técnicas</b>: (1) compreensão de programas, (2) reengenharia, (3) engenharia reversa, (4) migração, (5) desativação (ou retirada) <span class="src">S14</span>.</p>
+<ul>
+<li><b>Compreensão de programas:</b> os programadores gastam tempo considerável lendo e compreendendo programas para implementar mudanças <span class="src">S14</span>. Os <b>navegadores de código</b> são ferramentas essenciais, usadas para organizar e apresentar o código-fonte; documentação clara e concisa também ajuda <span class="src">S15</span>. A manutenção envolve entender o programa e implementar as alterações necessárias <span class="src">S16</span>.</li>
+<li><b>Engenharia reversa</b> aparece no PDF como etapa do processo de reengenharia (seção 5).</li>
+</ul>
+<div class="box warn"><b class="t">Atenção</b>
+<b>Migração</b> e <b>desativação</b> aparecem apenas na lista da página S14; o PDF não tem slide explicando cada uma. Para elas, só há o que a lista e a página S6 dizem ("migrar software legado" e "desativar software" como razões de manutenção). Se a prova cobrar detalhes dessas duas técnicas, o PDF não é suficiente.</div>
+<div class="rev"><b>Revisão:</b> 5 técnicas: compreensão, reengenharia, engenharia reversa, migração, desativação. Compreensão usa navegadores de código e documentação clara.</div>
+
+<h2 class="sec" id="reeng">5. Reengenharia (muito cobrada)</h2>
+<p><span class="src">pág. S15–S26</span></p>
+<h3>O que é</h3>
+<p>Reengenharia é o <b>exame e alteração do software para reconstituí-lo em uma nova forma</b>, incluindo a <b>implementação subsequente</b> da nova forma <span class="src">S15</span>.</p>
+<h3>Por que existe</h3>
+<ul>
+<li>Sistemas legados antigos são difíceis de entender e alterar: foram otimizados para desempenho ou espaço, o que prejudica a compreensibilidade, e a estrutura inicial pode ter sido corrompida por alterações ao longo do tempo <span class="src">S16</span>.</li>
+<li>A reengenharia melhora a <b>estrutura e a compreensibilidade</b> e torna o sistema <b>mais fácil de manter</b> <span class="src">S17</span>. Muitas vezes, porém, é feita não para melhorar a manutenibilidade, e sim para <b>substituir software legado antigo</b> <span class="src">S17</span>.</li>
+</ul>
+<h3>O que o processo pode envolver <span class="src">S18</span></h3>
+<p>Nova documentação do sistema; refatoração da arquitetura; tradução para linguagem mais moderna; modificação e atualização da estrutura e dos valores dos dados.</p>
+<h3>As 2 vantagens</h3>
+<div class="tw"><table>
+<tr><th>Vantagem</th><th>Por quê (conforme o PDF)</th></tr>
+<tr><td><b>1. Menor risco</b> <span class="src">S18</span></td><td>Redesenvolver software crítico para o negócio tem alto risco: possíveis erros na especificação do sistema, problemas de desenvolvimento e atrasos na introdução do novo software, que podem levar à perda de negócios e a custos extras</td></tr>
+<tr><td><b>2. Menor custo</b> <span class="src">S19</span></td><td>O custo da reengenharia pode ser significativamente menor que o de desenvolver um novo software</td></tr></table></div>
+<div class="box did"><b class="t">Explicação didática: ligação com o PDF 10</b>
+No PDF 10 (slides 146–150), substituir um legado é arriscado porque a especificação original pode estar perdida, os processos dependem do sistema e as regras estão no código. A reengenharia parte do sistema que <i>já existe e funciona</i>, então não precisa reconstruir tudo a partir de uma especificação que talvez nem exista. É por isso que "menor risco" é a vantagem que mais aparece em questões que comparam reengenharia e sistema substituto.</div>
+<h3>O processo de reengenharia (diagrama S19–S24)</h3>
+<p>A <b>entrada</b> é um programa legado; a <b>saída</b> é uma versão melhorada e reestruturada do mesmo programa <span class="src">S20</span>. As atividades do diagrama:</p>
+<div class="tw"><table>
+<tr><th>Atividade</th><th>O que faz</th><th>Automatizada?</th></tr>
+<tr><td><b>Tradução do código-fonte</b> <span class="src">S20</span></td><td>Com ferramenta de tradução, converte de uma linguagem antiga para uma versão mais moderna da mesma linguagem ou para outra linguagem</td><td>Usa ferramenta de tradução</td></tr>
+<tr><td><b>Engenharia reversa</b> <span class="src">S21</span></td><td>O programa é analisado e as informações são extraídas; ajuda a documentar a organização e a funcionalidade</td><td>Geralmente <b>automatizado</b></td></tr>
+<tr><td><b>Melhoria da estrutura do programa</b> <span class="src">S21</span></td><td>A estrutura de controle é analisada e modificada para facilitar a leitura e compreensão</td><td><b>Parcialmente</b> automatizado, mas requer intervenção manual</td></tr>
+<tr><td><b>Modularização do programa</b> <span class="src">S22</span></td><td>Partes relacionadas são agrupadas e a redundância é removida; pode refatorar a arquitetura (ex.: consolidar vários repositórios de dados em um)</td><td><b>Processo manual</b></td></tr>
+<tr><td><b>Reengenharia de dados</b> <span class="src">S22–S23</span></td><td>Os dados são modificados para refletir as alterações do programa: redefinir esquemas de bancos, converter dados existentes e fazer limpeza (corrigir erros, remover duplicados)</td><td>Processo <b>caro e demorado</b></td></tr></table></div>
+<p><b>Serviços adaptadores:</b> para o sistema reengenheirado interoperar com o novo software pode ser preciso desenvolvê-los; eles <b>escondem as interfaces originais</b> e apresentam interfaces novas e mais bem estruturadas, usáveis por outros componentes <span class="src">S23–S24</span>. Esse <b>empacotamento do sistema legado</b> é uma técnica importante para desenvolver serviços reusáveis de larga escala <span class="src">S24</span>.</p>
+<h3>Abordagens e limites</h3>
+<p>O diagrama da página S25 mostra cinco abordagens, com seta de <b>aumento do custo</b>: conversão automática de código-fonte, reestruturação automática de programa, reestruturação de programa e dados, reestruturação automática com alterações manuais e reestruturação com alterações de arquitetura (ordem não confirmada). <b>Limites:</b> há limites práticos para o quanto a reengenharia melhora um sistema; por exemplo, <b>não é possível converter automaticamente</b> um sistema de abordagem funcional para orientação a objetos <span class="src">S25</span>. Grandes mudanças de arquitetura e a reorganização radical do gerenciamento de dados não podem ser feitas automaticamente, <b>por serem muito caras</b>; e o sistema reengenheirado <b>provavelmente não será tão manutenível</b> quanto um sistema novo desenvolvido com métodos modernos <span class="src">S26</span>.</p>
+<div class="box warn"><b class="t">Atenção</b>
+A ordem exata das cinco abordagens no diagrama (S25) não é recuperável pelo texto; o material só indica que o custo aumenta ao longo da sequência. Se uma questão pedir a ordem, confira o desenho no PDF.</div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Asserção e razão: "reengenharia tem menor risco que redesenvolver PORQUE evita erros de especificação e atrasos" (verdadeiras e ligadas, slide S18). Afirmativa falsa clássica: "um sistema reengenheirado é tão manutenível quanto um novo" (S26 diz o contrário). Também: qual atividade do processo é manual (modularização) × automatizada (engenharia reversa).</div>
+<div class="rev"><b>Revisão:</b> reengenharia = reconstituir em nova forma; vantagens: menor risco e menor custo; atividades: tradução, engenharia reversa, melhoria da estrutura, modularização (manual), dados (caro e demorado); serviços adaptadores escondem interfaces antigas; não vira sistema tão manutenível quanto um novo.</div>
+
+<h2 class="sec" id="refat">6. Refatoração e maus cheiros no código</h2>
+<p><span class="src">pág. S27–S33</span></p>
+<ul>
+<li><b>Refatoração:</b> processo de fazer melhorias em um programa para <b>desacelerar a degradação</b> por meio da mudança <span class="src">S27</span>. Modifica o programa para <b>melhorar a estrutura, reduzir a complexidade e facilitar a compreensão</b> <span class="src">S27</span>.</li>
+<li>Os princípios valem para qualquer abordagem, não só orientação a objetos; o foco é melhorar <b>sem adicionar funcionalidades</b> <span class="src">S28</span>.</li>
+<li>É considerada <b>manutenção preventiva</b>, pois reduz problemas de alterações futuras <span class="src">S28</span>.</li>
+<li>Desenvolvedores ágeis refatoram com frequência para evitar degradação da qualidade; os <b>testes de regressão</b> diminuem o risco de novos erros: erros introduzidos aparecem como testes que antes passavam e agora falham <span class="src">S29</span>.</li>
+<li>Reduz os custos de manutenção no longo prazo quando executada <b>durante o desenvolvimento</b> <span class="src">S33</span>. IDEs como Eclipse têm suporte para refatoração, facilitando achar e modificar partes dependentes <span class="src">S33</span>. Há catálogos de refatorações (refactoring.com e refactoring.guru) <span class="src">S32</span>.</li>
+</ul>
+<h3>Reengenharia × refatoração</h3>
+<div class="tw"><table>
+<tr><th></th><th>Reengenharia <span class="src">S29</span></th><th>Refatoração <span class="src">S30</span></th></tr>
+<tr><td>Quando</td><td>Depois que o sistema foi mantido por algum tempo, com custos de manutenção crescentes</td><td>Durante todo o desenvolvimento e a evolução</td></tr>
+<tr><td>Natureza</td><td>Usa ferramentas automatizadas para criar um novo sistema mais fácil de manter</td><td>Processo <b>contínuo</b> de melhoria</td></tr>
+<tr><td>Objetivo</td><td>Tornar o sistema legado mais fácil de manter (ou substituí-lo)</td><td>Evitar a degradação da estrutura e do código, que aumenta o custo e a dificuldade de manutenção</td></tr></table></div>
+<h3>Code smells (maus cheiros)</h3>
+<p>Um <b>code smell</b> é uma indicação superficial que geralmente corresponde a um problema mais profundo no sistema <span class="src">S30</span>. Os cinco do material <span class="src">S31</span>:</p>
+<div class="tw"><table>
+<tr><th>Mau cheiro</th><th>O que fazer</th></tr>
+<tr><td><b>Código duplicado</b></td><td>Implementar como um único método ou função</td></tr>
+<tr><td><b>Métodos longos</b></td><td>Reprojetar como uma série de métodos menores</td></tr>
+<tr><td><b>Comandos switch/case</b></td><td>Frequentemente envolvem duplicação; em linguagens orientadas a objetos podem ser substituídos por polimorfismo</td></tr>
+<tr><td><b>Aglomeração de dados</b></td><td>Grupos repetidos de itens de dados podem ser substituídos por um objeto que encapsule todos os dados</td></tr>
+<tr><td><b>Generalidade especulativa</b></td><td>Generalidades incluídas para possíveis necessidades futuras podem ser removidas</td></tr></table></div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Associar cada mau cheiro à solução (ex.: "grupos repetidos de dados" → objeto que encapsule). Distinguir refatoração (sem nova funcionalidade, preventiva, contínua) de reengenharia (depois de um tempo, com custos crescentes). Afirmativa falsa: "a refatoração adiciona novas funcionalidades".</div>
+<div class="rev"><b>Revisão:</b> refatoração = melhorar estrutura sem mudar funcionalidade, contínua, preventiva; testes de regressão detectam erros; 5 maus cheiros: duplicado, método longo, switch/case, aglomeração de dados, generalidade especulativa.</div>
+
+<h2 class="sec" id="resumo">7. Revisão relâmpago</h2>
+<ul>
+<li><b>Manutenção:</b> modificar após a entrega, preservando a integridade.</li>
+<li><b>4 tipos:</b> corretiva (inclui emergência) · adaptativa · perfectiva · preventiva.</li>
+<li><b>5 técnicas listadas:</b> compreensão · reengenharia · engenharia reversa · migração · desativação.</li>
+<li><b>Reengenharia:</b> menor risco, menor custo; limites de automação; resultado menos manutenível que um sistema novo.</li>
+<li><b>Refatoração:</b> contínua, preventiva, sem nova funcionalidade; 5 maus cheiros.</li>
+</ul>
+
+<h2 class="sec" id="treino">8. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado (seção 9). Dificuldade crescente.</p>
+<div id="quiz"></div>
+<div class="score" id="score"></div>
+<p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+
+<h2 class="sec" id="gabarito">9. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+
+<h2 class="sec" id="checklist">10. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p>
+<div class="chk" id="chk"></div>
+
+<h2 class="sec" id="notas">11. Notas, divergências e o que não foi confirmado</h2>
+<ul>
+<li><b>Sem numeração de slides:</b> este PDF não imprime número nos slides. As referências são páginas do PDF (cada página tem 2 slides). O guia estratégico também usa "S" + página.</li>
+<li><b>Reativa × proativa (S10–S11):</b> a posição de adaptativa e perfectiva na grade segue o SWEBOK; o texto extraído não preserva as posições. Confira no PDF.</li>
+<li><b>Cinco abordagens de reengenharia (S25):</b> a ordem exata não é recuperável pelo texto; só se sabe que o custo aumenta.</li>
+<li><b>Migração e desativação:</b> só aparecem listadas (S14) e nas razões de manutenção (S6). Sem slide próprio.</li>
+<li><b>Fora da prova vista:</b> tipos de manutenção, refatoração e code smells não apareceram nas questões fotografadas da Prova 2; estão aqui por completude e risco de cobrança.</li>
+</ul>
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 11_manutenção_de_software (Sommerville cap. 9; SWEBOK v3 cap. 5, conforme a bibliografia do próprio PDF) · Guia estratégico da Prova 2.</p>
+
+</main>
+</div>
+
+<script>
+var AR=["As duas asserções são verdadeiras, e a segunda justifica a primeira.",
+"As duas asserções são verdadeiras, mas a segunda não justifica a primeira.",
+"A primeira asserção é verdadeira e a segunda é falsa.",
+"A primeira asserção é falsa e a segunda é verdadeira.",
+"As duas asserções são falsas."];
+var Q=[
+{lv:"Básica",t:"Segundo o material, o que é manutenção de software?",
+ o:["O desenvolvimento da primeira versão de um sistema","O processo geral de modificar um sistema após a sua entrega","A construção do executável a partir do código-fonte","O planejamento do lançamento de uma nova versão","A documentação dos requisitos antes da implementação"],a:1,
+ e:"Página S2: manutenção de software é o processo geral de modificar um sistema após a sua entrega. Seu objetivo é modificar o software existente preservando sua integridade (S3)."},
+{lv:"Básica",t:"Uma atualização do sistema operacional exige mudanças no software para que ele continue utilizável. Qual tipo de manutenção?",
+ o:["Corretiva","Perfectiva","Preventiva","De emergência","Adaptativa"],a:4,
+ e:"Página S9: manutenção adaptativa mantém o software utilizável em ambiente alterado ou em mudança, e o exemplo do material é exatamente a atualização do sistema operacional."},
+{lv:"Básica",t:"Qual tipo de manutenção tem como foco detectar e corrigir falhas latentes antes que se tornem falhas operacionais?",
+ o:["Preventiva","Corretiva","Adaptativa","Perfectiva","Reativa"],a:0,
+ e:"Página S10: manutenção preventiva. A corretiva (S8) é reativa e ocorre após a entrega para corrigir problemas descobertos; a perfectiva (S9) fornece melhorias aos usuários."},
+{lv:"Básica",t:"Qual é uma das vantagens da reengenharia apresentadas no material?",
+ o:["Produz sistemas tão manuteníveis quanto sistemas novos","Elimina a necessidade de dados","Menor risco que redesenvolver software crítico para o negócio","Acrescenta funcionalidades sem alterar o código","Dispensa qualquer ferramenta de apoio"],a:2,
+ e:"Página S18: menor risco (alto risco de redesenvolver software crítico: erros de especificação, problemas de desenvolvimento, atrasos). A segunda vantagem é o menor custo (S19). A alternativa A contradiz S26."},
+{lv:"Básica",t:"Segundo o material, o que é um code smell?",
+ o:["Um erro de compilação que impede a execução","Uma indicação superficial que geralmente corresponde a um problema mais profundo no sistema","Um teste automatizado que falha","Um tipo de manutenção corretiva","Um tipo de documentação do código"],a:1,
+ e:"Página S30: um code smell é uma indicação superficial que geralmente corresponde a um problema mais profundo no sistema."},
+{lv:"Intermediária",t:"Sobre os tipos de manutenção, considere:\nI. A manutenção corretiva é uma modificação reativa realizada após a entrega para corrigir problemas descobertos.\nII. A manutenção de emergência é uma modificação não programada para manter temporariamente o produto operacional, enquanto se aguarda a manutenção corretiva.\nIII. A manutenção perfectiva fornece melhorias aos usuários, melhora a documentação e recodifica para melhorar desempenho ou manutenibilidade.\nIV. A manutenção adaptativa detecta e corrige falhas latentes antes que se tornem falhas operacionais.\nEstão corretas:",
+ o:["Apenas I e II","Apenas I e IV","I, II e III","Apenas III e IV","I, II, III e IV"],a:2,
+ e:"I e II estão no slide da corretiva (S8); III, no da perfectiva (S9). IV é falsa: detectar e corrigir falhas latentes é a manutenção preventiva (S10); a adaptativa mantém o software utilizável em ambiente em mudança (S9)."},
+{lv:"Intermediária",t:"Qual afirmação sobre refatoração está de acordo com o material?",
+ o:["Acrescenta novas funcionalidades ao sistema","Só se aplica a sistemas orientados a objetos","Melhora a estrutura, reduz a complexidade e facilita a compreensão, sem adicionar funcionalidades, e é considerada manutenção preventiva","É sempre feita por ferramenta totalmente automática, após a entrega","É uma forma de manutenção de emergência"],a:2,
+ e:"Páginas S27–S28: refatoração modifica o programa para melhorar a estrutura, reduzir a complexidade e facilitar a compreensão; os princípios valem para qualquer abordagem (não só OO); o foco é melhorar sem adicionar funcionalidades; é considerada manutenção preventiva."},
+{lv:"Intermediária",t:"Uma empresa mantém um sistema há anos, com custos de manutenção crescentes, e usa ferramentas automatizadas para criar um novo sistema mais fácil de manter. Uma outra equipe, durante todo o desenvolvimento, melhora o código continuamente para evitar a degradação. Quais são, respectivamente, as práticas descritas?",
+ o:["Refatoração e reengenharia","Reengenharia e refatoração","Manutenção adaptativa e perfectiva","Engenharia reversa e migração","Reengenharia e manutenção de emergência"],a:1,
+ e:"Página S29 (reengenharia: depois que o sistema foi mantido por algum tempo, custos crescentes, ferramentas automatizadas, novo sistema mais fácil de manter) e S30 (refatoração: processo contínuo, durante todo o desenvolvimento e evolução, evita a degradação)."},
+{lv:"Intermediária",t:"Um código tem grupos repetidos de itens de dados em vários lugares. Qual é o mau cheiro e a solução indicada no material?",
+ o:["Código duplicado: remover a funcionalidade","Generalidade especulativa: criar objeto para cada caso","Métodos longos: usar polimorfismo","Comandos switch/case: encapsular dados","Aglomeração de dados: substituir por um objeto que encapsule todos os dados"],a:4,
+ e:"Página S31: aglomeração de dados. Grupos repetidos de itens de dados podem ser substituídos por um objeto que encapsule todos os dados. Métodos longos são reprojetados como métodos menores; switch/case podem ser substituídos por polimorfismo; código duplicado vira um único método; generalidade especulativa pode ser removida."},
+{lv:"Intermediária",t:"Qual atividade do processo de reengenharia é descrita no material como um processo manual?",
+ o:["Engenharia reversa","Tradução do código-fonte","Modularização do programa","Documentação automática do programa","Nenhuma, pois todo o processo é automático"],a:2,
+ e:"Página S22: na modularização, partes relacionadas são agrupadas e a redundância removida; o slide a descreve como processo manual. A engenharia reversa é geralmente automatizada (S21) e a melhoria da estrutura é parcialmente automatizada, mas exige intervenção manual (S21)."},
+{lv:"Intermediária",t:"Qual NÃO é um benefício da previsão de manutenção apresentado no material?",
+ o:["Identificar as partes mais caras de alterar","Projetar componentes mais fáceis de modificar","Avaliar os custos globais de manutenção","Estabelecer um orçamento para manutenção","Eliminar totalmente a necessidade de manutenção futura"],a:4,
+ e:"Páginas S12–S13 citam as quatro primeiras. O material não promete eliminar a manutenção; investir na melhoria dos componentes pode reduzir custos, mas não suprimi-la."},
+{lv:"Avançada",t:"I. A reengenharia de um sistema crítico tende a ter menor risco que redesenvolvê-lo do zero.\nPORQUE\nII. Redesenvolver software crítico envolve alto risco de erros na especificação, problemas de desenvolvimento e atrasos que podem causar perda de negócios.",
+ o:AR,a:0,
+ e:"Página S18: as duas asserções são verdadeiras, e a II explica por que a reengenharia tem menor risco."},
+{lv:"Avançada",t:"I. Um sistema submetido à reengenharia costuma ficar tão manutenível quanto um sistema novo desenvolvido com métodos modernos.\nPORQUE\nII. As principais mudanças de arquitetura e a reorganização radical do gerenciamento de dados são feitas automaticamente na reengenharia.",
+ o:AR,a:4,
+ e:"Página S26: o sistema reengenheirado provavelmente não será tão manutenível quanto um sistema novo (I falsa), e as grandes mudanças de arquitetura e a reorganização radical de dados não podem ser feitas automaticamente, por serem muito caras (II falsa)."},
+{lv:"Avançada",t:"Em um projeto ágil, após uma refatoração, um teste que antes passava passa a falhar. O que isso indica, segundo o material?",
+ o:["Que a refatoração foi bem-sucedida","Que a refatoração introduziu um erro, detectado pelos testes de regressão","Que o teste estava incorreto desde o início","Que é necessária uma nova reengenharia","Que a manutenção adaptativa falhou"],a:1,
+ e:"Página S29: testes de regressão nos métodos ágeis diminuem o risco de novos erros pela refatoração; os erros introduzidos são detectáveis por testes que antes tinham sucesso e agora podem falhar."},
+{lv:"Avançada",t:"Em produção, o sistema parou. A equipe aplica uma correção provisória, não programada, para manter o produto operacional enquanto prepara a correção definitiva. Qual classificação do material?",
+ o:["Manutenção perfectiva","Manutenção preventiva","Manutenção adaptativa","Manutenção de emergência, dentro da manutenção corretiva","Refatoração"],a:3,
+ e:"Página S8: a manutenção de emergência é uma modificação não programada para manter temporariamente o produto operacional enquanto se aguarda a manutenção corretiva, e faz parte da categoria corretiva. É o mesmo cenário do reparo emergencial do PDF 10 (slides 98–109)."},
+{lv:"Avançada",t:"Para que um sistema legado reengenheirado interopere com um novo software, sem expor suas interfaces originais, qual técnica o material apresenta?",
+ o:["Serviços adaptadores, que escondem as interfaces originais e apresentam interfaces novas e mais bem estruturadas","Descarte do sistema e do banco de dados","Migração dos dados sem alterar o código","Reescrita completa na mesma linguagem","Refatoração de código duplicado"],a:0,
+ e:"Páginas S23–S24: serviços adaptadores escondem as interfaces originais e apresentam interfaces novas; esse empacotamento do sistema legado é importante para desenvolver serviços reusáveis de larga escala."},
+{lv:"Avançada",t:"Uma empresa pretende converter automaticamente, por reengenharia, um sistema de abordagem funcional para orientação a objetos. O que o material afirma sobre isso?",
+ o:["É a abordagem mais barata e totalmente automática","É possível sem custos adicionais","Não é possível converter automaticamente: há limites práticos, e grandes mudanças de arquitetura não podem ser feitas automaticamente por serem muito caras","Só é possível se o sistema for refatorado antes","Depende apenas da linguagem de programação escolhida"],a:2,
+ e:"Páginas S25–S26: existem limites práticos; o exemplo do material é que não se pode converter automaticamente um sistema funcional para orientação a objetos, e as principais mudanças de arquitetura e a reorganização radical de dados não podem ser automáticas por serem muito caras."}
+];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+
+(function(){
+  var groups=[
+   ["Teoria (páginas do PDF)",["Fundamentos: definição, objetivo, mudanças, necessidade (S2–S7)","Os 4 tipos de manutenção e a de emergência (S7–S11)","Previsão de manutenção (S12–S13)","Técnicas e compreensão de programas (S14–S15)","Reengenharia: conceito, vantagens, processo (S15–S24)","Abordagens e limites da reengenharia (S25–S26)","Refatoração e reengenharia × refatoração (S27–S30)","Code smells (S30–S31)"]],
+   ["Memorização",["Os 4 tipos de manutenção, com exemplos","As 5 técnicas de manutenção","As 2 vantagens da reengenharia","As atividades do processo de reengenharia e quais são manuais","Os 5 maus cheiros e suas soluções","Diferença entre reengenharia e refatoração"]],
+   ["Exercícios",["Questões 1–5 do treinamento","Questões 6–11 do treinamento","Questões 12–17 do treinamento","Refazer as questões erradas depois de 1 dia","Abrir o gabarito comentado só depois de tentar"]]
+  ];
+  var host=document.getElementById('chk'), store={}, n=0;
+  try{ store=JSON.parse(localStorage.getItem('estudo11')||'{}'); }catch(e){}
+  groups.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem('estudo11',JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

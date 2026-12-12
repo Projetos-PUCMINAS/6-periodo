@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Controle de Configuração (PDF 4)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#controle">1. Controle de configuração<span class="tag">slides 4–9 · base</span></a><a href="#gm">2. Gerenciamento de mudança<span class="tag">slides 10–19 · alta</span></a><a href="#processo">3. O processo<span class="tag">slides 20–50 · máxima</span></a><a href="#fatores">4. Fatores de decisão<span class="tag">slides 51–56 · máxima</span></a><a href="#produtos">5. Produtos de software<span class="tag">slides 57–62 · complementar</span></a><a href="#dev">6. Desenvolvimento e ágil<span class="tag">slides 63–69 · complementar</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Controle de Configuração de Software</h1>
+<p class="sub">Aula escrita baseada no PDF <b>4_controle_configuração</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>4_controle_configuracao</b>. Leia na ordem, faça o treinamento e só então abra o gabarito.</p>
+<ul><li><span class="src">slide 22</span> = número <b>impresso</b> no slide (2 slides por página do PDF).</li>
+<li><b>Quadro roxo</b> = explicação didática minha. <b>Vermelho</b> = como vira questão. <b>Amarelo</b> = detalhe a conferir.</li>
+<li>Prioridade: <b>máxima</b> = seções 3 e 4 (processo e fatores de decisão); <b>alta</b> = 1 e 2; <b>complementar</b> = 5 e 6.</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>Mudanças são inevitáveis. O <b>controle de configuração</b> garante que cada mudança seja <b>solicitada, verificada, analisada, decidida, implementada, testada e fechada</b> de forma controlada. Quem decide é uma autoridade (o Comitê de Controle de Mudança), com base em fatores como consequências, benefícios, usuários afetados, custo e ciclo de lançamento.</div>
+
+<h2 class="sec" id="controle">1. Controle de configuração de software</h2>
+<p><span class="src">slides 4–9</span></p>
+<ul><li>Está relacionado ao <b>gerenciamento de mudanças durante o ciclo de vida</b> do software <span class="src">slide 4</span>.</li><li>Envolve: o processo para determinar <b>quais mudanças devem ser feitas</b>; a <b>autoridade para aprovar</b> certas mudanças; o <b>suporte à implementação</b>; o conceito de <b>desvios formais</b> em relação aos requisitos do projeto e as <b>isenções</b> desses desvios <span class="src">slides 5–6</span>.</li><li>As informações geradas servem para medir o <b>tráfego de mudanças</b>, o <b>impacto de alterações (breakage)</b> e aspectos de <b>retrabalho</b> <span class="src">slide 7</span>.</li></ul>
+
+<p>No diagrama das atividades de GC, o <b>gerenciamento de mudanças</b> recebe <i>propostas de mudança</i> e se liga ao controle de versão, à construção e aos lançamentos <span class="src">slide 8</span>. Sua função: manter o controle de solicitações de mudança de clientes e desenvolvedores no software entregue, elaborar <b>custos e impactos</b> e <b>decidir se e quando</b> implementar <span class="src">slide 9</span>.</p>
+<div class="rev"><b>Revisão:</b> Controle de configuração = gerenciar mudanças no ciclo de vida: quais fazer, quem aprova, suporte à implementação, desvios e isenções; gera métricas (tráfego de mudanças, breakage, retrabalho).</div>
+
+<h2 class="sec" id="gm">2. Gerenciamento de mudança: por que, benefícios, desafios e ferramentas</h2>
+<p><span class="src">slides 10–19</span></p>
+<ul><li>Mudanças são <b>inevitáveis</b> em grandes sistemas: necessidades e requisitos evoluem; defeitos devem ser corrigidos e o sistema deve se adaptar a mudanças ambientais <span class="src">slide 10</span>.</li><li>Para aplicar alterações de forma <b>controlada</b>, é preciso um conjunto de processos de gerenciamento de mudanças, com <b>ferramentas de suporte</b> essenciais <span class="src">slide 11</span>.</li></ul>
+
+<h3>Benefícios <span class="src">slides 12–15</span></h3>
+<div class="tw"><table><tr><th>Benefício</th><th>Descrição</th></tr><tr><td><b>Redução de riscos</b></td><td>Minimiza riscos ao garantir que todas as implicações sejam consideradas antes da implementação</td></tr><tr><td><b>Melhoria da qualidade</b></td><td>Assegura que as mudanças melhorem a qualidade, em vez de introduzir novos problemas</td></tr><tr><td><b>Transparência</b></td><td>Mantém as partes interessadas informadas sobre as mudanças e suas justificativas</td></tr><tr><td><b>Eficiência operacional</b></td><td>Organiza e estrutura o processo, evitando retrabalhos e confusões</td></tr></table></div>
+
+<h3>Desafios <span class="src">slides 16–18</span></h3>
+<div class="tw"><table><tr><th>Desafio</th><th>Descrição</th></tr><tr><td><b>Resistência à mudança</b></td><td>Pessoas e equipes podem resistir; mitiga-se com comunicação eficaz e envolvimento dos stakeholders</td></tr><tr><td><b>Complexidade do processo</b></td><td>Pode ser complexo e demorado, sobretudo em grandes organizações com muitas partes interessadas</td></tr><tr><td><b>Gerenciamento de conflitos</b></td><td>Mudanças podem gerar conflitos entre equipes ou departamentos, exigindo mediação e negociação</td></tr></table></div>
+
+<p><b>Ferramentas:</b> os exemplos do slide 19 são <b>Jira</b> e <b>ServiceNow</b>.</p>
+<div class="box exam"><b class="t">Na prova</b>Associar uma frase ao benefício (ex.: "evita retrabalho e confusão" = eficiência operacional; "mantém todos informados" = transparência) ou ao desafio (mediação e negociação = gerenciamento de conflitos).</div>
+
+<div class="rev"><b>Revisão:</b> Mudanças inevitáveis; processos + ferramentas (Jira, ServiceNow). 4 benefícios: riscos, qualidade, transparência, eficiência. 3 desafios: resistência, complexidade, conflitos.</div>
+
+<h2 class="sec" id="processo">3. O processo de gerenciamento de mudança</h2>
+<p><span class="src">slides 20–50</span> O processo deve entrar em vigor quando o software for entregue para lançamento aos clientes ou para implantação em uma organização <span class="src">slide 21</span>.</p>
+<h3>Fluxo geral (slide 22)</h3>
+<div class="flow"><span>Apresentar solicitação (stakeholder)</span><i>→</i><span>Verificar</span><i>→</i><span>Registrar (aceita) ou Fechar (rejeitada)</span><i>→</i><span>Análise custo/impacto</span><i>→</i><span>Avaliar</span><i>→</i><span>Selecionar</span><i>→</i><span>Modificar software</span><i>→</i><span>Testar</span><i>→</i><span>Fechar</span></div>
+<p>O diagrama divide as etapas em <b>Suporte</b> (verificar e registrar), <b>Desenvolvimento</b> (análise de implementação, análise de custo/impacto, modificar, testar) e <b>Desenvolvimento do produto</b> (avaliar e selecionar). Se o teste <b>falha</b>, volta-se a modificar o software; se <b>passa</b>, fecha-se a solicitação.</p>
+<ol class="steps">
+<li><b>Apresentar a solicitação:</b> um stakeholder preenche e envia uma solicitação de mudança descrevendo a mudança necessária <span class="src">slide 23</span>. Stakeholders: donos ou usuários, testadores-beta, desenvolvedores, departamento de marketing <span class="src">slide 24</span>.</li>
+<li><b>Tipos de solicitação:</b> <b>relatório de defeitos</b> (descreve sintomas) e <b>pedido de funcionalidade</b> (novas funcionalidades). Algumas empresas os tratam separadamente, mas ambos são, em princípio, solicitações de mudança <span class="src">slides 25–26</span>.</li>
+<li><b>Verificar:</b> depois de enviada, a solicitação é conferida para garantir que seja <b>válida</b> <span class="src">slide 36</span>. Validam: um membro da equipe do cliente, a equipe de suporte à aplicação ou o time de desenvolvimento (solicitações internas) <span class="src">slide 37</span>.</li>
+<li><b>Rejeição:</b> defeito já relatado e corrigido; mal-entendido sobre o funcionamento; característica já implementada mas desconhecida pelo solicitante <span class="src">slide 38</span>. O formulário é atualizado com o <b>motivo do encerramento</b> <span class="src">slide 39</span>.</li>
+<li><b>Aceitação:</b> solicitação válida é <b>registrada como pendente</b> para análise subsequente <span class="src">slide 40</span>.</li>
+<li><b>Avaliar e calcular custos:</b> próxima etapa para solicitações válidas <span class="src">slide 41</span>. Responsáveis: time de desenvolvimento e equipe de manutenção, que determinam o que a implementação envolve <span class="src">slide 42</span>.
+<ul><li><b>Análise da implementação:</b> identificar componentes afetados, avaliar o impacto no restante do sistema e determinar as modificações necessárias nos módulos <span class="src">slide 43</span>.</li><li><b>Análise de custo/impacto:</b> estimar o custo de implementação, incluindo o custo de mudança dos componentes relacionados <span class="src">slide 44</span>.</li></ul></li>
+<li><b>Decisão:</b> um <b>grupo à parte</b> decide se é <b>rentável</b> para a empresa mudar o software <span class="src">slide 45</span>. Em sistemas <b>militares e governamentais</b>, é o <b>Comitê de Controle de Mudança (CCM)</b>; na <b>indústria</b>, o <b>Grupo de Desenvolvimento do Produto</b>; é responsável por decidir como o sistema deve evoluir <span class="src">slide 46</span>. Analisa e aprova <b>todas</b> as solicitações; <b>exceção:</b> correções de erros menores (telas, páginas web, documentos) vão direto à implementação <span class="src">slide 47</span>. Considera o impacto do ponto de vista <b>estratégico e organizacional, não técnico</b>; decide se é economicamente justificável e <b>prioriza</b> as aceitas <span class="src">slide 48</span>.</li>
+<li><b>Resultado:</b> mudanças aceitas voltam ao grupo de desenvolvimento <span class="src">slide 49</span>; solicitações rejeitadas são <b>encerradas sem ação adicional</b> <span class="src">slide 50</span>.</li>
+</ol>
+<h3>Formulário eletrônico de solicitação de mudança <span class="src">slides 27–31</span></h3>
+<ul><li>Registra informações compartilhadas entre todos os grupos envolvidos; recebe informações a cada estágio e representa o <b>estado atual</b> da solicitação; varia conforme o tamanho e o tipo da organização <span class="src">slides 27, 29</span>.</li><li>Conteúdo: alteração solicitada, recomendações, custos estimados, datas (solicitação, aprovação, implementação, validação) e possível descrição da implementação pelo desenvolvedor <span class="src">slide 30</span>. Deve se concentrar em <b>descrever a mudança</b>, com menos ênfase na implementação <span class="src">slide 31</span>.</li><li>O exemplo do slide 28 (figura do livro) traz campos como projeto, solicitante, mudança solicitada, analisador, componentes afetados, avaliação, prioridade, esforço estimado, decisão do CCM e datas.</li></ul>
+
+<h3>Tipos de mudança (Jira) <span class="src">slides 32–35</span></h3>
+<p>Mudança = adicionar, modificar ou remover qualquer coisa que possa afetar direta ou indiretamente os serviços.</p>
+<div class="tw"><table><tr><th>Tipo</th><th>Característica</th><th>Exemplo do slide</th></tr><tr><td><b>Padrão</b></td><td>Pré-aprovada, baixo risco, realizada com frequência, segue processo documentado</td><td>Adicionar memória ou armazenamento</td></tr><tr><td><b>Normal</b></td><td>Não emergencial; requer revisão e aprovação do Comitê de Mudanças</td><td>Atualizar para um novo sistema de gerenciamento de conteúdo</td></tr><tr><td><b>Emergencial</b></td><td>Decorre de erro ou ameaça inesperada; exige ação imediata</td><td>Patch de segurança ou resolver incidente grave</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>A pergunta que organiza o fluxo: <b>é válida?</b> (verificar) → <b>o que muda e quanto custa?</b> (análise técnica) → <b>vale a pena para o negócio?</b> (CCM, visão estratégica) → <b>fez certo?</b> (testar) → <b>encerrar</b>. Quem analisa o <i>como</i> é o desenvolvimento; quem decide o <i>se</i> e o <i>quando</i> é o CCM.</div>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>"O CCM considera o impacto do ponto de vista técnico" (falso: estratégico e organizacional). Correções de erros menores <b>não</b> passam pelo CCM. Rejeitadas: encerradas sem ação adicional, mas o formulário registra o motivo. Quem executa a análise de custo/impacto: desenvolvimento/manutenção.</div>
+
+<div class="rev"><b>Revisão:</b> Fluxo: apresentar → verificar → (rejeitar com motivo | registrar) → análise de implementação e custo/impacto → CCM avalia e prioriza → desenvolvimento modifica e testa → fecha. Mudança padrão, normal, emergencial.</div>
+
+<h2 class="sec" id="fatores">4. Fatores que influenciam a decisão de implementar mudanças</h2>
+<p><span class="src">slides 51–56</span></p>
+<div class="tw"><table><tr><th>#</th><th>Fator</th><th>O que avaliar</th><th>Slide</th></tr><tr><td>1</td><td><b>Consequências de não fazer a mudança</b></td><td>Impacto de a mudança não ser implementada; gravidade da falha do sistema. Exemplo do slide: <i>sistema cair × cores incorretas</i></td><td>52</td></tr><tr><td>2</td><td><b>Benefícios da mudança</b></td><td>Se beneficiará muitos usuários ou apenas o proponente</td><td>53</td></tr><tr><td>3</td><td><b>Número de usuários afetados</b></td><td>Prioridade baixa se poucos são afetados; evitar mudanças que obriguem a maioria a se adaptar</td><td>54</td></tr><tr><td>4</td><td><b>Custos de implementação</b></td><td>Se afeta muitos componentes: mais chance de introduzir novos defeitos e muito tempo para implementar</td><td>55</td></tr><tr><td>5</td><td><b>Ciclo de lançamento do produto</b></td><td>Decidir se a mudança vai agora ou no próximo lançamento planejado</td><td>56</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>Gancho: <b>C</b>onsequências, <b>B</b>enefícios, <b>U</b>suários, <b>C</b>ustos, <b>C</b>iclo. Ou: "se não fizer, o que acontece? quem ganha? quantos sofrem? quanto custa? quando cabe?"</div>
+
+<div class="box exam"><b class="t">Na prova</b>Cenário: "falha derruba o sistema" (consequência grave, tende a prioridade alta) × "cores incorretas" (menor). "Só quem pediu se beneficia" é argumento contra. Troca clássica: o fator "ciclo de lançamento" é sobre <i>agora ou no próximo release</i>.</div>
+
+<div class="rev"><b>Revisão:</b> 5 fatores: consequências de não fazer, benefícios, número de usuários afetados, custos de implementação, ciclo de lançamento.</div>
+
+<h2 class="sec" id="produtos">5. Gerência de mudança em produtos de software</h2>
+<p><span class="src">slides 57–62</span> É conduzida de forma diferente de sistemas personalizados (feitos para um cliente específico) <span class="src">slide 57</span>.</p>
+<ul><li>O <b>cliente não participa diretamente</b> das decisões de evolução; as solicitações vêm da <b>equipe de suporte ao cliente</b>, da <b>equipe de marketing</b> e dos <b>desenvolvedores</b> <span class="src">slide 58</span>. Fontes: feedback e sugestões de clientes e análise de produtos concorrentes <span class="src">slide 59</span>.</li><li><b>Suporte ao cliente:</b> envia solicitações com base em defeitos relatados; relatórios de bugs são verificados e convertidos em solicitações formais <span class="src">slide 60</span>.</li><li><b>Marketing:</b> reúne-se com clientes e investiga a concorrência; sugere mudanças para facilitar vendas <span class="src">slide 61</span>.</li><li><b>Desenvolvedores:</b> propõem novas características <span class="src">slide 62</span>.</li></ul>
+
+<div class="rev"><b>Revisão:</b> Produto de prateleira: cliente fora da decisão; solicitações vêm de suporte, marketing e desenvolvedores; fontes: feedback e concorrência.</div>
+
+<h2 class="sec" id="dev">6. Mudança durante o desenvolvimento e no desenvolvimento ágil</h2>
+<p><span class="src">slides 63–69</span></p>
+<ul><li><b>Durante o desenvolvimento</b> novas versões são criadas com frequência, <b>sem necessidade de processo formal</b> de gerenciamento de mudanças <span class="src">slide 63</span>. Problemas e mudanças são registrados em um <b>sistema de acompanhamento</b> e discutidos em <b>reuniões diárias</b> <span class="src">slide 64</span>.</li><li>Mudanças que afetam componentes individuais vão direto ao desenvolvedor; uma <b>autoridade independente</b> (ex.: o arquiteto do sistema) avalia mudanças que afetam <b>vários módulos</b> <span class="src">slide 65</span>.</li><li><b>Comentários padronizados</b> no código referenciam as solicitações de mudança; scripts processam esses comentários para gerar <b>relatórios de mudança</b>; documentos mantêm o histórico em uma página separada no início de cada versão <span class="src">slides 66–67</span> (o slide 67 mostra um cabeçalho de arquivo com "histórico de derivação": versão, autor, data, mudança e motivo, ligado a uma solicitação de mudança).</li><li><b>No ágil:</b> clientes participam diretamente da decisão das mudanças e a avaliação do impacto é feita em conjunto com o time <span class="src">slide 68</span>. Mudanças de <b>melhoria de software</b> ficam a critério dos programadores; a <b>refatoração contínua</b> é parte essencial <span class="src">slide 69</span>.</li></ul>
+
+<div class="box exam"><b class="t">Na prova</b>No desenvolvimento ágil, quem decide as mudanças? Clientes com o time. Quem avalia mudanças que afetam vários módulos? Uma autoridade independente (ex.: arquiteto). Durante o desenvolvimento não é necessário processo formal.</div>
+
+<div class="rev"><b>Revisão:</b> Desenvolvimento: sem processo formal, acompanhamento e reuniões diárias, arquiteto avalia mudanças multimódulo, comentários padronizados geram relatórios. Ágil: cliente decide junto, refatoração contínua.</div>
+
+<h2 class="sec" id="resumo">7. Revisão relâmpago</h2>
+<ul><li><b>Controle de configuração:</b> quais mudanças, quem aprova, suporte, desvios e isenções; mede tráfego de mudanças, breakage e retrabalho.</li><li><b>Benefícios:</b> riscos, qualidade, transparência, eficiência. <b>Desafios:</b> resistência, complexidade, conflitos. Ferramentas: Jira, ServiceNow.</li><li><b>Processo:</b> solicitação → verificar → rejeitar/registrar → análise de implementação e custo/impacto → CCM (estratégico, econômico, prioriza) → modificar → testar → fechar.</li><li><b>Tipos de solicitação:</b> relatório de defeitos e pedido de funcionalidade. <b>Tipos de mudança:</b> padrão, normal, emergencial.</li><li><b>5 fatores de decisão:</b> consequências, benefícios, usuários afetados, custos, ciclo de lançamento.</li><li><b>Produtos:</b> solicitações de suporte, marketing e desenvolvedores. <b>Ágil:</b> cliente decide junto.</li></ul>
+
+<h2 class="sec" id="treino">8. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">9. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">10. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">11. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>Diagrama do processo (slide 22):</b> as caixas aparecem no texto sem ordem; a sequência acima segue os slides 23 a 50. Confira o desenho se a questão pedir a ordem exata.</li><li><b>Slides 19, 28 e 67</b> são imagens: ferramentas (Jira e ServiceNow), formulário de exemplo e histórico de derivação. Li as imagens; os campos exatos do formulário são do livro-texto.</li><li><b>CCM:</b> o slide 46 cita o Comitê de Controle de Mudança para sistemas militares e governamentais e o Grupo de Desenvolvimento do Produto para a indústria; o slide 34 (Jira) cita "Comitê de Mudanças" para mudanças normais.</li><li><b>"Desvios formais e isenções" (slide 6)</b> não são explicados em detalhe no PDF.</li><li><b>Slides 21–50</b> usam o mesmo diagrama com partes destacadas; o destaque não é texto.</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 4_controle_configuração (Sommerville cap. 25; SWEBOK v3 cap. 6, conforme a bibliografia do próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "Segundo o material, o controle de configuração de software está relacionado a:", "o": ["Compilação do código", "Gerenciamento de mudanças durante o ciclo de vida do software", "Elaboração de manuais", "Contratação de pessoal", "Medição de desempenho de hardware"], "a": 1, "e": "Slide 4."}, {"lv": "Básica", "t": "Quais são os benefícios do gerenciamento de mudança apresentados?", "o": ["Redução de riscos, melhoria da qualidade, transparência e eficiência operacional", "Aumento de custos e atrasos", "Eliminação de todo teste", "Fim da documentação", "Menos stakeholders"], "a": 0, "e": "Slides 12–15."}, {"lv": "Básica", "t": "Quais são os dois tipos de solicitação de mudança citados?", "o": ["Relatório de defeitos e pedido de funcionalidade", "Padrão e emergencial", "Major e minor", "Alpha e beta", "Interna e externa"], "a": 0, "e": "Slide 25. Padrão, normal e emergencial são tipos de <i>mudança</i> (slides 33–35)."}, {"lv": "Básica", "t": "No processo de gerenciamento de mudança, o que acontece com uma solicitação rejeitada?", "o": ["É implementada em seguida", "É encerrada sem ação adicional, com o formulário atualizado com o motivo", "Volta ao stakeholder para reenviar sempre", "É enviada ao CCM para priorização", "É convertida em defeito crítico"], "a": 1, "e": "Slides 39 e 50."}, {"lv": "Básica", "t": "Qual é o exemplo de mudança <b>emergencial</b> do material?", "o": ["Adicionar memória ou armazenamento", "Atualizar para um novo sistema de gerenciamento de conteúdo", "Implementar um patch de segurança ou resolver um incidente grave", "Trocar a cor de um botão", "Reorganizar a documentação"], "a": 2, "e": "Slide 35. A é padrão (33); B é normal (34)."}, {"lv": "Intermediária", "t": "Sobre o Comitê de Controle de Mudança (CCM) e o grupo que decide as mudanças, considere:\nI. Em sistemas militares e governamentais, é o Comitê de Controle de Mudança.\nII. Na indústria, é o Grupo de Desenvolvimento do Produto.\nIII. Considera o impacto de um ponto de vista estratégico e organizacional, em vez de técnico.\nIV. Correções de erros menores sempre passam por sua aprovação formal.\nEstão corretas:", "o": ["I, II e III", "Apenas I e II", "Apenas III e IV", "Apenas II e IV", "I, II, III e IV"], "a": 0, "e": "I e II (slide 46), III (48). IV é falsa: correções de erros menores são encaminhadas para implementação imediata (slide 47)."}, {"lv": "Intermediária", "t": "Qual é o papel do time de desenvolvimento e da equipe de manutenção após a solicitação ser aceita?", "o": ["Decidir a prioridade estratégica", "Determinar o que está envolvido na implementação: componentes afetados, impacto e custo", "Escrever o manual do usuário", "Registrar a solicitação inicial", "Auditar a baseline"], "a": 1, "e": "Slides 42–44: análise da implementação e análise de custo/impacto."}, {"lv": "Intermediária", "t": "Qual fator de decisão trata de definir se a mudança será feita agora ou no próximo lançamento planejado?", "o": ["Consequências de não fazer a mudança", "Benefícios da mudança", "Número de usuários afetados", "Custos de implementação", "Ciclo de lançamento do produto"], "a": 4, "e": "Slide 56."}, {"lv": "Intermediária", "t": "Uma mudança afeta poucos usuários e beneficia apenas quem a propôs. Segundo os fatores do material, qual tende a ser a prioridade?", "o": ["Alta, pois alguém pediu", "Baixa, pois poucos são afetados e o benefício é restrito ao proponente", "Obrigatória", "Imediata", "Não se pode avaliar"], "a": 1, "e": "Slides 53–54: benefícios (muitos usuários × só o proponente) e prioridade baixa se poucos usuários forem afetados."}, {"lv": "Intermediária", "t": "No gerenciamento de mudança de <b>produtos de software</b>, de onde vêm as solicitações?", "o": ["Do cliente, que decide diretamente a evolução", "Da equipe de suporte ao cliente, da equipe de marketing e dos desenvolvedores", "Somente do gerente de projeto", "Apenas dos testadores-beta", "Só de órgãos reguladores"], "a": 1, "e": "Slide 58."}, {"lv": "Avançada", "t": "I. Durante o desenvolvimento, não é necessário um processo formal de gerenciamento de mudanças.\nPORQUE\nII. Novas versões são criadas com frequência e os problemas são registrados em um sistema de acompanhamento e discutidos em reuniões diárias.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slides 63–64: as duas são verdadeiras e a II justifica a I."}, {"lv": "Avançada", "t": "I. O CCM avalia o impacto da mudança principalmente do ponto de vista técnico.\nPORQUE\nII. O CCM decide se a mudança é economicamente justificável e prioriza as aceitas.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 3, "e": "A I é falsa: a avaliação é estratégica e organizacional, não técnica. A II é verdadeira (slide 48)."}, {"lv": "Avançada", "t": "Uma solicitação chega pedindo a correção de um defeito que já foi relatado e corrigido na versão atual. Qual o destino correto no processo?", "o": ["Análise de custo/impacto", "Seleção pelo CCM", "Rejeição na verificação, com o motivo registrado no formulário", "Implementação imediata", "Registro como pendente para análise"], "a": 2, "e": "Slides 38–39: defeito já relatado e corrigido é motivo de rejeição; o formulário é atualizado com o motivo do encerramento."}, {"lv": "Avançada", "t": "No desenvolvimento ágil, como o material trata a gerência de mudança?", "o": ["Clientes participam diretamente da decisão e a avaliação de impacto é feita em conjunto com o time; refatoração contínua é essencial", "O cliente é excluído das decisões", "Toda mudança passa por um CCM formal", "Melhorias de software dependem do gerente de configuração", "Mudanças só ocorrem entre releases"], "a": 0, "e": "Slides 68–69."}, {"lv": "Avançada", "t": "Uma mudança que afeta vários módulos do sistema durante o desenvolvimento é avaliada por:", "o": ["O próprio desenvolvedor do componente", "Uma autoridade independente, por exemplo o arquiteto do sistema", "O cliente final", "O departamento de marketing", "Ninguém, pois não é necessário"], "a": 1, "e": "Slide 65."}, {"lv": "Avançada", "t": "Sobre o formulário eletrônico de solicitação de mudança, qual afirmação está de acordo com o material?", "o": ["Deve detalhar a implementação em profundidade", "Registra informações compartilhadas entre os grupos e representa o estado atual da solicitação, concentrando-se em descrever a mudança", "Não varia entre organizações", "É preenchido só pelo desenvolvedor", "Dispensa datas e custos"], "a": 1, "e": "Slides 27, 29–31."}];
+var KEY="estudo4";
+var GROUPS=[["Teoria (slides)", ["Controle de configuração (4–9)", "Gerenciamento de mudança: benefícios, desafios, ferramentas (10–19)", "Processo e formulário (20–50)", "Tipos de mudança (32–35)", "5 fatores de decisão (51–56)", "Produtos de software (57–62)", "Desenvolvimento e ágil (63–69)"]], ["Memorização", ["Fluxo do processo", "Quem faz cada análise e quem decide", "Tipos de solicitação e de mudança", "5 fatores", "Benefícios e desafios"]], ["Exercícios", ["Questões 1–5", "Questões 6–10", "Questões 11–16", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Git: Fundamentos e Comandos (PDF 6)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#intro">1. O que é o Git<span class="tag">slides 4–40 · base</span></a><a href="#status">2. Status, áreas e fluxo<span class="tag">slides 41–63 · máxima</span></a><a href="#basico">3. Comandos básicos<span class="tag">slides 64–120 · máxima</span></a><a href="#commit">4. Commit e Conventional Commits<span class="tag">slides 121–158 · máxima</span></a><a href="#log">5. git log<span class="tag">slides 159–173 · alta</span></a><a href="#tags">6. Tags<span class="tag">slides 174–190 · alta</span></a><a href="#desfazer">7. Desfazendo operações<span class="tag">slides 191–200 · alta</span></a><a href="#remotos">8. Repositórios remotos<span class="tag">slides 201–228 · alta</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Git: fundamentos e comandos básicos</h1>
+<p class="sub">Aula escrita baseada no PDF <b>6_git</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>6_git</b>. Leia na ordem, faça o treinamento e só então abra o gabarito.</p>
+<ul><li><span class="src">slide 69</span> = número <b>impresso</b> no slide (o PDF traz 2 slides por página).</li>
+<li><b>Quadro roxo</b> = explicação didática minha. <b>Vermelho</b> = como vira questão. <b>Amarelo</b> = detalhe a conferir.</li>
+<li>Prioridade: <b>máxima</b> = seções 2, 3 e 4 (modelo de dados, áreas/status e comandos); <b>alta</b> = 5, 6, 7 e 8; <b>base</b> = 1.</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>O Git guarda <b>snapshots</b> (não deltas), identifica tudo por <b>SHA-1</b> e faz quase tudo <b>localmente</b>. Um arquivo passa por <b>3 áreas</b> (trabalho → preparação → repositório) e por 4 status (não rastreado, não modificado, modificado, preparado). Os comandos do dia a dia são só movimentos entre essas áreas e entre o repositório local e os remotos.</div>
+
+<h2 class="sec" id="intro">1. O que é o Git e como ele pensa os dados</h2>
+<p><span class="src">slides 4–40</span></p>
+<ul><li><b>Git</b> é um sistema de <b>controle de versões distribuído</b>, usado principalmente em desenvolvimento de software; serve para registrar o histórico de qualquer tipo de arquivo (exemplo do slide: livros digitais escritos publicamente no GitHub) <span class="src">slides 4–5</span>.</li></ul>
+
+<h3>Breve história <span class="src">slides 6–11</span></h3>
+<div class="tw"><table><tr><th>Quando</th><th>O que aconteceu</th><th>Slide</th></tr><tr><td>1991–2002</td><td>Manutenção do kernel Linux feita com arquivos e <b>patches</b> arquivados</td><td>6</td></tr><tr><td>2002</td><td>O kernel passa a usar o DVCS proprietário <b>BitKeeper</b></td><td>7</td></tr><tr><td>2005</td><td>Rompe-se a relação com a empresa do BitKeeper e o status gratuito é revogado</td><td>8</td></tr><tr><td><b>7 de abril de 2005</b></td><td>Linus Torvalds e a comunidade criam sua ferramenta, com base nas lições do BitKeeper: lançamento do Git</td><td>9</td></tr></table></div>
+
+<p><b>Objetivos do Git:</b> velocidade; design simples; forte suporte a desenvolvimento <b>não linear</b> (vários ramos em paralelo); totalmente <b>distribuído</b>; capaz de lidar com grandes projetos como o kernel do Linux <span class="src">slide 10</span>.</p>
+<h3>Deltas × snapshots <span class="src">slides 12–33</span></h3>
+<div class="tw"><table><tr><th></th><th>Outros VCS: <b>deltas</b></th><th>Git: <b>snapshots</b></th></tr><tr><td>Como guarda</td><td>Lista de <b>mudanças baseadas em arquivos</b>; a primeira versão é guardada na íntegra e as seguintes guardam só as diferenças (Δ) (13–16)</td><td>A cada commit, tira um "snapshot" do estado de <b>todos os arquivos</b> do projeto (24)</td></tr><tr><td>Arquivo não alterado</td><td>—</td><td><b>Não</b> é guardado de novo: o Git mantém um <b>link</b> para a versão anterior já armazenada (25, 30)</td></tr><tr><td>Recuperar versão</td><td>Aplicar os deltas sobre a versão inicial ou anterior até chegar à desejada (17)</td><td>Cada commit aponta para um snapshot, e não para um conjunto de deltas (33)</td></tr><tr><td>Vantagens</td><td>Eficiência de armazenamento e facilidade de comparação (18–19)</td><td>Eficiente no espaço: não duplica arquivos iguais (blob referenciado) e usa compactação e empacotamento (29–30)</td></tr><tr><td>Desvantagens</td><td>Recuperar versões antigas pode ser lento (série de deltas); erros nos deltas dificultam reconstruir versões (20–21)</td><td>—</td></tr></table></div>
+
+<h3>Objetos do Git <span class="src">slides 26–28</span></h3>
+<div class="tw"><table><tr><th>Objeto</th><th>O que é</th></tr><tr><td><b>Blob</b> (Binary Large Object)</td><td>Guarda o <b>conteúdo de um arquivo</b>; cada arquivo do repositório é um blob</td></tr><tr><td><b>Tree</b></td><td>Representa um <b>diretório</b>: nomes dos arquivos e links para os blobs (ou para outras trees, nos subdiretórios)</td></tr><tr><td><b>Commit</b></td><td>Guarda informações de uma alteração: ponteiro para a <b>tree</b> do estado do projeto, o <b>autor</b>, a <b>mensagem</b> e o ponteiro para o(s) commit(s) <b>anterior(es)</b> (mais de um em merges)</td></tr></table></div>
+
+<h3>Outras características</h3>
+<ul><li><b>Operações locais:</b> a maioria usa só arquivos e recursos do disco, sem latência de rede; navegar pelo histórico ou calcular diferenças é quase instantâneo <span class="src">slide 34</span>.</li><li><b>Integridade:</b> checksums identificam de forma única cada objeto (commits, blobs, trees etc.) e o Git usa o algoritmo <b>SHA-1</b> <span class="src">slide 35</span>. Checksum = valor gerado a partir de um conjunto de dados para verificar integridade <span class="src">slide 36</span>. O SHA-1 tem <b>40 caracteres hexadecimais</b> <span class="src">slide 37</span>. Qualquer alteração no conteúdo gera outro checksum; isso permite detectar alterações ou corrupções e identificar arquivos ou commits idênticos, mesmo em branches ou repositórios diferentes <span class="src">slides 38–39</span>.</li><li><b>Adição de dados:</b> a maioria das ações só <b>adiciona</b> dados ao banco, o que dificulta perder informação depois do commit; permite experimentar sem grande risco, sobretudo se fizer push regularmente <span class="src">slide 40</span>.</li></ul>
+
+<div class="box did"><b class="t">Explicação didática</b>Pense em fotos × diferenças: no modelo de deltas, para chegar à versão 5 você aplica 4 diferenças em sequência. No Git, cada commit é uma "foto" completa, e os arquivos que não mudaram são só apontados para a foto anterior. Por isso o Git tem diversos ramos e histórico rápidos.</div>
+
+<div class="box exam"><b class="t">Na prova</b>"O Git armazena deltas" é falso: armazena snapshots (com links para arquivos inalterados). Blob = arquivo; tree = diretório; commit = ponteiro para a tree + autor + mensagem + commit pai. SHA-1 = 40 hexadecimais. Data de lançamento: 7/4/2005.</div>
+
+<div class="rev"><b>Revisão:</b> DVCS; nasceu em 2005 após o fim do BitKeeper gratuito; snapshots × deltas; blob, tree, commit; SHA-1; operações locais; só adiciona dados.</div>
+
+<h2 class="sec" id="status">2. Status dos arquivos, as 3 áreas e o fluxo básico</h2>
+<p><span class="src">slides 41–63</span></p>
+<h3>Os 3 estados <span class="src">slides 41–46</span></h3>
+<div class="tw"><table><tr><th>Estado</th><th>Significado</th><th>Comando</th></tr><tr><td><b>Modificado</b></td><td>Alterado na área de trabalho, ainda não preparado nem confirmado (ex.: abrir, editar e salvar) (42)</td><td>—</td></tr><tr><td><b>Preparado / indexado (staged)</b></td><td>Marcado para entrar no <b>próximo commit</b>; está na staging area (43–44)</td><td><code>git add</code></td></tr><tr><td><b>Confirmado / comitado (committed)</b></td><td>Gravado permanentemente no diretório Git; cada commit cria um novo snapshot (45–46)</td><td><code>git commit -m "mensagem"</code></td></tr></table></div>
+
+<h3>As 3 seções de um projeto Git <span class="src">slides 47–53</span></h3>
+<div class="tw"><table><tr><th>Área</th><th>O que é</th><th>Exemplo do slide</th></tr><tr><td><b>Área de trabalho</b> (working tree)</td><td>Cópia dos arquivos que você está editando, no sistema de arquivos local (48)</td><td>Ao <b>clonar</b>, os arquivos são extraídos (checkout) para a árvore de trabalho (49)</td></tr><tr><td><b>Área de preparação</b> (staging)</td><td>Área intermediária, como um "buffer" das mudanças que você quer confirmar (50)</td><td><code>git add</code> move o arquivo da árvore de trabalho para a preparação (51)</td></tr><tr><td><b>Diretório Git</b> (repositório)</td><td>Onde o Git guarda metadados e histórico: commits, objetos (blobs, trees) e configurações; tudo na pasta <code>.git</code> (52)</td><td><code>git init</code> cria o diretório <code>.git</code> (53)</td></tr></table></div>
+
+<h3>Fluxo básico <span class="src">slides 54–60</span></h3>
+<div class="flow"><span>Modificar arquivos (área de trabalho)</span><i>→ git add →</i><span>Área de preparação</span><i>→ git commit →</i><span>Diretório Git</span></div>
+<ol class="steps"><li><b>Modifique</b> os arquivos na árvore de trabalho <span class="src">slide 56</span>.</li><li><b>Adicione</b> à área de preparação com <code>git add</code>; para tudo de uma vez: <code>git add .</code> ou <code>git add -A</code> <span class="src">slides 57–58</span>.</li><li><b>Verifique</b> com <code>git status</code>, boa prática antes do commit: mostra o que está preparado e o que está só modificado <span class="src">slide 59</span>.</li><li><b>Confirme</b> com <code>git commit</code> <span class="src">slide 60</span>.</li></ol>
+<ul><li><b>Linha de comando:</b> dá acesso a todas as funcionalidades; nem toda interface gráfica suporta todos os comandos e opções; para experientes pode ser mais rápido e um comando pode executar várias operações <span class="src">slides 61–63</span>.</li></ul>
+
+<div class="box exam"><b class="t">Na prova</b>Ordem das áreas: trabalho → preparação (git add) → repositório (git commit). "Staged" = pronto para o próximo commit. A pasta <code>.git</code> é o repositório.</div>
+
+<div class="rev"><b>Revisão:</b> 3 estados (modificado, preparado, confirmado) × 3 áreas (trabalho, staging, .git); fluxo: editar → add → status → commit.</div>
+
+<h2 class="sec" id="basico">3. Comandos básicos: criar, rastrear, status, ignorar e comparar</h2>
+<p><span class="src">slides 64–120</span></p>
+<h3>Obter um repositório <span class="src">slides 65–75</span></h3>
+<div class="tw"><table><tr><th>Forma</th><th>Comando</th><th>Detalhe</th></tr><tr><td><b>Inicializar</b> um diretório local não versionado</td><td><code>git init</code></td><td>Cria o subdiretório <code>.git</code> com tudo que o Git precisa; usado para começar a versionar um projeto existente (69). Antes, entre no diretório com <code>cd</code> (68)</td></tr><tr><td><b>Clonar</b> um repositório existente</td><td><code>git clone &lt;url&gt;</code></td><td>Cria cópia local; a URL pode ser local ou remota (Bitbucket, GitHub, GitLab); cria um diretório, coloca os arquivos e configura o repositório local para trabalhar com o remoto (72–73). Ex.: <code>git clone https://github.com/torvalds/linux</code> cria a pasta <code>linux</code>; com um nome extra no fim (<code>projeto-linux</code>) a pasta tem outro nome (74–75)</td></tr></table></div>
+
+<h3>Ciclo de vida dos arquivos <span class="src">slides 76–84</span></h3>
+<div class="tw"><table><tr><th>Status</th><th>Descrição</th><th>Transições</th></tr><tr><td><b>Não rastreado</b> (untracked)</td><td>Existe na árvore de trabalho, mas o Git não o rastreia (77)</td><td><code>git add</code> → <b>Preparado</b> (78)</td></tr><tr><td><b>Não modificado</b> (unmodified)</td><td>Rastreado e igual ao último commit (79)</td><td>Editar → <b>Modificado</b> (80); remover → <b>Não rastreado</b> (81)</td></tr><tr><td><b>Modificado</b></td><td>Alterado na árvore de trabalho, não preparado (82)</td><td><code>git add</code> → <b>Preparado</b> (83)</td></tr><tr><td><b>Preparado</b> (staged)</td><td>Modificado e adicionado à preparação, pronto para o próximo commit (84)</td><td><code>git commit</code> → Não modificado (79)</td></tr></table></div>
+
+<ul><li><b>Rastrear novos arquivos:</b> <code>git add &lt;arquivo&gt;</code> (ex.: <code>git add index.html</code>) prepara o arquivo; <code>git add .</code> adiciona tudo <span class="src">slides 85–86</span>.</li><li><b>Remover:</b> <code>git rm &lt;arquivo&gt;</code> remove arquivos do repositório; pode ser visto como o inverso do <code>git add</code> <span class="src">slides 87–88</span>.</li></ul>
+
+<h3>git status <span class="src">slides 89–98</span></h3>
+<ul><li>Mostra o estado da árvore de trabalho e da área de preparação: arquivos modificados, prontos para commit e não rastreados <span class="src">slide 89</span>. Logo após um clone, mostra diretório de trabalho <b>limpo</b> <span class="src">slide 90</span>.</li></ul>
+
+<div class="tw"><table><tr><th>Seção da saída do exemplo</th><th>Significa</th><th>Slide</th></tr><tr><td><i>Changes to be committed</i>: <code>new file: index.html</code></td><td>Arquivo criado e já preparado (<code>git add</code>), pronto para commit</td><td>92, 98</td></tr><tr><td><i>Changes not staged for commit</i>: <code>modified: README.md</code>, <code>index.html</code></td><td>Modificados na árvore de trabalho, mas <b>não</b> preparados; se commitar agora, não entram</td><td>93–95, 98</td></tr><tr><td><i>Untracked files</i>: <code>CONTRIBUTING.md</code></td><td>Novo e <b>não rastreado</b>; só entra em commit depois de <code>git add</code></td><td>96–98</td></tr></table></div>
+
+<h3>Versão curta: <code>git status -s</code> (ou <code>--short</code>) <span class="src">slides 99–104</span></h3>
+<p>Saída com <b>duas colunas</b> de símbolos + nome do arquivo: a <b>1ª coluna</b> é a área de preparação; a <b>2ª</b> é a árvore de trabalho <span class="src">slide 100</span>. Símbolos: espaço = não modificado; <b>M</b> modificado; <b>T</b> tipo de arquivo alterado; <b>A</b> adicionado; <b>D</b> excluído; <b>R</b> renomeado; <b>C</b> copiado; <b>U</b> atualizado, mas não mesclado <span class="src">slide 101</span>.</p>
+<div class="tw"><table><tr><th>Saída</th><th>Leitura</th></tr><tr><td><code> M README.md</code></td><td>Col. 1 vazia (nada preparado); col. 2 <b>M</b>: modificado na árvore de trabalho e não preparado (102)</td></tr><tr><td><code>AM index.html</code></td><td><b>A</b>: adicionado à preparação como novo arquivo; <b>M</b>: depois foi modificado de novo e as últimas alterações não foram preparadas (103)</td></tr><tr><td><code>?? CONTRIBUTING.md</code></td><td>Arquivo novo e não rastreado (104)</td></tr></table></div>
+
+<h3>.gitignore <span class="src">slides 105–107</span></h3>
+<p>Arquivo para ignorar o que o Git não deve rastrear (configurações locais, temporários, logs). Padrões do slide 106: <code>*.log</code> (todos os .log); <code>config/local-settings.json</code> (arquivo específico); <code>temp/</code> (diretório); <code>*.[oa]</code> (terminados em .o ou .a); <code>*~</code> (nome termina com til). No slide 107: <code>!lib.a</code> rastreia lib.a mesmo ignorando <code>*.a</code>; <code>build/</code> ignora diretórios build; <code>doc/*.txt</code> ignora doc/notes.txt mas não doc/server/arch.txt; <code>doc/**/*.pdf</code> ignora PDFs em doc/ e subdiretórios. Linhas com <code>#</code> são comentários.</p>
+<h3>git diff <span class="src">slides 108–120</span></h3>
+<div class="tw"><table><tr><th>Comando</th><th>Compara</th><th>Slide</th></tr><tr><td><code>git diff</code></td><td><b>Área de trabalho</b> (mudanças ainda não preparadas) × última versão confirmada</td><td>109, 111</td></tr><tr><td><code>git diff --staged</code> (ou <code>--cached</code>)</td><td>Mudanças <b>preparadas</b> para o próximo commit × última versão confirmada</td><td>117–118</td></tr><tr><td><code>git diff [commit 1] [commit 2]</code></td><td>Dois commits específicos</td><td>119–120</td></tr></table></div>
+
+<p><b>Lendo a saída</b> <span class="src">slides 112–116</span>: <code>--- a/arquivo</code> é o original; <code>+++ b/arquivo</code> é o modificado; <code>index e69de29..73f1ab0 100644</code> traz os hashes anterior e novo e as permissões (100644 = arquivo regular); <code>@@ -0,0 +1,10 @@</code> (chunk header): o original não tinha conteúdo e a nova versão tem 10 linhas a partir da linha 1; linhas com <code>+</code> foram adicionadas.</p>
+<div class="box did"><b class="t">Explicação didática</b>Leia o <code>git status</code> de cima para baixo como uma esteira: <b>Changes to be committed</b> (já na esteira, vai no commit) → <b>Changes not staged</b> (editado, ainda na bancada) → <b>Untracked</b> (nem o Git conhece). No <code>-s</code>, a coluna da <b>esquerda</b> é a esteira (staging) e a da <b>direita</b> é a bancada (working tree).</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b><code>git diff</code> sem opção <b>não</b> mostra o que já está staged (para isso, <code>--staged</code>). <code>AM</code> = adicionado e <b>de novo</b> modificado. <code>??</code> = não rastreado. <code>git rm</code> = inverso do <code>git add</code>. Remover um arquivo não modificado o leva a "não rastreado" no ciclo do slide 81.</div>
+
+<div class="rev"><b>Revisão:</b> init/clone; ciclo: não rastreado → preparado → não modificado ↔ modificado; status completo e curto (duas colunas); .gitignore; diff (trabalho × último commit, staged, dois commits).</div>
+
+<h2 class="sec" id="commit">4. Commit, Conventional Commits e Versionamento Semântico</h2>
+<p><span class="src">slides 121–158</span></p>
+<ul><li><b>Commit</b> = instantâneo do estado do projeto em um dado momento; grava o que está na área de preparação no histórico <span class="src">slide 122</span>. <b>Só entram</b> arquivos que estão na staging; os demais continuam modificados no disco, fora do commit <span class="src">slide 123</span>.</li><li><code>git commit</code> sozinho abre o editor padrão com o texto da última saída do <code>git status</code> como comentários (linhas com <code>#</code> são ignoradas; mensagem vazia aborta); ao sair do editor, o commit é criado <span class="src">slides 124–126</span>.</li><li><code>git commit -m "Mensagem"</code> inclui a mensagem direto no comando e deve descrever claramente o que foi feito <span class="src">slides 127–128</span>.</li><li><code>git commit -a -m "Mensagem"</code>: commit de <b>todas as mudanças nos arquivos rastreados</b> sem passar antes por <code>git add</code> <span class="src">slide 129</span>.</li><li><code>git commit --amend -m "Mensagem"</code>: corrige a mensagem do <b>commit mais recente</b> <span class="src">slide 130</span>.</li></ul>
+
+<h3>Conventional Commits <span class="src">slides 131–148</span></h3>
+<ul><li>Convenção simples para mensagens de commit: regras para um histórico explícito, o que facilita ferramentas automatizadas; segue o <b>Versionamento Semântico (SemVer)</b>, descrevendo recursos, correções e modificações que quebram a compatibilidade <span class="src">slides 131–132</span>.</li><li>Estrutura: <b>cabeçalho</b>, linha em branco, <b>corpo</b>, linha em branco, <b>rodapé</b> <span class="src">slide 133</span>. Formato: <code>&lt;tipo&gt;([escopo opcional]): &lt;descrição&gt;</code> + corpo opcional + rodapé opcional <span class="src">slide 134</span>. O cabeçalho é <b>obrigatório</b> <span class="src">slide 135</span>.</li></ul>
+
+<div class="tw"><table><tr><th>Tipo</th><th>Significado</th><th>Slide</th></tr><tr><td><b>build</b></td><td>Alterações no sistema de build ou dependências externas (escopos: gulp, broccoli, npm)</td><td>137</td></tr><tr><td><b>ci</b></td><td>Configuração e scripts de CI (ex.: CircleCI, SauceLabs)</td><td>137</td></tr><tr><td><b>docs</b></td><td>Alterações somente na documentação</td><td>137</td></tr><tr><td><b>feat</b></td><td>Um <b>novo recurso</b></td><td>138</td></tr><tr><td><b>fix</b></td><td>Uma <b>correção de bug</b></td><td>138</td></tr><tr><td><b>perf</b></td><td>Alteração de código que melhora o desempenho</td><td>138</td></tr><tr><td><b>refactor</b></td><td>Alteração que não corrige bug nem adiciona recurso</td><td>138</td></tr><tr><td><b>test</b></td><td>Adicionar testes ausentes ou corrigir existentes</td><td>139</td></tr><tr><td><b>chore</b></td><td>Mudanças menores que não afetam o código (ex.: atualização de dependências)</td><td>139</td></tr><tr><td><b>style</b></td><td>Formatação ou estilo que não afeta o código funcional</td><td>139</td></tr></table></div>
+
+<ul><li><b>Escopo:</b> a parte do código alterada, como um módulo ou componente (exemplos: animations, auth, core, lang) <span class="src">slide 140</span>.</li><li><b>Descrição:</b> resumo breve, no <b>imperativo/tempo presente</b>, em <b>minúsculo</b>, <b>sem ponto final</b> <span class="src">slide 141</span>.</li><li><b>Corpo:</b> explica a <b>motivação</b> da mudança (por que), podendo comparar o comportamento anterior com o novo <span class="src">slide 142</span>.</li><li><b>Rodapé:</b> alterações significativas (breaking) e descontinuações; também referências a issues do GitHub, tickets do Jira e PRs relacionados <span class="src">slide 143</span>.</li></ul>
+
+<h3>Exemplos do PDF <span class="src">slides 144–148</span></h3>
+<div class="tw"><table><tr><th>Exemplo</th><th>O que ilustra</th></tr><tr><td><code>fix: corrige pequenos erros de digitação no código</code> + <code>closes issue #12</code></td><td>Correção com número de ticket no rodapé (144)</td></tr><tr><td><code>feat: permitir que o objeto de configuração ... estenda outras configurações</code> + <code>BREAKING CHANGE: ...</code></td><td>Mudança que quebra compatibilidade indicada no corpo/rodapé (145)</td></tr><tr><td><code>chore!: remove Node 6 da matriz de testes</code></td><td>O <code>!</code> (opcional) chama atenção para quebra de compatibilidade (146)</td></tr><tr><td><code>feat(lang): adiciona tradução para o português brasileiro</code></td><td>Com escopo (147)</td></tr><tr><td><code>docs: ortografia correta de CHANGELOG</code></td><td>Sem escopo (148)</td></tr></table></div>
+
+<h3>Conventional Commits × SemVer <span class="src">slides 149–158</span></h3>
+<p>SemVer = <b>MAJOR.MINOR.PATCH</b> (ex.: 4.2.1), opcionalmente com rótulo de pré-lançamento ou metadados <span class="src">slide 150</span>.</p>
+<div class="tw"><table><tr><th>Parte</th><th>Quando sobe</th><th>Equivale no Conventional Commits</th></tr><tr><td><b>MAJOR</b></td><td>Mudanças <b>não compatíveis</b> com versões anteriores (151)</td><td>Commit com <b>BREAKING CHANGE</b> no início do corpo ou rodapé, ou <b>!</b> após tipo/escopo; pode ser de qualquer tipo (152)</td></tr><tr><td><b>MINOR</b></td><td>Adição de funcionalidade <b>compatível</b> (153)</td><td><b>feat</b> (154)</td></tr><tr><td><b>PATCH</b></td><td>Todos os outros tipos de mudança, incluindo correção de bugs, compatíveis (155)</td><td><b>fix</b> (156)</td></tr></table></div>
+
+<p><b>Por que usar</b> <span class="src">slides 157–158</span>: gerar CHANGELOGs automaticamente; determinar automaticamente o aumento de versão semântica; comunicar a natureza das mudanças à equipe e partes interessadas; disparar processos de build e deploy; facilitar contribuições com um histórico mais estruturado.</p>
+<div class="box did"><b class="t">Explicação didática</b>Mapa mental: <b>feat → MINOR</b> (novidade), <b>fix → PATCH</b> (conserto), <b>BREAKING/!</b> → <b>MAJOR</b> (quebrou quem usava). Sendo 4.2.1, um fix leva a 4.2.2; um feat, a 4.3.0; um breaking, a 5.0.0 (o cálculo dos zeros é regra do SemVer, não está nos slides).</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>O tipo <b>feat</b> não é MAJOR. O breaking change pode estar em commit de <b>qualquer</b> tipo. Descrição: minúscula e sem ponto final. <code>git commit -a</code> só pega arquivos <b>já rastreados</b>. <code>--amend</code> altera o <b>último</b> commit.</div>
+
+<div class="rev"><b>Revisão:</b> commit grava só o staged; -m, -a, --amend; cabeçalho obrigatório; 10 tipos; feat=MINOR, fix=PATCH, BREAKING/!=MAJOR.</div>
+
+<h2 class="sec" id="log">5. Histórico: git log</h2>
+<p><span class="src">slides 159–173</span> <code>git log</code> navega pelo histórico: mudanças ao longo do tempo, quem fez, quando e a mensagem <span class="src">slides 159–160</span>. Mostra os commits em <b>ordem cronológica reversa</b> (mais recentes primeiro), com SHA-1, autor, data e mensagem <span class="src">slide 162</span>.</p>
+<div class="tw"><table><tr><th>Opção</th><th>Efeito</th><th>Slide</th></tr><tr><td><code>git log -p</code> / <code>--patch</code></td><td>Mostra também o <b>diff</b> introduzido por cada commit</td><td>163</td></tr><tr><td><code>git log --stat</code></td><td>Resumo das mudanças por commit: linhas adicionadas e removidas por arquivo</td><td>165</td></tr><tr><td><code>git log --graph</code></td><td>Gráfico ASCII com a estrutura de branches e merges</td><td>167</td></tr><tr><td><code>git log --pretty=oneline</code></td><td>Cada commit em uma linha; também <code>short</code>, <code>full</code>, <code>fuller</code> variam a quantidade de informação</td><td>169</td></tr><tr><td><code>git log --pretty=format:"%h - %an, %ar : %s"</code></td><td>Formato personalizado, útil para saída processada por máquina</td><td>171</td></tr></table></div>
+
+<div class="tw"><table><tr><th>Especificador</th><th>Saída</th><th>Especificador</th><th>Saída</th></tr><tr><td><code>%H</code> / <code>%h</code></td><td>Hash do commit / abreviado</td><td><code>%an</code> / <code>%ae</code></td><td>Nome / e-mail do autor</td></tr><tr><td><code>%T</code> / <code>%t</code></td><td>Hash da tree / abreviado</td><td><code>%ad</code> / <code>%ar</code></td><td>Data do autor / relativa</td></tr><tr><td><code>%P</code> / <code>%p</code></td><td>Hashes dos pais / abreviados</td><td><code>%cn</code> / <code>%ce</code></td><td>Nome / e-mail do comitador</td></tr><tr><td><code>%s</code></td><td>Assunto (mensagem)</td><td><code>%cd</code> / <code>%cr</code></td><td>Data do comitador / relativa</td></tr></table></div>
+
+<p><b>Filtros</b> <span class="src">slide 173</span>: <code>--author="João"</code>; <code>--since="2 weeks ago"</code>; <code>--until="yesterday"</code>; <code>--grep="feat"</code> (palavra-chave na mensagem).</p>
+<div class="box exam"><b class="t">Na prova</b><code>--stat</code> = resumo com contagem de linhas; <code>-p</code> = diff completo; <code>--graph</code> = ramificações; <code>--grep</code> filtra pela mensagem. Autor × comitador são especificadores diferentes (<code>%an</code> × <code>%cn</code>).</div>
+
+<div class="rev"><b>Revisão:</b> git log: ordem reversa; -p, --stat, --graph, --pretty (oneline/format); filtros author, since, until, grep.</div>
+
+<h2 class="sec" id="tags">6. Tags (etiquetagem)</h2>
+<p><span class="src">slides 175–190</span> Tags são marcadores aplicados a commits específicos, frequentemente usados para marcar <b>pontos de lançamento</b> (releases) e versões de software <span class="src">slide 175</span>.</p>
+<div class="tw"><table><tr><th>Tarefa</th><th>Comando</th><th>Slide</th></tr><tr><td>Listar tags</td><td><code>git tag</code></td><td>176</td></tr><tr><td>Listar com padrão</td><td><code>git tag -l "v1.8.5*"</code> (ex.: filtrar a série 1.8.5 entre mais de 500 tags)</td><td>177–178</td></tr><tr><td>Tag <b>leve</b></td><td><code>git tag v1.4-lw</code></td><td>180–181</td></tr><tr><td>Tag <b>anotada</b></td><td><code>git tag -a v1.4 -m "Versão 1.4"</code></td><td>182–183</td></tr><tr><td>Ver detalhes</td><td><code>git show v1.4</code> (mostra tagger, data, mensagem e o commit)</td><td>184</td></tr><tr><td>Tag <b>retroativa</b></td><td><code>git tag -a v1.2 9fceb02</code> (hash do commit esquecido)</td><td>185–186</td></tr><tr><td>Enviar todas</td><td><code>git push origin --tags</code></td><td>187</td></tr><tr><td>Enviar uma</td><td><code>git push origin v1.0.0</code></td><td>188</td></tr><tr><td>Excluir local</td><td><code>git tag -d v1.0.0</code></td><td>189</td></tr><tr><td>Excluir remota</td><td><code>git push origin --delete v1.0.0</code></td><td>190</td></tr></table></div>
+
+<div class="tw"><table><tr><th></th><th>Leve (lightweight)</th><th>Anotada (annotated)</th></tr><tr><td>O que é</td><td>Basicamente um <b>ponteiro</b> para um commit; não guarda data da tag nem nome do criador (180)</td><td>Guarda <b>nome do criador, data e mensagem</b>; é a recomendada para versões de software por ter mais metadados (182)</td></tr><tr><td>Flags</td><td>só o nome</td><td><code>-a</code> (anotada) e <code>-m</code> (mensagem) (183)</td></tr></table></div>
+
+<div class="box exam"><b class="t">Pegadinha</b>As tags <b>não</b> são enviadas automaticamente pelo <code>git push</code> comum; é preciso <code>git push origin --tags</code> (todas) ou <code>git push origin &lt;tag&gt;</code> (uma) <span class="src">slide 187</span>. Excluir uma tag localmente <b>não</b> a remove do remoto.</div>
+
+<div class="rev"><b>Revisão:</b> Tag marca release; leve (ponteiro) × anotada (autor, data, mensagem; recomendada); retroativa com hash; push explícito; delete local × remoto.</div>
+
+<h2 class="sec" id="desfazer">7. Desfazendo operações</h2>
+<p><span class="src">slides 191–200</span></p>
+<div class="tw"><table><tr><th>Situação</th><th>Comando</th><th>Efeito</th><th>Slide</th></tr><tr><td>Preparei sem querer</td><td><code>git reset HEAD &lt;arquivo&gt;</code></td><td>Tira da área de preparação e <b>mantém</b> as mudanças no diretório de trabalho (o arquivo volta de preparado para modificado ou não rastreado)</td><td>192–195</td></tr><tr><td>Modifiquei e não quero as mudanças</td><td><code>git restore &lt;arquivo&gt;</code></td><td>Descarta as mudanças e reverte o arquivo ao estado do <b>último commit</b></td><td>196–198</td></tr><tr><td>Preparei sem querer (forma moderna)</td><td><code>git restore --staged &lt;arquivo&gt;</code></td><td>Faz o mesmo que <code>git reset HEAD &lt;arquivo&gt;</code></td><td>199–200</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b><code>--staged</code> mexe só na <b>esteira</b> (volta o arquivo para a bancada, sem perder a edição). Sem <code>--staged</code>, <code>git restore</code> mexe na <b>bancada</b> e joga fora a edição. O PDF não avisa que esse descarte não tem volta; isso é complemento meu.</div>
+
+<div class="box exam"><b class="t">Na prova</b>Cuidado: <code>git restore arquivo</code> <b>descarta</b> alterações; <code>git restore --staged arquivo</code> só <b>despreparar</b>. Os dois nomes de "unstage" do PDF: <code>reset HEAD</code> e <code>restore --staged</code>.</div>
+
+<div class="rev"><b>Revisão:</b> reset HEAD = restore --staged (despreparar); restore (sem flag) = descartar mudanças locais.</div>
+
+<h2 class="sec" id="remotos">8. Repositórios remotos</h2>
+<p><span class="src">slides 201–228</span></p>
+<ul><li>Remotos são versões do projeto hospedadas em outro lugar (Internet ou rede local); "remoto" <b>não</b> implica rede: mesmo na mesma máquina, é remoto <span class="src">slides 202–203</span>.</li></ul>
+
+<div class="tw"><table><tr><th>Tarefa</th><th>Comando</th><th>Detalhe</th><th>Slide</th></tr><tr><td>Listar</td><td><code>git remote</code></td><td>Nomes curtos dos remotos configurados</td><td>204</td></tr><tr><td>Listar com URLs</td><td><code>git remote -v</code></td><td>URLs de <b>fetch</b> (leitura) e <b>push</b> (escrita)</td><td>205–206</td></tr><tr><td>Adicionar</td><td><code>git remote add &lt;nome&gt; &lt;url&gt;</code></td><td>Ex.: <code>git remote add pb https://exemplo.com/paulo/repo.git</code>; depois usa-se <code>pb</code> no lugar da URL</td><td>207–208</td></tr><tr><td>Buscar</td><td><code>git fetch &lt;remote&gt;</code></td><td>Traz os dados que você ainda não tem, <b>sem mesclar</b> automaticamente; você mescla depois</td><td>209–211</td></tr><tr><td>Buscar + mesclar</td><td><code>git pull</code></td><td>Se o branch atual rastreia um remoto, busca no servidor de onde clonou e tenta <b>mesclar automaticamente</b></td><td>212</td></tr><tr><td>Enviar</td><td><code>git push &lt;remote&gt; &lt;branch&gt;</code></td><td>Ex.: <code>git push origin main</code></td><td>213–214</td></tr><tr><td>Inspecionar</td><td><code>git remote show &lt;remote&gt;</code></td><td>URLs, HEAD branch, branches remotos (tracked), configuração de pull e push</td><td>217–223</td></tr><tr><td>Renomear</td><td><code>git remote rename pb paulo</code></td><td>Afeta também os nomes dos branches de rastreamento</td><td>224–225</td></tr><tr><td>Remover</td><td><code>git remote remove paulo</code> ou <code>rm</code></td><td>Apaga também os branches de rastreamento e configurações do remoto</td><td>226–227</td></tr></table></div>
+
+<ul><li><b>Push só funciona</b> se você tem acesso de escrita e ninguém fez push nesse meio tempo <span class="src">slide 215</span>. Se outra pessoa enviou antes, seu push é <b>rejeitado</b>: é preciso buscar (fetch) o trabalho dela e incorporá-lo antes de fazer push <span class="src">slide 216</span>.</li><li><b>Leitura do <code>git remote show origin</code></b> <span class="src">slides 218–223</span>: HEAD branch = branch padrão do remoto (usada por padrão no clone); <i>tracked</i> = o Git mantém cópia local desses branches para comparação e sincronização; "master merges with remote master" = o pull mescla a master remota na master local; "master pushes to master" = o push envia a master local para a master remota.</li><li>Slide 228 (imagem): "In case of fire" com os passos <code>1. git commit</code>, <code>2. git push</code>, <code>3. leave building</code> (piada de cartaz de incêndio).</li></ul>
+
+<div class="box exam"><b class="t">Pegadinhas</b><b>fetch</b> baixa sem mesclar; <b>pull</b> baixa e tenta mesclar. Push rejeitado quando o remoto tem trabalho que você não tem. <code>origin</code> é o nome curto padrão do remoto do qual você clonou (é a convenção que aparece nos exemplos).</div>
+
+<div class="rev"><b>Revisão:</b> remote -v; add; fetch (não mescla) × pull (mescla); push (rejeitado se desatualizado); show; rename; remove.</div>
+
+<h2 class="sec" id="resumo">9. Revisão relâmpago</h2>
+<ul><li><b>Git:</b> DVCS criado em 2005 por Linus Torvalds após o fim do BitKeeper gratuito; snapshots, não deltas; blob/tree/commit; SHA-1 (40 hex); operações locais.</li><li><b>Áreas:</b> trabalho → preparação (<code>git add</code>) → repositório (<code>git commit</code>). Status: não rastreado, não modificado, modificado, preparado.</li><li><b>status -s:</b> col. 1 = staging, col. 2 = working tree; <code>AM</code>, <code> M</code>, <code>??</code>.</li><li><b>diff:</b> sem opção = trabalho × último commit; <code>--staged</code> = preparado × último commit; <code>diff c1 c2</code>.</li><li><b>Conventional Commits:</b> tipo(escopo): descrição; feat=MINOR, fix=PATCH, BREAKING/!=MAJOR.</li><li><b>Tags:</b> leve (ponteiro) × anotada (<code>-a -m</code>); <code>push origin --tags</code>.</li><li><b>Desfazer:</b> <code>reset HEAD</code>/<code>restore --staged</code> despreparam; <code>restore</code> descarta mudanças.</li><li><b>Remotos:</b> <code>fetch</code> não mescla, <code>pull</code> mescla; push rejeitado se o remoto avançou.</li></ul>
+
+<h2 class="sec" id="treino">10. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">11. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">12. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">13. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>Hashes no diff entre commits (slides 119–120):</b> o PDF chama <code>e69de29</code> e <code>cffdc97</code> de "commits"; <code>e69de29</code> é o hash do arquivo vazio (blob vazio), o mesmo que aparece na linha <code>index e69de29..73f1ab0</code> do slide 112. Para a prova, siga o PDF: o comando compara dois commits.</li><li><b>Aspas curvas (slide 128):</b> o exemplo <code>git commit -m “História 182...”</code> usa aspas tipográficas; no terminal use aspas retas.</li><li><b>Branch main × master:</b> os exemplos misturam <code>main</code> (slides 92, 214) e <code>master</code> (slides 124, 218–223). É só o nome do branch principal em cada exemplo.</li><li><b>Slide 88 (git rm):</b> o PDF descreve o comando como inverso do <code>git add</code>; o slide 81 mostra que remover leva o arquivo a "não rastreado". Não há mais detalhe nos slides.</li><li><b>Slide 197 (git restore):</b> o PDF diz que as linhas acrescentadas são apagadas; não avisa que não dá para recuperar (complemento).</li><li><b>Slide 228:</b> imagem (cartaz "In case of fire"); li a imagem.</li><li><b>Ramificações (branch, merge, rebase)</b> estão no PDF 7, não aqui; o slide 167 só cita <code>--graph</code>.</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 6_git (Pro Git, Chacon e Straub, cap. 1 e 2; Sommerville cap. 25; SWEBOK v3 cap. 6, conforme o próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "O Git foi lançado em:", "o": ["1991, junto com o Linux", "2002, com o BitKeeper", "7 de abril de 2005", "2010, no GitHub", "2015, no GitLab"], "a": 2, "e": "Slide 9. Em 2005 acabou a relação com a empresa do BitKeeper (slide 8)."}, {"lv": "Básica", "t": "Qual a diferença central entre o Git e a maioria dos outros VCS quanto ao armazenamento?", "o": ["O Git guarda deltas; os outros, snapshots", "O Git guarda snapshots do estado dos arquivos; os outros guardam deltas (listas de mudanças)", "O Git só funciona online", "O Git guarda só arquivos de texto", "Não há diferença"], "a": 1, "e": "Slides 13, 22 e 24."}, {"lv": "Básica", "t": "Qual objeto do Git representa um diretório?", "o": ["Blob", "Tree", "Commit", "Tag", "Remote"], "a": 1, "e": "Slide 27. Blob = conteúdo de arquivo (26); commit = alteração com ponteiro para a tree (28)."}, {"lv": "Básica", "t": "Qual algoritmo o Git usa para gerar os checksums, e que formato tem o valor?", "o": ["MD5, 32 caracteres", "SHA-1, 40 caracteres hexadecimais", "SHA-256, 64 caracteres", "CRC32, 8 caracteres", "Base64, tamanho variável"], "a": 1, "e": "Slides 35 e 37."}, {"lv": "Básica", "t": "Qual comando coloca um arquivo na área de preparação?", "o": ["git commit", "git add", "git push", "git init", "git clone"], "a": 1, "e": "Slides 43 e 85."}, {"lv": "Básica", "t": "Qual comando cria uma cópia local de um repositório existente?", "o": ["git init", "git clone &lt;url&gt;", "git add", "git remote", "git fetch"], "a": 1, "e": "Slide 72."}, {"lv": "Intermediária", "t": "Na saída de <code>git status -s</code>, a linha <code>AM index.html</code> significa:", "o": ["Arquivo não rastreado", "Adicionado à preparação como novo arquivo e depois modificado de novo na árvore de trabalho", "Arquivo excluído", "Arquivo renomeado", "Arquivo mesclado com conflito"], "a": 1, "e": "Slide 103. A 1ª coluna é a preparação (A) e a 2ª a árvore de trabalho (M)."}, {"lv": "Intermediária", "t": "Sobre <code>git diff</code>, considere:\nI. Sem opções, compara a árvore de trabalho (não preparada) com a última versão confirmada.\nII. <code>git diff --staged</code> mostra o que foi preparado para o próximo commit.\nIII. <code>git diff --cached</code> é sinônimo de <code>--staged</code>.\nIV. <code>git diff [c1] [c2]</code> compara dois commits.\nEstão corretas:", "o": ["Apenas I e II", "I, II e III", "I, II, III e IV", "Apenas II e IV", "Apenas I e IV"], "a": 2, "e": "Slides 109, 117 e 119."}, {"lv": "Intermediária", "t": "Qual comando faz o commit de todas as mudanças dos arquivos já rastreados, sem <code>git add</code>?", "o": ["git commit -m", "git commit -a -m \"Mensagem\"", "git commit --amend", "git add -A", "git push"], "a": 1, "e": "Slide 129. O <code>--amend</code> altera o último commit (130)."}, {"lv": "Intermediária", "t": "No Conventional Commits, qual tipo corresponde ao MINOR do versionamento semântico?", "o": ["fix", "feat", "chore", "docs", "refactor"], "a": 1, "e": "Slide 154. fix = PATCH (156); BREAKING CHANGE ou ! = MAJOR (152)."}, {"lv": "Intermediária", "t": "Qual a diferença entre tag leve e tag anotada?", "o": ["A leve guarda autor e data; a anotada só um ponteiro", "A leve é um ponteiro para um commit, sem metadados; a anotada guarda criador, data e mensagem e é recomendada para versões", "São idênticas", "A anotada não pode ser enviada ao remoto", "A leve exige a flag -a"], "a": 1, "e": "Slides 180 e 182."}, {"lv": "Intermediária", "t": "O que ocorre com as tags ao executar <code>git push</code> sem opções?", "o": ["Todas as tags são enviadas", "As tags não são enviadas automaticamente; é preciso <code>git push origin --tags</code> ou o nome da tag", "As tags são apagadas", "Somente tags anotadas são enviadas", "Somente tags leves são enviadas"], "a": 1, "e": "Slides 187–188."}, {"lv": "Avançada", "t": "I. <code>git fetch</code> traz dados do remoto sem mesclá-los automaticamente ao seu trabalho.\nPORQUE\nII. O <code>git pull</code> faz o fetch e tenta mesclar automaticamente no código em que você trabalha.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 1, "e": "Slides 211–212: as duas são verdadeiras, mas a II não explica a I; ela descreve outro comando."}, {"lv": "Avançada", "t": "I. Seu <code>git push origin main</code> pode ser rejeitado.\nPORQUE\nII. Outra pessoa pode ter feito push antes de você, e você precisa buscar e incorporar o trabalho dela primeiro.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slides 215–216: as duas são verdadeiras e a II justifica a I."}, {"lv": "Avançada", "t": "Você executou <code>git add style.css</code> por engano e quer só tirar o arquivo da preparação, mantendo as edições. Qual comando?", "o": ["git restore style.css", "git restore --staged style.css", "git rm style.css", "git commit -a", "git tag -d style.css"], "a": 1, "e": "Slides 199–200 (equivale a <code>git reset HEAD style.css</code>, slide 193). O <code>git restore style.css</code> descartaria as edições (198)."}, {"lv": "Avançada", "t": "Qual mensagem de commit segue as regras de descrição do Conventional Commits do PDF?", "o": ["feat: Adiciona Login.", "feat: adiciona login", "Feat - adiciona login.", "adiciona login", "FEAT: ADICIONA LOGIN"], "a": 1, "e": "Slide 141: descrição no imperativo, em minúsculo e sem ponto final; o formato é tipo(escopo): descrição (134)."}, {"lv": "Avançada", "t": "Um commit tem <code>chore!: remove Node 6 da matriz de testes</code> e o rodapé <code>BREAKING CHANGE: ...</code>. O que isso indica na versão 4.2.1?", "o": ["Aumento de PATCH", "Aumento de MINOR", "Mudança incompatível: corresponde ao MAJOR", "Nada, pois chore não conta", "Somente documentação"], "a": 2, "e": "Slides 146 e 152: BREAKING CHANGE/! pode estar em commit de qualquer tipo e se correlaciona com MAJOR."}, {"lv": "Avançada", "t": "Qual alternativa descreve corretamente o papel da staging area?", "o": ["Guarda o histórico completo do projeto", "É a área intermediária (buffer) em que se colocam as mudanças que serão incluídas no próximo commit", "É o servidor remoto", "É onde ficam as tags", "É a pasta .git"], "a": 1, "e": "Slide 50. O histórico e os metadados ficam no diretório Git (52)."}];
+var KEY="estudo6";
+var GROUPS=[["Teoria (slides)", ["Histórico e objetivos (4–11)", "Deltas × snapshots, objetos, SHA-1 (12–40)", "Status e áreas (41–63)", "init, clone, ciclo de vida (64–84)", "add, rm, status, status -s (85–104)", "gitignore e diff (105–120)", "commit e Conventional Commits (121–158)", "git log (159–173)", "Tags (174–190)", "Desfazer (191–200)", "Remotos (201–228)"]], ["Memorização", ["3 áreas e 3 estados", "Ciclo de vida dos 4 status do arquivo", "Leitura do status -s", "feat/fix/BREAKING × MINOR/PATCH/MAJOR", "Leve × anotada", "fetch × pull", "reset HEAD × restore × restore --staged"]], ["Exercícios", ["Questões 1–6", "Questões 7–12", "Questões 13–18", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Identificação de Configuração de Software (PDF 3)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#como-funciona">1. Como funciona<span class="tag">slides 5–29 · alta</span></a><a href="#processo">2. Processo: 7 passos e 5 etapas<span class="tag">slides 12–62 · alta</span></a><a href="#ics">3. Itens de Configuração<span class="tag">slides 39–98 · máxima</span></a><a href="#baselines">4. Baselines<span class="tag">slides 121–142 · máxima</span></a><a href="#documentacao">5. Documentação e especificações<span class="tag">slides 100–119 · complementar</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Identificação de Configuração de Software</h1>
+<p class="sub">Aula escrita baseada no PDF <b>3_identificação_configuração_software</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>3_identificacao_configuracao_software</b>. (Você anexou duas cópias idênticas desse PDF; usei uma.) Leia na ordem, faça o treinamento e só então abra o gabarito.</p>
+<ul><li><span class="src">slide 12</span> = número <b>impresso</b> no slide (2 slides por página do PDF).</li>
+<li><b>Quadro roxo</b> = explicação didática minha. <b>Vermelho</b> = como vira questão. <b>Amarelo</b> = detalhe a conferir.</li>
+<li>Prioridade: <b>máxima</b> = seções 3 e 4 (itens de configuração e baselines); <b>alta</b> = 1 e 2; <b>complementar</b> = 5 (documentação).</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>Antes de controlar qualquer coisa, é preciso <b>saber o que existe</b>: escolher os <b>itens de configuração (ICs)</b>, dar a eles <b>identificadores únicos</b>, documentar sua configuração e fixar <b>baselines</b> (fotografias aprovadas). Sem identificação, não há controle, nem contabilidade de status, nem auditoria.</div>
+
+<h2 class="sec" id="como-funciona">1. Como funciona a identificação de configuração</h2>
+<p><span class="src">slides 5–29</span></p>
+<h3>Em palavras simples</h3>
+<p>Identificar a configuração é: <b>identificar os itens que serão controlados</b>; estabelecer <b>esquemas de identificação</b> para itens e versões; e definir as <b>ferramentas e técnicas</b> para adquiri-los e gerenciá-los <span class="src">slide 5</span>. Essas atividades dão a base para as demais da GCS.</p>
+<ul><li>Estabelece e mantém, de forma <b>incremental</b>, a base definitiva para o <b>controle e a contabilidade do status</b> de um sistema e seus ICs <span class="src">slide 6</span>.</li><li>Abrange todo o ciclo de vida (desenvolvimento, produção, implantação e suporte operacional) e <b>permanece ativa até a desmilitarização e/ou descarte</b> do sistema <span class="src">slide 7</span>.</li><li>Garante o uso de <b>conjuntos comuns de documentação</b> em todos os processos <span class="src">slide 8</span>.</li><li>Serve de base para: desenvolver novos sistemas, modificar componentes existentes, adquirir produtos para uso operacional e dar suporte ao sistema <span class="src">slide 9</span>.</li><li>Inclui <b>identificadores</b>, que funcionam como referências abreviadas para itens e documentação <span class="src">slide 10</span>. Boas práticas de controle garantem a integridade contínua da identificação <span class="src">slide 11</span>.</li></ul>
+
+<h3>É pré-requisito das demais atividades <span class="src">slides 20–22</span></h3>
+<p>A identificação eficaz é <b>pré-requisito</b> para controle de configuração, contabilidade de status e auditoria, porque todas dependem dos produtos desse processo. Se ICs e documentação não forem identificados, será impossível: <b>(1)</b> controlar mudanças na configuração; <b>(2)</b> estabelecer registros e relatórios precisos; <b>(3)</b> validar a configuração por auditorias.</p>
+<h3>Padrão ANSI/EIA-649 <span class="src">slides 23–24</span></h3>
+<ul><li>Desenvolvido em <b>1994</b> pelo <b>Comitê G-33 da Electronic Industries Alliance (EIA)</b>, para estabelecer um padrão de GC para a indústria; define requisitos gerais, princípios e melhores práticas.</li><li><b>Não impõe</b> terminologia ou abordagens específicas e pode ser aplicado a qualquer ambiente, sem restrições metodológicas.</li></ul>
+
+<h3>Propósitos e benefícios <span class="src">slides 25–29</span></h3>
+<ul><li>Determina a <b>estrutura hierárquica</b> do produto, organizando documentação e informações; documenta atributos de desempenho, interfaces e outras características.</li><li>Define o nível adequado de marcação de identificação; garante identificação <b>única</b> do produto ou componentes e dos documentos técnicos que o descrevem.</li><li>Modifica a identificação para refletir mudanças significativas; mantém o controle de liberação de documentos para a gestão de baselines.</li><li>Distingue versões para usuários ou equipes de manutenção; correlaciona o produto com suas instruções de uso ou manutenção; facilita a gestão da informação, inclusive digital.</li><li>Relaciona unidades individuais com garantias e obrigações de vida útil; associa o nível de revisão dos documentos à versão do produto; fornece ponto de referência para definir mudanças e ações corretivas.</li></ul>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>"A identificação é pré-requisito para controle, contabilidade e auditoria" (verdadeira). Ou: o padrão EIA-649 <i>impõe</i> uma terminologia (falso: não impõe). Ano e comitê: 1994, G-33 da EIA.</div>
+
+<div class="rev"><b>Revisão:</b> Identificação = escolher itens, esquemas de identificação, ferramentas; incremental; todo o ciclo de vida; pré-requisito de controle, contabilidade e auditoria; EIA-649 (1994) não impõe terminologia.</div>
+
+<h2 class="sec" id="processo">2. Processo de identificação: 7 passos e modelo de 5 atividades</h2>
+<p><span class="src">slides 12–19, 30–62</span></p>
+<h3>Os 7 passos do processo <span class="src">slides 12–19</span></h3>
+<div class="tw"><table><tr><th>#</th><th>Passo</th><th>O que diz o slide</th><th>Slide</th></tr><tr><td>1</td><td><b>Seleção de ICs</b></td><td>Selecionar ICs em níveis apropriados da estrutura do produto, para facilitar documentação, controle e suporte</td><td>13</td></tr><tr><td>2</td><td><b>Definição da documentação de configuração</b></td><td>Serve de base para desenvolvimento e aquisição, fabricação e montagem, inspeção e testes e manutenção</td><td>14</td></tr><tr><td>3</td><td><b>Autoridade de controle de configuração</b></td><td>Definir a autoridade apropriada para cada documento de configuração, alinhada ao planejamento logístico do IC</td><td>15</td></tr><tr><td>4</td><td><b>Atribuição de identificadores</b></td><td>Emitir identificadores para ICs e sua documentação</td><td>16</td></tr><tr><td>5</td><td><b>Manutenção da identificação</b></td><td>Manter a identificação dos ICs, facilitando o suporte logístico dos itens em serviço</td><td>17</td></tr><tr><td>6</td><td><b>Liberação da documentação de configuração</b></td><td>Liberar a documentação</td><td>18</td></tr><tr><td>7</td><td><b>Estabelecimento de linhas de base</b></td><td>Estabelecer baselines para o controle de configuração dos ICs</td><td>19</td></tr></table></div>
+
+<h3>Modelo de atividade em 5 etapas <span class="src">slide 30</span></h3>
+<div class="flow"><span>1. Estruturar produto</span><i>→</i><span>2. Determinar ICs</span><i>→</i><span>3. Selecionar documentação e baselines</span><i>→</i><span>4. Identificar e reidentificar documentos e itens</span><i>→</i><span>5. Aprovar lançamento e documentação de baseline</span></div>
+<div class="tw"><table><tr><th>Etapa</th><th>Entradas/restrições e saídas</th><th>Pontos-chave</th></tr><tr><td><b>1. Estruturar o produto</b> (31–38)</td><td>Restrições: requisitos de engenharia de sistemas, análise funcional, alocação e síntese. Facilitador: disposições contratuais</td><td>Também chamada de <b>arquitetura do sistema</b>; define identificadores, estrutura interna e relacionamento entre componentes e a documentação. Derivada da análise funcional e alocação; representada como <b>árvore hierárquica</b> ou <b>listagem indentada</b>. Os ICs são designados no nível mais detalhado. O <b>WBS</b> (Work Breakdown Structure) é a visão estruturada da família de produtos (hardware, software, serviços, dados, instalações) e relaciona o trabalho ao produto final; os ICs são identificados como elementos do WBS</td></tr><tr><td><b>2. Determinar ICs</b> (39–48)</td><td>Restrição: disposições contratuais. Saídas: ICs selecionados e requisitos alocados</td><td>Ver seção 3</td></tr><tr><td><b>3. Selecionar documentação e baselines</b> (49–52)</td><td>Restrições: disposições contratuais, logística, plano de manutenção. Saídas: configuração apropriada, tipos de documentos e baselines selecionados</td><td>A documentação de cada IC é base para controle, suporte logístico, manutenção pós-implantação e suporte a software</td></tr><tr><td><b>4. Identificar e reidentificar</b> (53–56)</td><td>Restrições: disposições contratuais e alterações de engenharia aprovadas. Saída: identificadores de documentos e itens atribuídos</td><td>Cada documento deve ter <b>identificador único</b>, associado ao IC correspondente; incluir revisões e versões; aplicar marcações restritivas e controlar a liberação de engenharia de novos documentos ou revisões</td></tr><tr><td><b>5. Aprovar lançamento e documentação de baseline</b> (57–62)</td><td>Restrições/saídas: disposições contratuais, documentação de configuração, planejamento de GC, processo de GC documentado</td><td><b>Engenharia de lançamento (release):</b> torna a documentação disponível para uso, seguindo os procedimentos de controle de configuração; inclui (1) registro e rastreamento da documentação aprovada, (2) atualização e conformidade (verificar que a documentação reflete mudanças aprovadas, com rastreabilidade de desvios), (3) verificação de implementação (conciliação entre dados de engenharia e manufatura, garantindo que as mudanças entraram nos ICs entregáveis)</td></tr></table></div>
+
+<div class="box warn"><b class="t">Atenção: duas listas</b>O PDF traz <b>7 passos</b> (slide 12) e um <b>modelo de 5 etapas</b> (slide 30). São visões diferentes do mesmo processo. Ao estudar, guarde de qual slide vem cada lista.</div>
+
+<div class="rev"><b>Revisão:</b> 7 passos: seleção de ICs, documentação, autoridade de controle, identificadores, manutenção, liberação, baselines. Modelo de 5 etapas: estruturar, determinar ICs, selecionar documentação/baselines, identificar/reidentificar, aprovar lançamento.</div>
+
+<h2 class="sec" id="ics">3. Itens de Configuração (ICs)</h2>
+<p><span class="src">slides 39–48, 64–98</span> Os ICs são as <b>unidades fundamentais</b> da gestão de configuração <span class="src">slides 40, 64</span>.</p>
+<h3>O que é um IC</h3>
+<ul><li>Podem ser <b>hardware</b> (aeronaves, navios, tanques, sistemas eletrônicos), <b>software</b> (programas, sistemas embarcados, aplicações empresariais), combinações dos dois e outros (equipamentos de teste, munição, sensores) <span class="src">slides 41, 65</span>.</li><li>No software: <b>qualquer coisa</b> associada a um projeto que tenha sido submetida ao controle de configuração (código, dados, diagramas, documentos). Sempre têm um <b>identificador único</b> <span class="src">slide 66</span> (o exemplo do slide 68 mostra um identificador em forma de hash).</li><li>Independentemente de forma, tamanho ou complexidade, a configuração de um IC é <b>documentada e controlada</b> <span class="src">slides 42, 67</span>.</li><li>A seleção separa o sistema em <b>subconjuntos identificáveis</b> para facilitar a gestão do desenvolvimento <span class="src">slides 43, 68</span>. Ocorre no início do processo de aquisição e tem impacto duradouro em gerenciamento do programa, engenharia de sistemas, logística de aquisição e gerenciamento de configuração <span class="src">slide 44</span>. Define níveis de controle ao longo do ciclo de vida <span class="src">slide 45</span>.</li></ul>
+
+<p><b>Para cada IC</b> haverá documentação de configuração (de uma especificação de desempenho a um desenho detalhado ou descrição de item comercial) <span class="src">slide 69</span>; as mudanças serão controladas e os registros de status mantidos <span class="src">slide 70</span>; auditorias verificarão desempenho e configuração, a menos que o IC já tenha uma baseline estabelecida <span class="src">slide 71</span>.</p>
+<ul><li>Definir e controlar o desempenho de um sistema ou IC <b>não significa</b> que todos os componentes de hardware e software sejam ICs <span class="src">slide 72</span>. Itens de software, por controlarem a funcionalidade, <b>geralmente são sempre designados como ICs</b> <span class="src">slide 73</span>.</li><li><b>HWCI</b> (Hardware Configuration Item) = só hardware; <b>CSCI</b> (Computer Software Configuration Item) = só software <span class="src">slide 74</span>.</li></ul>
+
+<h3>Principais razões para designar ICs individualmente <span class="src">slides 75–77</span></h3>
+<ul><li>Design crítico, novo ou modificado</li><li>Funções independentes de uso final</li><li>Subconjuntos que exigem controle de configuração separado ou endereço distinto para a efetividade de mudanças</li><li>Componentes comuns a vários sistemas</li><li>Interfaces com outros sistemas, equipamentos ou softwares</li><li>Necessidade de manter intercambiabilidade em nível específico</li><li>Requisitos separados de entrega ou instalação</li><li>Definição independente de requisitos de desempenho e testes</li><li>Componentes críticos e de alto risco</li></ul>
+
+<h3>Critérios e checklist de seleção <span class="src">slides 46–48</span></h3>
+<p>A seleção exige <b>bom julgamento de engenharia de sistemas</b>, experiência e análise de custo-benefício; <b>não há regras fixas</b> para a quantidade ou a melhor escolha. A decisão se baseia em orientações gerais, listas de verificação e fatores adicionais. O checklist do slide 48 tem 15 perguntas, por exemplo: o cronograma do item é crítico ou de alto risco? Implementa capacidades críticas (segurança)? Exige novo design ou modificação significativa? Incorpora tecnologias não comprovadas? Tem interface com IC de outro contrato? Pode ser facilmente identificado como item separado e controlado? Precisa de registro preciso da configuração e do status das mudanças? Pode (ou deve) ser testado de forma independente? É necessário para suporte logístico? Pode ser designado para aquisição separada?</p>
+<h3>Atividades por IC selecionado <span class="src">slides 78–86</span></h3>
+<ul><li>Muitos marcos do planejamento estão ligados aos ICs. Atividades típicas: demonstração de verificação de desempenho ou design, integração e testes de sistema, revisões técnicas, auditorias e alocações orçamentárias <span class="src">slides 78–79</span>.</li><li>O <b>número de ICs</b> determina a quantidade de reuniões dessas atividades; <b>ICs demais atrasam marcos críticos</b> <span class="src">slide 80</span>.</li><li>ICs existentes podem ser modificados e designados como configuração separada, economizando tempo e dinheiro; analisam-se complexidade, novos materiais, processos e novas tecnologias <span class="src">slides 81–82</span>.</li><li>Para CSCIs: revisões técnicas, auditorias, demonstrações, testes formais de unidade e integração e requisitos documentais; tudo isso eleva custos e exige armazenamento e manutenção de informação <span class="src">slides 85–86</span>.</li></ul>
+
+<h3>Muitos ICs × poucos ICs</h3>
+<div class="tw"><table><tr><th>Selecionar <b>MUITOS</b> ICs (slides 83, 87–92)</th><th>Selecionar <b>POUCOS</b> ICs (slides 93–98)</th></tr><tr><td>Não há regra fixa; <b>em geral, quanto menos ICs, melhor</b>, pois a seleção excessiva aumenta custos de desenvolvimento e suporte (83).<br>Muitas interfaces a definir e documentar; se definidas muito cedo, <b>restringem a evolução do projeto</b>, dificultam resolver problemas e implementar mudanças sem impacto contratual (87–88).<br>Funcionalidade definida em nível muito baixo, com restrições de design desnecessárias e testes/revisões formais além do necessário (89).<br>Número de requisitos documentados desproporcional ao conteúdo técnico (90).<br>Fragmentação: reduz a compreensão do desempenho, pois a funcionalidade fica dispersa (91); aumenta o volume de requisitos e complica revisão, aprovação e controle da documentação, com aumento de custos (92).</td><td>Maior complexidade de cada IC <b>diminui a capacidade de gerenciamento</b> e dificulta avaliar progresso (93).<br>Se o IC é complexo, inclui funções não relacionadas ou mistura hardware e software, surgem problemas (94): difícil reutilização do IC ou partes (95); complexidade na reaquisição (95); fontes de reaquisição limitadas, reduzindo fornecedores (96); testes formais de funcionalidades críticas podem ser adiados ou ficar mais difíceis (96).<br>Dificuldade de rastrear a implantação do IC quando os componentes estão em locais diferentes (97).<br>Complicações para gerenciar mudanças e ações de <b>retrofit</b> (modificações, atualizações ou melhorias), sobretudo com quantidades diferentes ou componentes entregues separadamente (98).</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>Pense num equilíbrio: <b>ICs demais</b> = burocracia (interfaces, reuniões, documentos, custo). <b>ICs de menos</b> = itens gigantes e difíceis de gerenciar, reutilizar e rastrear. A regra do professor: "em geral, quanto menos ICs, melhor", mas sem exagerar.</div>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>Cenário com consequência (ex.: "marcos críticos atrasados por excesso de reuniões" = ICs demais; "IC mistura hardware e software e é difícil de reutilizar" = ICs de menos). Afirmativa falsa: "todos os componentes devem ser ICs". Também HWCI × CSCI.</div>
+
+<div class="rev"><b>Revisão:</b> ICs = unidades fundamentais; qualquer coisa sob controle de configuração, com ID único; software geralmente é IC; HWCI × CSCI; sem regra fixa, em geral menos é melhor; muitos ICs = custo e fragmentação; poucos = complexidade e retrofit difícil.</div>
+
+<h2 class="sec" id="baselines">4. Linhas de base (baselines)</h2>
+<p><span class="src">slides 26–27, 51–52, 120–142</span></p>
+<h3>Em palavras simples</h3>
+<p>Uma <b>baseline de configuração</b> é uma <b>referência fixa</b>, estabelecida ao definir e registrar a documentação aprovada de um sistema ou IC, em um <b>marco</b> do projeto ou momento específico <span class="src">slides 51, 126</span>. É fundamental para um programa eficaz de GC, mas o conceito de ponto de referência não é exclusivo dela; é usado em toda gestão <span class="src">slides 121–122</span>.</p>
+<ul><li>Ideia essencial: para alcançar um objetivo é preciso conhecer o <b>ponto de partida</b> <span class="src">slide 123</span>; para planejar, aprovar ou implementar uma mudança é preciso ter definição clara da configuração atual <span class="src">slide 124</span>. Na gestão do programa, há baselines de objetivos de <b>custo, cronograma e desempenho</b> <span class="src">slide 125</span>.</li><li>Baselines são coleções de versões de componentes, <b>controladas e imutáveis</b>: as versões em uma baseline <b>não podem ser alteradas</b>, e é sempre possível <b>recriar</b> a baseline a partir de seus componentes <span class="src">slide 127</span>.</li><li><b>Definição IEEE 610.12-1990:</b> especificação ou produto formalmente revisado e acordado, que serve de base ao desenvolvimento subsequente e <b>só pode ser mudado por procedimentos de controle de mudança</b> <span class="src">slide 128</span>.</li></ul>
+
+<h3>O que a baseline representa <span class="src">slides 52, 129</span></h3>
+<div class="tw"><table><tr><th>Representa</th><th>Significado</th></tr><tr><td><b>Fotografias</b></td><td>Estado da configuração de um IC em um instante</td></tr><tr><td><b>Pontos de compromisso / aprovação</b></td><td>Indicam aprovação em uma fase; o IC atingiu um marco do desenvolvimento</td></tr><tr><td><b>Pontos de controle</b></td><td>Exigem a atenção da gestão e auxiliam a tomada de decisão</td></tr></table></div>
+
+<ul><li>Uma baseline é a definição de um sistema específico; especifica as <b>versões dos componentes</b> e identifica <b>bibliotecas usadas, arquivos de configuração e outras informações do sistema</b> <span class="src">slides 130–131</span>.</li><li>É um conjunto de ICs correlatos e íntegros, <b>formalmente analisados e aprovados</b>, base para a próxima etapa; só podem ser modificados por procedimentos formais de controle e mudança, garantindo a integridade <span class="src">slides 132–133</span>.</li><li><b>Marcos</b> em que podem ser estabelecidas: requisitos, codificação, testes, homologação, produção <span class="src">slide 134</span>.</li></ul>
+
+<h3>Exemplos de baseline <span class="src">slide 135</span></h3>
+<div class="tw"><table><tr><th>Baseline</th><th>Conteúdo (como o slide mostra)</th></tr><tr><td><b>Requisitos</b></td><td>Especificação de requisitos, protótipos, casos de testes</td></tr><tr><td><b>Arquitetura</b></td><td>Especificação de requisitos, protótipos, casos de testes, arquitetura, DER</td></tr><tr><td><b>Código-fonte</b></td><td>Tudo o anterior + código-fonte e teste unitário</td></tr></table></div>
+
+<p>Note o efeito <b>cumulativo</b>: cada baseline posterior inclui o que veio antes.</p>
+<h3>As 4 principais baselines de configuração <span class="src">slides 136–142</span></h3>
+<div class="tw"><table><tr><th>Baseline</th><th>O que é</th><th>Slide</th></tr><tr><td><b>1. Funcional</b></td><td>Documentação aprovada que descreve o desempenho do sistema ou do IC de nível superior (top-level); define características funcionais, de interoperabilidade e de interface; estabelece requisitos de verificação para comprovar que foram atingidas</td><td>137</td></tr><tr><td><b>2. Alocada</b></td><td>Documentação de desempenho aprovada do IC em desenvolvimento; descreve as características funcionais e de interface <b>herdadas</b> de um IC de nível superior; define os métodos de verificação da conformidade com os requisitos alocados</td><td>138</td></tr><tr><td><b>3. Configuração de desenvolvimento</b></td><td>Conjunto de documentos técnicos <b>internos</b> que definem a solução de design em evolução de um IC durante o desenvolvimento; inclui documentação de hardware e software</td><td>139</td></tr><tr><td><b>4. Baseline do produto</b></td><td>Documentação técnica aprovada que descreve a configuração do IC nas fases de <b>produção, implantação e suporte operacional</b>; define características físicas, de forma, encaixe e função, características funcionais selecionadas para testes de aceitação da produção e requisitos desses testes. Se o IC for <b>recontratado</b>, deve incluir também a documentação alocada, para manter os requisitos de desempenho</td><td>140–142</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>Sequência lógica: <b>funcional</b> (o que o sistema deve fazer) → <b>alocada</b> (o que cabe a cada IC) → <b>configuração de desenvolvimento</b> (projeto em evolução, interno) → <b>produto</b> (o que foi produzido e entregue). Só a baseline de <i>desenvolvimento</i> é "interna e em evolução"; as outras são <b>aprovadas</b>.</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>"Uma baseline pode ser alterada livremente" é falso: só por procedimentos formais de controle de mudança. "É impossível recriar uma baseline" é falso: sempre é possível recriá-la a partir dos componentes. Baseline alocada = <i>herda</i> de nível superior. Baseline do produto = produção, implantação e suporte.</div>
+
+<div class="rev"><b>Revisão:</b> Baseline = referência fixa e aprovada; controlada e imutável; recriável; fotografia, compromisso e controle; funcional, alocada, configuração de desenvolvimento e do produto.</div>
+
+<h2 class="sec" id="documentacao">5. Documentação de configuração e tipos de especificação</h2>
+<p><span class="src">slides 50, 100–119</span></p>
+<ul><li>A documentação de configuração <b>caracteriza as informações que definem o desempenho e os atributos funcionais e físicos</b> de um produto <span class="src">slide 100</span>. Segundo o padrão EIA-649, toda outra documentação (manuais de operação e manutenção, decomposição ilustrada de peças, planos e procedimentos de teste) se baseia nela <span class="src">slide 101</span>.</li><li>Fornece a base para controle de configuração, suporte logístico, pós-implantação e suporte de software <span class="src">slides 50, 102</span>.</li></ul>
+
+<h3>Tipos de especificação por <b>objeto</b> <span class="src">slides 103–113</span></h3>
+<div class="tw"><table><tr><th>Tipo</th><th>O que define</th></tr><tr><td><b>1. Sistema</b></td><td>Desempenho geral e requisitos de missão; aloca requisitos a componentes de nível inferior; identifica restrições de interface e interoperabilidade. É a especificação de requisitos funcionais de mais alto nível e estabelece a <b>baseline funcional</b> (104–106)</td></tr><tr><td><b>2. Item</b></td><td>Requisitos de desempenho e interface, restrições de design e interoperabilidade alocados ao IC a partir de nível superior; dá a <b>base contratual</b> para desenvolvimento e verificação do IC; normalmente estabelece a <b>baseline alocada</b> (107–110)</td></tr><tr><td><b>3. Software</b></td><td>Especificação detalhada de software, semelhante à de requisitos, mais documentos de design do software, das interfaces e do banco de dados (111–112)</td></tr><tr><td><b>4. Processo</b></td><td>Usada quando um processo ou serviço foi desenvolvido, é crítico para o desempenho ou design e é específico para um sistema ou item; faz parte da baseline do produto dos ICs (113)</td></tr></table></div>
+
+<h3>Tipos de especificação por <b>propósito</b> <span class="src">slides 114–119</span></h3>
+<div class="tw"><table><tr><th>Tipo</th><th>O que é</th><th>Objetivo</th></tr><tr><td><b>De desempenho</b></td><td>Define requisitos em termos de resultados esperados e critérios de verificação; <b>não diz como</b> alcançá-los; foca em requisitos funcionais, ambiente operacional, interfaces e intercambiabilidade</td><td>Permitir várias soluções de design, comparar produtos concorrentes e inserir novas tecnologias (114–116)</td></tr><tr><td><b>Detalhada</b></td><td>Só requisitos detalhados, ou mistura de desempenho e detalhados. O ideal é uma única especificação que contemple os dois</td><td>Diferenciar uma solução de design de outras e dar mais detalhe técnico que a de desempenho (117–119)</td></tr></table></div>
+
+<div class="box exam"><b class="t">Na prova</b>Especificação de <b>desempenho</b> diz <i>o quê</i> (resultados e critérios), não <i>como</i>. A de sistema leva à baseline funcional; a de item, à alocada.</div>
+
+<div class="rev"><b>Revisão:</b> Documentação de configuração define desempenho e atributos funcionais/físicos; por objeto: sistema, item, software, processo; por propósito: desempenho (o quê) e detalhada (mais técnica).</div>
+
+<h2 class="sec" id="resumo">6. Revisão relâmpago</h2>
+<ul><li><b>Identificação:</b> itens a controlar, esquemas de identificação, ferramentas; incremental; pré-requisito de controle, contabilidade e auditoria.</li><li><b>EIA-649:</b> 1994, Comitê G-33 da EIA; não impõe terminologia.</li><li><b>7 passos:</b> seleção de ICs · documentação · autoridade de controle · identificadores · manutenção · liberação · baselines.</li><li><b>5 etapas do modelo:</b> estruturar produto · determinar ICs · documentação e baselines · identificar/reidentificar · aprovar lançamento.</li><li><b>IC:</b> unidade fundamental; ID único; HWCI × CSCI; sem regra fixa, em geral menos é melhor.</li><li><b>Muitos ICs:</b> custo, interfaces, fragmentação. <b>Poucos:</b> complexidade, reuso e retrofit difíceis.</li><li><b>Baseline:</b> referência fixa aprovada, imutável, recriável; fotografia, compromisso, controle.</li><li><b>4 baselines:</b> funcional · alocada · configuração de desenvolvimento · do produto.</li><li><b>Especificações:</b> sistema, item, software, processo; desempenho (o quê) × detalhada.</li></ul>
+
+<h2 class="sec" id="treino">7. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">8. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">9. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">10. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>PDF duplicado:</b> os dois arquivos "3_identificação…" enviados são idênticos (conferi byte a byte).</li><li><b>Sete passos × cinco etapas:</b> slides 12 e 30 trazem duas visões do processo.</li><li><b>Slide 47 e 48:</b> o checklist de 15 perguntas está num único slide; reproduzi a ideia e algumas perguntas, não todas literalmente.</li><li><b>Slide 68:</b> o hash exibido (a2b4f23d…) é só ilustração de identificador único.</li><li><b>Slides 109–110</b> repetem o mesmo texto; <b>slides 120+</b> continuam na seção de baselines.</li><li><b>Sem numeração 63 e 99:</b> são slides de título de seção (itens de configuração e documentação).</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 3_identificação_configuração_software (ANSI/EIA-649; IEEE 610.12-1990; SWEBOK v3, conforme o próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "Segundo o material, a identificação eficaz de configuração é pré-requisito para quais atividades de GCS?", "o": ["Apenas para o gerenciamento de lançamentos", "Controle de configuração, contabilidade de status e auditoria", "Somente para o controle de versão", "Nenhuma, pois elas independem da identificação", "Apenas o planejamento do projeto"], "a": 1, "e": "Slides 20–21: todas essas atividades dependem dos produtos do processo de identificação."}, {"lv": "Básica", "t": "O que são os Itens de Configuração (ICs)?", "o": ["Apenas os arquivos de código-fonte", "As unidades fundamentais da gestão de configuração", "Somente os manuais de usuário", "Os computadores da equipe", "Os relatórios de auditoria"], "a": 1, "e": "Slides 40 e 64. No software, é qualquer coisa submetida ao controle de configuração (código, dados, diagramas, documentos), sempre com identificador único (slide 66)."}, {"lv": "Básica", "t": "Como o material define uma baseline de configuração?", "o": ["Uma cópia de backup do disco", "Uma referência fixa, estabelecida ao definir e registrar a documentação aprovada de um sistema ou IC em um marco do projeto ou momento específico", "O último commit do desenvolvedor", "Um relatório de falhas", "O plano de testes"], "a": 1, "e": "Slides 51 e 126."}, {"lv": "Básica", "t": "Qual sigla designa um Item de Configuração exclusivamente de software?", "o": ["HWCI", "CSCI", "EIA", "WBS", "FCA"], "a": 1, "e": "Slide 74: CSCI (Computer Software Configuration Item); HWCI é o de hardware."}, {"lv": "Básica", "t": "Quais são as 4 principais baselines de configuração do material?", "o": ["Funcional, alocada, configuração de desenvolvimento e do produto", "Alpha, beta, RC e release", "Requisitos, projeto, código e teste", "Mainline, release, hotfix e feature", "Planejada, executada, auditada e arquivada"], "a": 0, "e": "Slide 136."}, {"lv": "Intermediária", "t": "Sobre o padrão ANSI/EIA-649, considere:\nI. Foi desenvolvido em 1994 pelo Comitê G-33 da Electronic Industries Alliance.\nII. Define requisitos gerais, princípios e melhores práticas em GC.\nIII. Impõe uma terminologia específica e uma abordagem única de implementação.\nIV. Pode ser aplicado a qualquer ambiente, sem restrições metodológicas.\nEstão corretas:", "o": ["Apenas I e II", "I, II e IV", "Apenas II e III", "Apenas III e IV", "I, II, III e IV"], "a": 1, "e": "I e II (slide 23), IV (slide 24). III é falsa: o padrão não impõe terminologia ou abordagens específicas (slide 24)."}, {"lv": "Intermediária", "t": "Qual alternativa descreve corretamente a baseline alocada?", "o": ["Documentação de desempenho aprovada do IC em desenvolvimento, com características funcionais e de interface herdadas de um IC de nível superior", "Conjunto de documentos técnicos internos que definem a solução de design em evolução", "Documentação técnica aprovada da configuração do IC nas fases de produção e suporte", "Documentação aprovada do desempenho do sistema ou do IC de nível superior", "Uma cópia do código-fonte"], "a": 0, "e": "Slide 138. B é a configuração de desenvolvimento (139), C é a baseline do produto (140), D é a funcional (137)."}, {"lv": "Intermediária", "t": "Sobre baselines, qual afirmação está de acordo com o material?", "o": ["Podem ser alteradas livremente por qualquer desenvolvedor", "As versões de componentes de uma baseline não podem ser alteradas, e é sempre possível recriar a baseline a partir de seus componentes", "Não podem ser recriadas depois de estabelecidas", "Servem apenas para controle de custo", "Só existem no marco de produção"], "a": 1, "e": "Slide 127. Os itens só podem ser modificados por procedimentos formais de controle de mudança (slide 133); há marcos como requisitos, codificação, testes, homologação e produção (134)."}, {"lv": "Intermediária", "t": "Um projeto designou ICs em excesso. Qual consequência o material aponta?", "o": ["Menos reuniões e menores custos", "Atraso na conclusão de marcos críticos, mais interfaces e aumento de custos", "Maior facilidade de reutilização", "Auditorias dispensadas", "Redução do volume de requisitos"], "a": 1, "e": "Slides 80, 87–92: ICs demais atrasam marcos, exigem muitas interfaces, fragmentam a funcionalidade e aumentam custos."}, {"lv": "Intermediária", "t": "Um IC muito complexo mistura funções não relacionadas e contém hardware e software. Qual problema o material associa a isso?", "o": ["Facilidade de reutilização", "Dificuldade de reutilização, de reaquisição e de rastrear a implantação, com limitação de fornecedores", "Redução do número de testes formais", "Melhoria da capacidade de gerenciamento", "Eliminação da necessidade de auditorias"], "a": 1, "e": "Slides 93–98: poucos ICs (muito complexos) reduzem a capacidade de gerenciamento e causam os problemas de reuso, reaquisição, fornecedores, testes e rastreamento."}, {"lv": "Intermediária", "t": "Quais são as 3 baselines de exemplo mostradas no slide 135, em ordem cumulativa?", "o": ["Requisitos, arquitetura e código-fonte", "Código-fonte, arquitetura e requisitos", "Funcional, alocada e do produto", "Alpha, beta e release", "Mainline, branch e tag"], "a": 0, "e": "Slide 135: cada baseline inclui o que veio antes (requisitos → + arquitetura/DER → + código-fonte e teste unitário)."}, {"lv": "Avançada", "t": "I. Uma especificação de desempenho permite considerar múltiplas soluções de design e comparar produtos concorrentes.\nPORQUE\nII. Ela define resultados esperados e critérios de verificação, sem especificar como os requisitos devem ser alcançados.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slides 114–116: as duas são verdadeiras e a II explica a I."}, {"lv": "Avançada", "t": "I. Em geral, quanto mais ICs, melhor para o projeto.\nPORQUE\nII. Não há regras fixas para definir o número ideal de ICs, mas a seleção excessiva pode aumentar significativamente os custos de desenvolvimento e suporte.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 3, "e": "A I é falsa: em geral, quanto menos ICs, melhor (slide 83). A II é verdadeira (slide 83)."}, {"lv": "Avançada", "t": "Se ICs e sua documentação não forem devidamente identificados, o que fica impossível, segundo o material?", "o": ["Compilar o sistema", "Controlar mudanças na configuração, estabelecer registros e relatórios precisos e validar a configuração por auditorias", "Escrever testes unitários", "Usar controle de versão", "Contratar a equipe"], "a": 1, "e": "Slide 22."}, {"lv": "Avançada", "t": "Em qual etapa do modelo de identificação os documentos recebem identificadores únicos, com revisões e versões, e a liberação de engenharia de novos documentos é controlada?", "o": ["1. Estruturar produto", "2. Determinar ICs", "3. Selecionar documentação e baselines", "4. Identificar e reidentificar documentos e itens", "5. Aprovar lançamento e documentação de baseline"], "a": 3, "e": "Slides 53–56."}, {"lv": "Avançada", "t": "A engenharia de lançamento (release) do modelo de identificação inclui os procedimentos de liberação. Quais?", "o": ["Registro e rastreabilidade; atualização e conformidade; verificação de implementação", "Alpha, beta e release candidate", "Concepção, elaboração e transição", "Compilação, ligação e empacotamento", "Marcação, tag e merge"], "a": 0, "e": "Slides 59–62."}, {"lv": "Avançada", "t": "Um IC foi recontratado. Segundo o material, o que a baseline do produto deve incluir para manter os requisitos de desempenho?", "o": ["Apenas o código-fonte", "Também a documentação de configuração alocada", "Somente o manual de usuário", "Nada além do usual", "A baseline funcional do sistema inteiro"], "a": 1, "e": "Slide 142."}];
+var KEY="estudo3";
+var GROUPS=[["Teoria (slides)", ["Como funciona a identificação (5–29)", "7 passos e modelo de 5 etapas (12–62)", "Itens de configuração: conceito e razões (39–82)", "Muitos × poucos ICs (83–98)", "Documentação de configuração e tipos de especificação (100–119)", "Baselines: conceito, exemplos, 4 principais (121–142)"]], ["Memorização", ["7 passos do processo", "5 etapas do modelo", "HWCI × CSCI", "Consequências de muitos e de poucos ICs", "4 baselines e o que cada uma define", "Tipos de especificação"]], ["Exercícios", ["Questões 1–5", "Questões 6–11", "Questões 12–18", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

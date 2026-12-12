@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Processo de Desenvolvimento de Software (PDF 01)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#processo">1. O que é um processo<span class="tag">slides 3–35 · base</span></a><a href="#atividades">2. Atividades e apoio<span class="tag">slides 36–47, 65–73 · alta</span></a><a href="#framework">3. Framework de processo<span class="tag">slides 48–64 · alta</span></a><a href="#modelos">4. Modelos de processo<span class="tag">slides 74–117 · alta</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Processo de Desenvolvimento de Software</h1>
+<p class="sub">Aula escrita baseada no PDF <b>01_processo_desenvolvimento_software</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>01_processo_desenvolvimento_software</b>. Leia na ordem, faça o treinamento e só então abra o gabarito.</p>
+<ul><li><span class="src">slide 36</span> = número <b>impresso</b> no slide do PDF (o PDF traz 2 slides por página).</li>
+<li><b>Quadro roxo</b> = explicação didática minha. <b>Quadro vermelho</b> = como vira questão. <b>Quadro amarelo</b> = detalhe a conferir.</li>
+<li>Prioridade: <b>alta</b> = seções 2, 3 e 4; <b>base</b> = 1.</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>Um <b>processo</b> transforma entradas em saídas por meio de atividades e tarefas. Há <b>4 atividades fundamentais</b> (todo processo tem), um <b>framework</b> com 5 atividades estruturais e 8 de apoio, e vários <b>modelos</b> (cascata, prototipação, espiral, unificado) que organizam esse trabalho de formas diferentes. Nenhum é "o melhor".</div>
+
+<h2 class="sec" id="processo">1. O que é um processo de software</h2>
+<p><span class="src">slides 3–47</span></p>
+<h3>Em palavras simples</h3>
+<p>Um processo de engenharia é um <b>conjunto de atividades inter-relacionadas que transformam insumos em produtos, consumindo recursos</b> <span class="src">slide 4</span>. Em engenharias tradicionais costuma haver transformação de energia e entidades físicas (represa que converte energia potencial em elétrica; refinaria que transforma petróleo bruto em gasolina) <span class="src">slides 5–7</span>.</p>
+<ul><li>Processos de engenharia de software cobrem as atividades de desenvolver, manter e operar software: requisitos, design, construção, teste, gerenciamento de configuração etc. <span class="src">slide 8</span>. O material chama "Processo de Engenharia de Software" simplesmente de "Processo de Software" <span class="src">slide 9</span>.</li>
+<li><b>Processo de software</b> = conjunto de atividades relacionadas que levam à produção de um produto de software <span class="src">slide 10</span>.</li></ul>
+<div class="box exam"><b class="t">Não confunda (slide 11)</b>Processo de software refere-se a <b>atividades de trabalho</b>, não ao processo de <i>execução</i> do software já implementado.</div>
+
+<h3>Formas de desenvolver <span class="src">slide 12</span></h3>
+<ol><li>A partir do zero, em linguagem padrão como Java ou C</li><li>Por extensão e modificação de sistemas existentes</li><li>Por configuração e integração de softwares de prateleira ou componentes do sistema</li></ol>
+
+<h3>Objetivos do processo <span class="src">slide 13</span></h3>
+<ul><li>Facilitar compreensão humana, comunicação e coordenação</li><li>Auxiliar na gestão de projetos</li><li>Medir e melhorar a qualidade dos produtos de forma eficiente</li><li>Apoiar a melhoria de processos</li><li>Fornecer base para o suporte automatizado da execução de processos</li></ul>
+
+<h3>Elementos de um processo <span class="src">slides 14–24</span></h3>
+<div class="flow"><span>Entrada (+ critério de entrada válido?)</span><i>→</i><span>Atividades e tarefas (transformam)</span><i>→</i><span>Saída (+ critério de saída válido?)</span></div>
+<ul><li>É um conjunto de atividades e tarefas inter-relacionadas que transformam <b>produtos de trabalho de entrada</b> em <b>produtos de trabalho de saída</b> <span class="src">slide 15</span>.</li><li>Uma entrada pode ser um <b>evento desencadeante</b> ou a <b>saída de outro processo</b> <span class="src">slide 16</span>.</li><li>A descrição inclui entradas, atividades de transformação e saídas <span class="src">slides 17–19</span>.</li><li>Pode incluir <b>critérios de entrada</b> (satisfeitos antes de o processo começar) e de <b>saída</b> (condições para concluir com sucesso, como os critérios de aceitação do produto e os produtos de trabalho de saída) <span class="src">slides 20–22</span>.</li><li>Atividades se subdividem em <b>tarefas</b>, as menores unidades de trabalho sujeitas à responsabilidade de gestão <span class="src">slide 23</span>. Um processo pode incluir <b>subprocessos</b> <span class="src">slide 24</span>.</li></ul>
+
+<h3>Exemplo de subprocesso: validação de requisitos <span class="src">slides 25–31</span></h3>
+<ul><li>Determina se os requisitos fornecerão base adequada ao desenvolvimento; é subprocesso do processo de requisitos de software <span class="src">slides 25–26</span>.</li><li><b>Entradas:</b> a especificação de requisitos e os recursos necessários (pessoal, ferramentas de validação, tempo) <span class="src">slide 27</span>.</li><li><b>Tarefas:</b> revisões de requisitos, prototipagem e validação de modelos, com atribuições a indivíduos e equipes <span class="src">slides 28–29</span>.</li><li><b>Saída:</b> Especificação de Requisitos de Software <b>Validada</b>, que alimenta os processos de design e teste <span class="src">slide 30</span>.</li><li>Subprocessos costumam ser intercalados e iterados, e o processo de requisitos pode ser iniciado e encerrado várias vezes <span class="src">slide 31</span>.</li></ul>
+
+<h3>Definição completa e regra de ouro</h3>
+<p>A definição completa também pode incluir: papéis e competências, suporte de TI, técnicas e ferramentas, ambiente de trabalho e abordagens e medidas (indicadores-chave de desempenho) para avaliar eficiência e eficácia <span class="src">slide 32</span>.</p>
+<div class="box exam"><b class="t">IMPORTANTE (slides 33–35)</b><b>Não existe um melhor processo</b> nem um conjunto ideal. Processos devem ser <b>selecionados, adaptados e aplicados</b> conforme o projeto e o contexto organizacional. Afirmativa "existe um processo ideal para todos os projetos" é falsa.</div>
+
+<div class="rev"><b>Revisão:</b> Processo = atividades inter-relacionadas que transformam entradas em saídas; critérios de entrada e saída; tarefas = menor unidade sujeita à gestão; não há processo ideal.</div>
+
+<h2 class="sec" id="atividades">2. Atividades fundamentais, descrição e apoio</h2>
+<p><span class="src">slides 36–47, 65–73</span></p>
+<h3>As 4 atividades fundamentais <span class="src">slides 36–43</span></h3>
+<div class="tw"><table><tr><th>Atividade</th><th>O que diz o slide</th></tr><tr><td><b>1. Especificação</b></td><td>A funcionalidade do software e as restrições ao seu funcionamento devem ser definidas (37)</td></tr><tr><td><b>2. Projeto e implementação</b></td><td>O software deve ser produzido para atender às especificações (38)</td></tr><tr><td><b>3. Validação</b></td><td>O software deve ser validado para garantir que atenda às demandas do cliente (39)</td></tr><tr><td><b>4. Evolução</b></td><td>O software deve evoluir para atender às necessidades de mudança dos clientes (40)</td></tr></table></div>
+
+<p>De alguma forma, estão em <b>todos</b> os processos <span class="src">slide 41</span>. Na prática são complexas e incluem subatividades (validação de requisitos, projeto de arquitetura, testes unitários) <span class="src">slide 42</span>. Há atividades de <b>apoio</b>: documentação e gerenciamento de configuração de software <span class="src">slide 43</span>.</p>
+<h3>O que a descrição do processo também inclui <span class="src">slides 44–47</span></h3>
+<div class="tw"><table><tr><th>Item</th><th>Significado</th><th>Exemplo do slide</th></tr><tr><td><b>Produtos</b></td><td>Resultados de uma das atividades</td><td>Projeto de arquitetura gera um modelo da arquitetura</td></tr><tr><td><b>Papéis</b></td><td>Responsabilidades das pessoas envolvidas</td><td>Gerente de Projeto, Gerente de Configuração, Programador</td></tr><tr><td><b>Pré e pós-condições</b></td><td>Declarações verdadeiras antes e depois de uma atividade ou da produção de um produto</td><td>Pré: requisitos aprovados pelo cliente. Pós: modelos UML da arquitetura revisados</td></tr></table></div>
+
+<h3>As 8 atividades de apoio (guarda-chuva) <span class="src">slides 65–73</span></h3>
+<div class="tw"><table><tr><th>Atividade de apoio</th><th>O que faz</th><th>Slide</th></tr><tr><td>1. Controle e acompanhamento do projeto</td><td>Avalia progresso em relação ao plano e toma medidas para manter o cronograma</td><td>66</td></tr><tr><td>2. Gerência de riscos</td><td>Avalia riscos que podem afetar o resultado do projeto ou a qualidade do produto</td><td>67</td></tr><tr><td>3. Garantia de qualidade de software</td><td>Define e realiza as atividades para garantir a qualidade</td><td>68</td></tr><tr><td>4. Revisões técnicas</td><td>Avaliam produtos de trabalho para descobrir e corrigir erros antes que se propaguem à próxima atividade</td><td>69</td></tr><tr><td>5. Medição</td><td>Define e coleta medidas de processo, projeto e produto; pode ser usada com todas as outras atividades</td><td>70</td></tr><tr><td>6. Gerência de configuração de software</td><td>Gerencia os efeitos da mudança ao longo do processo</td><td>71</td></tr><tr><td>7. Gestão de reutilização</td><td>Define critérios de reutilização de produtos de trabalho e mecanismos para obter componentes reutilizáveis</td><td>72</td></tr><tr><td>8. Preparação e produção de artefatos</td><td>Cria produtos de trabalho: modelos, documentos, registros, formulários e listas</td><td>73</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>A GC (item 6) aparece aqui como uma de 8 atividades que <i>acompanham</i> todo o processo, em vez de ser uma fase. Por isso se diz que é um processo de <b>apoio</b>.</div>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>Associar a descrição à atividade de apoio (ex.: "descobrir e corrigir erros antes que se propaguem" = revisões técnicas). Ou listar as 4 fundamentais e trocar uma por "implantação" (essa é do framework).</div>
+
+<div class="rev"><b>Revisão:</b> 4 fundamentais: especificação, projeto e implementação, validação, evolução. Descrição: produtos, papéis, pré/pós-condições. 8 atividades de apoio, incluindo GC.</div>
+
+<h2 class="sec" id="framework">3. O framework de processo (5 atividades estruturais)</h2>
+<p><span class="src">slides 48–64</span> Arcabouço genérico que é a base do processo completo; identifica um <b>conjunto limitado de atividades estruturais</b> aplicáveis a <b>todos</b> os projetos, independentemente do tamanho ou complexidade <span class="src">slides 49–50</span>.</p>
+<div class="tw"><table><tr><th>Atividade</th><th>O que faz</th><th>Slides</th></tr><tr><td><b>1. Comunicação</b></td><td>Antes do trabalho técnico, comunicar e colaborar com o cliente e interessados; entender objetivos e reunir requisitos para definir características e funções</td><td>51–52</td></tr><tr><td><b>2. Planejamento</b></td><td>Cria um "mapa" para a equipe. O plano define tarefas técnicas, riscos, recursos necessários, produtos de trabalho e cronograma</td><td>53–54</td></tr><tr><td><b>3. Modelagem</b></td><td>Modelos (como esboços) para entender requisitos, design, arquitetura, partes constituintes e detalhes do problema</td><td>55–56</td></tr><tr><td><b>4. Construção</b></td><td>Geração de código (manual ou automatizada) e testes para identificar erros; o que foi projetado é efetivamente construído</td><td>57–58</td></tr><tr><td><b>5. Implantação</b></td><td>Entrega do software (completo ou incremento parcial) ao cliente, que avalia e dá feedback</td><td>59–60</td></tr></table></div>
+
+<p>Em muitos projetos as atividades são aplicadas <b>iterativamente</b>, em várias iterações; cada iteração gera um <b>incremento</b> (subconjunto das funcionalidades), e o software fica mais completo a cada incremento <span class="src">slides 61–64</span>.</p>
+<div class="box warn"><b class="t">Atenção: dois conjuntos de atividades</b>As <b>4 fundamentais</b> (slide 36) e as <b>5 do framework</b> (slide 49) são listas diferentes. Para o framework, são: comunicação, planejamento, modelagem, construção e implantação.</div>
+
+<div class="box exam"><b class="t">Na prova</b>Qual atividade do framework <i>cria o mapa</i> da equipe (planejamento)? Qual envolve o cliente avaliando e dando feedback (implantação)? Qual gera código e testes (construção)?</div>
+
+<div class="rev"><b>Revisão:</b> Framework: comunicação, planejamento, modelagem, construção, implantação; aplicado de forma iterativa e incremental em todos os projetos.</div>
+
+<h2 class="sec" id="modelos">4. Modelos de processo de software</h2>
+<p><span class="src">slides 74–117</span> Um modelo de processo é uma <b>representação simplificada</b> de um processo; cada modelo mostra uma <b>perspectiva</b> e traz informação <b>parcial</b> (um modelo de atividades mostra atividades e sequência, mas não os papéis) <span class="src">slides 75–76</span>. Os prescritivos (tradicionais) citados: cascata, prototipação, evolucionário (espiral) e unificado <span class="src">slide 77</span>.</p>
+<h3>4.1 Modelo em cascata <span class="src">slides 78–88</span></h3>
+<ul><li>Proposto por <b>Winston Royce em 1970</b>; foi o <b>primeiro</b> modelo de processo publicado e o paradigma mais antigo; deriva da engenharia de sistemas <span class="src">slides 79, 83</span>.</li><li>O encadeamento entre as fases dá o nome "cascata" ou ciclo de vida clássico <span class="src">slide 80</span>.</li><li>É <b>dirigido a planos</b>: em princípio, planeja-se e programa-se todas as atividades antes de começar <span class="src">slide 81</span>.</li><li>O modelo original previa <b>ciclos de feedback</b>, mas a maioria das organizações o trata como <b>estritamente linear</b> <span class="src">slide 82</span>.</li><li>As fases do slide 78: comunicação (início, levantamento de requisitos), planejamento (estimativas, cronogramas, acompanhamento), modelagem (análise, projeto), construção (código, testes), implantação (entrega, suporte, feedback).</li></ul>
+
+<p><b>Problemas</b> <span class="src">slides 85–86</span>:</p>
+<ol><li>Projetos reais raramente seguem o fluxo sequencial</li><li>É difícil o cliente declarar todas as exigências no início</li><li>O cliente precisa ter paciência: versão funcional só aparece tarde</li><li>Grandes equívocos podem não ser detectados até o programa funcional ser revisado</li></ol>
+
+<p>O trabalho com software hoje é acelerado, com fluxo contínuo de mudanças, e o cascata frequentemente é <b>inadequado</b> <span class="src">slides 87–88</span>.</p>
+<h3>4.2 Prototipação <span class="src">slides 89–96</span></h3>
+<ul><li>Fases: comunicação → planejamento rápido → modelagem/projeto rápido → construção do protótipo → implantação, entrega e feedback <span class="src">slide 89</span>.</li><li>Protótipo = manifestação de um design que permite aos stakeholders interagir e explorar sua adequação; cedo pode ser de papel, papelão ou componentes prontos; depois fica mais polido e robusto <span class="src">slides 92–94</span>.</li><li>No processo de software ajuda a antecipar mudanças: em <b>engenharia de requisitos</b> (elicitação e validação) e em <b>projeto de sistema</b> (soluções específicas e interface de usuário) <span class="src">slides 95–96</span>.</li></ul>
+
+<h3>4.3 Modelo espiral (evolucionário) <span class="src">slides 97–104</span></h3>
+<ul><li>Proposto por <b>Barry Boehm em 1988</b> <span class="src">slide 98</span>.</li><li>É evolutivo e combina a <b>natureza iterativa da prototipação</b> com os <b>aspectos controlados e sistemáticos do cascata</b> <span class="src">slide 99</span>.</li><li>Oferece desenvolvimento rápido de versões cada vez mais completas, em uma série de lançamentos evolutivos; nas primeiras iterações pode ser um modelo ou protótipo <span class="src">slides 100–102</span>. Tem atividades definidas pela equipe e, no diagrama, inclui <b>análise de risco</b> no planejamento <span class="src">slides 97, 104</span>.</li></ul>
+
+<h3>4.4 Processo Unificado <span class="src">slides 105–113</span></h3>
+<ul><li>Aproveita as melhores características dos modelos tradicionais e implementa muitos princípios do desenvolvimento ágil <span class="src">slide 107</span>.</li><li>Reconhece a importância da comunicação com o cliente e de descrições simples da visão do cliente (casos de uso) <span class="src">slide 108</span>.</li><li>Enfatiza o papel da <b>arquitetura</b> (compreensibilidade, confiabilidade para alterações e reutilização) <span class="src">slide 109</span>.</li><li>Fluxo <b>iterativo e incremental</b>, com sensação evolutiva <span class="src">slide 110</span>. A <b>UML</b> foi desenvolvida para apoiá-lo <span class="src">slide 111</span>.</li></ul>
+
+<div class="tw"><table><tr><th>Fase</th><th>Objetivo (slides 112–113)</th></tr><tr><td><b>1. Concepção</b></td><td>Consenso entre todos os investidores sobre os objetivos do ciclo de vida do projeto</td></tr><tr><td><b>2. Elaboração</b></td><td>Estabelecer a estrutura fundamental da arquitetura, dando base sólida à construção</td></tr><tr><td><b>3. Construção</b></td><td>Esclarecer os requisitos restantes e concluir o desenvolvimento com base na arquitetura definida</td></tr><tr><td><b>4. Transição</b></td><td>Assegurar que o software esteja disponível aos usuários</td></tr></table></div>
+
+<p>No diagrama aparece ainda a fase de <b>produção</b> <span class="src">slide 106</span>, mas o slide 112–113 detalha só as 4 acima.</p>
+<h3>Comparação entre os modelos <span class="src">slides 114–115</span></h3>
+<div class="tw"><table><tr><th>Modelo</th><th>Prós</th><th>Contras</th></tr><tr><td><b>Cascata</b></td><td>Fácil de entender e planejar; funciona para projetos pequenos e bem compreendidos; análise e teste simples e diretos</td><td>Não se adapta a mudanças; teste só nas fases finais; aprovação do cliente só no fim</td></tr><tr><td><b>Prototipação</b></td><td>Reduz impacto das alterações de requisitos; cliente muito envolvido desde o início; funciona bem em projetos pequenos; reduz a probabilidade de rejeição do produto</td><td>Envolvimento do cliente pode causar atrasos; tentação de "embalar" o protótipo; desperdício com protótipo descartável; difícil de planejar e gerenciar</td></tr><tr><td><b>Espiral</b></td><td>Envolvimento contínuo do cliente; riscos gerenciados; apropriado para sistemas grandes e complexos; bom para artefatos extensíveis</td><td>Falhas de análise de risco podem fadar o projeto; difícil de gerenciar; exige equipe especializada</td></tr><tr><td><b>Unificado</b></td><td>Documentação de alta qualidade enfatizada; envolvimento contínuo do cliente; adapta-se a alterações de requisitos; bom para projetos de manutenção</td><td>Casos de uso nem sempre são precisos; integração de incrementos é complicada; sobreposição de fases pode causar problemas; exige equipe especializada</td></tr></table></div>
+
+<div class="box warn"><b class="t">Atenção à tabela comparativa</b>O texto extraído dos slides 114–115 mistura as linhas de Espiral e Unificado. Separei conforme a ordem das células e a lógica dos modelos (ex.: "documentação de alta qualidade" e "casos de uso" são do Unificado; "análise de risco" é do Espiral). Se a prova cobrar um item específico, <b>confira a tabela no PDF</b>.</div>
+
+<p>Os modelos nasceram para <b>trazer ordem ao caos</b> do desenvolvimento e deram estrutura e um mapa eficaz para as equipes <span class="src">slides 116–117</span>.</p>
+<div class="box exam"><b class="t">O que pode cair na prova</b>Associar autor/ano (Royce 1970 = cascata; Boehm 1988 = espiral); "primeiro modelo publicado" = cascata; "análise de risco" = espiral; "casos de uso, UML, arquitetura" = Unificado; "protótipo descartável" = contra da prototipação.</div>
+
+<div class="rev"><b>Revisão:</b> Cascata (Royce 1970, linear, plano) · Prototipação (cliente cedo, protótipo descartável) · Espiral (Boehm 1988, iterativa + riscos) · Unificado (concepção, elaboração, construção, transição; UML, arquitetura, iterativo e incremental).</div>
+
+<h2 class="sec" id="resumo">5. Revisão relâmpago</h2>
+<ul><li><b>Processo:</b> atividades que transformam entradas em saídas; critérios de entrada e saída; tarefas são a menor unidade de gestão; não existe processo ideal.</li><li><b>4 fundamentais:</b> especificação · projeto e implementação · validação · evolução.</li><li><b>Descrição:</b> produtos · papéis · pré e pós-condições.</li><li><b>Framework (5):</b> comunicação · planejamento · modelagem · construção · implantação; iterativo e incremental.</li><li><b>8 de apoio:</b> controle do projeto, riscos, qualidade, revisões técnicas, medição, GC, reutilização, artefatos.</li><li><b>Cascata:</b> Royce 1970, linear, dirigido a plano. <b>Prototipação:</b> cliente cedo. <b>Espiral:</b> Boehm 1988, iterativo e com riscos. <b>Unificado:</b> 4 fases, UML, arquitetura.</li></ul>
+
+<h2 class="sec" id="treino">6. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">7. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">8. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">9. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>Duas listas de atividades:</b> 4 fundamentais (Sommerville, slide 36) e 5 do framework (Pressman, slide 49).</li><li><b>Tabela de comparação (114–115):</b> a separação Espiral × Unificado vem da ordem das células; confira no PDF.</li><li><b>Slide 105:</b> não há slide impresso com esse número no texto extraído; o Unificado começa no slide 106 (diagrama). A numeração segue a impressa.</li><li><b>Fase "produção"</b> do Unificado aparece só no diagrama; os slides 112–113 detalham 4 fases.</li><li><b>Fora do PDF:</b> detalhes de Scrum/XP estão no PDF 02, não aqui.</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 01_processo_desenvolvimento_software (Sommerville cap. 2–3; Pressman cap. 4.1; SWEBOK v3 cap. 8, conforme a bibliografia do próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "Segundo o material, um processo de software é:", "o": ["O conjunto de atividades relacionadas que levam à produção de um produto de software", "A execução do programa já implementado", "Somente a fase de codificação", "O contrato assinado com o cliente", "A documentação final do sistema"], "a": 0, "e": "Slide 10. O slide 11 alerta: processo de software refere-se a atividades de trabalho, não ao processo de execução do software."}, {"lv": "Básica", "t": "Quais são as 4 atividades fundamentais do processo de software?", "o": ["Comunicação, planejamento, modelagem e construção", "Especificação, projeto e implementação, validação e evolução", "Concepção, elaboração, construção e transição", "Riscos, qualidade, medição e reutilização", "Requisitos, código, teste e entrega"], "a": 1, "e": "Slide 36. A A mistura o framework (slide 49); a C é o Processo Unificado (112–113); a D lista atividades de apoio (65)."}, {"lv": "Básica", "t": "Quem propôs o modelo em cascata, e em que ano?", "o": ["Barry Boehm, 1988", "Winston Royce, 1970", "Roger Pressman, 1999", "Ian Sommerville, 2019", "Jez Humble, 2013"], "a": 1, "e": "Slide 79. Boehm (1988) propôs o espiral (slide 98)."}, {"lv": "Básica", "t": "No framework de processo, qual atividade cria um \"mapa\" para orientar a equipe, definindo tarefas técnicas, riscos, recursos, produtos de trabalho e cronograma?", "o": ["Comunicação", "Planejamento", "Modelagem", "Construção", "Implantação"], "a": 1, "e": "Slides 53–54: planejamento."}, {"lv": "Básica", "t": "Qual afirmação sobre a escolha de processos está de acordo com o material?", "o": ["Existe um processo ideal, válido para todos os projetos", "Os processos devem ser selecionados, adaptados e aplicados conforme o projeto e o contexto organizacional", "O modelo em cascata é sempre o melhor", "Processos não devem ser adaptados", "Só existe um conjunto de atividades possíveis"], "a": 1, "e": "Slides 33–35."}, {"lv": "Intermediária", "t": "Sobre os elementos de um processo de software, considere:\nI. Pode incluir critérios de entrada, que devem ser satisfeitos antes de o processo começar.\nII. Tarefas são as menores unidades de trabalho sujeitas à responsabilidade de gestão.\nIII. Um processo não pode conter subprocessos.\nIV. A entrada pode ser um evento desencadeante ou a saída de outro processo.\nEstão corretas:", "o": ["Apenas I e II", "I, II e IV", "Apenas II e III", "Apenas I e III", "I, II, III e IV"], "a": 1, "e": "I (slide 21), II (23) e IV (16). III é falsa: o slide 24 diz que pode incluir subprocessos (exemplo: validação de requisitos)."}, {"lv": "Intermediária", "t": "Qual atividade de apoio avalia os produtos de trabalho para descobrir e corrigir erros antes que se propaguem para a próxima atividade?", "o": ["Medição", "Gestão de reutilização", "Revisões técnicas", "Gerência de riscos", "Preparação de artefatos"], "a": 2, "e": "Slide 69: revisões técnicas."}, {"lv": "Intermediária", "t": "Qual é a principal diferença entre o modelo espiral e o cascata, segundo o material?", "o": ["O espiral é estritamente linear", "O espiral combina a natureza iterativa da prototipação com os aspectos controlados e sistemáticos do cascata", "O espiral não tem planejamento", "O espiral foi proposto antes do cascata", "O espiral dispensa o cliente"], "a": 1, "e": "Slide 99."}, {"lv": "Intermediária", "t": "Qual NÃO é problema do modelo em cascata apontado no material?", "o": ["Projetos reais raramente seguem o fluxo sequencial", "É difícil o cliente declarar todas as exigências no início", "Grandes equívocos podem demorar a ser detectados", "A versão funcional só aparece tarde", "Exige que o cliente participe a cada iteração do protótipo"], "a": 4, "e": "Slides 85–86 listam os quatro primeiros. Participar a cada iteração é característica de prototipação/espiral, não problema do cascata."}, {"lv": "Intermediária", "t": "Na prototipação, o material cita dois usos do protótipo no processo de software. Quais?", "o": ["Engenharia de requisitos (elicitação e validação) e projeto de sistema (interface do usuário)", "Implantação e suporte", "Auditoria e contabilidade", "Medição e reutilização", "Garantia de qualidade e revisões"], "a": 0, "e": "Slides 95–96."}, {"lv": "Intermediária", "t": "Qual fase do Processo Unificado busca estabelecer a estrutura fundamental da arquitetura, dando base sólida à construção?", "o": ["Concepção", "Elaboração", "Construção", "Transição", "Produção"], "a": 1, "e": "Slide 112: elaboração. A concepção busca consenso sobre objetivos; a construção esclarece requisitos restantes e conclui o desenvolvimento; a transição disponibiliza o software."}, {"lv": "Avançada", "t": "I. O modelo em cascata frequentemente é inadequado para o trabalho com software atual.\nPORQUE\nII. O desenvolvimento hoje tem ritmo acelerado e está sujeito a fluxo contínuo de mudanças em características, funções e conteúdo de informações.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slides 87–88: as duas são verdadeiras e a II explica a I."}, {"lv": "Avançada", "t": "I. O modelo em cascata original era estritamente linear, sem previsão de feedback.\nPORQUE\nII. O cascata é um processo dirigido a planos.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 3, "e": "A I é falsa: o modelo original previa ciclos de feedback, mas a maioria das organizações o trata como estritamente linear (slide 82). A II é verdadeira (slide 81)."}, {"lv": "Avançada", "t": "Antes do projeto de arquitetura começar, \"todos os requisitos foram aprovados pelo cliente\". Depois, \"os modelos UML que descrevem a arquitetura foram revisados\". O que são esses dois itens na descrição do processo?", "o": ["Produtos e papéis", "Pré-condição e pós-condição", "Critério de entrada e atividade de apoio", "Subprocesso e tarefa", "Iteração e incremento"], "a": 1, "e": "Slide 47: pré e pós-condições são declarações verdadeiras antes e depois de uma atividade (ou da produção de um produto)."}, {"lv": "Avançada", "t": "Uma equipe quer envolver o cliente cedo, mas teme que o protótipo seja \"embalado\" como produto final e que haja desperdício de trabalho. Qual modelo e quais contras o material associa?", "o": ["Cascata: aprovação só no fim", "Prototipação: tentação de embalar o protótipo e desperdício com protótipo descartável", "Espiral: falhas de análise de risco", "Unificado: casos de uso imprecisos", "Nenhum modelo"], "a": 1, "e": "Slide 114 (tabela comparativa): contras da prototipação."}, {"lv": "Avançada", "t": "Sobre o framework de processo, considere:\nI. Identifica um conjunto limitado de atividades estruturais aplicáveis a todos os projetos, independentemente do tamanho ou complexidade.\nII. A implantação entrega o software ao cliente, completo ou como incremento parcial.\nIII. Cada iteração gera um incremento com um subconjunto das funcionalidades.\nIV. As atividades do framework são aplicadas uma única vez, sem iteração.\nEstão corretas:", "o": ["I, II e III", "Apenas I e II", "Apenas II e IV", "Apenas III e IV", "I, II, III e IV"], "a": 0, "e": "I (slide 49), II (59), III (63). IV é falsa: em muitos projetos são aplicadas iterativamente (slides 61–62)."}];
+var KEY="estudo01";
+var GROUPS=[["Teoria (slides)", ["O que é processo e seus elementos (3–35)", "4 atividades fundamentais, descrição e apoio (36–47, 65–73)", "Framework: 5 atividades (48–64)", "Cascata (78–88)", "Prototipação (89–96)", "Espiral (97–104)", "Processo Unificado (105–113)", "Tabela comparativa (114–117)"]], ["Memorização", ["4 fundamentais × 5 do framework", "8 atividades de apoio", "Royce 1970 e Boehm 1988", "Fases do Unificado", "Prós e contras de cada modelo"]], ["Exercícios", ["Questões 1–5", "Questões 6–10", "Questões 11–16", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

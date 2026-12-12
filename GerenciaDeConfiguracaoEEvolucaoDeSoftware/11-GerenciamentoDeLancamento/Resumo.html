@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Gerenciamento de Lançamento (PDF 9) · Prova 2</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a>
+  <a href="#release">1. Gerenciamento de release<span class="tag">slides 1–6 · base</span></a>
+  <a href="#majorminor">2. Major × Minor<span class="tag">slides 7–22 · alta</span></a>
+  <a href="#semver">3. Versionamento semântico e estágios<span class="tag">slides 23–33 · alta</span></a>
+  <a href="#elementos">4. O que compõe um release<span class="tag">slides 34–40 · máxima</span></a>
+  <a href="#planejamento">5. Planejamento: 4 fatores<span class="tag">slides 41–47 · máxima</span></a>
+  <a href="#criacao">6. Criação do release (6 etapas)<span class="tag">slides 48–56 · alta</span></a>
+  <a href="#multiplos">7. Vários clientes e lançamentos<span class="tag">slides 57–65 · alta</span></a>
+  <a href="#documentacao">8. Documentação de lançamentos<span class="tag">slides 66–72 · alta</span></a>
+  <a href="#clientes">9. Clientes × lançamentos e SaaS<span class="tag">slides 73–82 · complementar</span></a>
+  <a href="#resumo">10. Revisão relâmpago</a>
+  <a href="#treino">11. Treinamento</a>
+  <a href="#gabarito">12. Gabarito comentado</a>
+  <a href="#checklist">13. Checklist</a>
+  <a href="#notas">14. Notas e divergências</a>
+  </div>
+</nav>
+<main>
+
+<h1>Gerenciamento de Lançamento (Release)</h1>
+<p class="sub">Aula escrita baseada no PDF <b>9_gerenciamento_lançamento</b> (prof. Diego A. Barros) · Prova 2 de Gerência de Configuração e Evolução de Software</p>
+
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Este PDF é curto (82 slides) e concentra <b>2 das 16 questões</b> da Prova 2 fotografada (segundo o guia estratégico): os <b>fatores do planejamento de release</b> e os <b>elementos de um release</b>. Mas é matéria de memorizar listas, então vale dominá-la inteira. Leia na ordem, faça o treinamento (seção 11) e só depois abra o gabarito.</p>
+<ul>
+<li><span class="src">Slides 34–36</span> = número <b>impresso</b> no slide do PDF (o PDF traz 2 slides por página).</li>
+<li><b>Quadro roxo</b> = explicação didática minha (não está nos slides). <b>Quadro vermelho</b> = como o assunto pode virar questão. <b>Quadro amarelo</b> = detalhe ou dúvida a conferir.</li>
+<li>Prioridade: <b>máxima</b> = seções 4 e 5; <b>alta</b> = 2, 3, 6, 7 e 8; <b>complementar</b> = 9.</li>
+</ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>
+Um <b>release</b> é uma versão do sistema entregue ao cliente, e é muito mais que o executável. Antes de lançar, a empresa <b>decide quando</b> (4 fatores), <b>cria</b> o pacote (6 etapas), <b>documenta</b> para poder recriá-lo no futuro e <b>controla</b> quem tem qual versão.</div>
+
+<h2 class="sec" id="release">1. Gerenciamento de release</h2>
+<p><span class="src">Slides 1–6</span> É uma das atividades de gerenciamento de configuração, ao lado do controle de versão, da construção e do gerenciamento de mudanças <span class="src">slide 2</span>. Ela cobre a <b>preparação de software para lançamento externo</b> e o <b>acompanhamento das versões do sistema lançadas</b> para uso do cliente <span class="src">slide 3</span>.</p>
+<ul>
+<li><b>Gerenciamento de lançamento:</b> abrange a <b>identificação, empacotamento e entrega</b> dos elementos de um produto <span class="src">slide 4</span>.</li>
+<li>O que se identifica, empacota e entrega: programa executável, documentação, notas de lançamento, dados de configuração etc. <span class="src">slide 5</span>.</li>
+<li><b>Release (lançamento) de sistema:</b> uma versão do sistema de software <b>distribuída para os clientes</b> <span class="src">slide 6</span>.</li>
+</ul>
+<div class="rev"><b>Revisão:</b> gerenciar release = identificar, empacotar e entregar; release = versão distribuída aos clientes (não só código).</div>
+
+<h2 class="sec" id="majorminor">2. Major release × Minor release</h2>
+<p><span class="src">Slides 7–22</span> Dois tipos: <b>major (principal)</b> e <b>minor (secundário)</b> <span class="src">slide 7</span>.</p>
+<div class="box did"><b class="t">Exemplo do professor (slides 8–11)</b>
+O exemplo usa a versão <b>10.9.2</b> de um sistema operacional de Mac (o slide escreve "iOS", mas o nome real do sistema desse número é macOS/OS X). Pelos rótulos dos slides: <b>10</b> = versão do sistema operacional; <b>9</b> = <b>major release</b> (lançamento principal); <b>2</b> = <b>minor release</b> (lançamento secundário). A leitura do destaque de cada número vem da ordem dos slides, pois o realce do gráfico não é texto.</div>
+<div class="tw"><table>
+<tr><th></th><th>Major release (principal)</th><th>Minor release (secundário)</th></tr>
+<tr><td>O que é</td><td>Versão significativa do software ou produto, marcada por mudanças substanciais: novos recursos importantes, melhorias significativas <span class="src">12</span></td><td>Atualização menor em relação à versão principal atual; <b>conserta defeitos</b> e resolve problemas relatados por clientes <span class="src">16</span></td></tr>
+<tr><td>Como se identifica</td><td>Mudança no <b>número da versão principal</b> (ex.: 1.0 → 2.0) <span class="src">12</span></td><td>Mudança na <b>casa decimal menos significativa</b> (ex.: 1.0 → 1.1) <span class="src">16</span></td></tr>
+<tr><td>Característica</td><td>Marcos no desenvolvimento do produto; impacto significativo nos usuários; exige <b>testes extensivos, treinamento e adaptação</b>; geralmente <b>pagos</b> <span class="src">15</span></td><td>Melhorias menores sem grandes mudanças ou novos recursos principais; geralmente <b>gratuitos</b> <span class="src">17</span>; mantêm o software atualizado, estável e seguro entre as versões principais; costumam chegar como atualizações automáticas e podem ser baixadas e instaladas separadamente <span class="src">22</span></td></tr>
+</table></div>
+<h3>O que costuma conter cada um</h3>
+<div class="tw"><table>
+<tr><th>Major (5 características) <span class="src">13–14</span></th><th>Minor (5 características) <span class="src">18–20</span></th></tr>
+<tr><td>1. Novos recursos importantes (funcionalidades significativas que não existiam)<br>2. Mudanças na arquitetura (estrutura alterada para melhorar desempenho, segurança ou escalabilidade)<br>3. Melhorias de usabilidade (interface mais intuitiva)<br>4. Correções de bugs substanciais (problemas críticos ou falhas que afetavam a experiência)<br>5. Compatibilidade (atualizações que mudam como o software interage com sistemas operacionais, plataformas ou hardware)</td>
+<td>1. Correções de bugs (problemas da versão anterior)<br>2. Pequenas melhorias de recursos (sem mudar a funcionalidade geral)<br>3. Ajustes de desempenho (velocidade, eficiência, consumo de recursos)<br>4. Atualizações de segurança (correção de vulnerabilidades conhecidas)<br>5. Pequenas alterações na interface (usabilidade ou problemas de design menores)</td></tr>
+</table></div>
+<div class="box exam"><b class="t">Como não confundir</b>
+Correção de bug aparece nos <b>dois</b>: no major como correção <i>substancial</i> (problemas críticos); no minor como correção rotineira. O que separa os dois é o <b>tamanho do impacto</b> e <b>como a versão muda</b> (número principal × casa decimal menos significativa). "Minor introduz grandes mudanças" é falso.</div>
+<div class="rev"><b>Revisão:</b> major = grande mudança, versão principal sobe, impacto grande, geralmente pago; minor = correções e ajustes, casa decimal muda, geralmente gratuito e automático.</div>
+
+<h2 class="sec" id="semver">3. Versionamento semântico e estágios de desenvolvimento</h2>
+<p><span class="src">Slides 23–33</span></p>
+<h3>MAJOR.MINOR.PATCH</h3>
+<p>É o esquema de versionamento mais conhecido e utilizado: três números (<b>MAJOR.MINOR.PATCH</b>, ex.: 4.2.1) e, opcionalmente, um rótulo de pré-lançamento ou metadados <span class="src">slide 23</span>.</p>
+<table><tr><th>Número</th><th>Muda quando…</th></tr>
+<tr><td><b>MAJOR</b> <span class="src">24</span></td><td>Ocorrem mudanças <b>não compatíveis</b> com versões anteriores</td></tr>
+<tr><td><b>MINOR</b> <span class="src">25</span></td><td>Há <b>adição de funcionalidade compatível</b> com versões anteriores</td></tr>
+<tr><td><b>PATCH</b> <span class="src">26</span></td><td>Para <b>todos os outros tipos de mudança</b>, incluindo ajustes de bugs, também compatíveis com versões anteriores</td></tr></table>
+<h3>Estágios e rótulos</h3>
+<div class="tw"><table>
+<tr><th>Estágio <span class="src">27</span></th><th>Exemplo de versão</th><th>O que acontece</th></tr>
+<tr><td><b>Alpha</b> <span class="src">28</span></td><td>1.2.0-a.1</td><td>Software ainda em desenvolvimento ativo; em geral só um grupo interno de desenvolvedores ou testadores tem acesso; objetivo: achar bugs e problemas de funcionalidade antes de abrir a um público maior</td></tr>
+<tr><td><b>Beta</b> <span class="src">29–30</span></td><td>1.2.0-b.1</td><td>Disponível para um grupo maior de usuários, ainda não pronto para o lançamento oficial; usuários testam em condições do mundo real e dão feedback sobre usabilidade, desempenho e bugs restantes</td></tr>
+<tr><td><b>Release candidate (RC)</b> <span class="src">31</span></td><td>1.2.0-rc.3</td><td>Versão pronta para ser lançada, salvo problemas inesperados; ocorre depois que os bugs críticos foram corrigidos; estável o bastante para ser lançada</td></tr>
+<tr><td><b>Release</b> <span class="src">32</span></td><td>1.2.0</td><td>Lançamento oficial ao público (download, compra ou uso geral); marca o fim do ciclo atual e o início do próximo</td></tr>
+<tr><td><b>Post-release fixes</b> <span class="src">33</span></td><td>1.2.0.5</td><td>Os desenvolvedores monitoram o software e lançam atualizações, patches ou correções para bugs e problemas de segurança que surjam depois do lançamento</td></tr>
+</table></div>
+<div class="box warn"><b class="t">Atenção</b>
+A tabela do slide 27 escreve as correções pós-lançamento com <b>quatro números</b> (1.2.0.5). Isso é como o professor mostra; o esquema MAJOR.MINOR.PATCH tem três. Use a tabela do slide 27 como está se a questão a trouxer.</div>
+<div class="box did"><b class="t">Explicação didática</b>
+O "minor release" da seção 2 (atualização menor) e o número MINOR do versionamento semântico são ideias relacionadas, mas o slide 25 define o número MINOR por <i>funcionalidade adicionada de forma compatível</i>. Não misture: na prova, siga a definição do slide em que a questão se apoia.</div>
+<div class="rev"><b>Revisão:</b> MAJOR = incompatível · MINOR = funcionalidade compatível · PATCH = o resto (inclui bugs). Alpha (interno) → Beta (grupo maior) → RC (pronta, salvo imprevistos) → Release → correções pós-lançamento.</div>
+
+<h2 class="sec" id="elementos">4. O que compõe um release (muito cobrado)</h2>
+<p><span class="src">Slides 34–40</span> Um lançamento de produto de software <b>não é apenas o código executável</b> do sistema <span class="src">slide 34</span>.</p>
+<table><tr><th>Elemento</th><th>Para que serve</th></tr>
+<tr><td><b>Código executável / programa executável</b> <span class="src">5, 34</span></td><td>O sistema em si (identificado e entregue)</td></tr>
+<tr><td><b>Arquivos de configuração</b> <span class="src">35</span></td><td>Definem como o lançamento deve ser configurado para instalações específicas</td></tr>
+<tr><td><b>Arquivos de dados</b> <span class="src">35</span></td><td>Por exemplo, arquivos de mensagens de erro em diferentes idiomas, necessários para a operação bem-sucedida</td></tr>
+<tr><td><b>Programa de instalação</b> <span class="src">36</span></td><td>Ajuda a instalar o sistema no hardware de destino</td></tr>
+<tr><td><b>Documentação</b> <span class="src">36</span></td><td>Eletrônica e em papel, descrevendo o sistema</td></tr>
+<tr><td><b>Embalagens e publicidade</b> <span class="src">36</span></td><td>Concebidas para esse lançamento</td></tr>
+<tr><td><b>Notas de lançamento</b> <span class="src">5</span></td><td>Aparecem na lista de itens a identificar, empacotar e entregar</td></tr></table>
+<h3>Custo e timing</h3>
+<ul>
+<li>Preparar e distribuir um release para <b>produtos de mercado de massa</b> é um processo dispendioso <span class="src">slide 37</span>: envolve o trabalho técnico da distribuição <b>e</b> a preparação de material de propaganda e publicidade <span class="src">38</span>.</li>
+<li>Podem ser necessárias estratégias de marketing para persuadir os clientes a adquirir o novo lançamento <span class="src">39</span>.</li>
+<li>O <b>timing é crucial</b>: se os lançamentos forem frequentes demais ou exigirem atualizações de hardware, os clientes podem hesitar em adotá-los, especialmente se houver custos <span class="src">40</span>.</li>
+</ul>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Um cenário descreve uma entrega que só contém o executável e pergunta o que falta (configuração, dados, instalador, documentação, embalagem). Ou afirmativas dizem "um release é apenas o código executável" (falsa, slide 34) ou incluem um intruso (ex.: "código-fonte de todos os concorrentes").</div>
+<div class="rev"><b>Revisão:</b> release = executável + arquivos de configuração + arquivos de dados + programa de instalação + documentação + embalagem e publicidade (+ notas de lançamento). Em mercado de massa é caro; timing é crucial.</div>
+
+<h2 class="sec" id="planejamento">5. Planejamento de release: os 4 fatores</h2>
+<p><span class="src">Slides 41–47</span> Fatores que influenciam o planejamento dos lançamentos <span class="src">slide 41</span>:</p>
+<div class="tw"><table>
+<tr><th>#</th><th>Fator</th><th>O que diz o material</th><th>Exemplo de cenário (didático)</th></tr>
+<tr><td>1</td><td><b>Concorrência</b> <span class="src">42</span></td><td>Em software de <b>mercado de massa</b>, um novo lançamento pode ser necessário pela introdução de novas características por um concorrente; pode-se perder participação de mercado se elas não forem fornecidas aos clientes atuais</td><td>O concorrente lança modo offline e seus clientes começam a migrar</td></tr>
+<tr><td>2</td><td><b>Requisitos de mercado</b> <span class="src">43–44</span></td><td>O marketing pode ter se comprometido com um lançamento em <b>data específica</b>; por motivos de mercado, pode ser preciso incluir novas características para <b>persuadir os usuários a atualizar</b> em relação ao lançamento anterior</td><td>A campanha anunciou o lançamento para março, e é preciso um recurso novo que convença o cliente a pagar pela atualização</td></tr>
+<tr><td>3</td><td><b>Mudanças de plataforma</b> <span class="src">45</span></td><td>Pode ser necessário criar um lançamento da aplicação quando uma <b>nova versão do sistema operacional</b> é lançada</td><td>O sistema operacional muda e o app deixa de funcionar corretamente sem ajustes</td></tr>
+<tr><td>4</td><td><b>Qualidade técnica do sistema</b> <span class="src">46–47</span></td><td>Defeitos <b>graves</b> que afetem significativamente muitos clientes podem exigir correção em um <b>novo lançamento</b>; defeitos <b>menores</b> podem ser corrigidos por <b>patches</b> distribuídos pela internet, aplicados ao lançamento atual</td><td>Falha que corrompe dados de muitos clientes → novo lançamento; erro de ortografia numa tela → patch</td></tr>
+</table></div>
+<div class="box did"><b class="t">Explicação didática</b>
+Para decorar sem frase artificial: pense em <b>quem empurra</b> o lançamento. O <i>concorrente</i> (de fora), o <i>marketing</i> (de dentro, com data e promessas), a <i>plataforma</i> (o ambiente onde o sistema roda) e o <i>próprio sistema</i> (seus defeitos).</div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Afirmativas I–III com três situações e pergunta "quais são fatores de planejamento": todas se encaixam num dos quatro. A pegadinha troca um fator por algo que o material não cita como fator (ex.: o tamanho da equipe). Também: defeito grave → novo lançamento × defeito menor → patch. Ao ver "mercado de massa", lembre do fator <i>concorrência</i> (slide 42).</div>
+<div class="rev"><b>Revisão:</b> 4 fatores: concorrência · requisitos de mercado · mudanças de plataforma · qualidade técnica do sistema. Defeito grave pede novo lançamento; menor, patch.</div>
+
+<h2 class="sec" id="criacao">6. Criação do release: as 6 etapas</h2>
+<p><span class="src">Slides 48–56</span> A criação do lançamento é o processo de criar o conjunto de arquivos e documentação que inclui <b>todos os componentes</b> do lançamento do sistema <span class="src">slides 48–49</span>.</p>
+<ol class="steps">
+<li><b>Identificar e marcar:</b> o código executável dos programas e todos os arquivos de dados associados são identificados no <b>sistema de controle de versão</b> e <b>marcados com o identificador de lançamento</b> <span class="src">slide 50</span>.</li>
+<li><b>Descrições de configuração:</b> podem ter de ser escritas para diferentes <b>sistemas operacionais</b> e <b>sistemas de hardware</b> <span class="src">slide 51</span>.</li>
+<li><b>Instruções para o cliente:</b> pode ser necessário elaborar instruções atualizadas para clientes que precisam configurar seus próprios sistemas <span class="src">slide 52</span>.</li>
+<li><b>Scripts de instalação:</b> pode ser necessário desenvolver scripts para o processo de instalação do programa <span class="src">slide 53</span>.</li>
+<li><b>Páginas web:</b> criar páginas descrevendo o lançamento, com links para a documentação do sistema <span class="src">slides 54–55</span>.</li>
+<li><b>Imagem mestre:</b> com todas as informações disponíveis, preparar uma <b>imagem mestre executável</b> do software e entregá-la para distribuição a clientes ou revendas <span class="src">slide 56</span>.</li>
+</ol>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Ordem das etapas: o <b>último</b> passo é a imagem mestre; o <b>primeiro</b> é identificar e marcar no controle de versão. Um distrator inverte (ex.: "preparar a imagem mestre antes de reunir as informações").</div>
+<div class="rev"><b>Revisão:</b> 1 marcar no controle de versão · 2 descrições de configuração por SO/hardware · 3 instruções ao cliente · 4 scripts de instalação · 5 páginas web · 6 imagem mestre para distribuição.</div>
+
+<h2 class="sec" id="multiplos">7. Vários clientes e vários lançamentos</h2>
+<p><span class="src">Slides 57–65</span> O gerenciamento de lançamentos depende da <b>complexidade do software</b> e do <b>número de clientes</b> <span class="src">slide 57</span>.</p>
+<ul>
+<li>Pode ser necessário criar <b>lançamentos especiais para cada cliente</b>, e clientes podem estar executando <b>versões diferentes ao mesmo tempo</b> <span class="src">58</span>.</li>
+<li>Quando o software é parte de um <b>sistema de sistemas</b> complexo, podem ser necessárias <b>variantes</b> diferentes de cada sistema <span class="src">59</span>. Exemplo: controle de tráfego aéreo com subsistemas (radar, comunicação, monitoramento de clima) <span class="src">60</span>; conforme regiões ou aeroportos, variantes específicas <span class="src">61</span>; um aeroporto com clima extremo pode precisar de uma variante mais robusta do monitoramento de clima <span class="src">62</span>, enquanto um de clima estável pode não precisar das funcionalidades avançadas <span class="src">63</span>.</li>
+<li><b>Múltiplos lançamentos:</b> empresas podem lidar com dezenas ou centenas de lançamentos. Os sistemas de gerenciamento de configuração devem informar <b>quais clientes têm quais versões</b> e a <b>relação entre lançamentos e versões</b> <span class="src">64</span>. Se houver problema em um sistema entregue, é essencial <b>recuperar todas as versões dos componentes</b> usados naquele sistema específico <span class="src">65</span>.</li>
+</ul>
+<div class="rev"><b>Revisão:</b> mais clientes e mais complexidade → lançamentos especiais, versões simultâneas e variantes; o GC deve dizer quem tem o quê e permitir recuperar todas as versões dos componentes de um sistema entregue.</div>
+
+<h2 class="sec" id="documentacao">8. Documentação de lançamentos</h2>
+<p><span class="src">Slides 66–72</span> Cada lançamento deve ser documentado para que possa ser <b>recriado precisamente no futuro</b> <span class="src">slide 66</span>. Isso pesa principalmente em <b>sistemas embarcados</b> de vida útil longa (militares, controle de máquinas complexas), que podem durar até 30 anos; clientes podem usar um único lançamento por muitos anos, mesmo depois de novas versões, e podem precisar de alterações específicas nesses lançamentos antigos <span class="src">67–68</span>.</p>
+<table><tr><th>O que registrar / manter</th><th>Slide</th></tr>
+<tr><td>As <b>versões específicas dos componentes de código-fonte</b> usados para criar o executável</td><td>69</td></tr>
+<tr><td>Cópias dos arquivos de código-fonte e dos executáveis correspondentes; de todos os arquivos de dados e configurações; dos <b>sistemas operacionais mais antigos</b>; de outros sistemas de apoio ainda em operação</td><td>70</td></tr>
+<tr><td><b>Máquinas virtuais</b> para executar sistemas operacionais antigos, eliminando a necessidade de preservar hardware antigo</td><td>71</td></tr>
+<tr><td>Registro das versões do sistema operacional, bibliotecas, compiladores e ferramentas usados para construir o software</td><td>72</td></tr></table>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Cenário: sistema embarcado de 20 anos, cliente pede correção num release antigo. O que a empresa precisaria ter guardado? Versões dos componentes, fontes, executáveis, dados, configurações, SO antigo (talvez em VM) e versões de compiladores e ferramentas.</div>
+<div class="rev"><b>Revisão:</b> documentar para recriar: versões dos componentes, cópias de fontes/executáveis/dados/configurações, SOs e sistemas de apoio antigos (VMs), versões de SO, bibliotecas, compiladores e ferramentas.</div>
+
+<h2 class="sec" id="clientes">9. Clientes × lançamentos e SaaS</h2>
+<p><span class="src">Slides 73–82</span></p>
+<ul>
+<li>Ao planejar a instalação de novos lançamentos, <b>não se deve assumir</b> que os clientes sempre os instalarão: alguns estão satisfeitos com o sistema atual e não acham justificável o custo de mudar <span class="src">73</span>. Logo, os novos lançamentos <b>não podem se basear na instalação dos lançamentos prévios</b> <span class="src">74</span>.</li>
+<li><b>O exemplo dos lançamentos 1, 2 e 3</b> <span class="src">75–81</span>: o lançamento 1 é distribuído e usado; o 2 exige novos arquivos de dados, mas alguns clientes não precisam dos recursos dele e continuam no 1; o 3 exige arquivos de dados instalados no 2 e não traz arquivos próprios. O distribuidor não pode assumir que esses arquivos já estão instalados em todos os locais: alguns sites pulam do 1 para o 3, e outros modificaram os arquivos de dados do 2. Conclusão: os arquivos de dados devem ser <b>distribuídos e instalados com o lançamento 3</b>.</li>
+<li><b>SaaS (software como serviço):</b> simplifica o gerenciamento de lançamentos e a instalação para os clientes; o desenvolvedor <b>substitui o lançamento atual por um novo, disponível simultaneamente a todos</b>; isso exige a <b>atualização simultânea de todos os servidores</b> que executam os serviços <span class="src">82</span>.</li>
+</ul>
+<div class="rev"><b>Revisão:</b> não presuma que o cliente instalou o release anterior: inclua nos releases novos os arquivos de dados necessários. SaaS = um release para todos ao mesmo tempo, com todos os servidores atualizados.</div>
+
+<h2 class="sec" id="resumo">10. Revisão relâmpago</h2>
+<ul>
+<li><b>Release:</b> versão distribuída ao cliente; gerenciar = identificar, empacotar, entregar.</li>
+<li><b>Major</b> (principal, pago, grande impacto) × <b>Minor</b> (casa decimal, correções, gratuito).</li>
+<li><b>MAJOR.MINOR.PATCH:</b> incompatível · funcionalidade compatível · o resto. Alpha → Beta → RC → Release → correções.</li>
+<li><b>Release inclui:</b> executável, configuração, dados, instalador, documentação, embalagem e publicidade.</li>
+<li><b>4 fatores de planejamento:</b> concorrência · requisitos de mercado · mudanças de plataforma · qualidade técnica.</li>
+<li><b>6 etapas de criação:</b> marcar no controle de versão · descrições de configuração · instruções ao cliente · scripts de instalação · páginas web · imagem mestre.</li>
+<li><b>Múltiplos lançamentos:</b> saber quem tem qual versão; recuperar versões dos componentes; documentar para recriar.</li>
+<li><b>Clientes × lançamentos:</b> não presuma instalação prévia; <b>SaaS:</b> atualização simultânea para todos.</li>
+</ul>
+
+<h2 class="sec" id="treino">11. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado (seção 12). Dificuldade crescente.</p>
+<div id="quiz"></div>
+<div class="score" id="score"></div>
+<p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+
+<h2 class="sec" id="gabarito">12. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+
+<h2 class="sec" id="checklist">13. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p>
+<div class="chk" id="chk"></div>
+
+<h2 class="sec" id="notas">14. Notas, divergências e o que não foi confirmado</h2>
+<ul>
+<li><b>Exemplo 10.9.2 (slides 8–11):</b> a atribuição de 10, 9 e 2 a "versão do SO", "major" e "minor" vem dos rótulos e da ordem dos slides; o realce do gráfico não é texto. O slide escreve "iOS", mas esse número de versão é de Mac.</li>
+<li><b>Slide 27:</b> as correções pós-lançamento aparecem com quatro números (1.2.0.5); o esquema MAJOR.MINOR.PATCH padrão tem três.</li>
+<li><b>Slides 19 e 20</b> repetem o mesmo conteúdo (características 4 e 5 do minor); <b>slides 48 e 49</b> repetem a definição de criação do lançamento. Não há informação extra neles.</li>
+<li><b>Slide 5</b> lista "notas de lançamento" entre os itens do release, enquanto os slides 34–36 (elementos do release) não repetem esse item. Se uma questão pedir "os elementos do slide 35–36", considere só: configuração, dados, instalação, documentação, embalagem e publicidade.</li>
+<li><b>Fora da prova vista:</b> major × minor, SemVer, as 6 etapas, documentação e SaaS não apareceram nas questões fotografadas da Prova 2; estão aqui por completude e risco de cobrança.</li>
+<li>Os números de slide vêm da numeração impressa no PDF. Se a sua cópia tiver numeração diferente, confira pelo título do slide.</li>
+</ul>
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 9_gerenciamento_lançamento (Sommerville cap. 25; Pressman cap. 22; SWEBOK v3 cap. 6, conforme a bibliografia do próprio PDF) · Guia estratégico da Prova 2.</p>
+
+</main>
+</div>
+
+<script>
+var AR=["As duas asserções são verdadeiras, e a segunda justifica a primeira.",
+"As duas asserções são verdadeiras, mas a segunda não justifica a primeira.",
+"A primeira asserção é verdadeira e a segunda é falsa.",
+"A primeira asserção é falsa e a segunda é verdadeira.",
+"As duas asserções são falsas."];
+var Q=[
+{lv:"Básica",t:"Segundo o material, o que é um release (lançamento) de sistema?",
+ o:["O conjunto de testes executado antes da entrega","Uma versão do sistema de software distribuída para os clientes","Somente o código executável do sistema","O repositório onde ficam as versões dos componentes","Um relatório de mudanças aprovadas"],a:1,
+ e:"Slide 6: um release é uma versão do sistema de software distribuída para os clientes. A C erra porque, segundo o slide 34, um release não é apenas o código executável."},
+{lv:"Básica",t:"Como um major release (lançamento principal) é identificado?",
+ o:["Por uma mudança na casa decimal menos significativa do número da versão","Pela correção de um único bug","Por uma mudança no número da versão principal","Por ser sempre gratuito","Por ser distribuído apenas a testadores internos"],a:2,
+ e:"Slide 12: o major release é identificado por uma mudança no número da versão principal (ex.: 1.0 → 2.0). A alternativa A descreve o minor (slide 16). Major releases geralmente são pagos (slide 15), não gratuitos."},
+{lv:"Básica",t:"No versionamento semântico (MAJOR.MINOR.PATCH), qual número deve mudar quando há mudanças não compatíveis com versões anteriores?",
+ o:["PATCH","MINOR","O rótulo de pré-lançamento","Nenhum, pois o número é fixo","MAJOR"],a:4,
+ e:"Slide 24: mudanças não compatíveis com versões anteriores alteram o MAJOR. O MINOR (slide 25) é para funcionalidade adicionada de forma compatível; o PATCH (slide 26) para os demais tipos de mudança, incluindo bugs."},
+{lv:"Básica",t:"Em qual estágio o software está em desenvolvimento ativo e, geralmente, apenas um grupo interno de desenvolvedores ou testadores tem acesso?",
+ o:["Alpha","Beta","Release candidate","Release","Post-release fixes"],a:0,
+ e:"Slide 28: o estágio alpha é a fase inicial, com acesso de um grupo interno, para identificar bugs e problemas de funcionalidade antes de abrir o software a um público mais amplo. O beta (slides 29–30) é para um grupo maior de usuários."},
+{lv:"Básica",t:"Qual das alternativas NÃO é um elemento de um release apresentado no material?",
+ o:["Arquivos de configuração","Programa de instalação","Documentação eletrônica e em papel","Embalagens e publicidade concebidas para o lançamento","Backlog de requisitos do próximo ciclo de desenvolvimento"],a:4,
+ e:"Slides 35–36 listam arquivos de configuração, arquivos de dados, programa de instalação, documentação e embalagens e publicidade (além do executável, slide 5). O backlog do próximo ciclo não faz parte do release."},
+{lv:"Intermediária",t:"Quais das situações a seguir são fatores que influenciam o planejamento de lançamentos, segundo o material?\nI. Um concorrente lança uma característica nova e a empresa pode perder participação de mercado se não a oferecer aos clientes atuais.\nII. O marketing se comprometeu com uma data de lançamento e é preciso incluir características que convençam os usuários a atualizar.\nIII. Uma nova versão do sistema operacional é lançada e a aplicação precisa de um lançamento.\nIV. A equipe de desenvolvimento aumentou de 8 para 12 pessoas.",
+ o:["Apenas I e II","I, II e III","Apenas II e IV","Apenas III e IV","I, II, III e IV"],a:1,
+ e:"I é o fator concorrência (slide 42), II é requisitos de mercado (43–44) e III é mudança de plataforma (45). IV não é fator citado: os quatro do slide 41 são concorrência, requisitos de mercado, mudanças de plataforma e qualidade técnica do sistema."},
+{lv:"Intermediária",t:"Um defeito menor é encontrado no sistema em produção. Segundo o material, como ele pode ser tratado?",
+ o:["Exige obrigatoriamente um novo major release","Pode ser corrigido por patches distribuídos pela internet e aplicados ao lançamento atual","Deve esperar a próxima imagem mestre","Só pode ser corrigido pela substituição do sistema","Não precisa ser corrigido, pois defeitos menores nunca afetam clientes"],a:1,
+ e:"Slide 47: defeitos menores podem ser corrigidos por patches distribuídos pela internet e aplicados ao lançamento atual. Já os defeitos graves que afetam muitos clientes podem exigir correção em um novo lançamento (slide 46)."},
+{lv:"Intermediária",t:"Sobre major e minor releases, considere:\nI. O major release geralmente tem impacto significativo nos usuários e exige testes extensivos, treinamento e adaptação.\nII. O minor release conserta defeitos e resolve problemas relatados por clientes, e geralmente é gratuito.\nIII. O major release é identificado por mudança no número da versão principal.\nIV. O minor release introduz grandes mudanças e novos recursos principais.\nEstão corretas:",
+ o:["Apenas I e II","Apenas I e IV","Apenas II e IV","I, II e III","I, II, III e IV"],a:3,
+ e:"I (slide 15), II (16–17) e III (12) estão corretas. IV é falsa: o minor fornece melhorias menores sem introduzir grandes mudanças ou novos recursos principais (slide 17)."},
+{lv:"Intermediária",t:"Qual é a primeira etapa do processo de criação de um lançamento?",
+ o:["Preparar a imagem mestre executável","Criar páginas web com links para a documentação","Identificar no controle de versão o código executável e os arquivos de dados associados, marcando-os com o identificador de lançamento","Desenvolver scripts de instalação","Elaborar instruções para clientes configurarem seus sistemas"],a:2,
+ e:"Slide 50 (etapa 1). As demais etapas: descrições de configuração por SO e hardware (51), instruções ao cliente (52), scripts de instalação (53), páginas web (54–55) e, por último, a imagem mestre (56)."},
+{lv:"Intermediária",t:"O lançamento 3 de um sistema exige arquivos de dados instalados no lançamento 2, e não traz arquivos próprios. Alguns clientes passaram direto do lançamento 1 para o 3. O que o material conclui?",
+ o:["Os clientes devem ser obrigados a instalar todos os lançamentos em ordem","Os arquivos de dados devem ser distribuídos e instalados com o lançamento 3","O lançamento 3 deve ser cancelado","Basta supor que os arquivos já estão instalados em todos os locais","Os clientes que pularam o 2 perdem o direito ao suporte"],a:1,
+ e:"Slides 77–81: o distribuidor não pode assumir que os arquivos já estão instalados; alguns locais pulam o lançamento 2 e outros modificaram os dados dele. Portanto, os arquivos de dados devem ser distribuídos e instalados com o lançamento 3."},
+{lv:"Intermediária",t:"Em um software de versão 4.2.1, a equipe corrige um bug sem alterar funcionalidades, de forma compatível com versões anteriores. Qual número do versionamento semântico é o indicado?",
+ o:["O MAJOR","O MINOR","O PATCH","Os três números","Nenhum"],a:2,
+ e:"Slide 26: o PATCH é para todos os outros tipos de mudança, incluindo ajustes de bugs, também compatíveis com versões anteriores. O MINOR (slide 25) é para adição de funcionalidade compatível."},
+{lv:"Avançada",t:"I. Um lançamento de produto de software não é apenas o código executável do sistema.\nPORQUE\nII. Inclui também arquivos de configuração, arquivos de dados, programa de instalação, documentação e embalagens e publicidade.",
+ o:AR,a:0,
+ e:"Slides 34–36: as duas asserções são verdadeiras e a II explica a I."},
+{lv:"Avançada",t:"I. Os novos lançamentos de um sistema não podem se basear na instalação dos lançamentos prévios.\nPORQUE\nII. Todos os clientes sempre instalam todos os novos lançamentos assim que eles estão disponíveis.",
+ o:AR,a:2,
+ e:"A I é verdadeira (slide 74). A II é falsa: o slide 73 diz que não se deve assumir que os clientes sempre instalarão os novos lançamentos, pois alguns estão satisfeitos com o sistema atual e não justificam o custo. Logo, primeira verdadeira e segunda falsa."},
+{lv:"Avançada",t:"A empresa de um software de mercado de massa percebe que o concorrente lançou uma característica que atrai clientes dela. Além disso, o marketing já anunciou uma data de lançamento. Quais fatores de planejamento estão em jogo?",
+ o:["Mudanças de plataforma e qualidade técnica do sistema","Concorrência e requisitos de mercado","Qualidade técnica do sistema e requisitos de mercado","Concorrência e mudanças de plataforma","Apenas qualidade técnica do sistema"],a:1,
+ e:"Slide 42: novas características de concorrente em software de mercado de massa (concorrência). Slides 43–44: marketing comprometido com data específica (requisitos de mercado). Não há mudança de sistema operacional nem defeito grave descritos."},
+{lv:"Avançada",t:"Uma empresa mantém um sistema embarcado de vida útil de até 30 anos. Um cliente pede uma alteração específica em um release antigo, instalado há 15 anos. O que a empresa precisa ter feito para atender?",
+ o:["Apenas guardado o manual do usuário","Documentado o lançamento: versões dos componentes de código-fonte, cópias de fontes, executáveis, dados e configurações, SO e sistemas de apoio antigos (por exemplo, em máquinas virtuais) e versões de compiladores e ferramentas","Substituído o sistema por SaaS","Mantido só o executável, pois o código-fonte não será necessário","Esperado o lançamento do próximo major release"],a:1,
+ e:"Slides 66–72: cada lançamento deve ser documentado para poder ser recriado com precisão; devem ser registradas as versões dos componentes, mantidas cópias de fontes, executáveis, dados, configurações, sistemas operacionais antigos e de apoio (VMs eliminam preservar hardware antigo), e registradas as versões de SO, bibliotecas, compiladores e ferramentas."},
+{lv:"Avançada",t:"Uma empresa tem centenas de lançamentos diferentes em campo. Um cliente relata um problema grave. O que o gerenciamento de configuração deve permitir, segundo o material?",
+ o:["Saber quais clientes possuem quais versões e recuperar todas as versões dos componentes usadas naquele sistema específico","Substituir imediatamente todos os lançamentos por um só","Ignorar o problema até o próximo major release","Descartar as versões antigas dos componentes para evitar confusão","Distribuir novamente apenas a documentação"],a:0,
+ e:"Slides 64–65: os sistemas de GC devem informar quais clientes têm quais versões e a relação entre lançamentos e versões; em caso de problema, é essencial recuperar todas as versões dos componentes usados no sistema entregue."},
+{lv:"Avançada",t:"Qual descrição corresponde ao software como serviço (SaaS) no gerenciamento de lançamentos?",
+ o:["Cada cliente escolhe quando instalar, mantendo versões diferentes por tempo indefinido","O desenvolvedor substitui o lançamento atual por um novo, disponível simultaneamente para todos os clientes, exigindo atualização simultânea de todos os servidores","O lançamento depende de uma imagem mestre enviada a revendas","Cada cliente recebe um lançamento especial e independente","Os clientes precisam instalar os lançamentos anteriores em ordem"],a:1,
+ e:"Slide 82. As alternativas A, C, D e E descrevem a distribuição tradicional (clientes com versões diferentes, imagem mestre, lançamentos especiais, dependência dos anteriores), justamente o que o SaaS simplifica."},
+{lv:"Avançada",t:"Uma versão 1.2.0-rc.3 é publicada. O que ela representa?",
+ o:["Versão em desenvolvimento ativo, restrita a um grupo interno","Versão aberta a um grupo maior de usuários que ainda testa usabilidade e desempenho","Versão pronta para ser lançada, a menos que problemas inesperados sejam descobertos, geralmente depois da correção dos bugs críticos","Versão oficial entregue ao público geral","Correção aplicada depois do lançamento oficial"],a:2,
+ e:"Slide 31: release candidate (RC) é a versão pronta para lançamento, salvo imprevistos, depois que os bugs críticos foram corrigidos. A A descreve alpha (28); a B, beta (29–30); a D, release (32); a E, post-release fixes (33)."}
+];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+
+(function(){
+  var groups=[
+   ["Teoria (slides)",["Gerenciamento de release e definição (1–6)","Major × minor (7–22)","Versionamento semântico e estágios (23–33)","Elementos de um release (34–40)","Fatores de planejamento (41–47)","Criação do release: 6 etapas (48–56)","Vários clientes e lançamentos (57–65)","Documentação de lançamentos (66–72)","Clientes × lançamentos e SaaS (73–82)"]],
+   ["Memorização",["Major × minor: como se identificam e características","MAJOR.MINOR.PATCH: quando cada um muda","Alpha, beta, RC, release, correções pós-lançamento","Elementos de um release","Os 4 fatores de planejamento","As 6 etapas de criação do release","O que registrar para documentar um release"]],
+   ["Exercícios",["Questões 1–5 do treinamento","Questões 6–11 do treinamento","Questões 12–18 do treinamento","Refazer as questões erradas depois de 1 dia","Abrir o gabarito comentado só depois de tentar"]]
+  ];
+  var host=document.getElementById('chk'), store={}, n=0;
+  try{ store=JSON.parse(localStorage.getItem('estudo9')||'{}'); }catch(e){}
+  groups.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem('estudo9',JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

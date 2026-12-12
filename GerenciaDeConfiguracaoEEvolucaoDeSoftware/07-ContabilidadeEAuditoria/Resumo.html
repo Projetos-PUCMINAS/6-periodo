@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Contabilidade e Auditoria de Configuração (PDF 5)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#scsa">1. Contabilidade do status<span class="tag">slides 4–30 · alta</span></a><a href="#evolucao">2. Evolução e responsabilidades<span class="tag">slides 31–56 · complementar</span></a><a href="#antipadroes">3. Antipadrões<span class="tag">slides 58–63 · complementar</span></a><a href="#auditoria">4. Auditoria: FCA e PCA<span class="tag">slides 64–110 · máxima</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Contabilidade e Auditoria de Configuração de Software</h1>
+<p class="sub">Aula escrita baseada no PDF <b>5_contabilidade_auditoria_configuração</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>5_contabilidade_auditoria_configuracao</b>. Leia na ordem, faça o treinamento e só então abra o gabarito.</p>
+<ul><li><span class="src">slide 92</span> = número <b>impresso</b> no slide (o PDF também imprime o número da página, menor; uso o do slide).</li>
+<li><b>Quadro roxo</b> = explicação didática minha. <b>Vermelho</b> = como vira questão. <b>Amarelo</b> = detalhe a conferir.</li>
+<li>Prioridade: <b>máxima</b> = seção 4 (FCA × PCA); <b>alta</b> = 1, 2 e 3; <b>complementar</b> = 5 (antipadrões).</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>A <b>contabilidade do status</b> registra e reporta <i>o que existe e o que mudou</i> (metadados, relatórios, rastreabilidade). A <b>auditoria</b> (verificação + exame independente) confere se o produto real bate com os requisitos e com a documentação. As duas auditorias formais são a <b>FCA</b> (funcional) e a <b>PCA</b> (física).</div>
+
+<h2 class="sec" id="scsa">1. Contabilidade do status de configuração (SCSA)</h2>
+<p><span class="src">slides 4–30</span></p>
+<ul><li><b>Software Configuration Status Accounting (SCSA):</b> registrar e reportar as informações necessárias para gerenciar uma configuração com eficácia <span class="src">slide 4</span>.</li><li><b>Objetivos:</b> criar e organizar a <b>base de conhecimento</b> da GC e fornecer informações confiáveis para apoiar as atividades do projeto <span class="src">slide 5</span>.</li><li>Apoia: gerência de projetos, engenharia de sistemas, evolução e manutenção, entrega de software, suporte logístico e manufatura <span class="src">slide 6</span>. Dá <b>visibilidade e rastreabilidade</b> sobre o status e a configuração dos itens e sua documentação <span class="src">slide 7</span>.</li></ul>
+
+<h3>Exemplos de relatórios (slides 8–13)</h3>
+<div class="tw"><table><tr><th>Relatório</th><th>Objetivo</th><th>Colunas do exemplo</th></tr><tr><td><b>Change Log Report</b> (histórico de alterações) <span class="src">8–9</span></td><td>Rastrear todas as modificações, indicando responsáveis, datas e justificativas</td><td>Data, versão, autor, tipo de alteração, descrição, justificativa, status (ex.: aprovado, em teste, implantado)</td></tr><tr><td><b>Configuration Item Report</b> (itens de configuração) <span class="src">10–11</span></td><td>Listar todos os ICs, com identificadores, versões e responsáveis</td><td>ID (IC-001…), nome do item, tipo, versão atual, responsável, status</td></tr><tr><td><b>Version Traceability Report</b> (rastreabilidade de versões) <span class="src">12–13</span></td><td>Demonstrar a evolução das versões, vinculando cada versão às mudanças realizadas</td><td>Versão, data de lançamento, melhorias e correções, mudanças impactadas, notas adicionais</td></tr></table></div>
+
+<h3>O que a SCSA faz (atividades) <span class="src">slides 14–18</span></h3>
+<ul><li>Armazena e mantém informações sobre o status da configuração: <b>as-designed</b> (projetada), <b>as-built</b> (fabricada), <b>as-delivered</b> (entregue) e <b>as-modified</b> (modificada) <span class="src">slide 14</span>.</li><li>Registra o histórico de mudanças e o status atual de qualquer alteração, permitindo rastreamento completo <span class="src">slide 15</span>.</li><li>Acompanha as <b>auditorias</b> de configuração, registrando progresso e status dos itens resultantes <span class="src">slide 16</span>.</li><li>Gera <b>métricas de desempenho</b> das atividades de GC, dando dados ao planejamento, monitoramento e melhoria contínua <span class="src">slide 17</span>.</li><li>Garante que todos os interessados tenham acesso preciso e atualizado à configuração, com controle e rastreabilidade em todo o ciclo de vida <span class="src">slide 18</span>.</li></ul>
+
+<h3>Modelo de atividades <span class="src">slides 19–21</span></h3>
+<p>Entradas: documentação de configuração aprovada e disposições contratuais. Tarefas de contabilidade de status. Saídas: status, informações de configuração, medição de desempenho, verificação da configuração, comunicação, documentação, ação. Mecanismos: sistema de GC automatizado e modelo de dados de GC. Recebe informações das outras atividades de GC; usa <b>ferramentas automatizadas</b> e comunicação aberta; fornece visibilidade sobre documentos de GC, status das atividades e informações do produto, gerando métricas e alertas gerenciais.</p>
+<h3>As 8 tarefas <span class="src">slides 22–29</span></h3>
+<div class="tw"><table><tr><th>#</th><th>Tarefa</th><th>O que faz</th><th>Slide</th></tr><tr><td>1</td><td><b>Registro da configuração aprovada</b></td><td>Identifica e documenta as configurações aprovadas (versão específica e componentes); todos acessam a configuração oficial</td><td>22</td></tr><tr><td>2</td><td><b>Monitoramento de propostas de engenharia</b></td><td>Registra todas as <b>RFCs</b> (Request for Change), acompanha da solicitação à aprovação final e mantém histórico de decisões</td><td>23</td></tr><tr><td>3</td><td><b>Controle de desvios críticos e maiores</b></td><td>Registra desvios significativos dos requisitos e especificações, monitora e reporta o status dessas exceções e ajuda a avaliar impactos e riscos de não conformidade</td><td>24</td></tr><tr><td>4</td><td><b>Auditorias de configuração</b></td><td>Verifica se a configuração real corresponde à documentação registrada; identifica discrepâncias e acompanha a resolução</td><td>25</td></tr><tr><td>5</td><td><b>Status de implementação de mudanças</b></td><td>Monitora se as mudanças autorizadas estão sendo implementadas como planejado; identifica atrasos ou falhas</td><td>26</td></tr><tr><td>6</td><td><b>Rastreabilidade de alterações</b></td><td>Histórico completo; permite identificar, justificar e <b>reverter</b> qualquer modificação; essencial para conformidade regulatória e auditorias</td><td>27</td></tr><tr><td>7</td><td><b>Relatórios de status de mudanças</b></td><td>Relatórios periódicos sobre o progresso das mudanças aprovadas, com gráficos, métricas e tendências</td><td>28</td></tr><tr><td>8</td><td><b>Gerenciamento de versões de documentos</b></td><td>Identificador único por revisão, histórico de versões, evita documentos desatualizados e facilita recuperar versões anteriores</td><td>29</td></tr></table></div>
+
+<ul><li>Algumas tarefas podem não abranger todo o ciclo de vida; a <b>alocação de responsabilidades</b> é definida no <b>planejamento de GC</b>, considerando a maturidade da infraestrutura de TI <span class="src">slide 30</span>.</li></ul>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>Associar uma descrição à tarefa (ex.: "registra todas as RFCs" = monitoramento de propostas de engenharia; "permite reverter qualquer modificação" = rastreabilidade de alterações). Os 4 estados: projetada, fabricada, entregue, modificada.</div>
+
+<div class="rev"><b>Revisão:</b> SCSA registra e reporta; base de conhecimento; 4 estados (as-designed, built, delivered, modified); 3 relatórios de exemplo; 8 tarefas.</div>
+
+<h2 class="sec" id="evolucao">2. Evolução e alocação de responsabilidades da SCSA</h2>
+<p><span class="src">slides 31–56</span></p>
+<h3>Evolução ao longo do ciclo de vida <span class="src">slides 31–48</span></h3>
+<p>O diagrama (slide 31) mostra como o acompanhamento do status evolui ao longo do ciclo de vida do sistema ou IC, a partir da <b>necessidade da missão</b> (ponto de partida: a demanda ou requisito que impulsiona o projeto, slide 34) até a implantação e o suporte operacional, com mudanças e refinamentos contínuos <span class="src">slides 32–33</span>.</p>
+<div class="tw"><table><tr><th>Bloco do diagrama</th><th>Itens (slides)</th></tr><tr><td><b>Etapas internas do desenvolvimento</b> (35)</td><td><b>Configuração física</b>: tradução do design em especificações detalhadas e itens físicos (36) · <b>Solução de design</b>: criação e refinamento do projeto conceitual (37) · <b>Definição de desempenho</b>: requisitos técnicos e operacionais (38)</td></tr><tr><td><b>Elementos auxiliares</b> (39–40)</td><td>Infraestrutura de suporte (ferramentas, equipamentos de teste, simulação e validação); documentação técnica; sistemas de software auxiliares; treinamento e capacitação</td></tr><tr><td><b>Ciclo de vida do sistema</b> (41)</td><td><b>Conceitos</b> (42) · <b>Desenvolvimento de conceito e tecnologia</b> (43) · <b>Desenvolvimento e demonstração de sistemas</b> (44) · <b>Produção e implantação</b> (45) · <b>Operações e suporte</b> (46)</td></tr></table></div>
+
+<ul><li>As informações coletadas <b>mudam conforme o ciclo de vida</b> do item; entradas e saídas variam com as fases <span class="src">slide 47</span>. O processo completo deve garantir rastreabilidade e confiabilidade <span class="src">slide 48</span>.</li></ul>
+
+<h3>Alocação das responsabilidades <span class="src">slides 49–56</span></h3>
+<ul><li>Toda a função pode ser gerenciada com <b>ferramentas comerciais</b> de gerenciamento de configuração e de gerenciamento de dados do produto <span class="src">slide 49</span>.</li><li>As informações guardadas são <b>metadados</b> (dados sobre os dados) <span class="src">slide 50</span>.</li><li>Cada atividade de projeto estabelece um <b>repositório de documentos</b> para os ICs, mantido por um Escritório de Responsabilidade do Projeto sob sua autoridade; os repositórios costumam ser mantidos pelo ponto de controle de inventário responsável, ligado ao suporte logístico e de fornecimento do IC <span class="src">slides 51–52</span>.</li><li>Os registros devem ter <b>amplitude e profundidade adequadas</b> para as atividades que precisam deles, e estar disponíveis <b>sob demanda</b>, impressos ou online <span class="src">slides 53–54</span>.</li><li>São a "<b>melhor fonte</b>" de dados para pacotes de aquisição, estudos de design e análises gerenciais; os metadados devem refletir com precisão o status de documentos como especificações, desenhos, listas e relatórios de teste <span class="src">slides 55–56</span>.</li></ul>
+
+<div class="rev"><b>Revisão:</b> Status evolui da necessidade da missão até operações e suporte; informações variam por fase; responsabilidades definidas no planejamento; registros são metadados e "melhor fonte" de dados.</div>
+
+<h2 class="sec" id="antipadroes">3. Antipadrões em Gerência de Configuração</h2>
+<p><span class="src">slides 58–63</span> Brown et al. (1999) identificaram padrões inadequados ("antipatterns") comuns no processo de GC.</p>
+<div class="tw"><table><tr><th>Antipadrão</th><th>Descrição</th><th>Slide</th></tr><tr><td><b>Dependência excessiva de ferramentas de GC</b></td><td>Confiar só em uma ferramenta de software para gerenciar a GC pode comprometer o processo</td><td>59</td></tr><tr><td><b>GC como força de controle excessiva</b></td><td>O gerente de GC assume papel além do planejado, dominando os processos e determinando a sequência de entregas</td><td>60</td></tr><tr><td><b>Delegação inadequada das funções de GC</b></td><td>Gerentes de projeto com poucos recursos delegam a GC aos desenvolvedores, comprometendo a separação entre desenvolvimento e gestão de configuração</td><td>61</td></tr><tr><td><b>Uso de repositórios descentralizados</b></td><td>A GC depende de um repositório compartilhado; modelos descentralizados impedem consistência e compartilhamento adequado</td><td>62</td></tr><tr><td><b>Desafios da orientação a objetos</b></td><td>A granularidade do OO complica a gestão: exige controle nos objetos individuais e nas interfaces dos componentes</td><td>63</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>Cada antipadrão é um desequilíbrio: ferramenta demais, controle demais, separação de funções de menos, centralização de menos, granularidade difícil. Se o enunciado descrever um comportamento "exagerado" ou "sem separação", pense em antipadrão.</div>
+
+<div class="box exam"><b class="t">Na prova</b>Dado o cenário ("o projeto delegou a GC aos programadores porque faltava gente"), nomear o antipadrão. Troca: "repositórios <i>descentralizados</i>" é o antipadrão; a GC depende de repositório <i>compartilhado</i>.</div>
+
+<div class="rev"><b>Revisão:</b> 5 antipadrões (Brown, 1999): dependência de ferramentas, controle excessivo, delegação inadequada, repositórios descentralizados, desafios do OO.</div>
+
+<h2 class="sec" id="auditoria">4. Auditoria e verificação de configuração</h2>
+<p><span class="src">slides 64–110</span></p>
+<h3>Conceito</h3>
+<ul><li>Verificação e auditoria garantem que os ICs atendam aos requisitos e que as alterações aprovadas foram corretamente incorporadas <span class="src">slide 64</span>.</li><li>Auditoria = <b>exame independente</b> de um produto ou conjunto de produtos, avaliando conformidade com especificações, padrões, acordos contratuais ou outros critérios; segue um processo bem definido, com papéis e responsabilidades diferentes para os auditores <span class="src">slides 65–66</span>.</li></ul>
+
+<p>Modelo de atividade (slide 67): <b>1 planejamento de verificação e auditoria → 2 processo de verificação de configuração → 3 pré-auditoria → 4 auditoria → 5 pós-auditoria</b>.</p>
+<h3>Verificação de configuração <span class="src">slides 68–76</span></h3>
+<ul><li>Confirma se os ICs atendem aos requisitos de desempenho e à configuração documentada <span class="src">slide 68</span>. É essencial para GC, engenharia de sistemas, engenharia de design, manufatura e garantia da qualidade, e deve fazer parte do processo de criação e modificação dos ICs <span class="src">slides 69–70</span>.</li><li><b>Objetivo:</b> garantir que a solução de design do desenvolvedor atenda aos requisitos especificados <span class="src">slide 71</span>.</li><li><b>Aspecto funcional:</b> testes e demonstrações para atender à garantia da qualidade; testes de verificação e qualificação em unidades selecionadas do IC; testes de aceitação repetitivos para cada IC entregue ou amostras de lotes <span class="src">slide 72</span>.</li><li><b>Aspecto físico:</b> garante que a configuração <b>construída</b> corresponde à <b>projetada</b>, por inspeção física, controle de processos ou ambos; após a verificação inicial, mudanças aprovadas também devem ser verificadas <span class="src">slides 73–74</span>.</li><li><b>Métodos:</b> auditoria detalhada, série de testes, validação da operação, manutenção e instalação, inspeção simples. A escolha depende da natureza do IC, da complexidade da mudança e do impacto nos recursos de suporte <span class="src">slides 75–76</span>.</li></ul>
+
+<h3>Auditoria de configuração <span class="src">slides 77–84</span></h3>
+<ul><li>Examina os <b>registros de verificação e o produto físico</b> para validar que estão de acordo com requisitos e documentação <span class="src">slide 77</span>.</li><li>Garante que as baselines dos ICs e do sistema estão corretamente definidas e controladas e que os requisitos essenciais de desempenho e restrições são atendidos; em sistemas complexos, é necessária uma <b>auditoria de desempenho</b> <span class="src">slides 79–80</span>. Verifica se a documentação, gerada durante o desenvolvimento, reflete com precisão o design entregue <span class="src">slide 81</span>.</li><li><b>Objetivos:</b> dar confiança na documentação de configuração (base do controle e suporte); fornecer método estruturado para verificar se o desenvolvimento atingiu todos os requisitos das bases de configuração; identificar, resolver e fechar pendências antes de considerar o design concluído <span class="src">slides 82–84</span>.</li></ul>
+
+<h3>Fases da auditoria <span class="src">slides 85–88</span></h3>
+<div class="tw"><table><tr><th>Fase</th><th>O que acontece</th></tr><tr><td><b>1. Pré-auditoria</b></td><td>Definição de cronograma, agenda, regras e participantes; preparação de instalações e materiais</td></tr><tr><td><b>2. Auditoria</b></td><td>Execução conforme os requisitos estabelecidos</td></tr><tr><td><b>3. Pós-auditoria</b></td><td>Acompanhamento rigoroso dos <b>itens de ação</b> identificados</td></tr></table></div>
+
+<p>Em sistemas complexos, podem ser feitas auditorias <b>sequenciais ou paralelas</b> sobre os elementos relevantes da estrutura do produto, e <b>incrementais</b> em níveis inferiores do IC <span class="src">slides 89–90</span>. Há <b>2 tipos</b>: física e funcional <span class="src">slide 91</span>.</p>
+<h3>FCA × PCA</h3>
+<div class="tw"><table><tr><th></th><th><b>FCA</b> (Functional Configuration Audit)</th><th><b>PCA</b> (Physical Configuration Audit)</th></tr><tr><td>O que verifica</td><td>Se o <b>desempenho real</b> do IC atende aos requisitos da <b>especificação de desempenho</b> (92)</td><td>A <b>configuração física real</b> do IC: a documentação do design corresponde ao produto entregue (97)</td></tr><tr><td>Objetivos</td><td>Certificar que os ICs cumprem os requisitos; verificar se o desempenho real atende à especificação (93)</td><td>Certificar que o design real corresponde ao documentado; validar os processos de produção usados na fabricação; confirmar que mudanças feitas após a FCA ainda atendem à especificação de desempenho; verificar que a versão final do software corresponde à documentação (código-fonte, manuais, requisitos, relatórios de testes) (98–100)</td></tr><tr><td>Exemplo do slide</td><td>Validar se um sistema bancário implementou corretamente todas as regras de cálculo de juros conforme especificado (94)</td><td>Certificar que a versão do código-fonte a implantar corresponde exatamente à versão documentada no controle de versão (101)</td></tr><tr><td>Processo</td><td>Em sistemas grandes, pode ser feita em <b>incrementos</b>, cada um cobrindo uma área funcional e documentando discrepâncias; ao final, uma <b>FCA final</b> consolida o status de todos os itens de ação (95–96)</td><td>Realizada <b>após</b> a funcional para estabelecer a <b>baseline do produto</b> (107)</td></tr></table></div>
+
+<h3>Entradas da verificação e auditoria <span class="src">slides 102–103</span></h3>
+<ul><li>Informações de status e cronograma da contabilidade de configuração; documentação de configuração aprovada; resultados de testes e verificações; representação física do hardware/software; processos e ferramentas de engenharia de software e manufatura.</li><li>Resultado: IC verificado e documentado como <b>baseline do produto</b>; processo validado para manter a consistência entre produto e documentação ao longo do tempo.</li></ul>
+
+<h3>Quando ocorrem ao longo do ciclo de vida <span class="src">slides 104–110</span></h3>
+<ul><li>FCA e PCA <b>não</b> são realizadas nas fases iniciais (exploração e definição do conceito; definição do programa e redução de riscos), porque o design ainda não está pronto para produção <span class="src">slide 105</span>. <b>Ocorrem</b> na fase de <b>desenvolvimento de engenharia e manufatura</b>, quando o design final pronto para produção é desenvolvido <span class="src">slide 106</span>.</li><li>A PCA vem <b>depois</b> da FCA; como protótipos podem não representar a versão final, a PCA pode ser <b>adiada para o início da produção</b> <span class="src">slide 107</span>.</li><li><b>FCA:</b> aponta deficiências de desempenho para correção sem alterar o contrato; se a especificação precisar mudar, emite-se um <b>ECP</b> (Engineering Change Proposal) <span class="src">slide 108</span>. <b>PCA:</b> garante que a documentação corresponde ao item real, que a configuração documentada é mantida em reparos e modificações e pode corrigir registros após alterações não autorizadas ou falhas de documentação <span class="src">slide 109</span>.</li><li><b>Software:</b> o software validado na FCA normalmente vira a versão de produção, então as auditorias físicas ocorrem na mesma fase; a FCA e a PCA de software <b>podem ser feitas juntas</b> para economizar tempo e recursos <span class="src">slide 110</span>.</li></ul>
+
+<div class="box did"><b class="t">Explicação didática</b><b>FCA:</b> "o produto <i>faz</i> o que foi especificado?" (desempenho, função). <b>PCA:</b> "o produto <i>é</i> o que está documentado?" (design, código, manuais, versão). Daí a ordem: primeiro se prova que funciona, depois se congela e confere que o artefato bate com a documentação, formando a baseline do produto.</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>FCA = desempenho × especificação de desempenho; PCA = produto físico × documentação. A PCA vem <b>depois</b> da FCA. FCA/PCA <b>não</b> ocorrem na fase de conceito. Em software, podem ser feitas <b>juntas</b>. Exemplo de juros no banco = FCA; "versão do código a implantar = versão no controle de versão" = PCA.</div>
+
+<div class="rev"><b>Revisão:</b> Auditoria = exame independente; fases: pré, auditoria, pós; FCA (desempenho vs especificação) e PCA (físico vs documentação, após a FCA, estabelece baseline do produto); ocorrem no desenvolvimento de engenharia e manufatura; em software, podem ser conjuntas.</div>
+
+<h2 class="sec" id="resumo">6. Revisão relâmpago</h2>
+<ul><li><b>SCSA:</b> registrar e reportar; base de conhecimento; metadados; 4 estados (projetada, fabricada, entregue, modificada).</li><li><b>Relatórios:</b> change log, itens de configuração, rastreabilidade de versões.</li><li><b>8 tarefas:</b> configuração aprovada, propostas de engenharia (RFC), desvios, auditorias, status de implementação, rastreabilidade, relatórios de status, versões de documentos.</li><li><b>Antipadrões (Brown, 1999):</b> dependência de ferramentas, controle excessivo, delegação inadequada, repositórios descentralizados, desafios do OO.</li><li><b>Auditoria:</b> exame independente; pré, auditoria, pós.</li><li><b>FCA:</b> desempenho × especificação. <b>PCA:</b> produto físico × documentação; depois da FCA; baseline do produto.</li><li><b>FCA e PCA</b> não ocorrem na fase de conceito; ocorrem no desenvolvimento de engenharia e manufatura; ECP se a especificação mudar.</li></ul>
+
+<h2 class="sec" id="treino">7. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">8. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">9. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">10. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>Diagrama dos slides 31–48:</b> o PDF reutiliza o mesmo diagrama com partes destacadas; a leitura de cada bloco segue o texto de cada slide.</li><li><b>Slides 19–21 (modelo de atividades):</b> as caixas aparecem sem posição no texto; listei entradas, saídas e mecanismos conforme as palavras do slide.</li><li><b>Slides 119–120 do PDF 3 e 85–86 do PDF 1</b> citam a FCA/PCA de forma resumida; aqui o PDF aprofunda.</li><li><b>Slide 109:</b> "pode ser necessária para corrigir registros" vem do próprio slide; não é regra obrigatória.</li><li><b>Numeração:</b> usei o número do slide impresso (3 a 110), não o da página.</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 5_contabilidade_auditoria_configuração (SWEBOK v3 cap. 6; Brown et al., 1999, conforme o próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "Segundo o material, a contabilidade do status de configuração consiste em:", "o": ["Auditar o produto de forma independente", "Registrar e reportar as informações necessárias para gerenciar uma configuração de maneira eficaz", "Escrever o código dos ICs", "Aprovar mudanças", "Calcular o custo do projeto"], "a": 1, "e": "Slide 4."}, {"lv": "Básica", "t": "Quais são os quatro estados de configuração armazenados pela contabilidade do status?", "o": ["Projetada, fabricada, entregue e modificada", "Alpha, beta, RC e release", "Funcional, alocada, desenvolvimento e produto", "Concepção, elaboração, construção e transição", "Aberta, fechada, rejeitada e aceita"], "a": 0, "e": "Slide 14: as-designed, as-built, as-delivered e as-modified."}, {"lv": "Básica", "t": "O que a FCA (Auditoria Funcional de Configuração) verifica?", "o": ["Se o desempenho real do IC atende aos requisitos da especificação de desempenho", "Se o código tem comentários", "Se a documentação foi impressa", "Se o contrato foi assinado", "Se o cliente está satisfeito"], "a": 0, "e": "Slide 92."}, {"lv": "Básica", "t": "O que a PCA (Auditoria Física de Configuração) garante?", "o": ["Que a documentação do design corresponde ao produto entregue", "Que os requisitos funcionais foram especificados", "Que o orçamento foi cumprido", "Que o cronograma foi seguido", "Que não há mudanças"], "a": 0, "e": "Slide 97."}, {"lv": "Básica", "t": "Quais são as fases da auditoria de configuração?", "o": ["Pré-auditoria, auditoria e pós-auditoria", "Planejamento, codificação e teste", "Concepção, elaboração e transição", "Identificação, controle e contabilidade", "Projeto, validação e evolução"], "a": 0, "e": "Slides 85–88."}, {"lv": "Intermediária", "t": "Sobre as tarefas da contabilidade do status, considere:\nI. Registra todas as solicitações de mudança (RFC) e acompanha seu progresso até a aprovação final.\nII. A rastreabilidade de alterações permite identificar, justificar e reverter qualquer modificação.\nIII. O gerenciamento de versões de documentos dá um identificador único a cada revisão.\nIV. Os registros da SCSA são dados de negócio, não metadados.\nEstão corretas:", "o": ["I, II e III", "Apenas I e II", "Apenas II e IV", "Apenas III e IV", "I, II, III e IV"], "a": 0, "e": "I (slide 23), II (27), III (29). IV é falsa: as informações são metadados, dados sobre os dados (slide 50)."}, {"lv": "Intermediária", "t": "Qual antipadrão descreve gerentes de projeto com poucos recursos delegando a GC aos desenvolvedores?", "o": ["Dependência excessiva de ferramentas de GC", "GC como força de controle excessiva", "Delegação inadequada das funções de GC", "Uso de repositórios descentralizados", "Desafios da orientação a objetos"], "a": 2, "e": "Slide 61: compromete a separação entre desenvolvimento e gestão de configuração."}, {"lv": "Intermediária", "t": "Em qual fase do ciclo de vida a FCA e a PCA ocorrem?", "o": ["Exploração e definição do conceito", "Definição do programa e redução de riscos", "Desenvolvimento de engenharia e manufatura, quando o design final pronto para produção é desenvolvido", "Somente após o descarte do sistema", "Em qualquer fase inicial"], "a": 2, "e": "Slides 105–106: não ocorrem nas fases iniciais porque o design ainda não está pronto para produção."}, {"lv": "Intermediária", "t": "Validar se um sistema bancário implementou corretamente todas as regras de cálculo de juros conforme especificado é exemplo de:", "o": ["PCA", "FCA", "Pré-auditoria", "Auditoria de dados", "Mudança emergencial"], "a": 1, "e": "Slide 94: exemplo de auditoria funcional de configuração. O exemplo de PCA é conferir que o código a implantar é exatamente o documentado no controle de versão (slide 101)."}, {"lv": "Intermediária", "t": "Qual alternativa descreve corretamente a relação entre FCA e PCA?", "o": ["A PCA é feita antes da FCA", "A PCA é realizada após a FCA para estabelecer a baseline do produto; para software, podem ser feitas juntas", "A FCA só existe em hardware", "A PCA é opcional e nunca estabelece baseline", "Ambas ocorrem na fase de conceito"], "a": 1, "e": "Slides 107 e 110."}, {"lv": "Intermediária", "t": "No aspecto físico da verificação de configuração, o que se garante?", "o": ["Que a configuração construída corresponde à configuração projetada", "Que o orçamento foi respeitado", "Que os usuários aprovaram", "Que o código compila", "Que o cronograma foi cumprido"], "a": 0, "e": "Slide 73: por inspeção física, controle de processos ou ambos."}, {"lv": "Avançada", "t": "I. A FCA aponta deficiências de desempenho para correção sem alterar o contrato.\nPORQUE\nII. Se houver necessidade de mudança na especificação, um ECP (Engineering Change Proposal) é emitido.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 1, "e": "Slide 108: as duas são verdadeiras, mas a II descreve o que acontece quando a especificação precisa mudar, não explica a I."}, {"lv": "Avançada", "t": "I. FCA e PCA não são realizadas nas fases iniciais do ciclo de vida.\nPORQUE\nII. Nessas fases o design ainda não está pronto para produção.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slide 105: as duas são verdadeiras e a II explica a I."}, {"lv": "Avançada", "t": "Uma equipe usa uma única ferramenta de software para gerenciar toda a GC e abre mão de processos definidos. Qual antipadrão é esse?", "o": ["GC como força de controle excessiva", "Dependência excessiva de ferramentas de GC", "Delegação inadequada", "Repositórios descentralizados", "Desafios do OO"], "a": 1, "e": "Slide 59."}, {"lv": "Avançada", "t": "Um projeto de grande porte audita o IC em partes, cada uma cobrindo uma área funcional, e depois faz uma auditoria final consolidando os itens de ação. Que processo é esse?", "o": ["Auditoria física incremental sem consolidação", "Auditoria funcional em incrementos com FCA final consolidando os itens de ação", "Pré-auditoria", "Verificação simples", "Contabilidade do status"], "a": 1, "e": "Slides 95–96."}, {"lv": "Avançada", "t": "Segundo o material, o que a contabilidade do status fornece às demais atividades, além do registro do histórico?", "o": ["Métricas de desempenho das atividades de GC, dando dados para planejamento, monitoramento e melhoria contínua", "Código-fonte novo", "Aprovação automática de mudanças", "Contratos assinados", "Treinamento obrigatório"], "a": 0, "e": "Slide 17."}, {"lv": "Avançada", "t": "Qual alternativa NÃO é objetivo da auditoria de configuração?", "o": ["Dar confiança na documentação de configuração", "Fornecer método estruturado para verificar se o desenvolvimento atingiu todos os requisitos das bases de configuração", "Identificar, resolver e fechar pendências antes de considerar o design concluído", "Substituir o planejamento do projeto", "Verificar se a documentação reflete com precisão o design entregue"], "a": 3, "e": "Slides 81–84. Substituir o planejamento não é objetivo citado."}];
+var KEY="estudo5";
+var GROUPS=[["Teoria (slides)", ["Contabilidade do status: conceito e objetivos (4–7)", "Relatórios de exemplo (8–13)", "Atividades e 8 tarefas (14–30)", "Evolução e alocação de responsabilidades (31–56)", "Antipadrões (58–63)", "Verificação de configuração (68–76)", "Auditoria: fases e processo (77–91)", "FCA e PCA (92–101)", "Auditorias ao longo do ciclo de vida (102–110)"]], ["Memorização", ["4 estados da configuração", "8 tarefas da SCSA", "5 antipadrões", "FCA × PCA", "Pré, auditoria e pós-auditoria", "Quando FCA/PCA ocorrem"]], ["Exercícios", ["Questões 1–5", "Questões 6–11", "Questões 12–17", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>
