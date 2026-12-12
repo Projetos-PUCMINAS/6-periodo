@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estimativa de Software e APF — Guia de Estudo</title>
+<style>
+:root{
+  --bg:#f4f6fb;
+  --panel:#ffffff;
+  --ink:#1b2340;
+  --ink-soft:#4b5470;
+  --brand:#0f5e4c;
+  --brand-2:#1a8a6f;
+  --brand-soft:#e3f4ee;
+  --gold:#e0a92d;
+  --gold-soft:#fdf3dd;
+  --green:#1f8a5f;
+  --green-soft:#e4f6ee;
+  --red:#c23b3b;
+  --red-soft:#fbe7e7;
+  --purple:#6a4c93;
+  --purple-soft:#efe7f7;
+  --border:#e1e6f0;
+  --radius:16px;
+  --shadow:0 4px 18px rgba(15,94,76,.08);
+  --maxw:900px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a17; --panel:#152420; --ink:#eef1fb; --ink-soft:#a9bdb6;
+    --brand:#6fd6b7; --brand-2:#4bbf9c; --brand-soft:#1b3a30; --gold:#f0c25a; --gold-soft:#2c2513;
+    --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+    --purple:#b79ce0; --purple-soft:#241a35; --border:#274a3f; --shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a17; --panel:#152420; --ink:#eef1fb; --ink-soft:#a9bdb6;
+  --brand:#6fd6b7; --brand-2:#4bbf9c; --brand-soft:#1b3a30; --gold:#f0c25a; --gold-soft:#2c2513;
+  --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+  --purple:#b79ce0; --purple-soft:#241a35; --border:#274a3f; --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;
+  scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));
+}
+img,svg{max-width:100%;}
+::selection{background:var(--gold-soft);}
+
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:var(--brand); color:#fff;
+  padding:env(safe-area-inset-top,0px) 0 0 0;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.topbar-inner{
+  max-width:var(--maxw); margin:0 auto; padding:10px 16px;
+  display:flex; align-items:center; gap:10px; justify-content:space-between;
+}
+.brandline{display:flex; flex-direction:column; line-height:1.2;}
+.brandline b{font-size:14px;}
+.brandline span{font-size:11px; opacity:.85;}
+.progress-wrap{flex:1; max-width:160px; height:6px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin:0 8px;}
+.progress-bar{height:100%; width:0%; background:var(--gold); transition:width .3s;}
+.icon-btn{
+  background:rgba(255,255,255,.15); border:none; color:#fff; border-radius:10px;
+  width:34px; height:34px; font-size:16px; cursor:pointer; flex:none;
+}
+.icon-btn:active{transform:scale(.94);}
+
+.navstrip{
+  overflow-x:auto; white-space:nowrap; background:var(--brand-2);
+  -webkit-overflow-scrolling:touch;
+}
+.navstrip::-webkit-scrollbar{display:none;}
+.navstrip-inner{display:inline-flex; gap:6px; padding:8px 12px; max-width:var(--maxw); margin:0 auto;}
+.navchip{
+  display:inline-block; padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.12);
+  color:#fff; font-size:12.5px; text-decoration:none; white-space:nowrap; border:1px solid rgba(255,255,255,.18);
+}
+.navchip.done{background:var(--gold); color:#402d00; font-weight:700; border-color:transparent;}
+
+main{max-width:var(--maxw); margin:0 auto; padding:18px 14px 70px;}
+section.block{
+  scroll-margin-top:120px;
+  margin-bottom:34px;
+}
+.block-head{
+  display:flex; align-items:center; gap:10px; margin-bottom:6px;
+}
+.block-num{
+  background:var(--brand); color:#fff; font-weight:800; font-size:13px;
+  width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex:none;
+}
+.block-head h2{margin:0; font-size:19px; color:var(--brand);}
+.block-sub{color:var(--ink-soft); font-size:13.5px; margin:0 0 14px 40px;}
+
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.card h3{margin-top:0; font-size:16px; color:var(--brand);}
+.card h4{font-size:14.5px; color:var(--brand-2); margin:14px 0 6px;}
+.card p{margin:6px 0;}
+.lead{font-size:15.5px;}
+.small{font-size:12.5px; color:var(--ink-soft);}
+
+.tag{
+  display:inline-block; font-size:11px; font-weight:700; letter-spacing:.02em;
+  padding:3px 9px; border-radius:99px; margin:0 6px 6px 0; text-transform:uppercase;
+}
+.tag.simple{background:var(--green-soft); color:var(--green);}
+.tag.deep{background:var(--brand-soft); color:var(--brand-2);}
+.tag.exam{background:var(--gold-soft); color:#8a6800;}
+.tag.warn{background:var(--red-soft); color:var(--red);}
+.tag.confuse{background:var(--purple-soft); color:var(--purple);}
+
+.box{border-radius:14px; padding:14px 14px; margin:12px 0; border:1px solid transparent;}
+.box b.box-title{display:block; margin-bottom:6px; font-size:13.5px;}
+.box.simple{background:var(--green-soft); border-color:#bfe8d4;}
+.box.deep{background:var(--brand-soft); border-color:#bfe0d4;}
+.box.exam{background:var(--gold-soft); border-color:#f0dca0;}
+.box.warn{background:var(--red-soft); border-color:#f0c4c4;}
+.box.confuse{background:var(--purple-soft); border-color:#d9c9ef;}
+.box.why{background:var(--bg); border-color:var(--border);}
+
+details.acc{
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  margin:10px 0; overflow:hidden;
+}
+details.acc>summary{
+  list-style:none; cursor:pointer; padding:13px 14px; font-weight:700; font-size:14.5px;
+  display:flex; align-items:center; gap:8px; color:var(--brand); user-select:none;
+}
+details.acc>summary::-webkit-details-marker{display:none;}
+details.acc>summary::before{
+  content:"▸"; display:inline-block; transition:transform .18s; color:var(--gold); font-size:13px;
+}
+details.acc[open]>summary::before{transform:rotate(90deg);}
+details.acc .acc-body{padding:0 14px 14px; font-size:14.5px;}
+details.acc .acc-body p{margin:6px 0;}
+
+.tbl-wrap{overflow-x:auto; border-radius:12px; border:1px solid var(--border);}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:420px;}
+table th{background:var(--brand); color:#fff; text-align:left; padding:9px 10px; font-size:12.5px;}
+table td{padding:9px 10px; border-top:1px solid var(--border); vertical-align:top;}
+table tr:nth-child(even) td{background:var(--bg);}
+
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0; justify-content:center;}
+.flow-step{
+  background:var(--brand-soft); border:1.5px solid var(--brand-2); color:var(--brand);
+  border-radius:12px; padding:9px 12px; font-size:12.5px; font-weight:700; text-align:center; min-width:88px;
+}
+.flow-step.gold{background:var(--gold-soft); border-color:var(--gold); color:#8a6800;}
+.flow-step.green{background:var(--green-soft); border-color:var(--green); color:var(--green);}
+.flow-step.red{background:var(--red-soft); border-color:var(--red); color:var(--red);}
+.flow-arrow{color:var(--ink-soft); font-size:18px; font-weight:700;}
+.flow-vert{flex-direction:column; align-items:stretch;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+@media (max-width:520px){.grid2{grid-template-columns:1fr;}}
+.mini-card{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:13px;}
+.mini-card b{color:var(--brand);}
+
+.recall{
+  background:var(--panel); border:2px solid var(--brand); border-radius:14px; padding:14px; margin:16px 0;
+}
+.recall b.recall-title{color:var(--brand); font-size:14px; display:flex; align-items:center; gap:6px;}
+.recall ul{margin:8px 0 0; padding-left:20px; font-size:13.5px;}
+.recall li{margin-bottom:5px;}
+
+.quiz{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin:12px 0;}
+.quiz p.q{font-weight:700; font-size:14px; margin:0 0 10px;}
+.quiz .opts{display:flex; flex-direction:column; gap:7px;}
+.opt-btn{
+  text-align:left; background:var(--bg); border:1.5px solid var(--border); border-radius:10px;
+  padding:9px 11px; font-size:13.5px; cursor:pointer; color:var(--ink); font-family:inherit;
+}
+.opt-btn:active{transform:scale(.99);}
+.opt-btn.correct{background:var(--green-soft); border-color:var(--green); font-weight:700;}
+.opt-btn.wrong{background:var(--red-soft); border-color:var(--red);}
+.opt-btn[disabled]{cursor:default;}
+.feedback{margin-top:9px; font-size:13px; padding:8px 10px; border-radius:8px; display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:var(--green-soft); color:var(--green);}
+.feedback.bad{background:var(--red-soft); color:var(--red);}
+
+.block-review{
+  background:var(--brand); color:#fff; border-radius:14px; padding:14px 16px; margin-top:14px;
+}
+.block-review b{display:block; margin-bottom:6px; font-size:13.5px; color:var(--gold);}
+.block-review p{margin:4px 0; font-size:13.5px;}
+
+.tabbar{display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; -webkit-overflow-scrolling:touch;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tabbtn{
+  flex:none; background:var(--panel); border:1px solid var(--border); color:var(--ink-soft);
+  padding:9px 13px; border-radius:99px; font-size:13px; font-weight:700; cursor:pointer;
+}
+.tabbtn.active{background:var(--brand); color:#fff; border-color:var(--brand);}
+.tabpane{display:none;}
+.tabpane.active{display:block;}
+
+.timeline{border-left:3px solid var(--brand-2); margin-left:8px; padding-left:16px;}
+.tl-item{position:relative; margin-bottom:16px;}
+.tl-item::before{
+  content:""; position:absolute; left:-21.5px; top:4px; width:11px; height:11px; border-radius:50%;
+  background:var(--gold); border:2px solid var(--brand);
+}
+.tl-item h4{margin:0 0 4px;}
+
+footer.credits{text-align:center; color:var(--ink-soft); font-size:12px; padding:20px 14px 40px;}
+
+.fab{
+  position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:60;
+  background:var(--gold); color:#402d00; border:none; width:46px; height:46px; border-radius:50%;
+  font-size:18px; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer;
+}
+
+h1.title{font-size:22px; color:var(--brand); margin:6px 0 2px;}
+.subtitle{color:var(--ink-soft); font-size:14px; margin:0 0 18px;}
+hr.sep{border:none; border-top:1px dashed var(--border); margin:22px 0;}
+sup{font-size:70%;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandline">
+      <b>📐 Estimativa de Software & APF</b>
+      <span>Guia de estudo interativo</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <button class="icon-btn" id="themeBtn" title="Alternar tema" onclick="toggleTheme()">🌓</button>
+  </div>
+  <div class="navstrip">
+    <div class="navstrip-inner" id="navstripInner">
+      <a class="navchip" data-target="intro" href="#intro">Início</a>
+      <a class="navchip" data-target="b1" href="#b1">1. Economia</a>
+      <a class="navchip" data-target="b2" href="#b2">2. Eng. Software</a>
+      <a class="navchip" data-target="b3" href="#b3">3. Estimativa</a>
+      <a class="navchip" data-target="b4" href="#b4">4. Métodos</a>
+      <a class="navchip" data-target="b5" href="#b5">5. Métricas</a>
+      <a class="navchip" data-target="b6" href="#b6">6. APF</a>
+      <a class="navchip" data-target="final" href="#final">🏁 Revisão Final</a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section class="block" id="intro">
+  <h1 class="title">Bem-vindo(a) 👋</h1>
+  <p class="subtitle">Engenharia Econômica para Software — Estimativa de Software e Análise de Pontos de Função</p>
+  <div class="card">
+    <h3>Sobre este guia</h3>
+    <p class="lead">Este guia cobre <b>apenas</b> os três materiais mais recentes: <i>Aula 3 – Introdução à Engenharia Econômica</i>, <i>Aula 4 – Métodos de Estimativa</i> e a <i>Apostila de Análise de Pontos de Função (APF)</i>. Segue o mesmo estilo progressivo: simples → aprofundado → nível de prova, com diagramas, tabelas, caixas de destaque e perguntas interativas.</p>
+    <div class="grid2">
+      <div class="mini-card"><b>🟢 Verde "Simples"</b><br>a ideia em linguagem do dia a dia.</div>
+      <div class="mini-card"><b>🔵 Azul "Aprofundando"</b><br>o nível técnico cobrado na prova.</div>
+      <div class="mini-card"><b>🟡 Dourado "Cai na prova"</b><br>o que é essencial memorizar.</div>
+      <div class="mini-card"><b>🟣 Roxo "Não confunda"</b><br>conceitos parecidos que se misturam.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Mapa deste guia</h3>
+    <div class="flow flow-vert" style="align-items:stretch">
+      <div class="flow-step gold">1. Considerações sobre Economia (material × humana)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">2. Engenharia de Software × Economia para Software</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">3. Estimativa de Software — conceitos iniciais</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">4. Métodos e Técnicas de Estimativa (COCOMO, PERT, LOC...)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">5. Métricas de Software</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step red">6. Análise de Pontos de Função (APF) — a fundo</div>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 1 ===================== -->
+<section class="block" id="b1">
+  <div class="block-head"><div class="block-num">1</div><h2>Considerações Gerais sobre Economia</h2></div>
+  <p class="block-sub">A base teórica que dá nome à disciplina (Aula 3)</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Existem duas maneiras de pensar "Economia": uma olha só para os números (lucro, dinheiro), e outra olha também para as <b>pessoas</b> afetadas pelas decisões. A disciplina desta matéria escolhe misturar as duas, com ênfase na segunda.</p>
+  </div>
+
+  <div class="card">
+    <h3>Duas abordagens econômicas</h3>
+    <span class="tag deep">Aprofundando</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Material-economics</b><br>Abordagem clássica, puramente <b>quantitativa</b>, iniciada por <b>Adam Smith</b> (séc. XVIII-XIX) e refinada como disciplina formal por <b>John Keynes</b> (séc. XX).</div>
+      <div class="mini-card"><b>Human-economics</b><br>Abordagem que também considera as <b>relações humanas</b> na tomada de decisão econômica, não só números.</div>
+    </div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Os princípios e vantagens da abordagem material (clássica)</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <h4>Principais princípios</h4>
+      <ul>
+        <li>Todo critério de decisão pode ser expresso em <b>unidades monetárias</b>.</li>
+        <li>As organizações devem produzir decisões que <b>maximizem seus lucros</b>.</li>
+      </ul>
+      <h4>Vantagens</h4>
+      <ul>
+        <li>Torna os problemas de decisão <b>relativamente simples</b> de analisar e resolver.</li>
+        <li>Facilita o planejamento e o controle das atividades.</li>
+      </ul>
+      <p>É baseada na premissa de que, se pessoas e organizações agirem de acordo com esses princípios, <b>o maior número de pessoas será beneficiado</b> — ideia conhecida como a <b>"mão invisível"</b> (Adam Smith), e resumida na frase (Charles Wilson): <i>"What is good for General Motors is good for the United States."</i></p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ A crítica: essa premissa é contestada</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova</span>
+      <p>A validade da premissa "maximizar lucro beneficia a todos" foi e é contestada, pois pode levar a <b>consequências danosas no longo prazo</b>:</p>
+      <div class="grid2">
+        <div class="mini-card">Esgotamento de recursos naturais limitados</div>
+        <div class="mini-card">Degradação da qualidade ambiental</div>
+        <div class="mini-card">Trabalho frustrante e sem propósito para as pessoas</div>
+      </div>
+      <p>Por isso, existe uma <b>tendência global</b> de tornar a economia mais orientada a <b>serviço</b> e menos à produção primária/industrial — já que o objetivo de um serviço é <b>satisfazer pessoas</b>, exigindo estender a economia material para considerar relações humanas na avaliação da efetividade de um serviço.</p>
+    </div>
+  </details>
+
+  <div class="box why">
+    <b class="box-title">💡 Onde entra a Engenharia de Software nisso tudo</b>
+    A Engenharia de Software tem papel <b>central</b> nessa transição para uma economia orientada a serviços. Por isso, a <b>Engenharia Econômica para Software</b> enfatiza a abordagem <b>humana</b> (human-economics), estendendo a economia material a partir da consideração das <b>relações humanas qualitativas</b> nas tomadas de decisão econômicas. O avanço da tecnologia transferiu poder das corporações para os consumidores — reforçando que é essencial focar na <b>qualidade dos produtos</b> e investir em profissionais que unam conhecimento técnico, tino comercial e criatividade.
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Material-economics × Human-economics</b>
+    <b>Material-economics</b> = só números/lucro (Adam Smith → Keynes).<br>
+    <b>Human-economics</b> = números + relações humanas/qualitativas (abordagem enfatizada nesta disciplina).
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Material-economics (quantitativa, Adam Smith/Keynes) × Human-economics (considera relações humanas).</li>
+      <li>"Mão invisível" (Adam Smith): se cada um busca maximizar seu lucro, todos se beneficiam — premissa hoje contestada (recursos naturais, ambiente, trabalho sem propósito).</li>
+      <li>A Engenharia Econômica para Software adota a abordagem <b>humana</b>.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">A "mão invisível" é um conceito associado a qual pensador, citado em aula?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">John Keynes</button>
+      <button class="opt-btn" data-correct="true">Adam Smith</button>
+      <button class="opt-btn" data-correct="false">Charles Wilson</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Qual abordagem a Engenharia Econômica para Software enfatiza, segundo o slide?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Material-economics, ignorando relações humanas</button>
+      <button class="opt-btn" data-correct="true">Human-economics, considerando relações humanas qualitativas</button>
+      <button class="opt-btn" data-correct="false">Nenhuma das duas — a disciplina rejeita a Economia</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 2 ===================== -->
+<section class="block" id="b2">
+  <div class="block-head"><div class="block-num">2</div><h2>Engenharia de Software × Economia para Software</h2></div>
+  <p class="block-sub">Definindo os dois pilares do nome da disciplina</p>
+
+  <div class="card">
+    <h3>O que é Engenharia de Software?</h3>
+    <span class="tag deep">Aprofundando</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Sommerville</b><br>Disciplina da engenharia que se preocupa com os aspectos da produção de software, desde sua concepção inicial até sua operação e manutenção.</div>
+      <div class="mini-card"><b>Boehm</b><br>Aplicação da ciência e da matemática para tornar <u>útil ao homem</u> as capacidades dos equipamentos de computação através de programas, procedimentos e documentação.</div>
+    </div>
+    <h4>Atributos de um bom software (Sommerville)</h4>
+    <p>Proporcionar a <b>funcionalidade e o desempenho</b> necessários, e ser <b>manutenível</b> e <b>usável</b>.</p>
+    <h4>Principais desafios</h4>
+    <p>Lidar com a crescente <b>diversidade</b>, com demandas por <b>menores prazos de entrega</b>, e desenvolver software <b>confiável</b>.</p>
+  </div>
+
+  <div class="box exam">
+    <b class="box-title">🟡 Frase-chave da aula</b>
+    "A maneira como o projeto é conduzido <b>determina o custo e a qualidade</b> do software produzido." Além disso: software é um item cada vez mais <b>caro</b>, e tem um <b>grande e crescente impacto no bem-estar humano</b>.
+  </div>
+
+  <details class="acc">
+    <summary>▸ Por que usar métodos de Engenharia de Software é (geralmente) mais barato?</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>A resposta do slide: adotar uma abordagem <b>sistemática e organizada</b> é, em geral, a maneira mais eficaz de produzir software de alta qualidade. Isso importa porque a sociedade depende cada vez mais de sistemas de software avançados, e é preciso produzi-los de maneira <b>confiável, econômica e rápida</b>.</p>
+      <p>Geralmente é <b>mais barato no longo prazo</b> usar métodos e técnicas de engenharia de software (em vez de escrever programas como um projeto de programação pessoal) — porque <b>não usar</b> um método de engenharia de software leva a custos mais altos de teste, garantia de qualidade e manutenção de longo prazo.</p>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>Mercado Brasileiro de Software (ABES/IDC — dado de 2023, citado na Aula 3)</h3>
+    <span class="tag deep">Aprofundando</span>
+    <p>Investimento total em TI no Brasil em 2023 (excluindo exportação): <b>US$ 49,8 bilhões</b>, dividido em:</p>
+    <div class="grid2">
+      <div class="mini-card">Hardware: US$ 23,9 bi (47,9%)</div>
+      <div class="mini-card">Software: US$ 15,0 bi (30,2%)</div>
+      <div class="mini-card">Serviços: US$ 10,9 bi (21,9%)</div>
+    </div>
+    <p class="small">A ABES também destaca frentes estratégicas do setor: desenvolvimento de negócios, inovação e transformação digital, Inteligência Artificial, startups, ambiente de negócios, cidades inteligentes, compliance, futuro do trabalho e ESG.</p>
+  </div>
+
+  <div class="card">
+    <h3>O que é "Economia para Software"?</h3>
+    <span class="tag exam">Cai na prova</span>
+    <p>É uma área de conhecimento que <b>objetiva trazer melhorias ao desenho e à engenharia de software</b> através da consideração de questões que envolvem <b>produto, processo, programa e portfólio, e política</b>.</p>
+    <div class="box why"><b class="box-title">💡 O iceberg dos custos de software</b>Uma imagem usada em aula mostra que o custo de <b>licença/assinatura de software é menos de 10%</b> do custo total; os outros <b>mais de 90%</b> ficam "embaixo d'água": hardware, rede, downtime, upgrades, penalidades de SLA, deployment, suporte operacional, performance, seleção de fornecedor, análise de requisitos, treinamento, design e desenvolvimento, integração, testes, manutenção/correção de bugs, substituição e riscos (incluindo falhas de segurança). Ou seja: <b>o preço de compra é só a ponta do iceberg</b>.</div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Objetivos da disciplina "Economia para Software"</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <ul>
+        <li>Compreender as questões econômicas atinentes à economia do software.</li>
+        <li>Entender como a análise econômica é empregada na identificação/definição de alternativas de decisão em projetos de engenharia de software.</li>
+        <li>Compreender a teoria empregada nas avaliações de projetos de software e avaliação de investimento.</li>
+        <li>Realizar estimativas de tamanho, esforço e prazo em projetos de software.</li>
+        <li>Conhecer os elementos de uma proposta técnica e de contratos de aquisição de software/serviços.</li>
+        <li>Analisar a viabilidade econômica/financeira através dos principais métodos.</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Engenharia de Software (Sommerville) = disciplina que cuida da produção de software da concepção à manutenção.</li>
+      <li>Engenharia de Software (Boehm) = aplicar ciência/matemática para tornar útil ao homem as capacidades computacionais.</li>
+      <li>O custo de "comprar/licenciar" um software é só <b>menos de 10%</b> do custo real total (iceberg de custos).</li>
+      <li>Economia para Software = melhorar o desenho/engenharia de software considerando produto, processo, programa, portfólio e política.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Segundo o "iceberg de custos" apresentado em aula, o custo de licença/assinatura do software representa, tipicamente, quanto do custo total?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Menos de 10%</button>
+      <button class="opt-btn" data-correct="false">Cerca de 50%</button>
+      <button class="opt-btn" data-correct="false">Mais de 90%</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Qual autor define Engenharia de Software como "a aplicação da ciência e da matemática para tornar útil ao homem as capacidades dos equipamentos de computação"?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Sommerville</button>
+      <button class="opt-btn" data-correct="true">Boehm</button>
+      <button class="opt-btn" data-correct="false">Capers Jones</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="block-review">
+    <b>🔁 Revisão rápida (Blocos 1 e 2)</b>
+    <p>A disciplina parte de uma visão <b>humana</b> da Economia (não só material/quantitativa) aplicada à Engenharia de Software (Sommerville/Boehm). O custo de um software vai muito além do preço de licença (iceberg de custos): a maior parte do custo real está em hardware, suporte, treinamento, integração, testes, manutenção e riscos.</p>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 3 ===================== -->
+<section class="block" id="b3">
+  <div class="block-head"><div class="block-num">3</div><h2>Estimativa de Software: Conceitos Iniciais</h2></div>
+  <p class="block-sub">Aula 4 — antes de aprender "como" estimar, entenda "o que" é estimar</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Estimar é <b>adivinhar com método</b> quanto tempo e esforço um trabalho vai levar, antes de começar a fazê-lo.</p>
+    <p><b>Definição formal:</b> Estimativa de Software é o processo de <b>prever a quantidade de esforço e de tempo</b> necessários para desenvolver um artefato ou produto.</p>
+  </div>
+
+  <div class="box exam">
+    <b class="box-title">🟡 Cai na prova</b>
+    Um dos artefatos mais importantes resultantes do processo de estimativa é a provável <b>WBS/EAP</b> (Work Breakdown Structure / Estrutura Analítica de Projeto), que inclui esforço, custo e duração do projeto.
+  </div>
+
+  <div class="card">
+    <h3>O que o processo de estimativa precisa identificar?</h3>
+    <span class="tag deep">Aprofundando</span>
+    <div class="grid2">
+      <div class="mini-card">Delimitação do escopo</div>
+      <div class="mini-card">Restrições financeiras</div>
+      <div class="mini-card">Fatores de risco (do projeto)</div>
+      <div class="mini-card">O processo de desenvolvimento de software em si</div>
+    </div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ 5 passos para prever os recursos necessários</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — DECORAR</span>
+      <ol>
+        <li>Fazer um estudo de viabilidade.</li>
+        <li>Selecionar um método de estimativa.</li>
+        <li>Dispor de medidas de produtividade.</li>
+        <li>Conhecer ou definir a duração do projeto.</li>
+        <li>Fazer a modelagem de custo do projeto.</li>
+      </ol>
+      <p>Dessas, duas são de suma importância: <b>identificar/quantificar os componentes do custo</b> e <b>definir qual método de estimativa usar</b>.</p>
+      <h4>Do que são feitos os custos de software?</h4>
+      <div class="grid2">
+        <div class="mini-card">Despesas com hardware</div>
+        <div class="mini-card">Licenças de software</div>
+        <div class="mini-card">Treinamentos</div>
+        <div class="mini-card">Equipe</div>
+      </div>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>🗺️ O fluxo geral da estimativa de projetos</h3>
+    <span class="tag deep">Aprofundando</span>
+    <div class="flow flow-vert" style="align-items:stretch">
+      <div class="flow-step gold">História/dados de projetos + Ouvir clientes (requisitos) + Restrições do projeto</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">Estimativa de Tamanho ➜ Estimativa de Esforço ➜ Estimativa de Custo</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step red">Elaboração de Cronograma (também usa Recursos de projetos)</div>
+    </div>
+    <p class="small">Note a ordem lógica: primeiro estima-se <b>tamanho</b>, depois <b>esforço</b>, depois <b>custo</b> — e só então se monta o cronograma.</p>
+  </div>
+
+  <div class="box why">
+    <b class="box-title">💡 Por que estimar é difícil? — Incerteza</b>
+    O problema central da estimativa é a <b>incerteza</b>. Estimar tamanho/custo é relativamente fácil quando as funcionalidades já estão definidas — mas a dificuldade cresce muito quando você só conhece a <b>demanda do cliente</b> (ainda sem detalhes). A incerteza é a responsável tanto pelos <b>excedentes de orçamento</b> quanto pelos <b>atrasos de cronograma</b>. Até órgãos como o DoD (Department of Defense, EUA) e o GAO (Government Accountability Office) já registraram erros de estimativa em diversos projetos.
+  </div>
+
+  <details class="acc">
+    <summary>▸ Perguntas que ajudam a melhorar a precisão da estimativa</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <ul>
+        <li>É necessário ter métrica de produtividade?</li>
+        <li>Vale a pena monitorar a produtividade?</li>
+        <li>O que pode influenciar a produtividade da equipe?</li>
+        <li>O projeto é inovador?</li>
+        <li>Qual é o conhecimento do tamanho e complexidade do projeto?</li>
+        <li>Qual é a experiência da equipe?</li>
+        <li>Qual é o nível de conhecimento do domínio do projeto?</li>
+        <li>Qual é o nível de maturidade do processo da empresa desenvolvedora?</li>
+      </ul>
+      <p>Estimativas são necessárias justamente no <b>estágio inicial</b> do projeto — quando poucas informações estão disponíveis, baseando-se apenas na demanda do cliente e funcionalidades preliminares. Por isso é essencial buscar toda informação disponível e considerar o feedback contínuo do cliente (quanto mais cedo, melhor, para balancear custo × benefício).</p>
+    </div>
+  </details>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Escopo × EAP/WBS</b>
+    <b>Escopo</b> = definição do que, onde, como e para quem os produtos/serviços serão entregues (a "demanda").<br>
+    <b>EAP/WBS</b> = o artefato que decompõe esse escopo em partes gerenciáveis, com esforço, custo e duração associados — é o "produto" do processo de estimativa.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Estimativa = prever esforço e tempo necessários. Gera, como artefato central, a EAP/WBS.</li>
+      <li>5 passos: viabilidade → escolher método → ter medidas de produtividade → definir duração → modelar custo.</li>
+      <li>A <b>incerteza</b> é a causa raiz de estouros de orçamento e atrasos de cronograma.</li>
+      <li>Ordem lógica do fluxo: Tamanho → Esforço → Custo → Cronograma.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Qual é o principal fator apontado em aula como causador de excedentes de orçamento e atrasos de cronograma?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Falta de hardware</button>
+      <button class="opt-btn" data-correct="true">A incerteza</button>
+      <button class="opt-btn" data-correct="false">Excesso de reuniões</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">No fluxo de estimativa de projetos, qual é a ordem correta?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Tamanho → Esforço → Custo → Cronograma</button>
+      <button class="opt-btn" data-correct="false">Cronograma → Custo → Esforço → Tamanho</button>
+      <button class="opt-btn" data-correct="false">Custo → Tamanho → Cronograma → Esforço</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 4 ===================== -->
+<section class="block" id="b4">
+  <div class="block-head"><div class="block-num">4</div><h2>Métodos e Técnicas de Estimativa</h2></div>
+  <p class="block-sub">As diferentes "receitas" para chegar a um número</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Existem várias maneiras de estimar: perguntar a um especialista, comparar com projetos parecidos, usar uma fórmula matemática, ou até "estimar" para simplesmente ganhar o contrato. Cada uma tem prós e contras.</p>
+  </div>
+
+  <h3 style="color:var(--brand); margin:18px 0 6px;">Os 5 métodos/modelos de estimativa</h3>
+  <details class="acc" open>
+    <summary>▸ 1. Opinião de especialistas</summary>
+    <div class="acc-body"><span class="tag deep">Aprofundando</span><p>Reúne um ou mais especialistas em desenvolvimento de software, usando sua experiência e histórico em outros projetos.</p></div>
+  </details>
+  <details class="acc">
+    <summary>▸ 2. Analogia com outros projetos</summary>
+    <div class="acc-body"><span class="tag deep">Aprofundando</span><p>Compara as necessidades do projeto atual com outros projetos similares na mesma área de aplicação (extrapola dados históricos, ajustando as diferenças).</p></div>
+  </details>
+  <details class="acc">
+    <summary>▸ 3. Modelagem algorítmica (ex.: COCOMO)</summary>
+    <div class="acc-body"><span class="tag deep">Aprofundando</span><p>Usa equações matemáticas e dados históricos para determinar esforço e custo. Levanta dados de <b>tamanho do software</b> e <b>atributos de custo</b> (ex.: linhas de código, confiabilidade, complexidade) que impactam a produtividade. O modelo mais citado é o <b>COCOMO</b> (Constructive Cost Model).</p></div>
+  </details>
+  <details class="acc">
+    <summary>▸ 4. Precificação para vencer (Pricing to win)</summary>
+    <div class="acc-body">
+      <span class="tag warn">Pegadinha em potencial</span>
+      <p>O custo do projeto é definido para ser <b>suficiente para vencer uma concorrência</b> ou conquistar um contrato — ou seja, o custo é estimado a partir do <b>orçamento disponível do cliente</b>, e não do esforço real de implementar as funcionalidades. É um método arriscado: o produto entregue tende a ser pior, mais caro no fim, e o tempo estimado tende a terminar antes do projeto.</p>
+    </div>
+  </details>
+  <details class="acc">
+    <summary>▸ 5. Lei de Parkinson</summary>
+    <div class="acc-body"><span class="tag deep">Aprofundando</span><p>Estabelece que <b>"o trabalho se expande para preencher todo o tempo disponível"</b>. Aqui, esforço e custo são determinados pelos <b>recursos disponíveis</b>, não pelas funcionalidades a desenvolver — prática geralmente <b>não recomendada</b>, podendo resultar em produto inacabado.</p></div>
+  </details>
+
+  <div class="card">
+    <h3>📊 Tabela comparativa: benefícios × limitações</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="tbl-wrap"><table>
+      <tr><th>Método</th><th>Benefício</th><th>Limitação</th></tr>
+      <tr><td>Opinião de especialistas</td><td>Rápido e de baixo custo; pode ser preciso se o especialista tem experiência similar</td><td>Muito dependente do especialista; ruim se ele tem pouca experiência; difícil de documentar</td></tr>
+      <tr><td>Analogia de projetos</td><td>Baseado em dados reais de projetos anteriores</td><td>Impossível sem dados históricos; comprometido se os dados não forem precisos</td></tr>
+      <tr><td>Modelagem algorítmica</td><td>Resultados repetíveis; permite customização/mudança de entradas</td><td>Entradas podem ser subjetivas; não lida bem com exceções; métodos proprietários</td></tr>
+      <tr><td>Precificação para vencer</td><td>Ajuda a conquistar o contrato</td><td>Cliente pode receber menos, pagar mais, e o prazo estimado termina antes do projeto</td></tr>
+      <tr><td>Lei de Parkinson</td><td>Usa todos os recursos, sem "sobra"</td><td>Prática não adequada; risco de produto inacabado</td></tr>
+    </table></div>
+  </div>
+
+  <h3 style="color:var(--brand); margin:18px 0 6px;">🧰 Técnicas específicas de estimativa (com autor e ano)</h3>
+  <div class="card">
+    <span class="tag exam">Cai na prova — DECORAR nomes/anos/autores</span>
+    <div class="tbl-wrap"><table>
+      <tr><th>Técnica</th><th>Ano</th><th>Autor</th><th>Ideia central</th></tr>
+      <tr><td>PERT (Program Evaluation and Review Technique)</td><td>Anos 1950</td><td>DuPont e Remington Rand</td><td>Modela a incerteza usando 3 estimativas por tarefa: otimista, mais provável, pessimista</td></tr>
+      <tr><td>Pontos de Função (APF)</td><td>1979</td><td>Allan J. Albrecht</td><td>Quantifica o software com base em funções fornecidas ao usuário, independente de tecnologia</td></tr>
+      <tr><td>COCOMO</td><td>1981</td><td>Barry Boehm</td><td>Estima esforço com base em tamanho, complexidade e experiência da equipe</td></tr>
+      <tr><td>Pontos de Caso de Uso</td><td>1995</td><td>Gustav Karner</td><td>Avalia casos de uso pela complexidade funcional (transações, regras de negócio, interface)</td></tr>
+    </table></div>
+  </div>
+
+  <h3 style="color:var(--brand); margin:18px 0 6px;">📏 Estimativa baseada em Linhas de Código (LOC)</h3>
+  <div class="card">
+    <p>É a técnica <b>mais antiga</b> de estimativa. Usa LOC (lines of code) ou KLOC (milhares de linhas), sendo adequada para alguns tipos de linguagem de programação.</p>
+    <div class="box exam"><b class="box-title">🟡 Fórmula PERT/3 pontos aplicada ao LOC</b>
+      <p style="text-align:center; font-size:16px; font-weight:800; margin:8px 0;">KLOC = (KLOC<sub>otimista</sub> + 4 × KLOC<sub>esperado</sub> + KLOC<sub>pessimista</sub>) / 6</p>
+      <p>É a mesma lógica de 3 pontos do PERT: pondera o cenário "mais provável" com peso 4, e os extremos (otimista/pessimista) com peso 1 cada, dividindo por 6.</p>
+    </div>
+    <h4>Passo a passo do exemplo dado em aula</h4>
+    <ol>
+      <li>Decompor o software em funções menores, estudáveis individualmente.</li>
+      <li>Para cada subfunção, usando dados históricos (ou intuição), fornecer valores de LOC otimista (a), mais provável (b) e pessimista (c).</li>
+      <li>Calcular o número esperado (E) para cada subfunção: <b>E = (a + 4b + c) / 6</b>.</li>
+      <li>Somar os "E" de todas as subfunções → <b>LOC ESTIMADO</b>.</li>
+    </ol>
+    <div class="tbl-wrap"><table>
+      <tr><th>Função</th><th>Otimista (a)</th><th>Mais provável (b)</th><th>Pessimista (c)</th><th>Esperado (E)</th></tr>
+      <tr><td>função1</td><td>1800</td><td>2400</td><td>2650</td><td>2340</td></tr>
+      <tr><td>função2</td><td>4100</td><td>5200</td><td>7400</td><td>5380</td></tr>
+      <tr><td>função3</td><td>4600</td><td>6900</td><td>8600</td><td>6800</td></tr>
+      <tr><td>função4</td><td>2950</td><td>3400</td><td>3600</td><td>3350</td></tr>
+      <tr><td>função5</td><td>4050</td><td>4900</td><td>6200</td><td>4850</td></tr>
+      <tr><td>função6</td><td>2000</td><td>2100</td><td>2450</td><td>2140</td></tr>
+      <tr><td>função7</td><td>6600</td><td>8500</td><td>9800</td><td>8400</td></tr>
+      <tr><td colspan="4" style="text-align:right"><b>LOC ESTIMADO (soma)</b></td><td><b>33.360</b></td></tr>
+    </table></div>
+    <h4>Determinação do Esforço e do Custo (usando dados históricos)</h4>
+    <div class="grid2">
+      <div class="mini-card">Produtividade Média (histórico) = 3.206,86 LOC/pessoa-mês</div>
+      <div class="mini-card">Custo Médio (histórico) = 0,30 $/LOC</div>
+    </div>
+    <div class="box exam" style="margin-top:10px;">
+      <p><b>ESFORÇO = LOC ESTIMADO / Produtividade Média</b><br>ESFORÇO = 33.360 / 3.206,86 = <b>10,4 pessoa-mês</b></p>
+      <p><b>CUSTO = LOC ESTIMADO × Custo Médio</b><br>CUSTO = 33.360 × 0,30 = <b>10.008 $</b></p>
+    </div>
+    <div class="box warn"><b class="box-title">⚠️ Principal problema desta técnica</b>Estimar em "linhas de código" antes de o código existir é, de certa forma, um paradoxo — reforça o problema da <b>invisibilidade</b> do software: como contar linhas de algo que ainda não foi escrito? Além disso, LOC varia muito conforme a linguagem de programação usada, dificultando comparações justas entre projetos.</div>
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>5 métodos: Opinião de especialistas, Analogia, Modelagem algorítmica (COCOMO), Precificação para vencer, Lei de Parkinson.</li>
+      <li>Técnicas com autor/ano: PERT (1950s, DuPont/Remington Rand), Pontos de Função (1979, Albrecht), COCOMO (1981, Boehm), Pontos de Caso de Uso (1995, Karner).</li>
+      <li>Fórmula LOC: E = (otimista + 4×esperado + pessimista) / 6.</li>
+      <li>Esforço = LOC estimado / produtividade média. Custo = LOC estimado × custo médio por LOC.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Em qual método de estimativa o custo do projeto é definido pelo orçamento do cliente, e não pelo esforço real das funcionalidades?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Analogia de projetos</button>
+      <button class="opt-btn" data-correct="true">Precificação para vencer (Pricing to win)</button>
+      <button class="opt-btn" data-correct="false">Modelagem algorítmica</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Quem propôs o COCOMO, e em que ano?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Allan Albrecht, 1979</button>
+      <button class="opt-btn" data-correct="true">Barry Boehm, 1981</button>
+      <button class="opt-btn" data-correct="false">Gustav Karner, 1995</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Na fórmula E = (a + 4b + c) / 6 usada para estimar LOC, o que representa "b"?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">O cenário pessimista</button>
+      <button class="opt-btn" data-correct="true">O cenário mais provável</button>
+      <button class="opt-btn" data-correct="false">O cenário otimista</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 5 ===================== -->
+<section class="block" id="b5">
+  <div class="block-head"><div class="block-num">5</div><h2>Métricas de Software</h2></div>
+  <p class="block-sub">"Você não pode controlar o que não pode medir" — Tom DeMarco</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Métricas são <b>números</b> que descrevem algo sobre o projeto (quantas linhas escritas, quantos defeitos encontrados, quantas horas gastas). Sem medir, você não sabe se está indo bem ou mal.</p>
+    <p><b>Definição:</b> métricas são dados numéricos que <b>quantificam</b> uma determinada característica de um produto ou processo. Precisam ser coletadas (medidas) e servem como indicador para avaliar melhora ou fazer comparação.</p>
+  </div>
+
+  <div class="card">
+    <h3>Exemplos de métricas de software</h3>
+    <span class="tag deep">Aprofundando</span>
+    <div class="grid2">
+      <div class="mini-card">Linhas de código escritas por um programador em um dia/semana</div>
+      <div class="mini-card">Horas para implementar uma funcionalidade</div>
+      <div class="mini-card">Defeitos encontrados a cada 1.000 linhas de código</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Os 4 objetivos das métricas</h3>
+    <span class="tag exam">Cai na prova — DECORAR</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Planejamento</b><br>Usadas em estimativas de custo, orçamento, cronograma, definição de recursos e treinamentos.</div>
+      <div class="mini-card"><b>Controle</b><br>Ajudam a monitorar status e rastrear atividades do projeto.</div>
+      <div class="mini-card"><b>Melhoria do processo</b><br>Identificam partes do processo que precisam de melhoria, e avaliam essas melhorias depois.</div>
+      <div class="mini-card"><b>Organização do processo</b><br>Orientam/ordenam a execução do projeto, considerando tamanho (esforço) e duração das atividades.</div>
+    </div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Métricas de Produtividade</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p><b>Produtividade</b> = relação entre a quantidade de itens produzidos e o esforço necessário para produzi-los. Em software: relação entre a quantidade de software produzido e o esforço para produzi-lo.</p>
+      <p><b>Como expressar a "quantidade produzida"?</b> Linhas de código, funcionalidades, ou pontos de função.</p>
+      <p><b>Esforço</b> é o indicador de projeto usado para determinar a produtividade (ex.: pessoa-mês).</p>
+      <h4>Fatores que influenciam a produtividade</h4>
+      <div class="grid2">
+        <div class="mini-card">Nível de habilidade dos engenheiros de software</div>
+        <div class="mini-card">Complexidade do sistema a ser desenvolvido</div>
+        <div class="mini-card">Comprometimento da equipe com o projeto</div>
+        <div class="mini-card">Perfil de rotatividade da equipe</div>
+        <div class="mini-card">Perfil da equipe por etapas do projeto</div>
+      </div>
+    </div>
+  </details>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Métrica × Estimativa</b>
+    <b>Métrica</b> = o dado numérico medido (o que <i>já aconteceu</i> ou está acontecendo agora — ex.: produtividade real do último mês).<br>
+    <b>Estimativa</b> = a previsão (o que <i>deve acontecer</i> no futuro). Métricas históricas <b>alimentam</b> as estimativas futuras (ex.: usar a produtividade média histórica para estimar o esforço de um novo projeto, como no exemplo de LOC do Bloco 4).
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Métrica = dado numérico que quantifica uma característica de produto/processo.</li>
+      <li>4 objetivos: Planejamento, Controle, Melhoria do processo, Organização do processo.</li>
+      <li>Produtividade = quantidade de software produzido / esforço empregado.</li>
+      <li>Fatores que afetam produtividade: habilidade da equipe, complexidade, comprometimento, rotatividade, perfil por etapa.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">"Ajudam no monitoramento de status e rastreamento das atividades do projeto" descreve qual dos 4 objetivos das métricas?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Planejamento</button>
+      <button class="opt-btn" data-correct="true">Controle</button>
+      <button class="opt-btn" data-correct="false">Organização do processo</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Como a produtividade de software é definida, segundo o slide?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Relação entre a quantidade de software produzido e o esforço empregado em produzi-lo</button>
+      <button class="opt-btn" data-correct="false">Quantidade total de dinheiro investido no projeto</button>
+      <button class="opt-btn" data-correct="false">Número de reuniões realizadas por semana</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="block-review">
+    <b>🔁 Revisão rápida (Blocos 3 a 5)</b>
+    <p>Estimar é prever esforço/tempo lidando com <b>incerteza</b>, seguindo 5 passos e gerando a EAP/WBS. Existem 5 métodos de estimativa (especialistas, analogia, algorítmico, pricing to win, Lei de Parkinson) e técnicas específicas com autores/anos (PERT, Pontos de Função, COCOMO, Pontos de Caso de Uso), incluindo a técnica de LOC com fórmula de 3 pontos. Métricas (dados medidos) alimentam as estimativas (previsões), com 4 objetivos: planejar, controlar, melhorar e organizar o processo.</p>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 6 ===================== -->
+<section class="block" id="b6">
+  <div class="block-head"><div class="block-num">6</div><h2>Análise de Pontos de Função (APF)</h2></div>
+  <p class="block-sub">A técnica de estimativa mais usada pelo mercado (Apostila APF)</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Imagine medir o "tamanho" de um software não em linhas de código (que variam por linguagem), mas em <b>quantidade de funcionalidades entregues ao usuário</b> — como "cadastrar cliente", "consultar pedido", "gerar relatório". Isso é a Análise de Pontos de Função (APF): uma "fita métrica" universal para funcionalidades de software.</p>
+  </div>
+
+  <div class="card">
+    <h3>O que é a APF?</h3>
+    <span class="tag exam">Cai na prova</span>
+    <p>Proposta por <b>Allan Albrecht em 1979</b>, é um método para <b>medição de projetos de desenvolvimento e manutenção evolutiva</b> de software, que estabelece o <b>tamanho funcional</b> do software em <b>Pontos de Função (PF)</b>, considerando as funcionalidades implementadas, <b>sob o ponto de vista do usuário</b>.</p>
+    <div class="grid2">
+      <div class="mini-card"><b>Objetivo 1</b><br>Medir a funcionalidade requisitada e recebida pelo usuário</div>
+      <div class="mini-card"><b>Objetivo 2</b><br>Medir projetos de desenvolvimento/manutenção independentemente da tecnologia utilizada</div>
+    </div>
+    <p class="small">É hoje a <b>métrica mais utilizada pelo mercado</b> e é reconhecida como padrão internacional pela norma ISO/IEC 20926. Apoia a implantação de modelos de qualidade como CMM e CMMI.</p>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: APF × Estimativa por Linhas de Código (LOC)</b>
+    <b>LOC</b> depende da <b>tecnologia/linguagem</b> usada (um mesmo sistema pode ter mais ou menos linhas dependendo da linguagem).<br>
+    <b>APF</b> é <b>independente de tecnologia</b>: mede o que o usuário recebe (funcionalidades), não como foi programado. Por isso a APF permite comparar produtividade entre projetos com tecnologias diferentes.
+  </div>
+
+  <h3 style="color:var(--brand); margin:18px 0 6px;">🔢 O processo de contagem: 7 etapas</h3>
+  <div class="card">
+    <div class="flow flow-vert" style="align-items:stretch">
+      <div class="flow-step gold">1. Determinar o Tipo de Contagem</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">2. Identificar Escopo de Contagem e Fronteira da Aplicação</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">3. Contar Funções de Dados &nbsp;|&nbsp; 4. Contar Funções Transacionais</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">5. Determinar os PF Não Ajustados &nbsp;|&nbsp; 6. Determinar o Fator de Ajuste</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step red">7. Calcular os PF Ajustados</div>
+    </div>
+    <p class="small">Fonte: Manual de Práticas de Contagem de Pontos de Função (CPM 4.3), IFPUG.</p>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Etapa 1: Tipo de Contagem</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>Existem 3 tipos possíveis:</p>
+      <ul>
+        <li>Contagem de Pontos por Função de <b>Projetos de Desenvolvimento</b></li>
+        <li>Contagem de Pontos por Função de <b>Aplicações Instaladas</b></li>
+        <li>Contagem de Pontos por Função de <b>Projetos de Manutenção</b></li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Etapa 2: Escopo e Fronteira da Aplicação</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — conceito fundamental</span>
+      <p>O <b>escopo</b> define a funcionalidade incluída na contagem. A <b>fronteira da aplicação</b> é o limite lógico entre a aplicação medida, o usuário e outras aplicações que interagem com ela.</p>
+      <p>A Fronteira, conceitualmente:</p>
+      <ul>
+        <li>Define o que é <b>externo</b> à aplicação;</li>
+        <li>Indica o limite entre o software medido e o usuário;</li>
+        <li>Atua como uma <b>"membrana"</b> por onde passam os dados das transações (EE, SE, CE);</li>
+        <li>Envolve os dados lógicos mantidos pela aplicação (ALIs);</li>
+        <li>Ajuda a identificar dados referenciados, mas não mantidos, pela aplicação (AIEs).</li>
+      </ul>
+      <p>Depende da <b>visão do negócio do usuário</b>, e é <b>independente</b> de considerações técnicas/de implementação. Um "usuário" pode ser uma pessoa, hardware, outra aplicação ou sistema.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Etapas 3: Funções de Dados (ALI e AIE)</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova</span>
+      <p>Funções de Dados representam a funcionalidade fornecida ao usuário relativa aos dados internos/externos à aplicação.</p>
+      <div class="grid2">
+        <div class="mini-card"><b>ALI — Arquivo Lógico Interno</b><br>Grupo de dados/informações de controle, identificado pelo usuário, <b>mantido dentro</b> da fronteira da aplicação.</div>
+        <div class="mini-card"><b>AIE — Arquivo de Interface Externa</b><br>Grupo de dados referenciado pela aplicação, mas <b>mantido dentro da fronteira de outra aplicação</b>.</div>
+      </div>
+      <div class="box exam"><b class="box-title">🟡 Regra de ouro</b>Um AIE de uma aplicação <b>deve ser obrigatoriamente um ALI</b> em alguma outra aplicação — ou seja, todo dado "externo" para você é "interno" para alguém.</div>
+      <p class="small">Importante: "arquivo" aqui não significa arquivo físico/tabela, mas um <b>grupo de dados logicamente relacionados</b> (pense em entidades conceituais, não em tabelas de banco de dados).</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Etapa 3 (continuação): DER e RLR — a complexidade das Funções de Dados</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <div class="grid2">
+        <div class="mini-card"><b>DER — Dado Elementar Referenciado</b><br>Atributo único, reconhecido pelo usuário, não repetido (ex.: CPF, Nome, Cidade).</div>
+        <div class="mini-card"><b>RLR — Registro Lógico Referenciado</b><br>Subgrupo de dados elementares dentro de uma função de dados (ex.: "Funcionário Mensalista" é um RLR dentro do ALI "Funcionário").</div>
+      </div>
+      <p class="small">Não se contam as várias <b>ocorrências</b> de um tipo de dado (ex.: vários telefones = 1 único DER "telefone").</p>
+      <h4>Complexidade funcional (baseada em DERs × RLRs)</h4>
+      <div class="tbl-wrap"><table>
+        <tr><th>RLRs \ DERs</th><th>1–19</th><th>20–50</th><th>&gt;50</th></tr>
+        <tr><td>1</td><td>Baixa</td><td>Baixa</td><td>Média</td></tr>
+        <tr><td>2–5</td><td>Baixa</td><td>Média</td><td>Alta</td></tr>
+        <tr><td>&gt;5</td><td>Média</td><td>Alta</td><td>Alta</td></tr>
+      </table></div>
+      <h4>Peso em Pontos de Função (não ajustados)</h4>
+      <div class="tbl-wrap"><table>
+        <tr><th>Complexidade</th><th>ALI</th><th>AIE</th></tr>
+        <tr><td>Baixa</td><td>7</td><td>5</td></tr>
+        <tr><td>Média</td><td>10</td><td>7</td></tr>
+        <tr><td>Alta</td><td>15</td><td>10</td></tr>
+      </table></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Etapa 4: Funções Transacionais (EE, SE, CE)</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — DECORAR as 3 diferenças</span>
+      <p>Representam o processamento de dados oferecido ao usuário. São processos elementares — a menor unidade de atividade com significado completo para o usuário.</p>
+      <div class="grid2">
+        <div class="mini-card"><b>EE — Entrada Externa</b><br>Processa dados que <b>entram</b> pela fronteira. Intenção: manter um ou mais ALIs e/ou alterar o comportamento do sistema. (Ex.: incluir, alterar, excluir um registro)</div>
+        <div class="mini-card"><b>SE — Saída Externa</b><br>Envia dados <b>para fora</b> com processamento lógico adicional: contém no mínimo <b>uma fórmula/cálculo</b>, cria dados derivados, mantém ALI, ou altera comportamento. (Ex.: relatório com totais)</div>
+        <div class="mini-card"><b>CE — Consulta Externa</b><br>Envia dados para fora, mas <b>sem</b> fórmulas/cálculos, sem criar dados derivados, sem manter ALI nem alterar comportamento. (Ex.: uma simples busca/consulta)</div>
+      </div>
+      <div class="box confuse"><b class="box-title">🟣 Não confunda: SE × CE</b>A diferença chave é o <b>processamento lógico</b>: SE faz cálculo/agregação/deriva dados; CE só <b>recupera</b> dados como estão, sem processamento matemático.</div>
+      <h4>Complexidade e peso das transações (visão simplificada)</h4>
+      <div class="tbl-wrap"><table>
+        <tr><th>Complexidade</th><th>EE</th><th>SE</th><th>CE</th></tr>
+        <tr><td>Baixa</td><td>3</td><td>4</td><td>3</td></tr>
+        <tr><td>Média</td><td>4</td><td>5</td><td>4</td></tr>
+        <tr><td>Alta</td><td>6</td><td>7</td><td>6</td></tr>
+      </table></div>
+      <p class="small">A complexidade de cada transação é calculada com base no número de <b>ALRs</b> (arquivos lógicos referenciados) e <b>DERs</b> envolvidos — quanto mais arquivos e dados a transação toca, maior a complexidade.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Etapas 5 e 6: PF Não Ajustados e Fator de Ajuste</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — fórmula do Fator de Ajuste</span>
+      <p><b>PF Não Ajustados</b> = soma dos pesos de todas as Funções de Dados (ALI+AIE) e Transacionais (EE+SE+CE), conforme as tabelas de complexidade.</p>
+      <p><b>Fator de Ajuste</b> reflete a funcionalidade geral da aplicação (requisitos não funcionais), baseado nas <b>14 Características Gerais do Sistema (CGS)</b> — ex.: comunicação de dados, desempenho, volume de transações, reusabilidade, facilidade operacional etc. Cada característica recebe um Nível de Influência (NI) de <b>0 (nenhuma) a 5 (forte)</b>.</p>
+      <div class="box exam">
+        <p style="text-align:center; font-size:15px; font-weight:800;">Fator de Ajuste = (NIT × 0,01) + 0,65</p>
+        <p class="small" style="text-align:center;">onde NIT = soma dos 14 Níveis de Influência (Nível de Influência Total)</p>
+      </div>
+      <p>O Fator de Ajuste altera os PF Não Ajustados em <b>±35%</b>, gerando os PF Ajustados. Hoje, o fator de ajuste é considerado <b>opcional</b> pelo IFPUG (para adequação à norma ISO 14143).</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Etapa 7: Calcular os PF Ajustados — as 3 fórmulas finais</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — DECORAR as 3 fórmulas</span>
+      <div class="tbl-wrap"><table>
+        <tr><th>Situação</th><th>Fórmula</th></tr>
+        <tr><td>Aplicação já instalada (medição a qualquer tempo)</td><td><b>AFP = ADD</b></td></tr>
+        <tr><td>Projeto de Desenvolvimento</td><td><b>DFP = ADD + CFP</b></td></tr>
+        <tr><td>Projeto de Melhoria (manutenção)</td><td><b>EFP = ADD + CHGA + CFP + DEL</b></td></tr>
+      </table></div>
+      <p class="small">Onde: <b>ADD</b> = tamanho das funções incluídas/entregues; <b>CFP</b> = tamanho da funcionalidade de conversão (funções "descartáveis" usadas só na instalação, para migrar dados); <b>CHGA</b> = tamanho das funções alteradas (como ficam depois); <b>DEL</b> = tamanho das funções excluídas.</p>
+      <div class="box confuse"><b class="box-title">🟣 Não confunda: Função de Conversão × Melhoria Técnica</b>Funções de conversão (CFP) são vistas do <b>ponto de vista do usuário</b> (ex.: migrar dados de um sistema antigo). A simples <b>migração de plataforma tecnológica</b> (ex.: trocar de servidor) <b>não conta</b> como função de conversão — porque isso é uma questão técnica, não funcional/de usuário.</div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Calculando o Prazo com Pontos de Função (fórmula de Capers Jones)</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova</span>
+      <div class="box exam">
+        <p style="text-align:center; font-size:16px; font-weight:800;">Td = V<sup>t</sup></p>
+      </div>
+      <p><b>Td</b> = prazo de desenvolvimento em meses. <b>V</b> = tamanho do projeto em Pontos de Função. <b>t</b> = expoente que varia conforme o tipo de sistema (de ~0,32 para sistemas mainframe comuns até 0,40 para software básico/frameworks/sistemas comerciais complexos).</p>
+      <div class="box warn"><b class="box-title">⚠️ Pegadinha</b>Esse método <b>só funciona para projetos a partir de 100 Pontos de Função</b>. O prazo calculado considera todo o ciclo de vida do projeto.</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>📐 Requisitos Não Funcionais — o método SNAP</h3>
+    <span class="tag deep">Aprofundando</span>
+    <p>A APF mede apenas <b>requisitos funcionais</b>. Para medir requisitos <b>não funcionais</b> (técnicos e de qualidade — ex.: usabilidade, confiabilidade), o IFPUG criou o framework <b>SNAP</b> (Software Non-functional Assessment Process), publicado em 2008.</p>
+    <p>O SNAP é organizado em <b>4 categorias</b>, cada uma com subcategorias:</p>
+    <div class="grid2">
+      <div class="mini-card"><b>1. Operações de Dados</b><br>Validações, operações lógicas/matemáticas, formatação, movimentação interna de dados</div>
+      <div class="mini-card"><b>2. Projeto de Interface</b><br>Interfaces do usuário, métodos de ajuda, múltiplos métodos de entrada/saída</div>
+      <div class="mini-card"><b>3. Ambiente Técnico</b><br>Múltiplas plataformas, tecnologia de banco de dados, processos batch</div>
+      <div class="mini-card"><b>4. Arquitetura</b><br>Software baseado em componentes, múltiplas interfaces de entrada/saída</div>
+    </div>
+    <p class="small">Resultado: um requisito pode ter tanto um tamanho <b>funcional</b> (medido em Pontos de Função) quanto um tamanho <b>SNAP</b> (medido em Pontos SNAP) — os dois são complementares, não substitutos.</p>
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>APF: Allan Albrecht, 1979. Mede tamanho funcional sob o ponto de vista do usuário, independente de tecnologia.</li>
+      <li>7 etapas do processo de contagem, terminando em "Calcular os PF Ajustados".</li>
+      <li>Funções de Dados: ALI (mantido dentro) e AIE (referenciado, mantido em outra aplicação) — todo AIE é ALI em outro lugar.</li>
+      <li>Funções Transacionais: EE (entra), SE (sai, com cálculo), CE (sai, sem cálculo).</li>
+      <li>Fator de Ajuste = (NIT × 0,01) + 0,65, baseado em 14 características gerais do sistema, variando PF em ±35%.</li>
+      <li>Fórmulas finais: AFP=ADD (aplicação); DFP=ADD+CFP (desenvolvimento); EFP=ADD+CHGA+CFP+DEL (melhoria).</li>
+      <li>Prazo (Capers Jones): Td = V^t, só válido a partir de 100 PF.</li>
+      <li>SNAP mede requisitos não funcionais, complementando (não substituindo) a APF.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Quem propôs a Análise de Pontos de Função, e em que ano?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Allan Albrecht, 1979</button>
+      <button class="opt-btn" data-correct="false">Barry Boehm, 1981</button>
+      <button class="opt-btn" data-correct="false">Capers Jones, 2007</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Um Arquivo de Interface Externa (AIE) de uma aplicação A é, obrigatoriamente, o quê em relação a uma aplicação B?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Uma Entrada Externa de B</button>
+      <button class="opt-btn" data-correct="true">Um Arquivo Lógico Interno (ALI) de B</button>
+      <button class="opt-btn" data-correct="false">Não existe relação obrigatória</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Qual a principal diferença entre uma Saída Externa (SE) e uma Consulta Externa (CE)?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">A SE envolve processamento lógico (cálculo/dados derivados); a CE apenas recupera dados sem cálculo</button>
+      <button class="opt-btn" data-correct="false">A SE sempre entra dados; a CE sempre sai dados</button>
+      <button class="opt-btn" data-correct="false">Não há diferença, são sinônimos</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">A partir de quantos Pontos de Função a fórmula de prazo de Capers Jones (Td = V^t) é válida?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">A partir de 10 PF</button>
+      <button class="opt-btn" data-correct="true">A partir de 100 PF</button>
+      <button class="opt-btn" data-correct="false">A partir de 1.000 PF</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="block-review">
+    <b>🔁 Revisão rápida (Bloco 6)</b>
+    <p>A APF mede o tamanho funcional do software (independente de tecnologia) através de 7 etapas, contando Funções de Dados (ALI/AIE) e Transacionais (EE/SE/CE), ajustando pelo Fator de Ajuste (14 CGS) para obter os PF Ajustados — usados depois para estimar prazo (fórmula de Capers Jones) e, combinados com métricas históricas de produtividade, o esforço e custo do projeto. O SNAP complementa a APF medindo requisitos não funcionais.</p>
+  </div>
+</section>
+
+<hr class="sep">
+<!-- ===================== REVISÃO FINAL ===================== -->
+<section class="block" id="final">
+  <div class="block-head"><div class="block-num">🏁</div><h2>Revisão Final</h2></div>
+  <p class="block-sub">Tudo o que você precisa antes da prova, em um só lugar</p>
+
+  <div class="tabbar" id="tabbar">
+    <button class="tabbtn active" data-tab="geral">📋 Revisão Geral</button>
+    <button class="tabbtn" data-tab="decore">🧠 Decore Isto</button>
+    <button class="tabbtn" data-tab="confunda">🟣 Não Confunda</button>
+    <button class="tabbtn" data-tab="pegadinhas">🪤 Pegadinhas</button>
+    <button class="tabbtn" data-tab="questoes">📝 Banco de Questões</button>
+    <button class="tabbtn" data-tab="relampago">⚡ Revisão Relâmpago</button>
+  </div>
+
+  <!-- TAB: REVISÃO GERAL -->
+  <div class="tabpane active" id="tab-geral">
+    <div class="card">
+      <h3>Mapa geral do conteúdo</h3>
+      <div class="flow flow-vert" style="align-items:stretch">
+        <div class="flow-step gold">1. Economia (material × humana) + 2. Eng. Software × Economia p/ Software</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step">3. Estimativa: conceitos, incerteza, EAP/WBS</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step">4. Métodos e técnicas (especialistas, analogia, COCOMO, PERT, LOC...)</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step">5. Métricas de Software (4 objetivos, produtividade)</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step red">6. Análise de Pontos de Função (APF) — 7 etapas, fórmulas, SNAP</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>A linha do raciocínio deste guia</h3>
+      <p>A disciplina adota uma visão <b>humana</b> de Economia (não só material/quantitativa) aplicada à Engenharia de Software — porque o custo real do software vai muito além do preço de licença (iceberg de custos). Isso exige saber <b>estimar</b> (lidando com incerteza) usando métodos e métricas variados — sendo a <b>APF</b> a técnica mais usada pelo mercado para medir tamanho de forma independente de tecnologia, permitindo estimar prazo, esforço e custo de maneira comparável entre projetos.</p>
+    </div>
+
+    <div class="card">
+      <h3>🧮 Todas as fórmulas deste guia, num só lugar</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Fórmula</th><th>O que calcula</th></tr>
+        <tr><td>KLOC = (a + 4b + c) / 6</td><td>Estimativa de linhas de código esperadas (3 pontos: otimista a, esperado b, pessimista c)</td></tr>
+        <tr><td>ESFORÇO = LOC estimado / Produtividade média</td><td>Esforço em pessoa-mês, a partir de dados históricos</td></tr>
+        <tr><td>CUSTO = LOC estimado × Custo médio por LOC</td><td>Custo do projeto, a partir de dados históricos</td></tr>
+        <tr><td>Fator de Ajuste = (NIT × 0,01) + 0,65</td><td>Ajusta os PF Não Ajustados em ±35%, na APF</td></tr>
+        <tr><td>AFP = ADD</td><td>Tamanho funcional de uma aplicação já instalada</td></tr>
+        <tr><td>DFP = ADD + CFP</td><td>Tamanho funcional de um projeto de desenvolvimento</td></tr>
+        <tr><td>EFP = ADD + CHGA + CFP + DEL</td><td>Tamanho funcional de um projeto de melhoria/manutenção</td></tr>
+        <tr><td>Td = V<sup>t</sup></td><td>Prazo de desenvolvimento em meses (Capers Jones), a partir do tamanho em PF (válido a partir de 100 PF)</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- TAB: DECORE ISTO -->
+  <div class="tabpane" id="tab-decore">
+    <div class="card">
+      <h3>🧠 Números que caem direto na prova</h3>
+      <div class="grid2">
+        <div class="mini-card"><b>1979</b> Allan Albrecht cria a APF</div>
+        <div class="mini-card"><b>1981</b> Barry Boehm cria o COCOMO</div>
+        <div class="mini-card"><b>1995</b> Gustav Karner cria Pontos de Caso de Uso</div>
+        <div class="mini-card"><b>1950s</b> DuPont/Remington Rand criam o PERT</div>
+        <div class="mini-card"><b>14</b> Características Gerais do Sistema (CGS) na APF</div>
+        <div class="mini-card"><b>±35%</b> variação do Fator de Ajuste na APF</div>
+        <div class="mini-card"><b>&lt;10%</b> do custo total de software é a licença (iceberg)</div>
+        <div class="mini-card"><b>100 PF</b> mínimo para usar a fórmula de prazo de Capers Jones</div>
+        <div class="mini-card"><b>4</b> objetivos das métricas de software</div>
+        <div class="mini-card"><b>7</b> etapas do processo de contagem da APF</div>
+        <div class="mini-card"><b>2008</b> publicação do framework SNAP pelo IFPUG</div>
+        <div class="mini-card"><b>4</b> categorias do SNAP</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Sequências para decorar em ordem</h3>
+      <p><b>5 passos para estimar recursos:</b> Estudo de viabilidade → Escolher método → Medidas de produtividade → Definir duração → Modelar custo.</p>
+      <p><b>Fluxo de estimativa:</b> Tamanho → Esforço → Custo → Cronograma.</p>
+      <p><b>7 etapas da APF:</b> Tipo de contagem → Escopo/Fronteira → Funções de Dados → Funções Transacionais → PF Não Ajustados → Fator de Ajuste → PF Ajustados.</p>
+    </div>
+    <div class="card">
+      <h3>Frases literais importantes</h3>
+      <ul>
+        <li>"Você não pode controlar o que não pode medir." (Tom DeMarco)</li>
+        <li>"A maneira como o projeto é conduzido determina o custo e a qualidade do software produzido."</li>
+        <li>APF: método que mede o tamanho funcional <i>"sob o ponto de vista do usuário"</i>, <i>"independentemente da tecnologia utilizada"</i>.</li>
+        <li>Lei de Parkinson: <i>"o trabalho se expande para preencher todo o tempo disponível"</i>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB: NÃO CONFUNDA -->
+  <div class="tabpane" id="tab-confunda">
+    <div class="box confuse"><b class="box-title">Material-economics × Human-economics</b>Material = só números/lucro. Human = números + relações humanas qualitativas (abordagem desta disciplina).</div>
+    <div class="box confuse"><b class="box-title">Escopo × EAP/WBS</b>Escopo = o que/onde/como/para quem será entregue. EAP/WBS = artefato que decompõe o escopo em partes gerenciáveis com esforço, custo e duração.</div>
+    <div class="box confuse"><b class="box-title">Métrica × Estimativa</b>Métrica = dado medido do passado/presente (fato). Estimativa = previsão do futuro (idealmente baseada em métricas históricas).</div>
+    <div class="box confuse"><b class="box-title">LOC × Pontos de Função</b>LOC depende da linguagem/tecnologia usada. Pontos de Função são independentes de tecnologia — medem o que o usuário recebe, não como foi programado.</div>
+    <div class="box confuse"><b class="box-title">ALI × AIE</b>ALI = dado mantido <b>dentro</b> da fronteira da aplicação medida. AIE = dado apenas <b>referenciado</b>, mantido dentro da fronteira de <b>outra</b> aplicação. Regra: todo AIE de uma aplicação é ALI em outra.</div>
+    <div class="box confuse"><b class="box-title">Saída Externa (SE) × Consulta Externa (CE)</b>SE tem processamento lógico (cálculo, dado derivado). CE só recupera dado, sem cálculo nem alteração de comportamento.</div>
+    <div class="box confuse"><b class="box-title">DER × RLR</b>DER = um atributo único (campo). RLR = um subgrupo de DERs dentro de uma função de dados (ex.: um "subtipo" dentro de um ALI).</div>
+    <div class="box confuse"><b class="box-title">PF Não Ajustados × PF Ajustados</b>Não Ajustados = soma bruta dos pesos de Funções de Dados + Transacionais. Ajustados = Não Ajustados corrigidos pelo Fator de Ajuste (±35%, baseado nas 14 CGS).</div>
+    <div class="box confuse"><b class="box-title">APF × SNAP</b>APF mede requisitos <b>funcionais</b> (o que o sistema faz). SNAP mede requisitos <b>não funcionais</b> (qualidade/técnicos, como usabilidade). São complementares — um requisito pode ter os dois tamanhos.</div>
+  </div>
+
+  <!-- TAB: PEGADINHAS -->
+  <div class="tabpane" id="tab-pegadinhas">
+    <div class="box warn"><b class="box-title">🪤 "Precificação para vencer" parece bom negócio, mas é arriscado</b>Definir o preço pelo orçamento do cliente (e não pelo esforço real) tende a gerar produtos piores, mais caros no fim e com prazos que terminam antes da entrega real.</div>
+    <div class="box warn"><b class="box-title">🪤 Confundir "Fator de Ajuste" com o resultado final</b>O Fator de Ajuste é só o multiplicador — o resultado final são os "PF Ajustados", que vêm de multiplicar os PF Não Ajustados pelo Fator de Ajuste (não confundir o fator com a contagem final).</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que migração de tecnologia conta como "função de conversão" na APF</b>Não conta — funções de conversão são vistas do ponto de vista do <b>usuário</b> (ex.: migrar dados de negócio), e migração de plataforma tecnológica é uma questão puramente técnica.</div>
+    <div class="box warn"><b class="box-title">🪤 Usar a fórmula de prazo de Capers Jones em qualquer projeto</b>Ela só é válida para projetos com <b>100 Pontos de Função ou mais</b>.</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que a "Lei de Parkinson" é um bom método de estimativa</b>Ela apenas descreve que o trabalho se expande para ocupar o tempo disponível — é citada como prática <b>não recomendada</b>, e não como técnica confiável.</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que estimar por Linhas de Código é isento de problemas</b>É a técnica mais antiga, mas sofre do paradoxo de contar algo (linhas) que ainda não existe, além de variar conforme a linguagem de programação.</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que APF e SNAP medem a mesma coisa</b>APF mede requisitos funcionais; SNAP mede requisitos não funcionais. Um projeto pode (e geralmente deve) ter os dois tamanhos medidos separadamente.</div>
+  </div>
+
+  <!-- TAB: QUESTÕES -->
+  <div class="tabpane" id="tab-questoes">
+    <p class="small">Clique em "Ver resposta" para revelar o gabarito e a explicação.</p>
+    <div id="examBank"></div>
+  </div>
+
+  <!-- TAB: REVISÃO RELÂMPAGO -->
+  <div class="tabpane" id="tab-relampago">
+    <div class="card">
+      <h3>⚡ 3 minutos antes da prova</h3>
+      <ul>
+        <li><b>Material-economics</b> (só números) × <b>Human-economics</b> (números + relações humanas) — a disciplina adota a segunda.</li>
+        <li>Engenharia de Software: Sommerville (produção de software, da concepção à manutenção) × Boehm (aplicar ciência/matemática para tornar útil ao homem as capacidades computacionais).</li>
+        <li>Iceberg de custos: licença/assinatura é <b>menos de 10%</b> do custo total real de um software.</li>
+        <li>Estimar = prever esforço/tempo, gerando a <b>EAP/WBS</b>. A <b>incerteza</b> é a causa raiz de estouros de orçamento e atrasos.</li>
+        <li>5 métodos de estimativa: Opinião de especialistas, Analogia, Modelagem algorítmica (COCOMO), Precificação para vencer, Lei de Parkinson.</li>
+        <li>Técnicas com autor/ano: PERT (1950s), Pontos de Função (1979, Albrecht), COCOMO (1981, Boehm), Pontos de Caso de Uso (1995, Karner).</li>
+        <li>Fórmula LOC: E = (a + 4b + c) / 6. Esforço = LOC / produtividade média. Custo = LOC × custo médio.</li>
+        <li>Métricas: 4 objetivos = Planejamento, Controle, Melhoria do processo, Organização do processo.</li>
+        <li>APF (Albrecht, 1979): mede tamanho funcional, independente de tecnologia, sob o ponto de vista do usuário.</li>
+        <li>7 etapas da APF: Tipo de contagem → Escopo/Fronteira → Funções de Dados → Funções Transacionais → PF Não Ajustados → Fator de Ajuste → PF Ajustados.</li>
+        <li>ALI (mantido dentro) × AIE (referenciado, mantido em outra aplicação — todo AIE é ALI em outro lugar).</li>
+        <li>EE (entra) × SE (sai, com cálculo) × CE (sai, sem cálculo).</li>
+        <li>Fator de Ajuste = (NIT × 0,01) + 0,65 (±35% sobre os PF Não Ajustados, baseado em 14 CGS).</li>
+        <li>Fórmulas finais: AFP=ADD; DFP=ADD+CFP; EFP=ADD+CHGA+CFP+DEL.</li>
+        <li>Prazo: Td = V^t (Capers Jones), válido a partir de 100 PF.</li>
+        <li>SNAP mede requisitos não funcionais, complementando a APF.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Checklist final — marque mentalmente</h3>
+      <div class="grid2">
+        <div class="mini-card">☑ Sei diferenciar material-economics e human-economics</div>
+        <div class="mini-card">☑ Sei as definições de Engenharia de Software (Sommerville/Boehm)</div>
+        <div class="mini-card">☑ Sei os 5 métodos de estimativa e suas limitações</div>
+        <div class="mini-card">☑ Sei os autores/anos das técnicas (PERT, APF, COCOMO, Casos de Uso)</div>
+        <div class="mini-card">☑ Sei aplicar a fórmula de LOC (3 pontos)</div>
+        <div class="mini-card">☑ Sei os 4 objetivos das métricas</div>
+        <div class="mini-card">☑ Sei as 7 etapas da APF, em ordem</div>
+        <div class="mini-card">☑ Sei diferenciar ALI/AIE e EE/SE/CE</div>
+        <div class="mini-card">☑ Sei a fórmula do Fator de Ajuste e das 3 fórmulas finais (AFP/DFP/EFP)</div>
+        <div class="mini-card">☑ Sei o que é o SNAP e por que ele existe</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="credits">
+  Material de estudo gerado a partir da Aula 3 (Introdução à Engenharia Econômica), Aula 4 (Métodos de Estimativa) e Apostila de Análise de Pontos de Função — disciplina "Engenharia Econômica para Software" (Profa. Michelle Hanne Soares de Andrade — PUC Minas). Uso pessoal de estudo.
+</footer>
+
+</main>
+
+<button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleTheme(){
+  const r=document.documentElement;
+  const cur=r.getAttribute('data-theme');
+  r.setAttribute('data-theme', cur==='dark' ? 'light' : 'dark');
+}
+
+/* ---------- quiz click handling ---------- */
+document.querySelectorAll('.quiz[data-quiz]').forEach(function(quiz){
+  const btns = quiz.querySelectorAll('.opt-btn');
+  const fb = quiz.querySelector('.feedback');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(quiz.dataset.answered) return;
+      quiz.dataset.answered = "1";
+      const isCorrect = btn.dataset.correct === "true";
+      btns.forEach(function(b){
+        b.disabled = true;
+        if(b.dataset.correct === "true"){ b.classList.add('correct'); }
+        else if(b===btn){ b.classList.add('wrong'); }
+      });
+      fb.textContent = isCorrect ? "✅ Correto! Muito bem." : "❌ Não é essa. A opção certa está destacada em verde.";
+      fb.classList.add('show', isCorrect ? 'ok' : 'bad');
+      updateProgress();
+    });
+  });
+});
+
+/* ---------- final tabs ---------- */
+document.querySelectorAll('.tabbtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- exam question bank ---------- */
+const examBank = [
+  {
+    q: "Qual é a diferença central entre 'material-economics' e 'human-economics'?",
+    opts: [
+      "Material-economics é mais recente que human-economics",
+      "Material-economics é puramente quantitativa; human-economics também considera relações humanas nas decisões",
+      "Não existe diferença real entre os dois termos"
+    ],
+    correct: 1,
+    exp: "Material-economics (Adam Smith/Keynes) é quantitativa e baseada em unidades monetárias. Human-economics estende essa visão considerando relações humanas qualitativas — abordagem enfatizada pela Engenharia Econômica para Software."
+  },
+  {
+    q: "Segundo o 'iceberg de custos' apresentado em aula, o que representa a maior parte (mais de 90%) do custo total de um software?",
+    opts: [
+      "O preço de licença/assinatura",
+      "Custos além da licença: hardware, suporte, treinamento, integração, testes, manutenção, riscos etc.",
+      "Apenas o salário dos desenvolvedores"
+    ],
+    correct: 1,
+    exp: "O preço de licença é 'a ponta do iceberg' (menos de 10%). A maior parte do custo real vem de custos indiretos e de ciclo de vida: hardware, downtime, upgrades, suporte, treinamento, integração, testes, manutenção e riscos."
+  },
+  {
+    q: "Qual autor definiu Engenharia de Software como a disciplina que 'se preocupa com os aspectos da produção de software, desde sua concepção inicial até sua operação e manutenção'?",
+    opts: ["Boehm", "Sommerville", "Capers Jones"],
+    correct: 1,
+    exp: "Essa é a definição de Sommerville, citada na Aula 3. Boehm define Engenharia de Software como a aplicação da ciência e matemática para tornar útil ao homem as capacidades computacionais."
+  },
+  {
+    q: "Qual artefato é considerado um dos resultados mais importantes do processo de estimativa de projetos de software?",
+    opts: ["O manual do usuário", "A WBS/EAP (Estrutura Analítica de Projeto)", "O contrato assinado"],
+    correct: 1,
+    exp: "A EAP/WBS é o artefato central resultante da estimativa, incluindo esforço, custo e duração do projeto."
+  },
+  {
+    q: "Qual é o principal fator apontado como responsável por estouros de orçamento e atrasos de cronograma em estimativas de software?",
+    opts: ["A falta de reuniões", "A incerteza", "O excesso de documentação"],
+    correct: 1,
+    exp: "A incerteza — especialmente quando só se conhece a demanda do cliente, sem funcionalidades detalhadas — é apontada como a causa raiz de excedentes de orçamento e atrasos de cronograma."
+  },
+  {
+    q: "Em qual método de estimativa o custo do projeto é definido pelo orçamento do cliente, e não pelo esforço real das funcionalidades?",
+    opts: ["Analogia de projetos", "Precificação para vencer (Pricing to win)", "Modelagem algorítmica"],
+    correct: 1,
+    exp: "Na Precificação para vencer, o custo é estimado a partir do orçamento disponível do cliente, não do esforço real de implementação — o que é arriscado."
+  },
+  {
+    q: "Na técnica de estimativa por Linhas de Código, qual fórmula é usada para calcular o valor esperado (E) de cada subfunção?",
+    opts: ["E = a + b + c", "E = (a + 4b + c) / 6", "E = (a × b × c) / 3"],
+    correct: 1,
+    exp: "A fórmula pondera o cenário mais provável (b) com peso 4 e os extremos (a=otimista, c=pessimista) com peso 1 cada, dividindo por 6 — a mesma lógica de 3 pontos usada no PERT."
+  },
+  {
+    q: "Qual das técnicas de estimativa foi criada por Gustav Karner em 1995?",
+    opts: ["COCOMO", "Pontos de Função", "Pontos de Caso de Uso"],
+    correct: 2,
+    exp: "Pontos de Caso de Uso foi proposto por Gustav Karner em 1995, avaliando casos de uso pela complexidade funcional (transações, regras de negócio, interface)."
+  },
+  {
+    q: "Quais são os 4 objetivos das métricas de software, segundo o material da disciplina?",
+    opts: [
+      "Planejamento, Controle, Melhoria do processo, Organização do processo",
+      "Iniciação, Execução, Monitoramento, Encerramento",
+      "Escopo, Tempo, Custo, Qualidade"
+    ],
+    correct: 0,
+    exp: "As métricas servem para Planejamento (estimativas), Controle (monitorar status), Melhoria do processo (identificar e avaliar melhorias) e Organização do processo (orientar a execução)."
+  },
+  {
+    q: "Quem propôs a Análise de Pontos de Função, e em que ano?",
+    opts: ["Allan Albrecht, 1979", "Barry Boehm, 1981", "Capers Jones, 2007"],
+    correct: 0,
+    exp: "A APF foi proposta por Allan Albrecht em 1979, para medir o tamanho funcional do software sob o ponto de vista do usuário, independente de tecnologia."
+  },
+  {
+    q: "O que é a Fronteira da Aplicação, na Análise de Pontos de Função?",
+    opts: [
+      "O prazo máximo permitido para o projeto",
+      "O limite lógico entre a aplicação medida, o usuário e outras aplicações",
+      "O orçamento total aprovado para o projeto"
+    ],
+    correct: 1,
+    exp: "A fronteira é uma 'membrana' conceitual que separa o que é interno (mantido pela aplicação, como ALIs) do que é externo (referenciado de outras aplicações, como AIEs, ou processado por transações EE/SE/CE)."
+  },
+  {
+    q: "Um Arquivo de Interface Externa (AIE) de uma aplicação A é, obrigatoriamente, o quê em relação a uma aplicação B (onde os dados são mantidos)?",
+    opts: ["Uma Entrada Externa de B", "Um Arquivo Lógico Interno (ALI) de B", "Não existe relação obrigatória"],
+    correct: 1,
+    exp: "Por definição, um AIE contado em uma aplicação deve ser obrigatoriamente um ALI em alguma outra aplicação — o dado é 'externo' para quem só referencia, mas 'interno' para quem mantém."
+  },
+  {
+    q: "Qual a principal diferença entre uma Saída Externa (SE) e uma Consulta Externa (CE) na APF?",
+    opts: [
+      "A SE envolve processamento lógico (cálculo/dados derivados); a CE apenas recupera dados sem cálculo",
+      "A SE sempre entra dados; a CE sempre sai dados",
+      "Não há diferença, são sinônimos"
+    ],
+    correct: 0,
+    exp: "SE inclui processamento lógico como fórmulas, cálculos ou dados derivados. CE apenas recupera e apresenta dados, sem cálculo, sem manter ALI e sem alterar o comportamento do sistema."
+  },
+  {
+    q: "Como se calcula o Fator de Ajuste na APF?",
+    opts: ["Fator de Ajuste = (NIT × 0,01) + 0,65", "Fator de Ajuste = NIT / 14", "Fator de Ajuste = NIT × 0,35"],
+    correct: 0,
+    exp: "O Fator de Ajuste é calculado somando os Níveis de Influência das 14 Características Gerais do Sistema (obtendo o NIT) e aplicando a fórmula (NIT × 0,01) + 0,65, o que varia os Pontos de Função em ±35%."
+  },
+  {
+    q: "Qual fórmula é usada para calcular o tamanho funcional (em Pontos de Função) de um projeto de melhoria/manutenção?",
+    opts: ["AFP = ADD", "DFP = ADD + CFP", "EFP = ADD + CHGA + CFP + DEL"],
+    correct: 2,
+    exp: "EFP (tamanho do projeto de melhoria) soma as funções incluídas (ADD), alteradas (CHGA), de conversão (CFP) e considera as excluídas (DEL)."
+  },
+  {
+    q: "A partir de quantos Pontos de Função a fórmula de prazo de Capers Jones (Td = V^t) é válida?",
+    opts: ["A partir de 10 PF", "A partir de 100 PF", "A partir de 1.000 PF"],
+    correct: 1,
+    exp: "O método de Capers Jones só funciona para projetos a partir de 100 Pontos de Função; o prazo calculado considera todo o ciclo de vida do projeto."
+  },
+  {
+    q: "Qual é o propósito do framework SNAP, criado pelo IFPUG?",
+    opts: [
+      "Substituir completamente a Análise de Pontos de Função",
+      "Medir requisitos não funcionais (técnicos e de qualidade), complementando a APF",
+      "Calcular o orçamento final do projeto"
+    ],
+    correct: 1,
+    exp: "O SNAP mede o tamanho não funcional (requisitos técnicos e de qualidade), complementando a APF (que mede apenas requisitos funcionais) — um requisito pode ter os dois tamanhos."
+  }
+];
+
+const bankEl = document.getElementById('examBank');
+examBank.forEach(function(item, idx){
+  const wrap = document.createElement('details');
+  wrap.className = 'acc';
+  const summary = document.createElement('summary');
+  summary.textContent = (idx+1) + '. ' + item.q;
+  wrap.appendChild(summary);
+  const body = document.createElement('div');
+  body.className = 'acc-body';
+
+  const optsList = document.createElement('div');
+  optsList.style.margin = '6px 0 10px';
+  item.opts.forEach(function(opt, i){
+    const p = document.createElement('p');
+    p.style.margin = '4px 0';
+    p.style.fontSize = '13.5px';
+    p.innerHTML = '<b>' + String.fromCharCode(65+i) + ')</b> ' + opt;
+    optsList.appendChild(p);
+  });
+  body.appendChild(optsList);
+
+  const revealBtn = document.createElement('button');
+  revealBtn.className = 'opt-btn';
+  revealBtn.style.fontWeight = '700';
+  revealBtn.textContent = '👁️ Ver resposta e explicação';
+  const ansBox = document.createElement('div');
+  ansBox.className = 'box exam';
+  ansBox.style.display = 'none';
+  ansBox.innerHTML = '<b class="box-title">✅ Resposta: ' + String.fromCharCode(65+item.correct) + ') ' + item.opts[item.correct] + '</b>' + item.exp;
+  revealBtn.addEventListener('click', function(){
+    ansBox.style.display = ansBox.style.display === 'none' ? 'block' : 'none';
+  });
+  body.appendChild(revealBtn);
+  body.appendChild(ansBox);
+  wrap.appendChild(body);
+  bankEl.appendChild(wrap);
+});
+
+/* ---------- progress bar + nav highlighting ---------- */
+const totalQuizzes = document.querySelectorAll('.quiz[data-quiz]').length;
+function updateProgress(){
+  const answered = document.querySelectorAll('.quiz[data-quiz][data-answered]').length;
+  const pct = totalQuizzes ? Math.round((answered/totalQuizzes)*100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+updateProgress();
+
+const sections = document.querySelectorAll('section.block');
+const chips = document.querySelectorAll('.navchip');
+const navstripInner = document.getElementById('navstripInner');
+const navstrip = navstripInner ? navstripInner.parentElement : null;
+
+function centerChipHorizontally(chip){
+  if(!navstrip || !chip) return;
+  const target = chip.offsetLeft - (navstrip.clientWidth / 2) + (chip.clientWidth / 2);
+  navstrip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+}
+
+const io = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    const chip = document.querySelector('.navchip[data-target="'+entry.target.id+'"]');
+    if(!chip) return;
+    if(entry.isIntersecting){
+      chips.forEach(c=>c.classList.remove('done'));
+      chip.classList.add('done');
+      centerChipHorizontally(chip);
+    }
+  });
+},{rootMargin:"-40% 0px -55% 0px", threshold:0});
+sections.forEach(s=>io.observe(s));
+
+chips.forEach(function(chip){
+  chip.addEventListener('click', function(e){
+    const id = chip.getAttribute('data-target');
+    const el = document.getElementById(id);
+    if(el){
+      e.preventDefault();
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 92;
+      window.scrollTo({top: y, behavior:'smooth'});
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Case — Material de estudo visual</title>
+<style>:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#1b2333;--muted:#5b667a;--line:#dfe4ee;
+  --brand:#1f3a5f;--brand2:#2f6fdb;--brandsoft:#e8f0fe;
+  --ok:#14804a;--oksoft:#e4f6ec;--warn:#b26a00;--warnsoft:#fff3dc;
+  --bad:#c0392b;--badsoft:#fde9e6;--info:#2f6fdb;--infosoft:#e8f0fe;
+  --code:#0f1b33;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1424;--card:#171f33;--ink:#e8ecf5;--muted:#9aa6bd;--line:#2a3550;
+  --brand:#8fb4ff;--brand2:#6aa0ff;--brandsoft:#1c2b4d;--oksoft:#123524;--ok:#5fd596;
+  --warnsoft:#3a2b0d;--warn:#f3b552;--badsoft:#3b1a16;--bad:#ff8c7d;--infosoft:#1c2b4d;--info:#8fb4ff;--code:#e8ecf5;
+  --shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--brand2),#18b6a3);z-index:100}
+.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:none;align-items:center;gap:10px;padding:10px 14px}
+.top button{background:var(--brandsoft);color:var(--brand);border:0;border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer}
+.top b{color:var(--brand)}
+nav#side{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:18px 14px;z-index:60}
+nav#side h2{font-size:15px;margin:0 0 4px;color:var(--brand)}
+nav#side small{color:var(--muted)}
+nav#side a{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:2px 0;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+nav#side a:hover{background:var(--brandsoft)}
+nav#side a.act{background:var(--brandsoft);color:var(--brand);font-weight:600}
+nav#side a .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--line);flex:none}
+nav#side a.done .dot{background:var(--ok);border-color:var(--ok)}
+nav#side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--brandsoft);color:var(--brand);font-weight:600;margin-left:auto}
+main{margin-left:270px;max-width:1040px;padding:26px 26px 80px}
+@media(max-width:1000px){
+  .top{display:flex}
+  nav#side{transform:translateX(-100%);transition:.2s;box-shadow:var(--shadow)}
+  nav#side.open{transform:none}
+  main{margin-left:0;padding:16px 14px 70px}
+}
+header.hero{background:linear-gradient(135deg,#1f3a5f,#2f6fdb 70%,#18b6a3);color:#fff;border-radius:20px;padding:30px 26px;box-shadow:var(--shadow)}
+header.hero h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.15}
+header.hero p{margin:6px 0;opacity:.95;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;font-size:13px}
+section.sec{margin-top:34px}
+.sechead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sechead h2{margin:0;font-size:clamp(22px,3vw,29px);color:var(--brand);line-height:1.2}
+.sechead .num{background:var(--brand);color:var(--card);font-weight:700;border-radius:10px;padding:2px 12px;font-size:20px}
+.sechead .done{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.lead{color:var(--muted);margin:4px 0 14px}
+h3{margin:22px 0 8px;font-size:19px}
+h3 .tag{font-size:11px;vertical-align:middle;margin-left:6px}
+h4{margin:12px 0 4px;font-size:16px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.block>h3:first-child{margin-top:0}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cardx{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.cardx h4{margin:0 0 4px;color:var(--brand)}
+.cardx .big{font-size:26px;line-height:1}
+.cardx.o{border-top:4px solid var(--ok)}.cardx.s{border-top:4px solid var(--warn)}.cardx.e{border-top:4px solid var(--bad)}
+.cardx.b{border-top:4px solid var(--brand2)}.cardx.t{border-top:4px solid #18b6a3}
+.callout{border-radius:12px;padding:11px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.callout b.t{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.callout.memo{background:var(--oksoft);border-color:var(--ok)}.callout.memo b.t{color:var(--ok)}
+.callout.conf{background:var(--warnsoft);border-color:var(--warn)}.callout.conf b.t{color:var(--warn)}
+.callout.trap{background:var(--badsoft);border-color:var(--bad)}.callout.trap b.t{color:var(--bad)}
+.callout.info{background:var(--infosoft);border-color:var(--info)}.callout.info b.t{color:var(--info)}
+.callout p{margin:3px 0}
+.formula{background:var(--code);color:#f2f6ff;border-radius:12px;padding:14px 16px;margin:10px 0;font:600 17px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;text-align:center}
+@media(prefers-color-scheme:dark){.formula{background:#0a1020;color:#eaf1ff;border:1px solid var(--line)}}
+.formula small{display:block;font:400 13px/1.5 system-ui,sans-serif;opacity:.8;margin-top:4px}
+.formula .k{color:#ffd166}.formula .v{color:#7fe3d4}
+code{background:var(--brandsoft);color:var(--brand);padding:1px 6px;border-radius:6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tw table{margin:0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--brandsoft);color:var(--brand);font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:center}
+tr.hl td{background:var(--warnsoft);font-weight:600}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card);overflow:hidden}
+details.acc>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px;background:var(--brandsoft);color:var(--brand)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"▸";transition:.15s;display:inline-block}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>.in{padding:6px 16px 14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+.flow .st{flex:1 1 140px;background:var(--brandsoft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:14px;position:relative}
+.flow .st b{display:block;color:var(--brand);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.flow .ar{display:flex;align-items:center;color:var(--brand2);font-size:22px;font-weight:700}
+@media(max-width:700px){.flow{flex-direction:column}.flow .ar{transform:rotate(90deg);justify-content:center}}
+.check{background:linear-gradient(180deg,var(--oksoft),var(--card));border:2px solid var(--ok);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.check h4{margin:0 0 6px;color:var(--ok);font-size:17px}
+.check ul{margin:4px 0 10px;padding-left:20px}
+.check li{margin:3px 0}
+.qa details{border:1px dashed var(--ok);border-radius:10px;margin:6px 0;background:var(--card)}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600}
+.qa details>div{padding:2px 14px 10px;border-top:1px dashed var(--line)}
+.review{background:var(--brandsoft);border:2px solid var(--brand2);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.review h4{margin:0 0 6px;color:var(--brand)}
+.stepper .step{display:none;border-left:4px solid var(--brand2);background:var(--card);padding:8px 14px;margin:8px 0;border-radius:0 10px 10px 0}
+.stepper .step.show{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.stepper .step b.h{color:var(--brand);display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.btn{background:var(--brand2);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--brandsoft);color:var(--brand)}
+.btn:hover{filter:brightness(1.08)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.tabs button{background:var(--brandsoft);color:var(--brand);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--brand2);color:#fff}
+.panel{display:none;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:12px 16px;background:var(--card)}
+.panel.on{display:block}
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.mem .m{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:10px 12px}
+.mem .m b{color:var(--ok)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.q .qt{font-weight:600;margin-bottom:6px}
+.q .opts{display:grid;gap:6px}
+.q .opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;color:var(--ink);font-size:15px}
+.q .opt:hover{border-color:var(--brand2)}
+.q .opt.right{background:var(--oksoft);border-color:var(--ok)}
+.q .opt.wrong{background:var(--badsoft);border-color:var(--bad)}
+.q .why{display:none;margin-top:8px;padding:8px 12px;border-radius:9px;background:var(--infosoft);font-size:14.5px}
+.q .why.show{display:block}
+.q .lvl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.score{position:sticky;top:8px;z-index:20;background:var(--brand);color:var(--card);padding:8px 14px;border-radius:10px;display:inline-block;font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);margin:6px 0;gap:2px}
+.calc input,.calc select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--bg);color:var(--ink)}
+.res{background:var(--code);color:#eaf1ff;border-radius:12px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.8}
+.res b{color:#ffd166}
+.res .ok{color:#7fe3d4}
+svg text{font-family:system-ui,sans-serif}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hide-ans .ans{display:none}
+.note{font-size:13px;color:var(--muted)}
+@media print{nav#side,.top,#bar{display:none}main{margin:0;max-width:none}details.acc>.in{display:block}}
+</style></head><body>
+<div id="bar"></div>
+<div class="top"><button id="menuBtn" aria-label="Menu">☰ Menu</button><b>Business Case · estudo</b></div>
+<nav id="side"><h2>Business Case</h2><small id="progtxt"></small><div class="links" style="margin-top:8px"></div></nav>
+<main><header class="hero">
+  <h1>Business Case — do zero até a prova</h1>
+  <p>Material de estudo visual baseado no slide <b>Aula 8 – Business Case</b> (13 slides) de Engenharia Econômica para Software (PUC Minas).</p>
+  <p>O conteúdo da aula é conceitual: o que é, para que serve, o que contém, quando nasce e como é usado. Tudo abaixo segue o slide.</p>
+  <div class="chips"><span class="chip">Mapa visual</span><span class="chip">Linha do tempo do business case</span><span class="chip">Montador de modelo</span><span class="chip">Simulado com correção</span></div>
+</header>
+
+<section class="sec" id="s0" data-title="Comece aqui" data-grp="Início">
+  <div class="sechead"><span class="num">0</span><h2>Comece aqui: mapa geral</h2></div>
+  <p class="lead">A aula é curta, mas cheia de detalhes "de texto" que costumam cair em prova (quem faz, quando, para quê). Vá pelas caixas coloridas e abra os acordeões quando quiser aprofundar.</p>
+  <div class="block">
+    <h3>Legenda das caixas</h3>
+    <div class="grid g2">
+      <div class="callout memo"><b class="t">Memorize</b>Vai cair ou é base de resposta.</div>
+      <div class="callout conf"><b class="t">Não confunda</b>Conceitos parecidos.</div>
+      <div class="callout trap"><b class="t">Pegadinha</b>Detalhe que gera erro.</div>
+      <div class="callout info"><b class="t">Por quê?</b>A lógica por trás.</div>
+    </div>
+    <div class="toolbar"><button class="btn ghost" id="openAll">Abrir todos os acordeões</button><button class="btn ghost" id="closeAll">Fechar todos</button></div>
+  </div>
+  <div class="block">
+    <h3>Mapa conceitual</h3>
+    <div class="tw" style="padding:8px">
+    <svg viewBox="0 0 940 440" width="100%" role="img" aria-label="Mapa conceitual do business case">
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7a99"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <rect x="320" y="8" width="300" height="56" rx="14" fill="#1f3a5f"/><text x="470" y="32" fill="#fff" font-weight="700">BUSINESS CASE</text><text x="470" y="52" fill="#cfe0ff" font-size="12">documento que vende uma ideia à alta diretoria</text>
+        <path d="M380 64 L150 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <path d="M440 64 L350 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <path d="M500 64 L590 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <path d="M560 64 L790 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="30" y="110" width="240" height="120" rx="12" fill="#e8f0fe" stroke="#2f6fdb"/><text x="150" y="134" font-weight="700" fill="#1f3a5f">1 · O QUE É</text>
+        <text x="150" y="156" font-size="12.5">documento formal</text><text x="150" y="174" font-size="12.5">motivo comercial para iniciar</text><text x="150" y="192" font-size="12.5">um projeto de software</text><text x="150" y="212" font-size="12.5">justificativa convincente</text>
+        <rect x="250" y="110" width="200" height="120" rx="12" fill="#e4f6ec" stroke="#14804a" transform="translate(30 0)"/><text x="380" y="134" font-weight="700" fill="#0b5e35">2 · O QUE CONTÉM</text>
+        <text x="380" y="156" font-size="12.5">problema de negócios</text><text x="380" y="174" font-size="12.5">possíveis soluções</text><text x="380" y="192" font-size="12.5">riscos e benefícios de cada uma</text><text x="380" y="212" font-size="12.5">solução recomendada</text>
+        <rect x="500" y="110" width="200" height="120" rx="12" fill="#fff3dc" stroke="#b26a00"/><text x="600" y="134" font-weight="700" fill="#7a4800">3 · PARA QUE SERVE</text>
+        <text x="600" y="156" font-size="12.5">comunicar objetivos</text><text x="600" y="174" font-size="12.5">obter financiamento</text><text x="600" y="192" font-size="12.5">avaliar risco e alternativas</text><text x="600" y="212" font-size="12.5">referência no projeto</text>
+        <rect x="720" y="110" width="200" height="120" rx="12" fill="#fde9e6" stroke="#c0392b"/><text x="820" y="134" font-weight="700" fill="#8a2a20">4 · CICLO DE VIDA</text>
+        <text x="820" y="156" font-size="12.5">nasce no início do projeto</text><text x="820" y="174" font-size="12.5">rascunho + feedback</text><text x="820" y="192" font-size="12.5">aprovação e critérios de sucesso</text><text x="820" y="212" font-size="12.5">revisão durante o projeto</text>
+        <rect x="140" y="270" width="660" height="70" rx="12" fill="#fff" stroke="#9fb4dd" stroke-dasharray="5 4"/><text x="470" y="296" font-weight="700" fill="#1f3a5f">Regra de ouro do escopo</text><text x="470" y="318" font-size="13">escopo do documento proporcional ao tamanho e ao risco do projeto</text>
+        <rect x="140" y="360" width="660" height="60" rx="12" fill="#e8f0fe" stroke="#2f6fdb"/><text x="470" y="384" font-weight="700" fill="#1f3a5f">Modelo (template) do slide 12</text><text x="470" y="404" font-size="12.5">patrocinador · estratégia · opções · benefícios · prazos · custos · ROI · riscos</text>
+      </g>
+    </svg></div>
+  </div>
+</section>
+
+<section class="sec" id="s1" data-title="1 · O que é" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">1</span><h2>O que é um business case</h2></div>
+  <p class="lead">Em linguagem simples: é o "pitch" que você faz para convencer quem decide a investir em uma ideia.</p>
+  <div class="block">
+    <h3>1.1 Definição</h3>
+    <div class="grid g2">
+      <div class="cardx b"><h4>Como apresentação</h4>Uma <b>apresentação criada para vender uma ideia</b>, seja propondo um <b>novo projeto</b> ou um <b>investimento</b>, à <b>alta diretoria</b> de uma empresa.</div>
+      <div class="cardx b"><h4>Como documento</h4>Um <b>documento formal</b> que descreve o <b>motivo comercial</b> para iniciar um projeto de desenvolvimento de software.</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>É um documento <b>crítico</b>: ele <b>norteia a tomada de decisão</b> e fornece <b>todas as informações relevantes</b> sobre a ideia.</div>
+    <div class="callout conf"><b class="t">Não confunda</b>O slide chama de "apresentação" (para vender a ideia) e de "documento formal" (motivo comercial). São duas faces da mesma coisa: o documento é o que fundamenta a apresentação à diretoria.</div>
+  </div>
+  <div class="block">
+    <h3>1.2 Exemplo da aula</h3>
+    <p>Um projeto de software pode <b>diminuir o tempo de processamento</b> de uma tarefa específica. O business case dirá <b>se é possível atender a nova demanda sem acrescentar recursos adicionais</b>.</p>
+    <div class="flow">
+      <div class="st"><b>Situação</b>Nova demanda de trabalho</div><div class="ar">→</div>
+      <div class="st"><b>Ideia</b>Software que reduz o tempo de processamento</div><div class="ar">→</div>
+      <div class="st"><b>Pergunta do business case</b>Dá para atender sem recursos adicionais?</div>
+    </div>
+  </div>
+  <div class="block">
+    <h3>1.3 O que é um business case "bem escrito"</h3>
+    <ul>
+      <li>Fornece uma <b>justificativa convincente para uma mudança</b>.</li>
+      <li>Explica <b>qual sistema ou processo está faltando</b>.</li>
+      <li>Descreve uma <b>recomendação de alto nível</b> para a <b>melhor solução possível</b>.</li>
+    </ul>
+    <details class="acc"><summary>Aprofundar: por que "alto nível"?</summary><div class="in"><div class="callout info"><b class="t">Por quê?</b>O business case existe para a decisão de negócio (vale a pena iniciar?), não para detalhar a implementação. Por isso a recomendação é de alto nível. Esta é uma interpretação; o slide só diz "recomendação de alto nível".</div></div></details>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Business case = apresentação/documento que <b>vende uma ideia</b> à <b>alta diretoria</b>.</li><li>Descreve o <b>motivo comercial</b> para iniciar um projeto de software.</li><li>Bem escrito = justificativa convincente + o que falta + recomendação de alto nível.</li></ul>
+    <div class="qa">
+      <details><summary>Para quem o business case é feito?</summary><div>Para a alta diretoria da empresa (quem decide e financia).</div></details>
+      <details><summary>O que ele descreve, em essência?</summary><div>O motivo comercial para iniciar um projeto de desenvolvimento de software.</div></details>
+      <details><summary>Dê o exemplo da aula.</summary><div>Software que reduz o tempo de processamento de uma tarefa; o business case diz se dá para atender a nova demanda sem recursos adicionais.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 1</h4>Business case = <b>vender a ideia</b> com um <b>documento formal</b> que mostra o <b>motivo comercial</b> e a <b>melhor solução</b>.</div>
+</section>
+
+<section class="sec" id="s2" data-title="2 · Conteúdo e escopo" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">2</span><h2>O que um business case contém e quão formal ele é</h2></div>
+  <div class="block">
+    <h3>2.1 Conteúdo típico</h3>
+    <div class="flow">
+      <div class="st"><b>1</b>Problema de negócios</div><div class="ar">›</div>
+      <div class="st"><b>2</b>Possíveis soluções</div><div class="ar">›</div>
+      <div class="st"><b>3</b>Riscos e benefícios de cada ação</div><div class="ar">›</div>
+      <div class="st"><b>4</b>Solução recomendada (para aprovação)</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>Os 4 elementos: <b>problema → soluções → riscos e benefícios de cada ação → solução recomendada</b>. Mnemônico: <b>P-S-R-R</b>.</div>
+  </div>
+  <div class="block">
+    <h3>2.2 Escopo proporcional ao tamanho e ao risco</h3>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Projeto pequeno, simples e barato</h4>Documento <b>menos formal</b> (o escopo acompanha o porte e o risco).</div>
+      <div class="cardx e"><h4>Projeto maior, mais arriscado e mais caro</h4>Normalmente garante uma avaliação <b>mais formal e quantitativa</b> da lógica do negócio.</div>
+    </div>
+    <div class="callout trap"><b class="t">Pegadinha</b>O slide dá a regra para projetos <b>grandes/arriscados/caros</b>: avaliação <b>mais formal e quantitativa</b>. Não diga que todo business case precisa do mesmo nível de formalidade: o escopo é <b>proporcional</b>.</div>
+    <div class="tw" style="margin-top:8px"><table><tr><th>Fator</th><th>Quanto maior…</th></tr>
+    <tr><td>Tamanho</td><td rowspan="3">…mais formal e quantitativa a avaliação da lógica do negócio</td></tr><tr><td>Risco</td></tr><tr><td>Custo</td></tr></table></div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Conteúdo típico: problema, soluções, riscos e benefícios de cada ação, solução recomendada.</li><li>Escopo <b>proporcional</b> ao tamanho e risco.</li><li>Maior, mais arriscado e mais caro → avaliação <b>mais formal e quantitativa</b>.</li></ul>
+    <div class="qa">
+      <details><summary>O que um business case típico descreve?</summary><div>O problema de negócios, as possíveis soluções, os riscos e benefícios de cada ação e a solução recomendada para aprovação.</div></details>
+      <details><summary>Um projeto muito caro e arriscado exige que tipo de avaliação?</summary><div>Mais formal e quantitativa da lógica do negócio.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 2</h4>Conteúdo: <b>problema, soluções, riscos/benefícios, recomendação</b>. Profundidade: <b>proporcional</b> ao tamanho e ao risco.</div>
+</section>
+
+<section class="sec" id="s3" data-title="3 · Para que serve" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">3</span><h2>Para que serve: comunicar, justificar e decidir</h2></div>
+  <div class="block">
+    <h3>3.1 Cinco funções principais</h3>
+    <div class="grid g3">
+      <div class="cardx b"><h4>1 · Comunicar e financiar</h4>Comunica os <b>objetivos do projeto</b> e fornece as informações necessárias para receber a <b>aprovação do financiamento</b>.</div>
+      <div class="cardx b"><h4>2 · Identificar benefícios e custos</h4>Ajuda a identificar os <b>benefícios e custos específicos</b> da solução proposta: informações em que o <b>patrocinador</b> precisa depositar <b>confiança</b> na abordagem escolhida.</div>
+      <div class="cardx b"><h4>3 · Medir tolerância ao risco</h4>Ao descrever os riscos de cada solução, permite que os decisores determinem seu <b>nível de tolerância ao risco</b> e cria uma <b>expectativa realista</b> do risco do projeto aprovado.</div>
+      <div class="cardx b"><h4>4 · Comparar alternativas</h4>Inclui <b>todas as alternativas plausíveis</b>, inclusive <b>não alterar nada</b>, e exige que o solicitante <b>justifique o valor</b> para a empresa.</div>
+      <div class="cardx b"><h4>5 · Acompanhar o projeto</h4>Usado e revisado regularmente, serve como <b>referência durante todo o projeto</b>.</div>
+    </div>
+  </div>
+  <div class="block">
+    <h3>3.2 A opção de "não fazer nada"</h3>
+    <p>As pessoas que analisam e aprovam projetos <b>revisam todas as opções disponíveis</b>, em vez de decidir "no vazio". Isso deve resultar na <b>rejeição</b> de propostas sem <b>valor demonstrável</b>.</p>
+    <div class="flow">
+      <div class="st"><b>Opção 0</b>Não alterar nada</div><div class="ar">vs</div>
+      <div class="st"><b>Opção A</b>Solução plausível</div><div class="ar">vs</div>
+      <div class="st"><b>Opção B</b>Outra solução plausível</div><div class="ar">→</div>
+      <div class="st"><b>Decisão</b>Sem valor demonstrável → rejeitar</div>
+    </div>
+    <div class="callout trap"><b class="t">Pegadinha</b>"Todas as alternativas plausíveis" <b>inclui a opção de não alterar nada</b>. Um business case que só compara soluções novas está incompleto segundo o slide.</div>
+  </div>
+  <div class="block">
+    <h3>3.3 A utilidade não termina na aprovação</h3>
+    <div class="callout memo"><b class="t">Memorize</b>Usado corretamente e <b>revisado regularmente</b>, ele serve como referência durante <b>todo o projeto</b> para garantir que a solução <b>ainda atenda às necessidades do negócio</b> e que o projeto esteja <b>em sintonia com o ambiente em constante mudança</b>.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Serve para obter <b>financiamento</b>, dar <b>confiança ao patrocinador</b> e permitir avaliar a <b>tolerância ao risco</b>.</li><li>Inclui <b>todas as alternativas plausíveis</b>, até <b>não fazer nada</b>.</li><li>Propostas sem valor demonstrável devem ser <b>rejeitadas</b>.</li><li>Continua útil <b>durante todo o projeto</b>.</li></ul>
+    <div class="qa">
+      <details><summary>Por que descrever os riscos de cada solução?</summary><div>Para os tomadores de decisão determinarem sua tolerância ao risco e terem uma expectativa realista do risco do projeto aprovado.</div></details>
+      <details><summary>Por que incluir a opção "não alterar nada"?</summary><div>Para exigir que o solicitante justifique o valor para a empresa e para que os avaliadores comparem todas as opções, não decidam no vazio.</div></details>
+      <details><summary>A utilidade do business case acaba quando o projeto é aprovado?</summary><div>Não. Ele serve de referência durante todo o projeto.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 3</h4>Business case = <b>comunicar + financiar + comparar alternativas (inclusive não fazer nada) + medir risco + guiar o projeto até o fim</b>.</div>
+</section>
+
+<section class="sec" id="s4" data-title="4 · Ciclo de vida" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">4</span><h2>Ciclo de vida: quem faz, quando e depois</h2></div>
+  <div class="block">
+    <h3>4.1 Linha do tempo</h3>
+    <div class="flow">
+      <div class="st"><b>1 · Início</b>Desenvolvido assim que o projeto começa, geralmente logo após o patrocinador enviar a <b>solicitação inicial</b></div><div class="ar">›</div>
+      <div class="st"><b>2 · Elaboração</b>Gerente de projetos pode pedir ajuda ao <b>analista de negócios</b> ou outros envolvidos</div><div class="ar">›</div>
+      <div class="st"><b>3 · Rascunho</b>Apresentado ao patrocinador para <b>feedback</b>, que é incorporado</div>
+    </div>
+    <div class="flow">
+      <div class="st"><b>4 · Compartilhamento</b>Patrocinador compartilha com as <b>partes apropriadas</b> para garantir o financiamento (varia por organização)</div><div class="ar">›</div>
+      <div class="st"><b>5 · Aprovação</b>Financiamento aprovado: vira <b>referência para os critérios de sucesso</b></div><div class="ar">›</div>
+      <div class="st"><b>6 · Execução</b><b>Revisado</b> para ver se a justificativa ainda é válida e se o projeto atenderá a necessidade</div>
+    </div>
+  </div>
+  <div class="block">
+    <h3>4.2 Papéis</h3>
+    <div class="tw"><table><tr><th>Papel</th><th>O que faz com o business case</th></tr>
+    <tr><td><b>Patrocinador do projeto</b></td><td>Envia a solicitação inicial; recebe o rascunho e dá feedback; depois de pronto, compartilha com as partes apropriadas para garantir o financiamento.</td></tr>
+    <tr><td><b>Gerente de projetos</b></td><td>Pode solicitar ajuda para completar as informações contidas no documento.</td></tr>
+    <tr><td><b>Analista de negócios (e outros envolvidos)</b></td><td>Ajudam o gerente de projetos a completar as informações do documento.</td></tr>
+    <tr><td><b>Equipe</b></td><td>Passa a ter uma clara compreensão dos principais fatores que determinam se as metas foram cumpridas e se o projeto foi concluído.</td></tr></table></div>
+    <div class="callout conf"><b class="t">Não confunda</b><b>Patrocinador</b> envia a solicitação e compartilha o documento para obter financiamento. <b>Gerente de projetos</b> é quem pede ajuda do analista de negócios para completar as informações.</div>
+    <div class="callout trap"><b class="t">Pegadinha</b>"Compartilhar com as partes apropriadas" <b>varia de organização para organização</b>. Não existe um destinatário único.</div>
+  </div>
+  <div class="block">
+    <h3>4.3 Depois da aprovação: critérios de sucesso e revisão</h3>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Critérios de sucesso</h4>Aprovado o financiamento, o business case é <b>referência para os critérios de sucesso</b>: a equipe entende os principais fatores que definem se as metas foram cumpridas e se o projeto foi concluído.</div>
+      <div class="cardx s"><h4>Revisão contínua</h4>Ao longo do projeto, deve ser revisado para verificar se a <b>justificativa inicial ainda é válida</b> e se o projeto fornecerá a <b>solução para a necessidade do negócio</b>.</div>
+    </div>
+    <div class="callout info"><b class="t">Por quê revisar?</b>O ambiente de negócio muda. Se a justificativa inicial deixa de valer, o projeto pode já não entregar a solução necessária.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Nasce <b>no início</b>, após a <b>solicitação inicial do patrocinador</b>.</li><li>GP pode pedir ajuda ao <b>analista de negócios</b>.</li><li>Rascunho → patrocinador → <b>feedback incorporado</b>.</li><li>Aprovado: serve de base para <b>critérios de sucesso</b>.</li><li>Durante o projeto: <b>revisar</b> a justificativa.</li></ul>
+    <div class="qa">
+      <details><summary>Quando o business case é desenvolvido?</summary><div>Assim que o projeto se inicia, geralmente logo após o patrocinador enviar a solicitação inicial.</div></details>
+      <details><summary>Quem pode ajudar o gerente de projetos a completá-lo?</summary><div>O analista de negócios ou outras pessoas envolvidas com os projetos.</div></details>
+      <details><summary>Para que serve depois de aprovado?</summary><div>Referência para os critérios de sucesso e para revisões ao longo do projeto.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 4</h4>Solicitação do patrocinador → GP (com ajuda do analista de negócios) completa → rascunho e feedback → patrocinador compartilha → aprovação → critérios de sucesso → <b>revisões</b> durante o projeto.</div>
+</section>
+
+<section class="sec" id="s5" data-title="5 · Modelo do slide" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">5</span><h2>O modelo (template) mostrado na aula</h2></div>
+  <p class="lead">O slide 12 traz um modelo editável, "Project Justification with Business Case", em inglês, com campos de exemplo. A referência da aula é um template de business case para gerenciamento de projetos (Tom Horvath).</p>
+  <div class="block">
+    <h3>5.1 Campos do modelo</h3>
+    <div class="tw"><table>
+      <tr><th>Campo (inglês)</th><th>Em português</th><th>Exemplo do slide</th></tr>
+      <tr><td>Project Name</td><td>Nome do projeto</td><td>"Name of Project"</td></tr>
+      <tr><td>Project Sponsor</td><td>Patrocinador</td><td>Nome do responsável · Project manager: nome do gerente</td></tr>
+      <tr><td>Date of Project Approval</td><td>Data de aprovação</td><td>3 de março · Última revisão: 3 de março</td></tr>
+      <tr><td>Contribution to Business Strategy</td><td>Contribuição para a estratégia de negócio</td><td>Descrever os passos de implementação da estratégia</td></tr>
+      <tr><td>Options Considered</td><td>Opções consideradas</td><td>Descrever os passos de implementação</td></tr>
+      <tr><td>Benefits</td><td>Benefícios</td><td>Aumentar vendas e clientes mais satisfeitos</td></tr>
+      <tr><td>Timescales</td><td>Prazos</td><td>Sistema levará 4–5 meses para implementação</td></tr>
+      <tr><td>Costs</td><td>Custos</td><td>Software = US$ 30.000 · Gerenciamento do projeto = US$ 25.000</td></tr>
+      <tr><td>Expected Return On Investment</td><td>Retorno esperado sobre o investimento</td><td>1º ano = US$ 1.000 · 2º ano = US$ 60.000</td></tr>
+      <tr><td>Risks</td><td>Riscos</td><td>(campos de texto em branco)</td></tr>
+    </table></div>
+    <div class="callout memo"><b class="t">Memorize</b>Os campos dão ao patrocinador as respostas às perguntas da seção 3: <b>por que</b> (estratégia), <b>o que mais</b> (opções), <b>o que ganha</b> (benefícios), <b>quando</b> (prazos), <b>quanto custa</b> (custos), <b>quanto retorna</b> (ROI) e <b>o que pode dar errado</b> (riscos).</div>
+    <div class="callout info"><b class="t">Observação nossa (conta simples, não é fórmula da aula)</b>No exemplo preenchido, os custos somam US$ 55.000 (30.000 + 25.000) e o retorno nos dois anos soma US$ 61.000 (1.000 + 60.000). O slide não calcula ROI nem payback; ele só ilustra o preenchimento.</div>
+  </div>
+  <div class="block">
+    <h3>5.2 Monte o seu business case</h3>
+    <p>Preencha os campos e gere o resumo. O verificador avisa o que está faltando segundo as ideias da aula (inclusive a opção de "não alterar nada").</p>
+    <div class="calc">
+      <div>
+        <label>Nome do projeto<input id="f_nome" type="text"></label>
+        <label>Patrocinador<input id="f_spons" type="text"></label>
+        <label>Gerente de projetos<input id="f_gp" type="text"></label>
+        <label>Data de aprovação<input id="f_data" type="text" placeholder="ex.: 3 de março"></label>
+        <label>Problema de negócios<input id="f_prob" type="text"></label>
+        <label>Contribuição para a estratégia<input id="f_estr" type="text"></label>
+        <label>Opções consideradas (separe por ;)<input id="f_opc" type="text" placeholder="ex.: não alterar nada; comprar sistema; desenvolver"></label>
+        <label>Benefícios<input id="f_ben" type="text"></label>
+        <label>Prazos<input id="f_prazo" type="text"></label>
+        <label>Custos<input id="f_custo" type="text"></label>
+        <label>Retorno esperado (ROI)<input id="f_roi" type="text"></label>
+        <label>Riscos<input id="f_risco" type="text"></label>
+        <label>Solução recomendada<input id="f_rec" type="text"></label>
+        <div class="toolbar"><button class="btn" id="bcGen">Gerar resumo</button><button class="btn ghost" id="bcEx">Preencher com exemplo</button></div>
+      </div>
+      <div class="res" id="bcOut">Preencha e clique em "Gerar resumo".</div>
+    </div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>O modelo tem: nome, patrocinador/GP, data, estratégia, opções, benefícios, prazos, custos, ROI e riscos.</li><li>Os números do slide são só um exemplo de preenchimento.</li></ul>
+    <div class="qa"><details><summary>Que campo permite ao decisor avaliar sua tolerância ao risco?</summary><div>Riscos (Risks), alinhado à ideia de que o business case descreve os riscos de cada solução.</div></details>
+    <details><summary>Em qual campo entra "não alterar nada"?</summary><div>Em "Opções consideradas", pois o business case inclui todas as alternativas plausíveis, inclusive não mudar nada.</div></details></div></div>
+</section>
+
+<section class="sec" id="s6" data-title="Revisão geral" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R1</span><h2>Revisão geral</h2></div>
+  <div class="block">
+    <div class="tabs" id="revTabs"><button class="on" data-tab="r1">O que é</button><button data-tab="r2">Conteúdo</button><button data-tab="r3">Para que serve</button><button data-tab="r4">Ciclo de vida</button><button data-tab="r5">Modelo</button></div>
+    <div class="panel on" id="r1"><ul><li>Apresentação/documento para <b>vender uma ideia</b> à alta diretoria.</li><li>Motivo comercial para iniciar projeto de software.</li><li>Bem escrito: justificativa convincente + o que falta + recomendação de alto nível.</li></ul></div>
+    <div class="panel" id="r2"><ul><li>Problema, soluções, riscos e benefícios de cada ação, solução recomendada.</li><li>Escopo proporcional ao tamanho e risco; grandes → mais formal e quantitativo.</li></ul></div>
+    <div class="panel" id="r3"><ul><li>Comunica objetivos, obtém financiamento, dá confiança ao patrocinador.</li><li>Mostra riscos → tolerância ao risco.</li><li>Todas as alternativas, inclusive não alterar nada → rejeitar o que não tem valor.</li><li>Referência durante todo o projeto.</li></ul></div>
+    <div class="panel" id="r4"><ul><li>Início → GP + analista de negócios → rascunho/feedback → patrocinador compartilha → aprovação → critérios de sucesso → revisões.</li></ul></div>
+    <div class="panel" id="r5"><ul><li>Campos do modelo: estratégia, opções, benefícios, prazos, custos, ROI, riscos.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" id="s7" data-title="Decore isto" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R2</span><h2>Decore isto</h2></div>
+  <div class="mem">
+    <div class="m"><b>Definição</b><br>Documento formal com o motivo comercial; vende a ideia à alta diretoria</div>
+    <div class="m"><b>Conteúdo (P-S-R-R)</b><br>Problema · Soluções · Riscos e benefícios · Recomendada</div>
+    <div class="m"><b>Escopo</b><br>Proporcional a tamanho e risco</div>
+    <div class="m"><b>Projetos grandes</b><br>Avaliação mais formal e quantitativa</div>
+    <div class="m"><b>Alternativas</b><br>Todas as plausíveis, incluindo "não alterar nada"</div>
+    <div class="m"><b>Quando nasce</b><br>Logo após a solicitação inicial do patrocinador</div>
+    <div class="m"><b>Quem ajuda o GP</b><br>Analista de negócios e outros envolvidos</div>
+    <div class="m"><b>Rascunho</b><br>Vai ao patrocinador para feedback</div>
+    <div class="m"><b>Compartilhamento</b><br>Patrocinador → partes apropriadas (varia por organização)</div>
+    <div class="m"><b>Após aprovação</b><br>Referência para critérios de sucesso</div>
+    <div class="m"><b>Durante o projeto</b><br>Revisar: a justificativa ainda é válida?</div>
+    <div class="m"><b>Valor</b><br>Sem valor demonstrável → rejeição</div>
+  </div>
+</section>
+
+<section class="sec" id="s8" data-title="Não confunda" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R3</span><h2>Conceitos que você não pode confundir</h2></div>
+  <div class="block"><div class="tw"><table><tr><th>Par</th><th>Diferença</th></tr>
+    <tr><td><b>Patrocinador × Gerente de projetos</b></td><td>Patrocinador: envia a solicitação, dá feedback do rascunho e compartilha o documento para obter financiamento. GP: elabora o documento e pede ajuda.</td></tr>
+    <tr><td><b>Analista de negócios × Gerente de projetos</b></td><td>O analista ajuda a completar as informações; o GP é quem as solicita.</td></tr>
+    <tr><td><b>Rascunho × versão final</b></td><td>O rascunho vai ao patrocinador para feedback; a versão final é compartilhada com as partes apropriadas.</td></tr>
+    <tr><td><b>Antes × depois da aprovação</b></td><td>Antes: justifica e obtém financiamento. Depois: referência de critérios de sucesso e alvo de revisões.</td></tr>
+    <tr><td><b>Apresentação × documento</b></td><td>Duas faces: a apresentação vende a ideia; o documento formal descreve o motivo comercial.</td></tr>
+    <tr><td><b>Benefícios × riscos</b></td><td>Benefícios e custos dão confiança ao patrocinador; riscos permitem avaliar a tolerância ao risco.</td></tr></table></div></div>
+</section>
+
+<section class="sec" id="s9" data-title="Pegadinhas" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R4</span><h2>Possíveis pegadinhas</h2></div>
+  <div class="block"><ul>
+    <li>Dizer que o business case <b>termina na aprovação</b>. Ele serve durante todo o projeto.</li>
+    <li>Esquecer a opção <b>"não alterar nada"</b> entre as alternativas.</li>
+    <li>Dizer que o <b>patrocinador</b> elabora tudo sozinho. Quem pode pedir ajuda ao analista de negócios é o <b>gerente de projetos</b>.</li>
+    <li>Achar que o escopo é igual para todo projeto. Ele é <b>proporcional ao tamanho e risco</b>.</li>
+    <li>Dizer que o destinatário é sempre o mesmo. "Varia de organização para organização."</li>
+    <li>Pensar que o business case é só <b>financeiro</b>. Ele trata também de problema, soluções, riscos, alinhamento ao ambiente e critérios de sucesso.</li>
+    <li>Confundir <b>quando nasce</b>: no início do projeto, e não depois da execução.</li>
+    <li>Esquecer a <b>revisão periódica</b> da justificativa inicial.</li>
+  </ul>
+  <div class="callout info"><b class="t">Nota sobre o slide</b>O slide 12 é um modelo em inglês com valores de exemplo; não faz parte de uma fórmula nem é a única forma de documentar.</div></div>
+</section>
+
+<section class="sec" id="s10" data-title="Simulado" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R5</span><h2>Bateria de questões prováveis</h2></div>
+  <div class="toolbar"><span class="score" id="score">Acertos: 0 / 0</span><button class="btn ghost" id="quizReset">Refazer simulado</button></div>
+  <div id="quiz"></div>
+</section>
+
+<section class="sec" id="s11" data-title="Revisão rápida" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R6</span><h2>Revisão rápida (últimos minutos antes da prova)</h2></div>
+  <div class="block">
+    <div class="toolbar"><button class="btn" onclick="window.print()">Imprimir esta página</button></div>
+    <div class="grid g2">
+      <div class="cardx o"><h4>O que é</h4>Documento formal com o motivo comercial; vende a ideia à alta diretoria; norteia a decisão.</div>
+      <div class="cardx o"><h4>Contém</h4>Problema · soluções · riscos e benefícios de cada ação · solução recomendada.</div>
+      <div class="cardx b"><h4>Serve para</h4>Financiamento · confiança do patrocinador · tolerância ao risco · comparar alternativas (inclui não fazer nada) · referência até o fim.</div>
+      <div class="cardx s"><h4>Ciclo</h4>Solicitação inicial → GP (+ analista) → rascunho/feedback → compartilhar → aprovação → critérios de sucesso → revisões.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12" data-title="Cobertura do PDF" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R7</span><h2>Conferência: material × slides</h2></div>
+  <details class="acc"><summary>Mapa dos 13 slides</summary><div class="in"><div class="tw"><table>
+    <tr><th>Slide</th><th>Assunto</th><th>Onde está</th></tr>
+    <tr><td>1–2</td><td>Capa e sumário</td><td>Início</td></tr>
+    <tr><td>3</td><td>Definição: vender uma ideia à alta diretoria</td><td>1.1</td></tr>
+    <tr><td>4</td><td>Documento formal, exemplo e "bem escrito"</td><td>1.1 a 1.3</td></tr>
+    <tr><td>5</td><td>Conteúdo típico e escopo proporcional</td><td>2.1 e 2.2</td></tr>
+    <tr><td>6</td><td>Comunicar objetivos, benefícios/custos, riscos</td><td>3.1</td></tr>
+    <tr><td>7</td><td>Alternativas (incluindo não alterar nada) e rejeição</td><td>3.2</td></tr>
+    <tr><td>8</td><td>Referência durante todo o projeto</td><td>3.3</td></tr>
+    <tr><td>9</td><td>Quando é desenvolvido, papéis, rascunho</td><td>4.1 e 4.2</td></tr>
+    <tr><td>10</td><td>Compartilhamento e critérios de sucesso</td><td>4.2 e 4.3</td></tr>
+    <tr><td>11</td><td>Revisão ao longo do projeto</td><td>4.3</td></tr>
+    <tr><td>12</td><td>Modelo "Project Justification with Business Case"</td><td>Seção 5</td></tr>
+    <tr><td>13</td><td>Referências</td><td>Seção 5 (referência do modelo)</td></tr>
+  </table></div></div></details>
+</section>
+
+<p class="note" style="margin-top:40px">Material elaborado a partir de: Aula 8 – Business Case (Engenharia Econômica para Software, PUC Minas). Referência citada no slide: template de business case de Tom Horvath.</p></main>
+<script>(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var secs=$$("section.sec"),nav=$("#side .links"),done={};
+try{done=JSON.parse(store("bc_done")||"{}")}catch(e){done={}}
+var last="";
+secs.forEach(function(s){var g=s.dataset.grp;if(g!==last){var d=document.createElement("div");d.className="grp";d.textContent=g;nav.appendChild(d);last=g}
+ var a=document.createElement("a");a.href="#"+s.id;a.dataset.id=s.id;a.innerHTML="<span class='dot'></span><span>"+s.dataset.title+"</span>";if(done[s.id])a.classList.add("done");nav.appendChild(a);
+ a.addEventListener("click",function(){$("#side").classList.remove("open")});
+ if(/^s[1-5]$/.test(s.id)){var lab=document.createElement("label");lab.className="done";lab.innerHTML="<input type='checkbox'> estudado";var cb=$("input",lab);cb.checked=!!done[s.id];cb.addEventListener("change",function(){if(cb.checked)done[s.id]=1;else delete done[s.id];store("bc_done",JSON.stringify(done));a.classList.toggle("done",cb.checked);upd()});$(".sechead",s).appendChild(lab)}});
+function upd(){$("#progtxt").textContent=Object.keys(done).length+" de 5 assuntos marcados como estudados"}upd();
+$("#menuBtn").addEventListener("click",function(){$("#side").classList.toggle("open")});
+window.addEventListener("scroll",function(){var h=document.documentElement;$("#bar").style.width=h.scrollTop/(h.scrollHeight-h.clientHeight)*100+"%";var cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<140)cur=s.id});$$("#side a").forEach(function(a){a.classList.toggle("act",a.dataset.id===cur)})},{passive:true});
+$("#openAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=true})});
+$("#closeAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=false})});
+var tb=$("#revTabs");$$("button",tb).forEach(function(b){b.addEventListener("click",function(){$$("button",tb).forEach(function(x){x.classList.toggle("on",x===b)});$$("#revTabs ~ .panel").forEach(function(p){p.classList.toggle("on",p.id===b.dataset.tab)})})});
+/* montador */
+function v(id){return $("#"+id).value.trim()}
+function esc(t){return t.replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function gen(){var F=[["Projeto","f_nome"],["Patrocinador","f_spons"],["Gerente de projetos","f_gp"],["Data de aprovação","f_data"],["Problema de negócios","f_prob"],["Contribuição para a estratégia","f_estr"],["Opções consideradas","f_opc"],["Benefícios","f_ben"],["Prazos","f_prazo"],["Custos","f_custo"],["Retorno esperado (ROI)","f_roi"],["Riscos","f_risco"],["Solução recomendada","f_rec"]];
+ var h="<b>BUSINESS CASE</b><br>",miss=[];F.forEach(function(f){var x=v(f[1]);if(x)h+=f[0]+": <b>"+esc(x)+"</b><br>";else miss.push(f[0])});
+ var o=v("f_opc").toLowerCase(),av=[];
+ if(!/n[ãa]o (alter|faz|mud)|nada|status quo/.test(o))av.push("Inclua a opção de NÃO alterar nada.");
+ if(v("f_opc").split(";").filter(function(x){return x.trim()}).length<2)av.push("Liste todas as alternativas plausíveis (mais de uma).");
+ if(!v("f_risco"))av.push("Descreva os riscos de cada solução (tolerância ao risco).");
+ if(!v("f_ben")||!v("f_custo"))av.push("Informe benefícios e custos específicos (confiança do patrocinador).");
+ if(!v("f_rec"))av.push("Indique a solução recomendada para aprovação.");
+ h+="<br><b>Campos vazios:</b> "+(miss.length?miss.join(", "):"nenhum")+"<br><br><b>Verificação (segundo a aula):</b><br>"+(av.length?av.map(function(a){return "• "+a}).join("<br>"):"<span class='ok'>Nenhum alerta. Lembre-se de revisar o documento durante o projeto.</span>");
+ $("#bcOut").innerHTML=h}
+$("#bcGen").addEventListener("click",gen);
+$("#bcEx").addEventListener("click",function(){var d={f_nome:"Sistema de agendamento",f_spons:"Diretoria comercial",f_gp:"Ana",f_data:"3 de março",f_prob:"Fila de atendimento muito longa",f_estr:"Melhorar a experiência do cliente",f_opc:"não alterar nada; comprar sistema pronto; desenvolver internamente",f_ben:"Aumentar vendas e clientes mais satisfeitos",f_prazo:"4 a 5 meses",f_custo:"Software US$ 30.000; gerenciamento US$ 25.000",f_roi:"1º ano US$ 1.000; 2º ano US$ 60.000",f_risco:"Atraso na integração; baixa adesão",f_rec:"Comprar sistema pronto"};for(var k in d)$("#"+k).value=d[k];gen()});
+/* simulado */
+var Q=[
+{q:"O business case é, essencialmente:",o:["Um manual técnico de implementação","Uma apresentação/documento criada para vender uma ideia à alta diretoria","Um relatório de testes","Um contrato com o fornecedor"],a:1,w:"É criado para vender uma ideia (novo projeto ou investimento) à alta diretoria e norteia a tomada de decisão."},
+{q:"Um business case descreve o quê, em relação ao projeto de software?",o:["O código-fonte","O motivo comercial para iniciar o projeto","O cronograma de testes","A equipe de suporte"],a:1,w:"É um documento formal que descreve o motivo comercial para iniciar um projeto de desenvolvimento de software."},
+{q:"Quais elementos compõem um business case típico?",o:["Só custos e prazos","Problema de negócios, possíveis soluções, riscos e benefícios de cada ação e solução recomendada","Requisitos funcionais e casos de teste","Organograma e contratos"],a:1,w:"Problema, soluções, riscos e benefícios de cada ação e a solução recomendada para aprovação."},
+{q:"O escopo do business case é:",o:["Sempre o mesmo, para qualquer projeto","Proporcional ao tamanho e ao risco do projeto","Definido pelo analista de testes","Irrelevante em projetos grandes"],a:1,w:"O escopo é proporcional ao tamanho e risco; projetos maiores, mais arriscados e mais caros pedem avaliação mais formal e quantitativa."},
+{q:"Projetos maiores, mais arriscados e mais caros normalmente garantem:",o:["Avaliação mais informal","Avaliação mais formal e quantitativa da lógica do negócio","Dispensa do business case","Aprovação automática"],a:1,w:"Mais formal e quantitativa."},
+{q:"Por que o business case inclui a opção de não alterar nada?",o:["Para aumentar o documento","Para exigir que o solicitante justifique o valor para a empresa e permitir comparar todas as opções","Para evitar a participação do patrocinador","Para dispensar o cálculo de custos"],a:1,w:"Ao incluir todas as alternativas plausíveis, inclusive não mudar nada, exige-se justificativa de valor e evita-se decidir no vazio."},
+{q:"Descrever os riscos de cada solução permite que os tomadores de decisão:",o:["Eliminem o gerente de projetos","Determinem seu nível de tolerância ao risco e tenham expectativa realista do risco","Reduzam o custo a zero","Dispensem a revisão"],a:1,w:"Os riscos permitem determinar a tolerância ao risco e estabelecem expectativa realista do risco do projeto aprovado."},
+{q:"O que deve acontecer com propostas sem valor demonstrável?",o:["Serem aprovadas com ressalvas","Serem rejeitadas","Serem adiadas sem análise","Serem terceirizadas"],a:1,w:"A comparação de todas as opções deve resultar na rejeição de propostas sem valor demonstrável."},
+{q:"Quando o business case é desenvolvido?",o:["Só no encerramento do projeto","Assim que o projeto se inicia, geralmente logo após a solicitação inicial do patrocinador","Depois do código pronto","Apenas após a aprovação do financiamento"],a:1,w:"É desenvolvido assim que se inicia o projeto, geralmente logo após o patrocinador enviar a solicitação inicial."},
+{q:"Quem pode ser chamado pelo gerente de projetos para ajudar a completar o documento?",o:["O analista de negócios ou outras pessoas envolvidas com os projetos","Somente o cliente final","O time de infraestrutura","O auditor externo"],a:0,w:"O gerente de projetos pode solicitar ajuda ao analista de negócios ou outras pessoas envolvidas."},
+{q:"O que acontece com o rascunho inicial?",o:["É arquivado","É apresentado ao patrocinador para feedback, que é incorporado","É enviado direto ao financiamento","É descartado após a aprovação"],a:1,w:"O rascunho vai ao patrocinador para feedback, que é incorporado ao documento."},
+{q:"Depois de terminado, quem compartilha o business case com as partes apropriadas para garantir o financiamento?",o:["O analista de testes","O patrocinador do projeto (varia por organização)","O desenvolvedor","O usuário final"],a:1,w:"O patrocinador compartilha com as partes apropriadas; isso varia de organização para organização."},
+{q:"Depois que o financiamento é aprovado, o business case pode servir como:",o:["Referência para os critérios de sucesso do projeto","Contrato de manutenção","Plano de testes","Manual do usuário"],a:0,w:"Serve como referência para os critérios de sucesso: a equipe entende os fatores que determinam se as metas foram cumpridas."},
+{q:"Ao longo do projeto, o business case deve ser:",o:["Esquecido até o fim","Revisado para verificar se a justificativa inicial ainda é válida e se o projeto fornecerá a solução para a necessidade do negócio","Reescrito do zero a cada semana","Entregue ao cliente como produto"],a:1,w:"A revisão verifica a validade da justificativa e se o projeto entregará a solução necessária."},
+{q:"Verdadeiro ou falso: a utilidade do business case termina com a permissão para avançar.",o:["Verdadeiro","Falso: ele serve de referência durante todo o projeto"],a:1,w:"Usado e revisado regularmente, serve de referência durante todo o projeto, alinhado ao ambiente em mudança."},
+{q:"No modelo do slide 12, em qual campo deve aparecer a opção de não alterar nada?",o:["Costs","Options Considered","Timescales","Project Sponsor"],a:1,w:"Em Options Considered (opções consideradas), já que o business case inclui todas as alternativas plausíveis."}
+];
+var qz=$("#quiz"),ans=0,ok=0;
+function sc(){$("#score").textContent="Acertos: "+ok+" / "+ans}
+function render(){qz.innerHTML="";ans=0;ok=0;sc();Q.forEach(function(q,i){var d=document.createElement("div");d.className="q";d.innerHTML="<div class='lvl'>questão "+(i+1)+"</div><div class='qt'>"+q.q+"</div><div class='opts'></div><div class='why'><b>Explicação:</b> "+q.w+"</div>";var box=$(".opts",d),bs=[];q.o.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=String.fromCharCode(65+k)+") "+t;b.addEventListener("click",function(){if(d.dataset.done)return;d.dataset.done=1;ans++;if(k===q.a){ok++;b.classList.add("right")}else{b.classList.add("wrong");bs[q.a].classList.add("right")}$(".why",d).classList.add("show");sc()});bs.push(b);box.appendChild(b)});qz.appendChild(d)})}
+$("#quizReset").addEventListener("click",render);render();
+})();
+</script></body></html>

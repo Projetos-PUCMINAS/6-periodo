@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COCOMO II — Material de estudo visual</title>
+<style>:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#1b2333;--muted:#5b667a;--line:#dfe4ee;
+  --brand:#1f3a5f;--brand2:#2f6fdb;--brandsoft:#e8f0fe;
+  --ok:#14804a;--oksoft:#e4f6ec;--warn:#b26a00;--warnsoft:#fff3dc;
+  --bad:#c0392b;--badsoft:#fde9e6;--info:#2f6fdb;--infosoft:#e8f0fe;
+  --code:#0f1b33;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1424;--card:#171f33;--ink:#e8ecf5;--muted:#9aa6bd;--line:#2a3550;
+  --brand:#8fb4ff;--brand2:#6aa0ff;--brandsoft:#1c2b4d;--oksoft:#123524;--ok:#5fd596;
+  --warnsoft:#3a2b0d;--warn:#f3b552;--badsoft:#3b1a16;--bad:#ff8c7d;--infosoft:#1c2b4d;--info:#8fb4ff;--code:#e8ecf5;
+  --shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--brand2),#18b6a3);z-index:100}
+.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:none;align-items:center;gap:10px;padding:10px 14px}
+.top button{background:var(--brandsoft);color:var(--brand);border:0;border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer}
+.top b{color:var(--brand)}
+nav#side{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:18px 14px;z-index:60}
+nav#side h2{font-size:15px;margin:0 0 4px;color:var(--brand)}
+nav#side small{color:var(--muted)}
+nav#side a{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:2px 0;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+nav#side a:hover{background:var(--brandsoft)}
+nav#side a.act{background:var(--brandsoft);color:var(--brand);font-weight:600}
+nav#side a .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--line);flex:none}
+nav#side a.done .dot{background:var(--ok);border-color:var(--ok)}
+nav#side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--brandsoft);color:var(--brand);font-weight:600;margin-left:auto}
+main{margin-left:270px;max-width:1040px;padding:26px 26px 80px}
+@media(max-width:1000px){
+  .top{display:flex}
+  nav#side{transform:translateX(-100%);transition:.2s;box-shadow:var(--shadow)}
+  nav#side.open{transform:none}
+  main{margin-left:0;padding:16px 14px 70px}
+}
+header.hero{background:linear-gradient(135deg,#1f3a5f,#2f6fdb 70%,#18b6a3);color:#fff;border-radius:20px;padding:30px 26px;box-shadow:var(--shadow)}
+header.hero h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.15}
+header.hero p{margin:6px 0;opacity:.95;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;font-size:13px}
+section.sec{margin-top:34px}
+.sechead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sechead h2{margin:0;font-size:clamp(22px,3vw,29px);color:var(--brand);line-height:1.2}
+.sechead .num{background:var(--brand);color:var(--card);font-weight:700;border-radius:10px;padding:2px 12px;font-size:20px}
+.sechead .done{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.lead{color:var(--muted);margin:4px 0 14px}
+h3{margin:22px 0 8px;font-size:19px}
+h3 .tag{font-size:11px;vertical-align:middle;margin-left:6px}
+h4{margin:12px 0 4px;font-size:16px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.block>h3:first-child{margin-top:0}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cardx{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.cardx h4{margin:0 0 4px;color:var(--brand)}
+.cardx .big{font-size:26px;line-height:1}
+.cardx.o{border-top:4px solid var(--ok)}.cardx.s{border-top:4px solid var(--warn)}.cardx.e{border-top:4px solid var(--bad)}
+.cardx.b{border-top:4px solid var(--brand2)}.cardx.t{border-top:4px solid #18b6a3}
+.callout{border-radius:12px;padding:11px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.callout b.t{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.callout.memo{background:var(--oksoft);border-color:var(--ok)}.callout.memo b.t{color:var(--ok)}
+.callout.conf{background:var(--warnsoft);border-color:var(--warn)}.callout.conf b.t{color:var(--warn)}
+.callout.trap{background:var(--badsoft);border-color:var(--bad)}.callout.trap b.t{color:var(--bad)}
+.callout.info{background:var(--infosoft);border-color:var(--info)}.callout.info b.t{color:var(--info)}
+.callout p{margin:3px 0}
+.formula{background:var(--code);color:#f2f6ff;border-radius:12px;padding:14px 16px;margin:10px 0;font:600 17px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;text-align:center}
+@media(prefers-color-scheme:dark){.formula{background:#0a1020;color:#eaf1ff;border:1px solid var(--line)}}
+.formula small{display:block;font:400 13px/1.5 system-ui,sans-serif;opacity:.8;margin-top:4px}
+.formula .k{color:#ffd166}.formula .v{color:#7fe3d4}
+code{background:var(--brandsoft);color:var(--brand);padding:1px 6px;border-radius:6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tw table{margin:0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--brandsoft);color:var(--brand);font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:center}
+tr.hl td{background:var(--warnsoft);font-weight:600}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card);overflow:hidden}
+details.acc>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px;background:var(--brandsoft);color:var(--brand)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"▸";transition:.15s;display:inline-block}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>.in{padding:6px 16px 14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+.flow .st{flex:1 1 140px;background:var(--brandsoft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:14px;position:relative}
+.flow .st b{display:block;color:var(--brand);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.flow .ar{display:flex;align-items:center;color:var(--brand2);font-size:22px;font-weight:700}
+@media(max-width:700px){.flow{flex-direction:column}.flow .ar{transform:rotate(90deg);justify-content:center}}
+.check{background:linear-gradient(180deg,var(--oksoft),var(--card));border:2px solid var(--ok);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.check h4{margin:0 0 6px;color:var(--ok);font-size:17px}
+.check ul{margin:4px 0 10px;padding-left:20px}
+.check li{margin:3px 0}
+.qa details{border:1px dashed var(--ok);border-radius:10px;margin:6px 0;background:var(--card)}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600}
+.qa details>div{padding:2px 14px 10px;border-top:1px dashed var(--line)}
+.review{background:var(--brandsoft);border:2px solid var(--brand2);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.review h4{margin:0 0 6px;color:var(--brand)}
+.stepper .step{display:none;border-left:4px solid var(--brand2);background:var(--card);padding:8px 14px;margin:8px 0;border-radius:0 10px 10px 0}
+.stepper .step.show{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.stepper .step b.h{color:var(--brand);display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.btn{background:var(--brand2);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--brandsoft);color:var(--brand)}
+.btn:hover{filter:brightness(1.08)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.tabs button{background:var(--brandsoft);color:var(--brand);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--brand2);color:#fff}
+.panel{display:none;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:12px 16px;background:var(--card)}
+.panel.on{display:block}
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.mem .m{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:10px 12px}
+.mem .m b{color:var(--ok)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.q .qt{font-weight:600;margin-bottom:6px}
+.q .opts{display:grid;gap:6px}
+.q .opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;color:var(--ink);font-size:15px}
+.q .opt:hover{border-color:var(--brand2)}
+.q .opt.right{background:var(--oksoft);border-color:var(--ok)}
+.q .opt.wrong{background:var(--badsoft);border-color:var(--bad)}
+.q .why{display:none;margin-top:8px;padding:8px 12px;border-radius:9px;background:var(--infosoft);font-size:14.5px}
+.q .why.show{display:block}
+.q .lvl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.score{position:sticky;top:8px;z-index:20;background:var(--brand);color:var(--card);padding:8px 14px;border-radius:10px;display:inline-block;font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);margin:6px 0;gap:2px}
+.calc input,.calc select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--bg);color:var(--ink)}
+.res{background:var(--code);color:#eaf1ff;border-radius:12px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.8}
+.res b{color:#ffd166}
+.res .ok{color:#7fe3d4}
+svg text{font-family:system-ui,sans-serif}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hide-ans .ans{display:none}
+.note{font-size:13px;color:var(--muted)}
+@media print{nav#side,.top,#bar{display:none}main{margin:0;max-width:none}details.acc>.in{display:block}}
+</style></head><body>
+<div id="bar"></div>
+<div class="top"><button id="menuBtn" aria-label="Menu">☰ Menu</button><b>COCOMO II · estudo</b></div>
+<nav id="side"><h2>COCOMO II</h2><small id="progtxt"></small><div class="links" style="margin-top:8px"></div></nav>
+<main><header class="hero">
+  <h1>COCOMO II — do zero até resolver a prova</h1>
+  <p>Material de estudo visual e progressivo, feito a partir dos slides <b>Aula 7 – COCOMO</b> (61 slides) e <b>Aula 7 – Exemplos</b> (22 slides) de Engenharia Econômica para Software (PUC Minas).</p>
+  <p>O foco está no <b>COCOMO II</b>. O COCOMO 81 aparece como base, porque a aula o usa para introduzir as ideias.</p>
+  <div class="chips"><span class="chip">4 submodelos</span><span class="chip">Fórmulas com exemplos passo a passo</span><span class="chip">Calculadora interativa</span><span class="chip">Simulado com correção</span></div>
+</header>
+
+<!-- ============ S0 ============ -->
+<section class="sec" id="s0" data-title="Comece aqui" data-grp="Início">
+  <div class="sechead"><span class="num">0</span><h2>Comece aqui: como estudar e o mapa geral</h2></div>
+  <p class="lead">Se o texto longo cansa, vá pelas caixas coloridas e pelos quadros "Eu preciso saber isso". Abra os acordeões só quando quiser aprofundar.</p>
+
+  <div class="block">
+    <h3>Legenda das caixas</h3>
+    <div class="grid g2">
+      <div class="callout memo"><b class="t">Memorize</b>Vai cair ou é base de cálculo.</div>
+      <div class="callout conf"><b class="t">Não confunda</b>Conceitos parecidos.</div>
+      <div class="callout trap"><b class="t">Pegadinha</b>Erro comum de prova ou inconsistência dos slides.</div>
+      <div class="callout info"><b class="t">Por quê?</b>A lógica por trás da regra.</div>
+    </div>
+    <div class="toolbar"><button class="btn ghost" id="openAll">Abrir todos os acordeões</button><button class="btn ghost" id="closeAll">Fechar todos</button></div>
+  </div>
+
+  <div class="block">
+    <h3>Mapa conceitual: onde cada coisa se encaixa</h3>
+    <div class="tw" style="padding:8px">
+    <svg viewBox="0 0 940 470" width="100%" role="img" aria-label="Mapa conceitual do COCOMO">
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7a99"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <rect x="350" y="8" width="240" height="46" rx="12" fill="#1f3a5f"/><text x="470" y="29" fill="#fff" font-weight="700">COCOMO (Barry Boehm)</text><text x="470" y="46" fill="#cfe0ff" font-size="12">modelo empírico: tamanho → esforço</text>
+        <path d="M410 54 L215 100" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <path d="M530 54 L720 100" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="70" y="100" width="290" height="62" rx="12" fill="#e8f0fe" stroke="#2f6fdb"/><text x="215" y="124" font-weight="700" fill="#1f3a5f">COCOMO 81 (1981)</text><text x="215" y="144" font-size="12.5" fill="#1f3a5f">63 projetos · Cascata · KLOC</text>
+        <rect x="580" y="100" width="290" height="62" rx="12" fill="#e4f6ec" stroke="#14804a"/><text x="725" y="124" font-weight="700" fill="#0b5e35">COCOMO II (1995)</text><text x="725" y="144" font-size="12.5" fill="#0b5e35">incremental · OO · reuso · prototipação</text>
+        <path d="M215 162 L215 205" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="30" y="205" width="370" height="78" rx="12" fill="#fff" stroke="#9fb4dd"/>
+        <text x="215" y="228" font-weight="700" fill="#1f3a5f">3 níveis</text><text x="215" y="248" font-size="12.5" fill="#333">Básico · Intermediário · Detalhado</text><text x="215" y="268" font-size="12.5" fill="#333">3 classes: Orgânico · Germinado · Embutido</text>
+        <path d="M725 162 L725 200" stroke="#6b7a99" stroke-width="2"/>
+        <path d="M725 200 L150 235" stroke="none"/>
+        <path d="M725 200 L120 200" stroke="none"/>
+        <text x="725" y="196" font-size="12" fill="#0b5e35" font-weight="700">4 submodelos</text>
+        <rect x="440" y="206" width="240" height="84" rx="12" fill="#fff" stroke="#14804a" stroke-width="2"/><text x="560" y="228" font-weight="700" fill="#0b5e35">1 · Composição de aplicação</text><text x="560" y="247" font-size="12" fill="#333">prototipação</text><text x="560" y="267" font-size="12" fill="#333">PM = NAP×(1−%reuso/100)/PROD</text>
+        <rect x="700" y="206" width="236" height="84" rx="12" fill="#fff" stroke="#14804a" stroke-width="2"/><text x="818" y="228" font-weight="700" fill="#0b5e35">2 · Projeto preliminar</text><text x="818" y="247" font-size="12" fill="#333">após requisitos · 7 multiplicadores</text><text x="818" y="267" font-size="12" fill="#333">PM = 2,94×Tam^B×M</text>
+        <rect x="440" y="304" width="240" height="84" rx="12" fill="#fff" stroke="#14804a" stroke-width="2"/><text x="560" y="326" font-weight="700" fill="#0b5e35">3 · Reuso</text><text x="560" y="345" font-size="12" fill="#333">código gerado: PM=(ASLOC×AT/100)/ATPROD</text><text x="560" y="365" font-size="12" fill="#333">código alterado: ESLOC=ASLOC×AAM</text>
+        <rect x="700" y="304" width="236" height="84" rx="12" fill="#fff" stroke="#14804a" stroke-width="2"/><text x="818" y="326" font-weight="700" fill="#0b5e35">4 · Pós-arquitetura</text><text x="818" y="345" font-size="12" fill="#333">arquitetura definida · 17 multiplicadores</text><text x="818" y="365" font-size="12" fill="#333">mesma fórmula, mais detalhe</text>
+        <rect x="190" y="410" width="560" height="50" rx="12" fill="#fff3dc" stroke="#b26a00"/><text x="470" y="432" font-weight="700" fill="#7a4800">Depois do esforço (PM): TDEV = 3 × PM^(0,33 + 0,2×(B − 1,01))</text><text x="470" y="450" font-size="12" fill="#7a4800">equipe média ≈ PM ÷ TDEV (como nos exemplos da aula)</text>
+        <path d="M560 388 L560 410" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M818 388 L700 410" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="30" y="304" width="370" height="84" rx="12" fill="#fdf6e8" stroke="#b26a00" stroke-dasharray="5 4"/><text x="215" y="330" font-weight="700" fill="#7a4800">Ponte entre os mundos</text><text x="215" y="350" font-size="12.5" fill="#333">Pontos de Função × fator LOC/PF → KLOC</text><text x="215" y="370" font-size="12.5" fill="#333">ex.: 300 PF × 80 (Java) = 24 KSLOC</text>
+      </g>
+    </svg>
+    </div>
+    <p class="note">Leitura rápida: tudo parte do <b>tamanho</b>. Os submodelos do COCOMO II mudam <i>como</i> esse tamanho vira esforço, conforme o momento do projeto.</p>
+  </div>
+
+  <div class="block">
+    <h3>Trilha de estudo sugerida</h3>
+    <div class="flow">
+      <div class="st"><b>1</b>Fundamentos: o que é e por quê</div><div class="ar">›</div>
+      <div class="st"><b>2</b>COCOMO 81 (base rápida)</div><div class="ar">›</div>
+      <div class="st"><b>3</b>COCOMO II: 4 submodelos</div><div class="ar">›</div>
+      <div class="st"><b>4</b>TDEV, equipe e unidades</div><div class="ar">›</div>
+      <div class="st"><b>5</b>Calculadora + simulado</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S1 ============ -->
+<section class="sec" id="s1" data-title="1 · Fundamentos" data-grp="Base">
+  <div class="sechead"><span class="num">1</span><h2>Fundamentos do COCOMO</h2></div>
+  <p class="lead">Antes das fórmulas: o que o modelo faz e em que ele se apoia.</p>
+
+  <div class="block">
+    <h3>1.1 O que é, em linguagem simples</h3>
+    <p>Imagine que você quer saber <b>quanto trabalho</b> um software vai dar, antes de escrevê-lo. O COCOMO funciona como uma "receita de bolo estatística": você diz o <b>tamanho</b> do software e o modelo devolve o <b>esforço</b> em pessoas-mês e o <b>tempo</b> em meses.</p>
+    <div class="grid g3">
+      <div class="cardx b"><h4>Nome</h4>COnstructive COst MOdel, modelo de estimativa de <b>tempo e esforço</b> de desenvolvimento.</div>
+      <div class="cardx b"><h4>Autor</h4>Barry Boehm. Versão inicial publicada em <b>1981</b> (COCOMO-81).</div>
+      <div class="cardx b"><h4>Natureza</h4><b>Empírico</b>: nasceu de dados reais coletados de projetos, não de teoria pura.</div>
+    </div>
+    <details class="acc"><summary>Aprofundar: de onde vieram as fórmulas</summary><div class="in">
+      <ul>
+        <li>Baseado no estudo de <b>63 projetos</b>.</li>
+        <li>Projetos de <b>2.000 a 100.000 linhas de código</b>, em linguagens de <b>Assembly a PL/I</b>.</li>
+        <li>Os dados foram analisados para achar as fórmulas que melhor se ajustam às observações.</li>
+        <li>As fórmulas ligam <b>tamanho do sistema + produto + projeto + fatores de equipe</b> ao <b>esforço</b>.</li>
+        <li>É bem documentado, "independente" e não está vinculado a um fornecedor específico de software.</li>
+      </ul>
+      <div class="callout info"><b class="t">Por quê?</b>Como é empírico, os números (2,4; 1,05; 2,94...) são "constantes ajustadas aos dados". Por isso a aula insiste em <b>calibração</b> (seção 9).</div>
+    </div></details>
+  </div>
+
+  <div class="block">
+    <h3>1.2 Ideia central e premissas</h3>
+    <div class="flow">
+      <div class="st"><b>Entrada</b>Tamanho do software (KLOC ou PF)</div><div class="ar">→</div>
+      <div class="st"><b>Modelo</b>Fórmula com constantes e fatores</div><div class="ar">→</div>
+      <div class="st"><b>Saída</b>Esforço total em <b>pessoas-mês</b></div>
+    </div>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Premissa 1</h4>Considera desenvolvimento baseado no <b>Modelo Cascata</b>.</div>
+      <div class="cardx o"><h4>Premissa 2</h4>Considera que o projeto é <b>bem gerenciado</b>, sem perda de tempo.</div>
+    </div>
+    <div class="callout trap"><b class="t">Pegadinha</b>As duas premissas (Cascata e bem gerenciado) são do COCOMO original, apresentadas na introdução da aula. O que o <b>COCOMO II</b> traz de novo é a abordagem incremental, orientação a objetos, reuso e prototipação (próximo bloco).</div>
+  </div>
+
+  <div class="block">
+    <h3>1.3 COCOMO 81 × COCOMO II</h3>
+    <div class="tw"><table>
+      <tr><th></th><th>COCOMO 81 (COCOMO I)</th><th>COCOMO II</th></tr>
+      <tr><td><b>Ano</b></td><td>1981</td><td>1995</td></tr>
+      <tr><td><b>Ciclo de vida</b></td><td>Cascata</td><td>Considera o aspecto <b>não sequencial</b> e a necessidade de <b>prototipação</b>; novas abordagens: <b>incremental, orientada a objetos, reuso</b></td></tr>
+      <tr><td><b>Estrutura</b></td><td>3 níveis (básico, intermediário, detalhado) × 3 classes (orgânico, germinado, embutido)</td><td><b>4 submodelos</b>: composição de aplicação, projeto preliminar, reuso, pós-arquitetura</td></tr>
+      <tr><td><b>Unidade de tamanho</b></td><td>KLOC / KDSI</td><td>KSLOC (e pontos de aplicação no 1º submodelo)</td></tr>
+    </table></div>
+    <div class="callout info"><b class="t">Em comum</b>Nos dois modelos, a <b>precisão pode ser melhorada por calibração</b>, considerando a complexidade do sistema, a tecnologia empregada e o ambiente.</div>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>COCOMO = modelo <b>empírico</b> de Boehm; 1ª versão em 1981 (63 projetos).</li>
+      <li>Ideia central: <b>tamanho → esforço (pessoas-mês)</b>.</li>
+      <li>Premissas: <b>Cascata</b> + <b>projeto bem gerenciado</b>.</li>
+      <li>COCOMO II: <b>1995</b>; incremental, OO, reuso, prototipação.</li>
+    </ul>
+    <div class="qa">
+      <details><summary>Por que o COCOMO é chamado de "empírico"?</summary><div>Porque suas fórmulas foram obtidas a partir de dados coletados de projetos reais (63 projetos), e não deduzidas teoricamente.</div></details>
+      <details><summary>Qual é a entrada principal do modelo e qual a saída principal?</summary><div>Entrada: tamanho do software. Saída: esforço em pessoas-mês.</div></details>
+      <details><summary>Cite duas novidades do COCOMO II sobre o COCOMO 81.</summary><div>Modelo incremental, orientação a objetos e reuso (e a necessidade de prototipação).</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 1</h4>COCOMO (Boehm, 1981, 63 projetos, empírico) transforma <b>tamanho</b> em <b>esforço</b>. Pressupõe cascata e boa gestão. O COCOMO II (1995) amplia para incremental, OO, reuso e prototipação. Ambos melhoram com <b>calibração</b>.</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="sec" id="s2" data-title="2 · COCOMO 81 (base)" data-grp="Base">
+  <div class="sechead"><span class="num">2</span><h2>COCOMO 81: a base para entender o II</h2></div>
+  <p class="lead">Sua prova foca no COCOMO II, mas as ideias de <b>drivers de custo, conversão PF→LOC e fórmula de tempo</b> começam aqui. Seção compacta, com acordeões.</p>
+
+  <div class="block">
+    <h3>2.1 Três níveis × três classes</h3>
+    <div class="grid g3">
+      <div class="cardx t"><h4>Básico</h4>Estimativa <b>rápida</b>; em geral usado na <b>concepção</b> do projeto.</div>
+      <div class="cardx t"><h4>Intermediário</h4><b>Mais acurado</b>, precisa de mais características do produto. Usado, por exemplo, no <b>levantamento e análise de requisitos</b>.</div>
+      <div class="cardx t"><h4>Detalhado</h4>Usado quando <b>todas as informações estão disponíveis</b> e a etapa de projeto está completa.</div>
+    </div>
+    <h4>Classes de sistema</h4>
+    <div class="grid g3">
+      <div class="cardx o"><h4>Orgânico <span class="pill">FÁCIL</span></h4>Maioria dos sistemas: sistemas de informação e comerciais simples. <b>Equipes pequenas</b>.</div>
+      <div class="cardx s"><h4>Germinado / Semidestacado <span class="pill">MÉDIO</span></h4>SGBDs, sistemas operacionais, grandes sistemas de controle. Equipe <b>multidisciplinar</b>, vários atributos de qualidade.</div>
+      <div class="cardx e"><h4>Embutido <span class="pill">DIFÍCIL</span></h4>Alta interação com <b>hardware</b> ou embarcados; <b>alto risco tecnológico/de pessoal</b>; exige equipe experiente.</div>
+    </div>
+    <div class="tw" style="margin-top:10px"><table>
+      <tr><th>Modo</th><th>Tamanho</th><th>Inovação</th><th>Prazo/restrições</th><th>Ambiente de desenvolvimento</th></tr>
+      <tr><td>Orgânico</td><td>Pequeno</td><td>Pouca</td><td>Não apertado</td><td>Estável</td></tr>
+      <tr><td>Semidestacado</td><td>Médio</td><td>Média</td><td>Média</td><td>Médio</td></tr>
+      <tr><td>Embutido</td><td>Grande</td><td>Maior</td><td>Apertado</td><td>Complexo</td></tr>
+    </table></div>
+    <div class="callout memo"><b class="t">Memorize</b>O COCOMO 81 entrega 3 informações: <b>E</b> (esforço, desenvolvedor-mês), <b>T</b> (tempo linear em meses corridos) e <b>P</b> (nº médio de pessoas da equipe).</div>
+  </div>
+
+  <div class="block">
+    <h3>2.2 Fórmulas e constantes (básico)</h3>
+    <div class="formula"><span class="k">E</span> = a × (KLOC)<sup>b</sup> <br><span class="k">T</span> = c × E<sup>d</sup><small>Básico: tamanho TE = KLOC e ajuste AE = 1</small></div>
+    <div class="grid g2">
+      <div class="tw"><table><tr><th>Classe</th><th class="n">a</th><th class="n">b</th></tr>
+        <tr><td>Orgânico</td><td class="n">2,4</td><td class="n">1,05</td></tr><tr><td>Germinado</td><td class="n">3,0</td><td class="n">1,12</td></tr><tr><td>Embutido</td><td class="n">3,6</td><td class="n">1,20</td></tr></table></div>
+      <div class="tw"><table><tr><th>Classe</th><th class="n">c</th><th class="n">d</th></tr>
+        <tr><td>Orgânico</td><td class="n">2,5</td><td class="n">0,38</td></tr><tr><td>Germinado</td><td class="n">2,5</td><td class="n">0,35</td></tr><tr><td>Embutido</td><td class="n">2,5</td><td class="n">0,32</td></tr></table></div>
+    </div>
+    <div class="callout info"><b class="t">Por quê?</b>Quanto mais difícil a classe, maiores a e b: o esforço cresce mais rápido com o tamanho. Já d diminui: o prazo "encolhe" em relação ao esforço.</div>
+    <div class="callout conf"><b class="t">Notação nos slides</b>Aparecem MM = a(KDSI)<sup>b</sup> e TDEV = c(MM)<sup>d</sup>. É o mesmo modelo com outros nomes: MM = E (man-months), KDSI = KLOC, TDEV = T.</div>
+  </div>
+
+  <div class="block">
+    <h3>2.3 Intermediário: entram os drivers de custo</h3>
+    <div class="formula"><span class="k">E</span> = a × (TE)<sup>b</sup> × <span class="v">AEi</span> <br>AEi = ∏ AC<sub>i</sub> (i = 1 a 15)<small>mesmas constantes a, b do básico</small></div>
+    <p>O AEi é o <b>produto de até 15 atributos</b> (drivers de custo), agrupados em 4 conjuntos: <b>produto, computacionais, pessoal e projeto</b>. Cada atributo é avaliado de MB (muito baixo) a EA (extra alto).</p>
+    <div class="callout info"><b class="t">Exemplo do RELY (confiabilidade)</b>Muito baixo (MB) se uma falha causa só inconveniência simples e fácil de corrigir; muito alto (MA) se pode resultar em perda de vidas humanas.</div>
+    <details class="acc"><summary>Ver a tabela dos 15 atributos (valores do slide)</summary><div class="in"><div class="tw" id="tblAttr81"></div><p class="note">Células em amarelo = níveis escolhidos no exemplo da biblioteca.</p></div></details>
+  </div>
+
+  <div class="block">
+    <h3>2.4 Do ponto de função às linhas de código</h3>
+    <p>O COCOMO precisa de <b>linhas de código</b>, mas a contagem exata só existe no final. Já os <b>Pontos de Função</b> podem ser contados cedo. Solução: <b>converter PF em LOC</b> com um fator que depende da linguagem.</p>
+    <div class="formula">KLOC = PF × (LOC/PF) ÷ 1000</div>
+    <div class="grid g2">
+      <div class="tw"><table><tr><th>Linguagem</th><th class="n">LOC/PF</th></tr>
+        <tr><td>C</td><td class="n">225</td></tr><tr><td>Cobol 74</td><td class="n">220</td></tr><tr><td>Cobol 85</td><td class="n">175</td></tr><tr class="hl"><td>C++</td><td class="n">80</td></tr><tr class="hl"><td>Java</td><td class="n">80</td></tr><tr><td>Python</td><td class="n">53</td></tr><tr><td>JavaScript</td><td class="n">50</td></tr><tr><td>Visual Basic</td><td class="n">27</td></tr><tr><td>ASP NET</td><td class="n">25</td></tr></table></div>
+      <div>
+        <div class="callout memo"><b class="t">Memorize para os exemplos</b>Java = <b>80 LOC/PF</b>. É o fator usado em 150 PF da biblioteca e em 300 PF do projeto preliminar.</div>
+        <div class="callout info"><b class="t">Fontes citadas (COBOL)</b>Quantitative Software Management: 77 LOC/PF · Capers Jones: 107 · David Consulting Group: 177. Ou seja, <b>fontes diferentes dão fatores diferentes</b>.</div>
+        <p class="note">A aula também indica o Roteiro SERPRO de Contagem de PF e estimativas (produtividade em horas por PF das principais linguagens).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>2.5 Exemplo completo: sistema de biblioteca</h3>
+    <p>Instituição com 1.500 profissionais, 10.000 alunos, 40 cursos de graduação e 15 de pós. Contagem: <b>≈150 PF</b>. Linguagem: <b>Java</b>. Classe: <b>orgânico</b>.</p>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Passo 1 · Tamanho</b>150 PF × 80 LOC/PF = 12.000 LOC = <b>12 KLOC</b>.</div>
+      <div class="step"><b class="h">Passo 2 · Esforço (sem drivers)</b>E = 2,4 × 12<sup>1,05</sup> = <b>32,61 pessoas-mês</b>.</div>
+      <div class="step"><b class="h">Passo 3 · Tempo</b>T = 2,5 × 32,61<sup>0,38</sup> = <b>9,40 meses</b>.</div>
+      <div class="step"><b class="h">Passo 4 · AEi (15 atributos)</b>1,00 × 1,08 × 1,00 × 1,11 × 1,00 × 1,00 × 1,00 × 0,86 × 1,00 × 1,00 × 1,00 × 1,00 × 0,91 × 1,00 × 1,04 → slide: <b>AEi = 0,97</b>.</div>
+      <div class="step"><b class="h">Passo 5 · Esforço ajustado</b>E = 2,4 × 12<sup>1,05</sup> × 0,97 = <b>31,63 pessoas-mês</b>.</div>
+      <div class="step"><b class="h">Passo 6 · Tempo ajustado</b>Slide: T = 2,4 × 31,63<sup>0,38</sup> = <b>8,92 meses</b>.</div>
+      <div class="toolbar"><button class="btn" data-next>Mostrar próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+    <div class="callout trap"><b class="t">Pegadinhas dos slides</b>
+      <p>• No passo 6 o slide usou <b>c = 2,4</b>, mas a tabela diz c = <b>2,5</b> para orgânico (com 2,5 daria ≈ 9,29 meses). Em prova, siga a tabela, c = 2,5.</p>
+      <p>• O produto exato dos 15 atributos é 0,9757; o slide arredondou para 0,97 e com isso obteve 31,63.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>2.6 Detalhado: o mesmo driver muda de peso em cada fase</h3>
+    <p>Aqui, os 15 atributos são ponderados <b>individualmente para cada uma de 4 fases</b>.</p>
+    <div class="flow">
+      <div class="st"><b>PRD / RPD</b>Planejamento de requisitos e projeto do produto</div><div class="ar">›</div>
+      <div class="st"><b>DD</b>Projeto detalhado do produto</div><div class="ar">›</div>
+      <div class="st"><b>CUT</b>Codificação e teste unitário</div><div class="ar">›</div>
+      <div class="st"><b>IT</b>Teste de sistema e integração</div>
+    </div>
+    <details class="acc"><summary>Exemplo do slide: ACAP (habilidade do analista) por fase</summary><div class="in">
+      <div class="tw"><table><tr><th>ACAP</th><th class="n">RPD</th><th class="n">DD</th><th class="n">CUT</th><th class="n">IT</th></tr>
+      <tr><td>Muito baixo</td><td class="n">1,8</td><td class="n">1,35</td><td class="n">1,35</td><td class="n">1,5</td></tr>
+      <tr><td>Baixo</td><td class="n">0,85</td><td class="n">0,85</td><td class="n">0,85</td><td class="n">1,2</td></tr>
+      <tr><td>Nominal</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td></tr>
+      <tr><td>Alto</td><td class="n">0,75</td><td class="n">0,9</td><td class="n">0,9</td><td class="n">0,85</td></tr>
+      <tr><td>Muito alto</td><td class="n">0,55</td><td class="n">0,75</td><td class="n">0,75</td><td class="n">0,7</td></tr></table></div>
+      <p class="note">Os valores acima estão exatamente como no slide, inclusive "Baixo = 0,85", que está abaixo de 1 e destoa do padrão. Anote como está na aula; o professor pode ter corrigido. A mesma fase aparece como "PRD" no texto e "RPD" na tabela.</p>
+    </div></details>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>3 níveis: <b>básico</b> (rápido) · <b>intermediário</b> (+15 drivers, AEi) · <b>detalhado</b> (drivers por fase).</li>
+      <li>3 classes: <b>orgânico</b> (2,4/1,05) · <b>germinado</b> (3,0/1,12) · <b>embutido</b> (3,6/1,20).</li>
+      <li>E = a·KLOC<sup>b</sup>(·AEi) e T = c·E<sup>d</sup> com c = 2,5.</li>
+      <li>PF → LOC: multiplicar pelo fator da linguagem (Java = 80).</li>
+    </ul>
+    <div class="qa">
+      <details><summary>Qual a diferença entre básico e intermediário?</summary><div>O intermediário multiplica pelo AEi (produto de até 15 drivers). No básico AE = 1.</div></details>
+      <details><summary>Um sistema embarcado com alto risco tecnológico é de qual classe? Quais a e b?</summary><div>Embutido (difícil): a = 3,6 e b = 1,20.</div></details>
+      <details><summary>Calcule o esforço de um sistema orgânico de 10 KLOC (básico).</summary><div>E = 2,4 × 10<sup>1,05</sup> = 2,4 × 11,22 ≈ 26,9 pessoas-mês.</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 2</h4>Níveis (básico/intermediário/detalhado) dizem <b>quanto detalhe</b> você usa. Classes (orgânico/germinado/embutido) dizem <b>quão difícil</b> é o sistema e escolhem a, b, c, d. Sempre converta PF em KLOC antes de calcular.</div>
+</section>
+<!-- ============ S3 ============ -->
+<section class="sec" id="s3" data-title="3 · COCOMO II: visão geral" data-grp="COCOMO II (foco)">
+  <div class="sechead"><span class="num">3</span><h2>COCOMO II: os 4 submodelos</h2></div>
+  <p class="lead">Aqui começa o foco da prova. O COCOMO II não é uma fórmula só: é um conjunto de submodelos que dão <b>estimativas cada vez mais detalhadas</b> conforme o projeto avança.</p>
+
+  <div class="block">
+    <h3>3.1 Os quatro submodelos e quando usar cada um</h3>
+    <div class="grid g2">
+      <div class="cardx o"><h4>1 · Composição de aplicação</h4><b>Nível inicial de prototipação.</b> Projetos com prototipação e <b>reuso extensivo</b>. Conta <b>pontos de aplicação</b>.</div>
+      <div class="cardx o"><h4>2 · Projeto preliminar</h4><b>Nível inicial de projeto.</b> Usado <b>após os requisitos serem acordados</b>; estimativa <b>rápida e aproximada</b>.</div>
+      <div class="cardx o"><h4>3 · Reuso</h4>Trata dois tipos de código reusável: <b>caixa-preta</b> (não modificado) e <b>caixa-branca</b> (modificado).</div>
+      <div class="cardx o"><h4>4 · Pós-arquitetura</h4>O <b>mais detalhado</b>. Usado quando já existe <b>projeto de arquitetura preliminar</b> e a estrutura dos subsistemas é conhecida.</div>
+    </div>
+    <h4>Linha do tempo do projeto</h4>
+    <div class="flow">
+      <div class="st"><b>Início</b>Protótipo → <b>Composição de aplicação</b></div><div class="ar">›</div>
+      <div class="st"><b>Requisitos acordados</b>→ <b>Projeto preliminar</b></div><div class="ar">›</div>
+      <div class="st"><b>Arquitetura definida</b>→ <b>Pós-arquitetura</b></div>
+    </div>
+    <div class="callout info"><b class="t">Onde entra o Reuso?</b>O modelo de reuso é "lateral": ele calcula o <b>ESLOC</b> (linhas equivalentes de código novo) que alimenta o <b>tamanho do pós-arquitetura</b>, e o esforço de integrar código gerado.</div>
+  </div>
+
+  <div class="block">
+    <h3>3.2 Tabela de comparação</h3>
+    <div class="tw"><table>
+      <tr><th>Submodelo</th><th>Quando</th><th>Medida de tamanho</th><th>Fórmula principal</th><th>Fatores</th></tr>
+      <tr><td><b>Composição de aplicação</b></td><td>Prototipação / reuso extensivo</td><td>NAP (pontos de aplicação)</td><td>PM = NAP × (1 − %reuso/100) ÷ PROD</td><td>PROD (tabela)</td></tr>
+      <tr><td><b>Projeto preliminar</b></td><td>Requisitos acordados</td><td>KSLOC (via pontos de função)</td><td>PM = 2,94 × Tam<sup>B</sup> × M</td><td>5 fatores de escala (B) + <b>7</b> multiplicadores</td></tr>
+      <tr><td><b>Reuso</b></td><td>Código reusado</td><td>ASLOC → ESLOC</td><td>PM = (ASLOC×AT/100)÷ATPROD<br>ESLOC = ASLOC × AAM</td><td>AT, ATPROD, AAM</td></tr>
+      <tr><td><b>Pós-arquitetura</b></td><td>Arquitetura conhecida</td><td>KSLOC = novo + ESLOC + modificado por mudanças de requisitos</td><td>PM = 2,94 × Tam<sup>B</sup> × M</td><td>5 fatores de escala (B) + <b>17</b> multiplicadores</td></tr>
+    </table></div>
+    <div class="callout memo"><b class="t">Memorize</b>Projeto preliminar e pós-arquitetura têm a <b>mesma fórmula</b>. A diferença: <b>7 vs 17</b> multiplicadores (e, no pós, o tamanho é mais preciso).</div>
+  </div>
+
+  <div class="block">
+    <h3>3.3 Treine: qual submodelo usar?</h3>
+    <div class="qa">
+      <details><summary>"Time montando um protótipo com telas e relatórios, reaproveitando parte de um sistema anterior."</summary><div><b>Composição de aplicação</b>: prototipação, pontos de aplicação, %reuso.</div></details>
+      <details><summary>"Requisitos acordados, ainda sem arquitetura. O gerente quer um número rápido."</summary><div><b>Projeto preliminar</b>: estimativa rápida e aproximada, 7 multiplicadores.</div></details>
+      <details><summary>"Parte do código vem de modelos UML e outra parte é reaproveitada com alterações."</summary><div><b>Reuso</b> (PM do código gerado + ESLOC do código alterado).</div></details>
+      <details><summary>"Arquitetura definida; sabemos como o sistema se decompõe em módulos."</summary><div><b>Pós-arquitetura</b>: tamanho mais preciso e 17 multiplicadores.</div></details>
+    </div>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>4 submodelos: <b>composição de aplicação, projeto preliminar, reuso, pós-arquitetura</b>.</li>
+    <li>Cada um corresponde a um <b>momento</b> do projeto e a um nível de detalhe.</li>
+    <li>Preliminar e pós usam <code>Esforço = A × Tamanho<sup>B</sup> × M</code>.</li></ul>
+    <div class="qa">
+      <details><summary>Qual submodelo é o mais detalhado?</summary><div>Pós-arquitetura.</div></details>
+      <details><summary>Qual a diferença de multiplicadores entre preliminar e pós-arquitetura?</summary><div>7 no preliminar; 17 no pós-arquitetura.</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 3</h4>Prototipou? → composição. Requisitos prontos? → preliminar. Código reaproveitado? → reuso. Arquitetura pronta? → pós-arquitetura.</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="sec" id="s4" data-title="4 · Composição de aplicação" data-grp="COCOMO II (foco)">
+  <div class="sechead"><span class="num">4</span><h2>Modelo de composição de aplicação</h2></div>
+  <p class="lead">O mais simples dos quatro: conta "pontos de aplicação", desconta o que será reusado e divide pela produtividade.</p>
+
+  <div class="block">
+    <h3>4.1 A ideia</h3>
+    <p>Pense em encomendar um pedido de <b>telas e relatórios</b>. Você conta quantos itens existem, tira os que já tem prontos (reuso) e divide pelo ritmo da equipe (itens por mês).</p>
+    <div class="cardx b"><h4>O que é "ponto de aplicação"?</h4>São as <b>telas</b> exibidas, os <b>relatórios</b> produzidos, os <b>módulos</b> em linguagens de programação e as <b>linhas de linguagem script</b> ou de código de banco de dados.</div>
+    <p style="margin-top:10px">Base: estimativas de pontos ponderados (<b>pontos de objeto</b>) ÷ produtividade padrão. A estimativa é ajustada pela <b>dificuldade</b> de desenvolvimento de cada ponto. A produtividade depende da <b>experiência e capacidade do desenvolvedor</b> e das <b>ferramentas CASE</b>.</p>
+    <div class="formula">PM = ( NAP × (1 − %reuso / 100) ) ÷ PROD</div>
+    <div class="grid g4">
+      <div class="cardx"><h4>PM</h4>esforço em pessoas-mês</div>
+      <div class="cardx"><h4>NAP</h4>nº de pontos de aplicação do sistema a ser entregue</div>
+      <div class="cardx"><h4>%reuso</h4>estimativa da quantidade de código reusado</div>
+      <div class="cardx"><h4>PROD</h4>produtividade de pontos de aplicação (NAP/mês)</div>
+    </div>
+    <div class="callout info"><b class="t">Por quê (1 − %reuso/100)?</b>É a <b>fração que ainda precisa ser feita</b>. Com 40% de reuso, só 60% do trabalho é novo (0,6).</div>
+  </div>
+
+  <div class="block">
+    <h3>4.2 Tabela de produtividade (PROD)</h3>
+    <div class="tw"><table>
+      <tr><th>Experiência e capacidade do desenvolvedor</th><th class="n">Muito baixa</th><th class="n">Baixa</th><th class="n">Média/Nominal</th><th class="n">Alta</th><th class="n">Muito alta</th></tr>
+      <tr><th>Capacidade e maturidade em ferramentas (CASE)</th><th class="n">Muito baixa</th><th class="n">Baixa</th><th class="n">Média/Nominal</th><th class="n">Alta</th><th class="n">Muito alta</th></tr>
+      <tr class="hl"><td><b>PROD (NAP/mês)</b></td><td class="n">4</td><td class="n">7</td><td class="n">13</td><td class="n">25</td><td class="n">50</td></tr>
+    </table></div>
+    <div class="callout memo"><b class="t">Memorize</b>PROD: <b>4 – 7 – 13 – 25 – 50</b> (muito baixa → muito alta).</div>
+    <div class="callout trap"><b class="t">Pegadinha</b>No exemplo da aula, a produtividade foi <b>dada direto</b> (15 pontos/mês), que não é um valor da tabela. Na prova, <b>use o PROD que o enunciado der</b>. Se só der os níveis, use a tabela.</div>
+  </div>
+
+  <div class="block">
+    <h3>4.3 Exemplo: sistema de agendamentos médicos</h3>
+    <p>Protótipo com <b>NAP = 90</b> (telas, relatórios, scripts), <b>40% de reuso</b> de um sistema anterior, ferramenta CASE moderna e produtividade de <b>15 pontos/mês</b>.</p>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Passo 1 · Escolha o submodelo</b>Protótipo + reuso → <b>composição de aplicação</b>.</div>
+      <div class="step"><b class="h">Passo 2 · Separe os dados</b>NAP = 90 · %reuso = 40 · PROD = 15.</div>
+      <div class="step"><b class="h">Passo 3 · Parte nova</b>90 × (1 − 40/100) = 90 × 0,6 = <b>54 pontos</b>.</div>
+      <div class="step"><b class="h">Passo 4 · Divida pela produtividade</b>54 ÷ 15 = <b>3,6 pessoas-mês</b>.</div>
+      <div class="step"><b class="h">Passo 5 · (Opcional) converter</b>3,6 × 152 h ≈ 547 homens-hora (ver seção 8).</div>
+      <div class="toolbar"><button class="btn" data-next>Mostrar próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>4.4 Não confunda</h3>
+    <div class="grid g2">
+      <div class="callout conf"><b class="t">NAP × PF</b>NAP = pontos de <b>aplicação</b> (telas, relatórios, módulos). PF = pontos de <b>função</b> (contagem funcional, convertida em KSLOC nos submodelos 2 e 4).</div>
+      <div class="callout conf"><b class="t">Reuso aqui × Modelo de reuso</b>Aqui, %reuso é só um <b>desconto percentual</b> no NAP. O submodelo de reuso (seção 6) tem fórmulas próprias.</div>
+    </div>
+    <div class="callout trap"><b class="t">Erro clássico</b>Esquecer de dividir %reuso por 100 (usar 40 em vez de 0,4) e inverter a conta: o fator é (1 − 0,40), não 0,40.</div>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Fórmula: <b>PM = NAP × (1 − %reuso/100) ÷ PROD</b>.</li>
+    <li>NAP = telas, relatórios, módulos, scripts.</li>
+    <li>PROD depende de experiência e CASE: 4 / 7 / 13 / 25 / 50.</li>
+    <li>Exemplo clássico: 90, 40%, 15 → <b>3,6 pessoas-mês</b>.</li></ul>
+    <div class="qa">
+      <details><summary>NAP = 200, reuso 25%, PROD = 25. Esforço?</summary><div>200 × 0,75 = 150; 150 ÷ 25 = <b>6 pessoas-mês</b>.</div></details>
+      <details><summary>Se a equipe tem experiência e CASE "muito baixas", qual é o PROD?</summary><div>4 NAP/mês.</div></details>
+      <details><summary>Mais reuso aumenta ou diminui o esforço neste modelo? Por quê?</summary><div>Diminui: reduz a parte nova (1 − %reuso/100).</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 4</h4>Composição de aplicação = <b>prototipação</b>. Conte NAP, desconte o reuso, divida por PROD. Resultado em pessoas-mês.</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="sec" id="s5" data-title="5 · Projeto preliminar" data-grp="COCOMO II (foco)">
+  <div class="sechead"><span class="num">5</span><h2>Modelo de projeto preliminar</h2></div>
+  <p class="lead">Estimativa <b>rápida e aproximada</b>, feita depois que os requisitos foram acordados. Aqui aparece a fórmula-estrela do COCOMO II.</p>
+
+  <div class="block">
+    <h3>5.1 A fórmula e seus ingredientes</h3>
+    <div class="formula"><span class="k">PM</span> = <span class="k">A</span> × Tamanho<sup><span class="v">B</span></sup> × <span class="v">M</span><small>com A = 2,94 · Tamanho em KSLOC · B entre 1,1 e 1,24 · M = produto de 7 multiplicadores</small></div>
+    <div class="grid g2">
+      <div class="cardx b"><h4>A = 2,94</h4>Coeficiente proposto por Boehm a partir do seu grande conjunto de dados (calibração inicial).</div>
+      <div class="cardx b"><h4>Tamanho (KSLOC)</h4>Kilo Source Lines of Code, estimado a partir dos <b>pontos de função</b>: KSLOC = PF × LOC/PF ÷ 1000.</div>
+      <div class="cardx b"><h4>B (expoente)</h4>Reflete o <b>esforço aumentado</b> conforme o projeto cresce. Varia de <b>1,1 a 1,24</b>, conforme a novidade do projeto, a flexibilidade de desenvolvimento, a coesão da equipe (ou gerenciamento de riscos) e a maturidade do processo.</div>
+      <div class="cardx b"><h4>M (multiplicador)</h4>Produto de <b>7 atributos</b> de projeto e processo.</div>
+    </div>
+    <div class="callout info"><b class="t">Por quê B &gt; 1?</b>Porque o esforço cresce <b>mais que proporcionalmente</b> ao tamanho: dobrar o sistema mais que dobra o trabalho (comunicação, integração, risco).</div>
+  </div>
+
+  <div class="block">
+    <h3>5.2 O expoente B: fatores de escala</h3>
+    <div class="formula">B = 1,01 + ( Σ fatores de escala ) ÷ 100</div>
+    <p>São <b>5 fatores</b>. Cada um recebe uma nota de <b>0 a 5</b>, onde <b>0 = extra alto</b> e <b>5 = muito baixo</b>. Atenção: quanto <b>melhor</b> a situação, <b>menor</b> a nota.</p>
+    <div class="tw"><table>
+      <tr><th>Nível</th><th class="n">Extra alto</th><th class="n">Muito alto</th><th class="n">Alto</th><th class="n">Nominal</th><th class="n">Baixo</th><th class="n">Muito baixo</th></tr>
+      <tr class="hl"><td><b>Nota</b></td><td class="n">0</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr>
+    </table></div>
+    <p class="note">Os extremos (0 = extra alto, 5 = muito baixo) estão escritos no slide. As notas intermediárias foram deduzidas dos exemplos da aula (baixa = 4, nominal = 3, alta = 2, muito alta = 1).</p>
+    <div class="tw"><table>
+      <tr><th>Fator de escala</th><th>O que reflete</th></tr>
+      <tr><td><b>Precedência</b> (PREC)</td><td>Experiência anterior da organização com esse tipo de projeto. Muito baixa = nenhuma experiência; muito alta = totalmente familiarizada.</td></tr>
+      <tr><td><b>Flexibilidade de desenvolvimento</b> (FLEX)</td><td>Grau de flexibilidade no processo. Muito baixa = processo predeterminado; muito alta = cliente define apenas metas gerais.</td></tr>
+      <tr><td><b>Arquitetura / resolução de riscos</b> (RESL)</td><td>Medida da análise de risco realizada. Muito baixa = pouca análise; muito alta = análise completa e exaustiva.</td></tr>
+      <tr><td><b>Coesão de equipe</b> (TEAM)</td><td>Quão bem os membros se conhecem e trabalham juntos. Muito baixa = muita dificuldade de interação; muito alta = equipe integrada e eficaz.</td></tr>
+      <tr><td><b>Maturidade de processo</b> (PMAT)</td><td>Maturidade da organização (questionário CMM); estimativa: subtrair o nível CMM de maturidade de 5.</td></tr>
+    </table></div>
+    <div class="callout memo"><b class="t">Memorize</b>Os 5 fatores: <b>PREC · FLEX · RESL · TEAM · PMAT</b>. Mnemônico: <b>P</b>recedência, <b>F</b>lexibilidade, <b>R</b>iscos, <b>T</b>ime, <b>M</b>aturidade.</div>
+    <div class="callout trap"><b class="t">Pegadinhas</b>
+      <p>• A escala é <b>invertida</b>: "muito baixo" vale <b>5</b> (pior = maior expoente = mais esforço).</p>
+      <p>• O CMM(I): subtrair o nível de 5. Um nível 2 daria nota 3 (nominal), como no exemplo da aula.</p>
+      <p>• A faixa citada para B é 1,1–1,24, mas a conta é 1,01 + Σ/100. Com 5 fatores de nota 0 a 5, Σ vai de 0 a 25 (B de 1,01 a 1,26 pela fórmula). Use a fórmula, não a faixa.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>5.3 O multiplicador M: 7 atributos</h3>
+    <div class="formula">M = PERS × RCPX × RUSE × PDIF × PREX × FCIL × SCED</div>
+    <div class="grid g4">
+      <div class="cardx t"><h4>PERS</h4>Personnel Capability: capacidade de pessoal</div>
+      <div class="cardx t"><h4>RCPX</h4>Product Reliability and Complexity: confiabilidade e complexidade do produto</div>
+      <div class="cardx t"><h4>RUSE</h4>Required Reuse: reuso requerido</div>
+      <div class="cardx t"><h4>PDIF</h4>Platform Difficulty: dificuldade de plataforma</div>
+      <div class="cardx t"><h4>PREX</h4>Personnel Experience: experiência de pessoal</div>
+      <div class="cardx t"><h4>FCIL</h4>Facilities: recursos de apoio</div>
+      <div class="cardx t"><h4>SCED</h4>Schedule: cronograma</div>
+    </div>
+    <p style="margin-top:10px">Os valores usam uma escala de <b>seis pontos</b> (1 = muito baixo, 6 = muito alto). Valores tabelados do exemplo da aula:</p>
+    <div class="tw"><table><tr><th>Avaliação</th><th class="n">Muito baixo</th><th class="n">Baixo</th><th class="n">Nominal</th><th class="n">Alto</th><th class="n">Muito alto</th></tr>
+      <tr class="hl"><td><b>Multiplicador</b></td><td class="n">1,42</td><td class="n">1,29</td><td class="n">1,00</td><td class="n">0,85</td><td class="n">0,71</td></tr></table></div>
+    <div class="callout info"><b class="t">Por quê?</b>Nesses atributos, <b>quanto melhor a equipe, menor o multiplicador</b>. Nominal = 1,00 (não altera). Acima de 1 aumenta o esforço; abaixo de 1 reduz.</div>
+    <div class="callout trap"><b class="t">Pegadinha</b>A "escala de seis pontos" do slide convive com uma tabela de cinco níveis. Na prova, os multiplicadores costumam vir <b>já numéricos</b> no enunciado, como nos exemplos (1,10; 1,20...).</div>
+  </div>
+
+  <div class="block">
+    <h3>5.4 Exemplo completo: gestão ambiental para uma prefeitura</h3>
+    <p>Dados: <b>300 PF</b>, linguagem <b>Java (80 LOC/PF)</b>. Fatores de escala: PREC nominal (3), FLEX alta (2), RESL baixa (4), TEAM alta (2), PMAT nominal (3). Multiplicadores: PERS 1,10 · RCPX 1,20 · RUSE 1,10 · PDIF 1,15 · PREX 1,00 · FCIL 0,90 · SCED 1,00.</p>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Etapa 1 · Tamanho</b>KSLOC = 300 × 80 ÷ 1000 = <b>24 KSLOC</b>.</div>
+      <div class="step"><b class="h">Etapa 2 · Expoente B</b>B = 1,01 + (3 + 2 + 4 + 2 + 3) ÷ 100 = 1,01 + 0,14 = <b>1,15</b>.</div>
+      <div class="step"><b class="h">Etapa 3 · Multiplicador M</b>1,10 × 1,20 × 1,10 × 1,15 × 1,00 × 0,90 × 1,00 ≈ <b>1,503</b>.</div>
+      <div class="step"><b class="h">Etapa 4 · Esforço</b>PM = 2,94 × 24<sup>1,15</sup> × 1,503 = <b>≈ 170,82 pessoas-mês</b> (slide).</div>
+      <div class="step"><b class="h">Etapa 5 · Tempo (TDEV)</b>TDEV = 3 × 170,82<sup>0,33 + 0,2 × (1,15 − 1,01)</sup> = 3 × 170,82<sup>0,358</sup> = <b>≈ 18,90 meses</b>.</div>
+      <div class="step"><b class="h">Resultado final</b>Esforço 170,82 PM · Tempo 18,90 meses · Equipe média = 170,82 ÷ 18,90 = <b>≈ 9,04 pessoas</b>.</div>
+      <div class="toolbar"><button class="btn" data-next>Mostrar próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+    <div class="callout trap"><b class="t">Detalhes dos slides</b>
+      <p>• O slide escreve "1,.15" no M: é erro de digitação, o valor é 1,15 (PDIF).</p>
+      <p>• Recalculando com M = 1,50282 dá PM ≈ 170,80; o 170,82 vem de arredondamentos. Na prova, a diferença de décimos é esperada.</p></div>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li><b>PM = 2,94 × Tam<sup>B</sup> × M</b>; Tam em KSLOC (PF × LOC/PF ÷ 1000).</li>
+      <li><b>B = 1,01 + Σ(5 fatores, notas 0–5)/100</b>; 0 = extra alto, 5 = muito baixo.</li>
+      <li><b>M</b> = produto de <b>7</b> atributos: PERS, RCPX, RUSE, PDIF, PREX, FCIL, SCED.</li>
+      <li>Depois do PM: <b>TDEV</b> e equipe média = PM ÷ TDEV.</li>
+    </ul>
+    <div class="qa">
+      <details><summary>Fatores de escala 3, 3, 3, 3, 3: qual é B?</summary><div>B = 1,01 + 15/100 = <b>1,16</b>.</div></details>
+      <details><summary>200 PF em Java: qual o tamanho em KSLOC?</summary><div>200 × 80 ÷ 1000 = <b>16 KSLOC</b>.</div></details>
+      <details><summary>Uma equipe muito boa tem multiplicador maior ou menor que 1?</summary><div>Menor que 1 (ex.: 0,71 em "muito alto").</div></details>
+      <details><summary>Por que o resultado do preliminar é "aproximado"?</summary><div>Estima-se com requisitos acordados, mas sem arquitetura; usa só 7 multiplicadores.</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 5</h4>Ordem de cálculo: <b>KSLOC → B → M → PM → TDEV → equipe</b>. B vem dos fatores de escala (soma/100 + 1,01); M é o produto de 7 multiplicadores; A é 2,94.</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="sec" id="s6" data-title="6 · Modelo de reuso" data-grp="COCOMO II (foco)">
+  <div class="sechead"><span class="num">6</span><h2>Modelo de reuso</h2></div>
+  <p class="lead">Quando parte do sistema não será escrita do zero. Dois tipos de código reusável levam a duas estimativas diferentes.</p>
+
+  <div class="block">
+    <h3>6.1 Caixa-preta × caixa-branca</h3>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Reuso caixa-preta</h4>O código <b>não é modificado</b>. É calculada uma <b>estimativa de esforço (PM)</b>.</div>
+      <div class="cardx s"><h4>Reuso caixa-branca</h4>O código <b>é modificado</b>. Calcula-se o <b>tamanho equivalente</b> em linhas de código novo e ajusta-se a estimativa de tamanho para novo código.</div>
+    </div>
+    <div class="callout conf"><b class="t">Não confunda</b>Caixa-<b>preta</b> = você <b>não vê/mexe</b> dentro (sem modificação). Caixa-<b>branca</b> = você <b>abre e altera</b> o código.</div>
+  </div>
+
+  <div class="block">
+    <h3>6.2 Estimativa 1: código gerado automaticamente</h3>
+    <p>Muitos sistemas incluem código <b>gerado a partir de modelos</b> (frequentemente UML). O modelo é analisado e gera-se código para implementar os objetos especificados.</p>
+    <div class="formula">PM = ( ASLOC × AT / 100 ) ÷ ATPROD</div>
+    <div class="grid g3">
+      <div class="cardx"><h4>ASLOC</h4>nº <b>total</b> de linhas de código reusado, incluindo o gerado automaticamente</div>
+      <div class="cardx"><h4>AT</h4>% do código reusado <b>gerado automaticamente</b></div>
+      <div class="cardx"><h4>ATPROD</h4>produtividade dos engenheiros na <b>integração</b> do código</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>Boehm mediu <b>ATPROD ≈ 2.400 declarações-fonte por mês</b>.</div>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Exemplo da aula · dados</b>20.000 linhas de código-fonte reusado; 30% gerado automaticamente; ATPROD = 2.400.</div>
+      <div class="step"><b class="h">Passo 1</b>Código gerado = 20.000 × 30/100 = 6.000 linhas.</div>
+      <div class="step"><b class="h">Passo 2</b>PM = 6.000 ÷ 2.400 = <b>2,5 pessoas-mês</b>.</div>
+      <div class="toolbar"><button class="btn" data-next>Mostrar próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>6.3 Estimativa 2: código reusado de outros sistemas (ESLOC)</h3>
+    <p>Este modelo <b>não calcula o esforço direto</b> a partir do número de componentes reusáveis. Ele calcula o <b>número equivalente de linhas de código novo (ESLOC)</b>, que depois entra como tamanho. O ESLOC depende das linhas que precisam ser alteradas e de um multiplicador que reflete o trabalho para reusar.</p>
+    <div class="formula">ESLOC = ASLOC × AAM<small>AAM = multiplicador de ajuste de adaptação</small></div>
+    <div class="grid g3">
+      <div class="cardx"><h4>ESLOC</h4>linhas <b>equivalentes</b> de código-fonte novo</div>
+      <div class="cardx"><h4>ASLOC</h4>linhas nos componentes que <b>precisam ser alterados</b></div>
+      <div class="cardx"><h4>AAM</h4>soma de 3 componentes: custo de <b>alteração</b>, de <b>compreensão</b> e de <b>decisão de reuso</b></div>
+    </div>
+    <div class="formula">AAM = 0,4 × (DM/100) + 0,3 × (CM/100) + 0,3 × (IM/100)<small>DM = modificação direta · CM = compreensão · IM = integração (fórmula dos slides de exemplos)</small></div>
+    <div class="callout trap"><b class="t">Pegadinha</b>Os slides da aula só dizem que o AAM é "a soma de três componentes". Os <b>pesos 0,4 / 0,3 / 0,3</b> aparecem no PDF de exemplos. Use-os nas questões.</div>
+    <div class="callout conf"><b class="t">Não confunda: ASLOC tem dois sentidos</b>
+      <p>• Na estimativa 1 (código gerado): ASLOC = <b>todas</b> as linhas reusadas, inclusive as geradas.</p>
+      <p>• Na estimativa 2 (ESLOC): ASLOC = linhas dos componentes que <b>precisam ser alterados</b>.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>6.4 Exemplo completo: sistema de gestão de estoque</h3>
+    <p>Reuso de um sistema legado: <b>ASLOC = 10.000</b>. Modificado: <b>DM = 25%</b>. Compreensão: <b>CM = 40%</b>. Integração/adaptação: <b>IM = 15%</b>. ATPROD = 2.400. <b>30%</b> do código é gerado por UML.</p>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">(1) AAM</b>0,4 × 0,25 + 0,3 × 0,40 + 0,3 × 0,15 = 0,10 + 0,12 + 0,045 = <b>0,265</b>.</div>
+      <div class="step"><b class="h">(2) ESLOC</b>10.000 × 0,265 = <b>2.650 linhas</b>.</div>
+      <div class="step"><b class="h">(3) PM do código gerado</b>(10.000 × 0,30) ÷ 2.400 = 3.000 ÷ 2.400 = <b>1,25 pessoa-mês</b>.</div>
+      <div class="step"><b class="h">(4) Total para o pós-arquitetura</b>Novo = 0 (tudo é reuso) + ESLOC 2.650 → <b>2,65 KSLOC</b>. O código automático é tratado à parte, como esforço de integração.</div>
+      <div class="toolbar"><button class="btn" data-next>Mostrar próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+    <div class="callout trap"><b class="t">Erro do slide</b>O slide escreve PM = 1,235 pessoas-mês, mas 3.000 ÷ 2.400 = <b>1,25</b>. Na prova, use 1,25.</div>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li><b>Caixa-preta</b> = não modificado (PM); <b>caixa-branca</b> = modificado (ESLOC).</li>
+      <li><b>PM = (ASLOC × AT/100) ÷ ATPROD</b>, com ATPROD ≈ 2.400/mês.</li>
+      <li><b>ESLOC = ASLOC × AAM</b>; AAM = 0,4·DM + 0,3·CM + 0,3·IM (em frações).</li>
+      <li>O ESLOC vira KSLOC e <b>soma ao tamanho</b> no pós-arquitetura.</li>
+    </ul>
+    <div class="qa">
+      <details><summary>ASLOC = 50.000, AT = 20%, ATPROD = 2.400. PM?</summary><div>(50.000 × 0,20) ÷ 2.400 = 10.000 ÷ 2.400 ≈ <b>4,17 pessoas-mês</b>.</div></details>
+      <details><summary>DM = 10%, CM = 20%, IM = 30%, ASLOC = 5.000. ESLOC?</summary><div>AAM = 0,04 + 0,06 + 0,09 = 0,19; ESLOC = 5.000 × 0,19 = <b>950 linhas</b>.</div></details>
+      <details><summary>O que significa ESLOC?</summary><div>Linhas equivalentes de código novo: o reuso convertido em "quanto código novo isso vale".</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 6</h4>Dois cálculos, dois objetivos: <b>PM</b> para integrar código gerado; <b>ESLOC</b> para converter código reusado-alterado em tamanho equivalente que alimenta o pós-arquitetura.</div>
+</section>
+<!-- ============ S7 ============ -->
+<section class="sec" id="s7" data-title="7 · Pós-arquitetura" data-grp="COCOMO II (foco)">
+  <div class="sechead"><span class="num">7</span><h2>Modelo de pós-arquitetura</h2></div>
+  <p class="lead">O mais detalhado. Mesma fórmula do preliminar, mas com <b>tamanho mais preciso</b> e <b>17 multiplicadores</b>.</p>
+
+  <div class="block">
+    <h3>7.1 Quando e como</h3>
+    <ul>
+      <li>Usado <b>depois</b> que existe um projeto de <b>arquitetura preliminar</b>: a estrutura dos subsistemas é conhecida, então dá para estimar <b>cada parte</b> do sistema.</li>
+      <li>Você sabe como o sistema será decomposto em objetos ou módulos, logo estima o tamanho com <b>mais precisão</b>.</li>
+    </ul>
+    <div class="formula">Esforço = A × Tamanho<sup>B</sup> × M<small>mesma fórmula do preliminar · A = 2,94 (calibração do COCOMO II, Cocomo Manual 2004) · M com 17 multiplicadores</small></div>
+    <div class="callout trap"><b class="t">Pegadinha de texto</b>O slide diz que "o fator A determina o percentual de reutilização de código". Isso <b>não bate</b> com o resto da aula: A é apenas o coeficiente de calibração (2,94). O percentual de reuso entra via ESLOC/AAM.</div>
+  </div>
+
+  <div class="block">
+    <h3>7.2 Tamanho: a soma de três parcelas</h3>
+    <div class="flow">
+      <div class="st"><b>Parcela 1</b>Linhas de código <b>novo</b> a desenvolver</div><div class="ar">+</div>
+      <div class="st"><b>Parcela 2</b><b>ESLOC</b>: equivalente do reuso (modelo de reuso)</div><div class="ar">+</div>
+      <div class="st"><b>Parcela 3</b>Linhas que podem ser <b>modificadas por mudanças de requisitos</b></div><div class="ar">=</div>
+      <div class="st"><b>Tamanho (KSLOC)</b>entra na fórmula do esforço</div>
+    </div>
+    <div class="callout info"><b class="t">Por quê?</b>O expoente B reflete a complexidade: quanto mais complexo o projeto, mais fortes os efeitos do aumento de tamanho. Por isso o tamanho precisa ser o mais fiel possível.</div>
+  </div>
+
+  <div class="block">
+    <h3>7.3 Expoente B: mesmos 5 fatores de escala</h3>
+    <p>Mesma regra da seção 5.2: notas 0 (extra alto) a 5 (muito baixo); <b>B = 1,01 + Σ/100</b>.</p>
+    <h4>Exemplo da aula: organização em domínio novo</h4>
+    <p>Pouca experiência no domínio; cliente não definiu processo nem tempo para análise de riscos; equipe nova; organização <b>CMMI nível 2</b>. Tente atribuir as notas antes de abrir a resposta:</p>
+    <div class="tw"><table>
+      <tr><th>Fator</th><th>Situação</th><th class="n">Sua nota?</th></tr>
+      <tr><td>Precedência</td><td>Projeto novo para a organização</td><td class="n">?</td></tr>
+      <tr><td>Flexibilidade</td><td>Nenhum envolvimento do cliente no processo</td><td class="n">?</td></tr>
+      <tr><td>Arquitetura / riscos</td><td>Nenhuma análise de risco realizada</td><td class="n">?</td></tr>
+      <tr><td>Coesão da equipe</td><td>Equipe nova: sem informação sobre coesão</td><td class="n">?</td></tr>
+      <tr><td>Maturidade</td><td>Algum controle de processo existe (CMMI 2)</td><td class="n">?</td></tr>
+    </table></div>
+    <details class="acc"><summary>Ver a resposta e o cálculo</summary><div class="in">
+      <div class="tw"><table>
+        <tr><th>Fator</th><th>Pontuação</th><th class="n">Valor</th></tr>
+        <tr><td>Precedência</td><td>baixa</td><td class="n">4</td></tr>
+        <tr><td>Flexibilidade</td><td>muito alta</td><td class="n">1</td></tr>
+        <tr><td>Arquitetura / riscos</td><td>muito baixa</td><td class="n">5</td></tr>
+        <tr><td>Coesão da equipe</td><td>média / nominal</td><td class="n">3</td></tr>
+        <tr><td>Maturidade</td><td>média / nominal</td><td class="n">3</td></tr>
+      </table></div>
+      <p>Soma = 4 + 1 + 5 + 3 + 3 = <b>16</b> → B = 16/100 + 1,01 = <b>1,17</b>.</p>
+      <div class="callout info"><b class="t">Por quê "flexibilidade muito alta = 1" se o cliente não participa?</b>Pela definição do slide: muito alta = o cliente define apenas metas gerais. Sem envolvimento do cliente, há grande liberdade ao processo, o que é bom (nota baixa).</div>
+    </div></details>
+  </div>
+
+  <div class="block">
+    <h3>7.4 Os 17 drivers de custo (multiplicadores)</h3>
+    <p>A estimativa é refinada por <b>17 atributos</b> de produto, processo e organização, em vez dos 7 do preliminar. Eles se agrupam em 4 conjuntos:</p>
+    <div class="grid g2">
+      <div class="cardx b"><h4>Atributos de produto (5)</h4>Características exigidas do software em desenvolvimento.</div>
+      <div class="cardx b"><h4>Atributos computacionais (3)</h4>Restrições impostas ao software pela plataforma de hardware.</div>
+      <div class="cardx b"><h4>Atributos pessoais (6)</h4>Experiência e capacidade das pessoas que trabalham no projeto.</div>
+      <div class="cardx b"><h4>Atributos do projeto (3)</h4>Características particulares do projeto de desenvolvimento.</div>
+    </div>
+    <div class="tw" id="tblDrivers" style="margin-top:10px"></div>
+    <div class="callout memo"><b class="t">Memorize</b>5 + 3 + 6 + 3 = <b>17</b>. No exemplo hospitalar: os <b>7 do preliminar</b> (PERS, RCPX, RUSE, PDIF, PREX, FCIL, SCED) <b>+ outros 10</b> drivers = 17.</div>
+    <div class="callout conf"><b class="t">Não confunda</b>Os nomes dos 17 (RELY, CPLX...) são <b>diferentes</b> dos 7 agregados do preliminar (PERS, RCPX...). Os 7 são "resumos": PERS agrupa capacidade de pessoal, RCPX agrupa confiabilidade e complexidade etc.</div>
+  </div>
+
+  <div class="block">
+    <h3>7.5 Exemplo completo: gestão hospitalar</h3>
+    <p>Dados: <b>15 KSLOC</b> de código novo; <b>8.000 ASLOC</b> reusadas (DM 20%, CM 35%, IM 10%); A = 2,94. Fatores de escala: 4, 2, 3, 2, 3. Multiplicadores: PERS 1,10 · RCPX 1,25 · RUSE 1,15 · PDIF 1,20 · PREX 1,00 · FCIL 0,95 · SCED 1,05 · (outros 10 drivers, produto total 1,45).</p>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Etapa 1 · ESLOC</b>AAM = 0,4 × 0,20 + 0,3 × 0,35 + 0,3 × 0,10 = 0,08 + 0,105 + 0,03 = <b>0,215</b>. ESLOC = 8.000 × 0,215 = <b>1.720 linhas = 1,72 KSLOC</b>.</div>
+      <div class="step"><b class="h">Etapa 2 · Tamanho total</b>15 + 1,72 = <b>16,72 KSLOC</b>.</div>
+      <div class="step"><b class="h">Etapa 3 · Expoente B</b>1,01 + (4 + 2 + 3 + 2 + 3) ÷ 100 = <b>1,15</b>.</div>
+      <div class="step"><b class="h">Etapa 4 · Multiplicador M</b>1,10 × 1,25 × 1,15 × 1,20 × 1,00 × 0,95 × 1,05 × 1,45 ≈ <b>2,75</b>.</div>
+      <div class="step"><b class="h">Etapa 5 · Esforço</b>PM = 2,94 × 16,72<sup>1,15</sup> × 2,75 = <b>≈ 206,25 pessoas-mês</b> (slide).</div>
+      <div class="step"><b class="h">Etapa 6 · Tempo</b>TDEV = 3 × 206,25<sup>0,33 + 0,2 × (1,15 − 1,01)</sup> = <b>≈ 20,22 meses</b>.</div>
+      <div class="step"><b class="h">Resultado</b>Esforço 206,25 PM · Tempo 20,22 meses · Equipe média = 206,25 ÷ 20,22 ≈ <b>10,20 pessoas</b>.</div>
+      <div class="toolbar"><button class="btn" data-next>Mostrar próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+    <div class="callout trap"><b class="t">Detalhes dos slides</b>
+      <p>• Recalculando com M = 2,7445 sai PM ≈ 205,8 e TDEV ≈ 20,2; o slide usou M arredondado em 2,75. Diferenças pequenas são esperadas.</p>
+      <p>• O slide escreve "15.00 + 1,72": é 15,00 KSLOC (15.000 linhas).</p></div>
+  </div>
+
+  <div class="block">
+    <h3>7.6 O efeito dos drivers: o mesmo sistema, três estimativas</h3>
+    <p>Sistema de <b>128.000 DSI</b>, expoente <b>1,17</b>, com <b>A = 2,5</b>. Mesmo sistema, só mudam os drivers:</p>
+    <div class="tw"><table>
+      <tr><th>Cenário</th><th>Drivers</th><th class="n">M</th><th class="n">Esforço</th></tr>
+      <tr><td><b>Sem drivers</b></td><td>Todos nominais</td><td class="n">1</td><td class="n">730 PM</td></tr>
+      <tr><td><b>Cenário ruim</b></td><td>Confiabilidade muito alta 1,39 · Complexidade muito alta 1,3 · Memória alta 1,21 · Ferramentas baixo 1,12 · Cronograma acelerado 1,29</td><td class="n">≈ 3,159</td><td class="n">≈ 2.306 PM</td></tr>
+      <tr><td><b>Cenário bom</b></td><td>Confiabilidade muito baixa 0,75 · Complexidade muito baixa 0,75 · Memória nenhum 1 · Ferramentas muito alto 0,72 · Cronograma normal 1</td><td class="n">0,405</td><td class="n">≈ 295,7 PM</td></tr>
+    </table></div>
+    <div class="callout info"><b class="t">Lição</b>Os drivers movem o resultado de ~296 a ~2.306 pessoas-mês. É quase <b>8 vezes</b> de diferença para o mesmo tamanho. Avaliar bem os drivers importa tanto quanto medir bem o tamanho.</div>
+    <div class="callout trap"><b class="t">Pegadinhas deste slide</b>
+      <p>• A conta literal "128000^1,17" não dá 730. O tamanho correto na fórmula é <b>KSLOC = 128</b>: 2,5 × 128<sup>1,17</sup> ≈ 730.</p>
+      <p>• No cenário ruim, o slide escreve "× 6,31" por engano; o certo é × 3,159 (730 × 3,159 ≈ 2.306).</p>
+      <p>• O slide mostra cronograma acelerado como 1,28 na conta e 1,29 na tabela. Com 1,29 o produto é 3,159.</p>
+      <p>• Aqui A = 2,5, e nas demais seções A = 2,94. Em prova, use o A do enunciado.</p></div>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Usado com <b>arquitetura definida</b>; mesma fórmula do preliminar, mas <b>17 multiplicadores</b>.</li>
+      <li>Tamanho = <b>novo + ESLOC + modificado por mudança de requisitos</b>.</li>
+      <li>B = 1,01 + Σ/100; M = produto dos 17 drivers; PM = 2,94 × Tam<sup>B</sup> × M.</li>
+      <li>4 categorias de drivers: produto, computacionais, pessoais, projeto.</li>
+    </ul>
+    <div class="qa">
+      <details><summary>Soma dos fatores de escala = 16. Qual B?</summary><div>16/100 + 1,01 = <b>1,17</b>.</div></details>
+      <details><summary>Código novo 10 KSLOC e ESLOC de 1.000 linhas. Tamanho?</summary><div>10 + 1,0 = <b>11 KSLOC</b>.</div></details>
+      <details><summary>Quantos drivers por categoria?</summary><div>Produto 5, computacionais 3, pessoais 6, projeto 3.</div></details>
+      <details><summary>Qual driver de pessoal mede o giro/rotatividade da equipe?</summary><div>PCON: continuidade do pessoal.</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 7</h4>Pós-arquitetura = preliminar com <b>mais informação</b>: tamanho em 3 parcelas e 17 drivers. Ordem: ESLOC → tamanho → B → M → PM → TDEV → equipe.</div>
+</section>
+
+<!-- ============ S8 ============ -->
+<section class="sec" id="s8" data-title="8 · Tempo, equipe e unidades" data-grp="COCOMO II (foco)">
+  <div class="sechead"><span class="num">8</span><h2>Duração, equipe e conversão de unidades</h2></div>
+  <p class="lead">O esforço (PM) diz "quanto trabalho". O TDEV diz "em quantos meses de calendário".</p>
+
+  <div class="block">
+    <h3>8.1 Fórmula do tempo</h3>
+    <div class="formula"><span class="k">TDEV</span> = 3 × PM<sup>( 0,33 + 0,2 × (B − 1,01) )</sup><small>TDEV = cronograma nominal em meses de calendário · PM = esforço · B = expoente de complexidade</small></div>
+    <div class="grid g3">
+      <div class="cardx b"><h4>TDEV</h4>cronograma nominal do projeto, em <b>meses de calendário</b></div>
+      <div class="cardx b"><h4>PM</h4>esforço calculado antes (pessoas-mês)</div>
+      <div class="cardx b"><h4>B</h4>o mesmo expoente de complexidade usado no esforço</div>
+    </div>
+    <h4>Exemplo da aula</h4>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Dados</b>B = 1,17 e PM = 60.</div>
+      <div class="step"><b class="h">Expoente</b>0,33 + 0,2 × (1,17 − 1,01) = 0,33 + 0,032 = <b>0,362</b>.</div>
+      <div class="step"><b class="h">TDEV</b>3 × 60<sup>0,362</sup> = <b>13,21 meses ≈ 13 meses</b>.</div>
+      <div class="toolbar"><button class="btn" data-next>Mostrar próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>O tempo é <b>independente do número de pessoas</b> trabalhando no projeto.</div>
+  </div>
+
+  <div class="block">
+    <h3>8.2 Compressão de cronograma</h3>
+    <p>Se o TDEV estimado é <b>13 meses</b>, mas o cronograma exigido é <b>11 meses</b>, a empresa quer entregar mais cedo. Isso é uma <b>compressão de ≈ 15%</b> (2 ÷ 13).</p>
+    <div class="callout info"><b class="t">Por quê?</b>Cada vez mais, empresas exigem cronogramas mais curtos para lançar o produto antes do concorrente. Esse é o atributo SCED (cronograma) agindo sobre o esforço.</div>
+  </div>
+
+  <div class="block">
+    <h3>8.3 Equipe: cuidado com a conta</h3>
+    <div class="grid g2">
+      <div class="cardx s"><h4>O que a aula afirma</h4>A equipe necessária <b>não pode ser computada</b> a partir do tempo de desenvolvimento do cronograma. O nº de pessoas varia <b>conforme a fase</b>. Em geral, quanto mais pessoas, <b>mais esforço total</b>. Acúmulo muito rápido de pessoas se correlaciona com <b>atraso</b>.</div>
+      <div class="cardx o"><h4>O que os exemplos fazem</h4>Calculam uma <b>equipe média</b> = PM ÷ TDEV (ex.: 170,82 ÷ 18,90 ≈ 9,04; 206,25 ÷ 20,22 ≈ 10,20).</div>
+    </div>
+    <div class="callout conf"><b class="t">Como conciliar</b>PM ÷ TDEV é só uma <b>média</b> ao longo do projeto, e não um plano de alocação. Na prova, se pedirem "equipe média", use PM ÷ TDEV.</div>
+  </div>
+
+  <div class="block">
+    <h3>8.3b Conversão de unidades (homem-mês)</h3>
+    <p>Um <b>man-month</b> (Boehm, 1981) equivale a <b>152 horas</b> de trabalho, valor coerente com a média mensal considerando folgas, feriados, férias e licenças médicas.</p>
+    <div class="tw"><table>
+      <tr><th>Para obter</th><th>Operação (slide)</th><th>Ex.: 3,6 PM</th></tr>
+      <tr><td>Homens-hora (man-hours)</td><td>multiplicar por <b>152</b></td><td>547,2 h</td></tr>
+      <tr><td>Homens-dia (man-days)</td><td>multiplicar por <b>19</b></td><td>68,4 dias</td></tr>
+      <tr><td>Homens-ano (man-years)</td><td>slide: "multiplicar por 12"</td><td>veja alerta</td></tr>
+    </table></div>
+    <div class="callout trap"><b class="t">Pegadinha</b>Logicamente, 12 meses formam 1 ano, então pessoas-mês → pessoas-ano é <b>dividir por 12</b> (3,6 PM = 0,3 ano). O slide escreve "multiplicar por 12". Se cair em prova, confirme o sentido com a professora; a lógica pede divisão.</div>
+  </div>
+
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li><b>TDEV = 3 × PM<sup>0,33 + 0,2·(B − 1,01)</sup></b>.</li>
+      <li>Tempo <b>independe</b> do nº de pessoas; equipe média = PM ÷ TDEV.</li>
+      <li>1 PM = <b>152 h</b> = <b>19 dias</b>.</li>
+      <li>Comprimir cronograma: 13 → 11 meses ≈ 15%.</li>
+    </ul>
+    <div class="qa">
+      <details><summary>Com B = 1,10, qual o expoente do TDEV?</summary><div>0,33 + 0,2 × 0,09 = <b>0,348</b>.</div></details>
+      <details><summary>10 PM em homens-hora?</summary><div>10 × 152 = <b>1.520 h</b>.</div></details>
+      <details><summary>Contratar o dobro de pessoas reduz o TDEV pela metade?</summary><div>Não. A fórmula não depende do nº de pessoas, e muita gente entrando rápido costuma levar a atrasos.</div></details>
+    </div>
+  </div>
+  <div class="review"><h4>Revisão relâmpago do assunto 8</h4>PM → TDEV pela fórmula com B. Equipe média = PM/TDEV. 152 h por pessoa-mês. Tempo não depende de pessoas.</div>
+</section>
+
+<!-- ============ S9 ============ -->
+<section class="sec" id="s9" data-title="9 · Limitações" data-grp="COCOMO II (foco)">
+  <div class="sechead"><span class="num">9</span><h2>Limitações e calibração</h2></div>
+  <div class="block">
+    <div class="grid g2">
+      <div class="cardx e"><h4>Desvantagens da modelagem algorítmica de custos</h4>
+        <ul><li>São modelos <b>complexos e difíceis de usar</b>.</li><li>Há <b>muitos atributos</b> e margem considerável de <b>incerteza</b> ao estimá-los.</li><li>A complexidade desencoraja usuários; a aplicação prática ficou limitada a <b>poucas empresas</b>.</li></ul></div>
+      <div class="cardx s"><h4>Necessidade de calibração</h4>
+        <ul><li>Os usuários devem calibrar os modelos com <b>dados históricos dos próprios projetos</b>.</li><li><b>Poucas organizações</b> coletam dados suficientes de projetos antigos.</li><li>Fonte de dados citada: <b>ISBSG</b> (métricas de software).</li></ul></div>
+    </div>
+    <div class="callout info"><b class="t">Ligação com o início</b>O COCOMO é empírico: seus números vêm de projetos de outro tempo e lugar. Sem calibrar para a sua realidade (complexidade, tecnologia, ambiente), a precisão cai.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Desvantagens: <b>complexidade</b> + <b>incerteza dos atributos</b> → uso limitado.</li><li>Solução: <b>calibrar</b> com dados históricos próprios.</li></ul>
+    <div class="qa"><details><summary>Por que poucas empresas conseguem calibrar?</summary><div>Porque poucas coletam dados suficientes de projetos antigos.</div></details></div>
+  </div>
+</section>
+
+<!-- ============ S10 ============ -->
+<section class="sec" id="s10" data-title="10 · Calculadora" data-grp="Praticar">
+  <div class="sechead"><span class="num">10</span><h2>Calculadora interativa</h2></div>
+  <p class="lead">Use para conferir suas contas e para ver, na prática, como cada número muda o resultado. Há botões para carregar os exemplos da aula.</p>
+  <div class="block">
+    <div class="tabs" id="calcTabs">
+      <button class="on" data-tab="c1">Composição de aplicação</button>
+      <button data-tab="c2">Preliminar / Pós-arquitetura</button>
+      <button data-tab="c3">Reuso</button>
+    </div>
+    <div class="panel on" id="c1">
+      <div class="calc"><div>
+        <label>NAP (pontos de aplicação)<input type="number" id="c1nap" value="90" min="0"></label>
+        <label>% de reuso<input type="number" id="c1reuso" value="40" min="0" max="100"></label>
+        <label>PROD (NAP/mês)<select id="c1prod"><option value="4">Muito baixa · 4</option><option value="7">Baixa · 7</option><option value="13">Média · 13</option><option value="15" selected>Do exemplo da aula · 15</option><option value="25">Alta · 25</option><option value="50">Muito alta · 50</option></select></label>
+      </div><div class="res" id="c1out"></div></div>
+    </div>
+    <div class="panel" id="c2">
+      <div class="toolbar"><button class="btn ghost" id="ex2a">Exemplo: gestão ambiental (preliminar)</button><button class="btn ghost" id="ex2b">Exemplo: gestão hospitalar (pós-arq.)</button></div>
+      <div class="calc"><div>
+        <label>Modo do tamanho<select id="c2mode"><option value="pf">Pontos de função × LOC/PF</option><option value="k">KSLOC informado</option></select></label>
+        <label>PF<input type="number" id="c2pf" value="300"></label>
+        <label>LOC/PF (Java = 80)<input type="number" id="c2loc" value="80"></label>
+        <label>KSLOC informado<input type="number" id="c2k" value="24" step="0.01"></label>
+        <label>+ código novo extra (KSLOC) / ESLOC somado (KSLOC)<input type="number" id="c2extra" value="0" step="0.01"></label>
+        <label>A<input type="number" id="c2a" value="2.94" step="0.01"></label>
+        <label>PREC<select id="c2s1"></select></label><label>FLEX<select id="c2s2"></select></label><label>RESL<select id="c2s3"></select></label><label>TEAM<select id="c2s4"></select></label><label>PMAT<select id="c2s5"></select></label>
+        <label>Multiplicadores (separe por espaço ou ponto e vírgula; use ponto decimal)<input type="text" id="c2m" value="1.10 1.20 1.10 1.15 1.00 0.90 1.00"></label>
+      </div><div class="res" id="c2out"></div></div>
+    </div>
+    <div class="panel" id="c3">
+      <div class="calc"><div>
+        <h4>Código gerado automaticamente</h4>
+        <label>ASLOC (total reusado)<input type="number" id="c3asloc" value="10000"></label>
+        <label>AT (% gerado)<input type="number" id="c3at" value="30"></label>
+        <label>ATPROD (linhas/mês)<input type="number" id="c3atp" value="2400"></label>
+        <h4>Código alterado (ESLOC)</h4>
+        <label>ASLOC a alterar<input type="number" id="c3asl2" value="10000"></label>
+        <label>DM (%)<input type="number" id="c3dm" value="25"></label>
+        <label>CM (%)<input type="number" id="c3cm" value="40"></label>
+        <label>IM (%)<input type="number" id="c3im" value="15"></label>
+      </div><div class="res" id="c3out"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S11 ============ -->
+<section class="sec" id="s11" data-title="Revisão geral" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R1</span><h2>Revisão geral de todo o conteúdo</h2></div>
+  <div class="block">
+    <div class="tabs" id="revTabs">
+      <button class="on" data-tab="r1">Fundamentos</button><button data-tab="r2">COCOMO 81</button><button data-tab="r3">Composição</button><button data-tab="r4">Preliminar</button><button data-tab="r5">Reuso</button><button data-tab="r6">Pós-arq.</button><button data-tab="r7">Tempo</button>
+    </div>
+    <div class="panel on" id="r1"><ul><li>Boehm, 1981, empírico (63 projetos); tamanho → esforço.</li><li>Premissas: cascata e projeto bem gerenciado.</li><li>COCOMO II (1995): incremental, OO, reuso, prototipação.</li><li>Precisão melhora com calibração.</li></ul></div>
+    <div class="panel" id="r2"><ul><li>Níveis: básico, intermediário (AEi = ∏15 drivers), detalhado (4 fases).</li><li>Classes: orgânico 2,4/1,05 · germinado 3,0/1,12 · embutido 3,6/1,20; c = 2,5; d = 0,38/0,35/0,32.</li><li>PF → LOC: Java 80. Exemplo: 12 KLOC → 32,61 PM → 9,40 meses.</li></ul></div>
+    <div class="panel" id="r3"><ul><li>Prototipação/reuso extensivo. PM = NAP × (1 − %reuso/100) ÷ PROD.</li><li>PROD: 4/7/13/25/50. Exemplo: 90, 40%, 15 → 3,6 PM.</li></ul></div>
+    <div class="panel" id="r4"><ul><li>Requisitos acordados, estimativa rápida. PM = 2,94 × KSLOC<sup>B</sup> × M.</li><li>B = 1,01 + Σ5 fatores/100 (0 extra alto … 5 muito baixo).</li><li>M = 7 multiplicadores. Exemplo: 24 KSLOC, B 1,15, M 1,503 → 170,82 PM, 18,90 meses, 9,04 pessoas.</li></ul></div>
+    <div class="panel" id="r5"><ul><li>Caixa-preta (sem modificar) × caixa-branca (modificado).</li><li>PM = ASLOC×AT/100 ÷ ATPROD (ATPROD ≈ 2.400). ESLOC = ASLOC × AAM.</li><li>AAM = 0,4 DM + 0,3 CM + 0,3 IM. Exemplo: 0,265 → 2.650 linhas; 1,25 PM.</li></ul></div>
+    <div class="panel" id="r6"><ul><li>Arquitetura definida; 17 multiplicadores; mesma fórmula.</li><li>Tamanho = novo + ESLOC + modificado por mudanças de requisitos.</li><li>Exemplo: 16,72 KSLOC, B 1,15, M 2,75 → 206,25 PM, 20,22 meses, 10,20 pessoas.</li></ul></div>
+    <div class="panel" id="r7"><ul><li>TDEV = 3 × PM^(0,33+0,2(B−1,01)); independe do nº de pessoas.</li><li>PM = 152 h = 19 dias. Equipe média = PM ÷ TDEV.</li><li>Limitações: complexidade, incerteza, necessidade de calibração.</li></ul></div>
+  </div>
+  <div class="block"><h3>Fluxo único para qualquer questão de cálculo</h3>
+    <div class="flow">
+      <div class="st"><b>1</b>Qual submodelo?</div><div class="ar">›</div>
+      <div class="st"><b>2</b>Tamanho (KSLOC, NAP ou ESLOC)</div><div class="ar">›</div>
+      <div class="st"><b>3</b>B (se for preliminar/pós)</div><div class="ar">›</div>
+      <div class="st"><b>4</b>M (produto)</div><div class="ar">›</div>
+      <div class="st"><b>5</b>PM</div><div class="ar">›</div>
+      <div class="st"><b>6</b>TDEV e equipe</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12" data-title="Decore isto" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R2</span><h2>Decore isto</h2></div>
+  <div class="mem">
+    <div class="m"><b>Fórmula mestra</b><br>PM = 2,94 × KSLOC<sup>B</sup> × M</div>
+    <div class="m"><b>Expoente</b><br>B = 1,01 + Σ(5 fatores)/100</div>
+    <div class="m"><b>Escala dos fatores</b><br>0 = extra alto · 5 = muito baixo</div>
+    <div class="m"><b>Os 5 fatores</b><br>PREC, FLEX, RESL, TEAM, PMAT</div>
+    <div class="m"><b>Os 7 multiplicadores</b><br>PERS, RCPX, RUSE, PDIF, PREX, FCIL, SCED</div>
+    <div class="m"><b>Pós-arquitetura</b><br>17 multiplicadores</div>
+    <div class="m"><b>Composição</b><br>PM = NAP × (1 − %reuso/100) ÷ PROD</div>
+    <div class="m"><b>PROD</b><br>4 · 7 · 13 · 25 · 50</div>
+    <div class="m"><b>Código gerado</b><br>PM = (ASLOC × AT/100) ÷ ATPROD; ATPROD ≈ 2.400</div>
+    <div class="m"><b>Reuso alterado</b><br>ESLOC = ASLOC × AAM</div>
+    <div class="m"><b>AAM</b><br>0,4·DM/100 + 0,3·CM/100 + 0,3·IM/100</div>
+    <div class="m"><b>Tempo</b><br>TDEV = 3 × PM^(0,33 + 0,2·(B − 1,01))</div>
+    <div class="m"><b>Equipe média</b><br>PM ÷ TDEV</div>
+    <div class="m"><b>Homem-mês</b><br>152 h · 19 dias</div>
+    <div class="m"><b>PF → KSLOC</b><br>PF × (LOC/PF) ÷ 1000; Java = 80</div>
+    <div class="m"><b>COCOMO 81 (a, b)</b><br>2,4/1,05 · 3,0/1,12 · 3,6/1,20</div>
+    <div class="m"><b>COCOMO 81 (c, d)</b><br>2,5 e 0,38 · 0,35 · 0,32</div>
+    <div class="m"><b>Multiplicadores (tabela do exemplo)</b><br>1,42 · 1,29 · 1,00 · 0,85 · 0,71</div>
+  </div>
+</section>
+
+<section class="sec" id="s13" data-title="Não confunda" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R3</span><h2>Conceitos que você não pode confundir</h2></div>
+  <div class="block"><div class="tw"><table>
+    <tr><th>Par</th><th>Diferença</th></tr>
+    <tr><td><b>COCOMO 81 × COCOMO II</b></td><td>81: 3 níveis × 3 classes, cascata. II: 4 submodelos; incremental, OO, reuso.</td></tr>
+    <tr><td><b>Níveis × classes</b></td><td>Níveis = quanto detalhe (básico, intermediário, detalhado). Classes = tipo de sistema (orgânico, germinado, embutido).</td></tr>
+    <tr><td><b>NAP × PF × KSLOC</b></td><td>NAP: pontos de aplicação (composição). PF: pontos de função (contagem funcional). KSLOC: tamanho em milhares de linhas (PF × LOC/PF ÷ 1000).</td></tr>
+    <tr><td><b>Fatores de escala × multiplicadores</b></td><td>Fatores de escala (5) formam o <b>expoente B</b>. Multiplicadores (7 ou 17) formam <b>M</b>, que multiplica o resultado.</td></tr>
+    <tr><td><b>Preliminar × pós-arquitetura</b></td><td>Mesma fórmula. Preliminar: 7 multiplicadores, tamanho aproximado. Pós: 17 multiplicadores, tamanho detalhado.</td></tr>
+    <tr><td><b>Caixa-preta × caixa-branca</b></td><td>Preta: código não modificado (PM). Branca: modificado (ESLOC).</td></tr>
+    <tr><td><b>PM × ESLOC</b></td><td>PM = esforço em pessoas-mês. ESLOC = tamanho equivalente em linhas (entra no pós-arquitetura).</td></tr>
+    <tr><td><b>ASLOC (est. 1) × ASLOC (est. 2)</b></td><td>Est. 1: todo o código reusado, incluindo gerado. Est. 2: componentes que precisam ser alterados.</td></tr>
+    <tr><td><b>PM × TDEV</b></td><td>PM = quanto trabalho (pessoas-mês). TDEV = quantos meses de calendário.</td></tr>
+    <tr><td><b>Nota "muito baixo" nos fatores × nos multiplicadores</b></td><td>Nos fatores de escala, muito baixo = 5 (pior). Nos multiplicadores de equipe, muito baixo = 1,42 (mais esforço). Pior sempre aumenta o esforço.</td></tr>
+  </table></div></div>
+</section>
+
+<section class="sec" id="s14" data-title="Pegadinhas" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R4</span><h2>Possíveis pegadinhas</h2></div>
+  <p class="lead">Divididas entre erros de prova e inconsistências que existem nos próprios slides.</p>
+  <details class="acc" open><summary>Erros de prova mais prováveis</summary><div class="in">
+    <ul>
+      <li>Usar <b>KLOC</b> em vez de <b>KSLOC</b>, ou esquecer de dividir por 1.000 ao converter PF → linhas → KSLOC.</li>
+      <li>Somar fatores de escala com a <b>escala invertida</b> (muito baixo = 5, e não 1).</li>
+      <li>Esquecer de <b>dividir por 100</b> (soma dos fatores; %reuso; AT) ou o 1,01.</li>
+      <li>No expoente do TDEV, esquecer o termo <b>0,2 × (B − 1,01)</b> e usar só 0,33.</li>
+      <li>Usar 7 multiplicadores no pós-arquitetura ou 17 no preliminar.</li>
+      <li>Calcular TDEV a partir do <b>nº de pessoas</b> (o tempo não depende dele).</li>
+      <li>No composição de aplicação, usar %reuso no lugar de (1 − %reuso).</li>
+      <li>Confundir PM do código gerado com ESLOC do código alterado.</li>
+    </ul></div></details>
+  <details class="acc"><summary>Inconsistências nos slides (confira com a professora)</summary><div class="in">
+    <div class="tw"><table>
+      <tr><th>Onde</th><th>O que o slide traz</th><th>O correto / sugestão</th></tr>
+      <tr><td>Intermediário, tempo ajustado</td><td>T = 2,4 × 31,63<sup>0,38</sup> = 8,92</td><td>c = 2,5 pela tabela → ≈ 9,29</td></tr>
+      <tr><td>Intermediário, AEi</td><td>0,97</td><td>Produto exato 0,9757 (arredondado)</td></tr>
+      <tr><td>Exemplo preliminar</td><td>"1,.15"</td><td>Erro de digitação: 1,15</td></tr>
+      <tr><td>Exemplo preliminar</td><td>PM 170,82</td><td>Com M = 1,50282 → ≈ 170,80</td></tr>
+      <tr><td>Reuso, PM gerado</td><td>1,235</td><td>3.000 ÷ 2.400 = 1,25</td></tr>
+      <tr><td>Pós-arq.: A</td><td>"A determina o percentual de reutilização"</td><td>A é o coeficiente 2,94</td></tr>
+      <tr><td>Pós-arq. exemplo hospital</td><td>PM 206,25 · TDEV 20,22</td><td>Exato ≈ 205,84 · 20,20 (M arredondado)</td></tr>
+      <tr><td>Efeito dos drivers</td><td>"128000^1,17"</td><td>Usar KSLOC = 128</td></tr>
+      <tr><td>Efeito dos drivers</td><td>"× 6,31"</td><td>× 3,159</td></tr>
+      <tr><td>Efeito dos drivers</td><td>Cronograma 1,28 e 1,29</td><td>1,29 (tabela)</td></tr>
+      <tr><td>A em exemplos</td><td>2,5 (efeito dos drivers) × 2,94 (demais)</td><td>Use o A do enunciado</td></tr>
+      <tr><td>Conversão de unidades</td><td>Man-years: multiplicar por 12</td><td>Logicamente, dividir por 12</td></tr>
+      <tr><td>ACAP, detalhado</td><td>Baixo = 0,85</td><td>Valor destoante do padrão; anotado como no slide</td></tr>
+      <tr><td>Fases do detalhado</td><td>"PRD" (texto) e "RPD" (tabela)</td><td>É a mesma fase</td></tr>
+      <tr><td>B</td><td>"varia de 1,1 a 1,24"</td><td>Fórmula 1,01 + Σ/100 manda</td></tr>
+    </table></div></div></details>
+</section>
+
+<section class="sec" id="s15" data-title="Simulado" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R5</span><h2>Bateria de questões prováveis</h2></div>
+  <p class="lead">Escolha uma alternativa. A correção e a explicação aparecem na hora. As contas usam os mesmos números e fórmulas da aula.</p>
+  <div class="toolbar"><span class="score" id="score">Acertos: 0 / 0</span><button class="btn ghost" id="quizReset">Refazer simulado</button><select id="quizFilter" class="btn ghost"><option value="all">Todas</option><option value="c">Só conceituais</option><option value="n">Só cálculos</option></select></div>
+  <div id="quiz"></div>
+</section>
+
+<section class="sec" id="s16" data-title="Revisão rápida" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R6</span><h2>Revisão rápida (últimos minutos antes da prova)</h2></div>
+  <div class="block">
+    <div class="toolbar"><button class="btn" onclick="window.print()">Imprimir esta página</button></div>
+    <div class="grid g2">
+      <div class="cardx o"><h4>1 · Composição de aplicação</h4>PM = NAP × (1 − %reuso/100) ÷ PROD<br>PROD: 4 / 7 / 13 / 25 / 50</div>
+      <div class="cardx o"><h4>2 · Projeto preliminar</h4>KSLOC = PF × LOC/PF ÷ 1000<br>B = 1,01 + Σ5/100<br>M = PERS·RCPX·RUSE·PDIF·PREX·FCIL·SCED<br>PM = 2,94 × KSLOC<sup>B</sup> × M</div>
+      <div class="cardx o"><h4>3 · Reuso</h4>PM = (ASLOC·AT/100) ÷ ATPROD (≈2.400)<br>AAM = 0,4·DM + 0,3·CM + 0,3·IM (em fração)<br>ESLOC = ASLOC × AAM</div>
+      <div class="cardx o"><h4>4 · Pós-arquitetura</h4>Tam = novo + ESLOC + modificado<br>17 multiplicadores<br>PM = 2,94 × Tam<sup>B</sup> × M</div>
+      <div class="cardx b"><h4>Tempo e equipe</h4>TDEV = 3 × PM^(0,33 + 0,2·(B − 1,01))<br>Equipe = PM ÷ TDEV<br>1 PM = 152 h = 19 dias</div>
+      <div class="cardx s"><h4>Alertas</h4>Escala 0 = extra alto, 5 = muito baixo<br>Tempo não depende de pessoas<br>Caixa-preta = sem modificar<br>Dividir sempre por 100 quando for %</div>
+    </div>
+    <h4>Valores dos exemplos para conferir</h4>
+    <div class="tw"><table>
+      <tr><th>Exemplo</th><th>Resultado</th></tr>
+      <tr><td>Composição: 90, 40%, 15</td><td>3,6 PM</td></tr>
+      <tr><td>Preliminar: 300 PF Java, B 1,15, M 1,503</td><td>24 KSLOC → 170,82 PM → 18,90 meses → 9,04 pessoas</td></tr>
+      <tr><td>Reuso: 20.000 ASLOC, 30%</td><td>2,5 PM</td></tr>
+      <tr><td>Reuso: 10.000 ASLOC, 25/40/15</td><td>AAM 0,265 · ESLOC 2.650 · PM gerado 1,25</td></tr>
+      <tr><td>Pós-arq.: hospital</td><td>16,72 KSLOC · B 1,15 · M 2,75 → 206,25 PM → 20,22 meses → 10,20 pessoas</td></tr>
+      <tr><td>Organização de B = 1,17</td><td>soma 16</td></tr>
+      <tr><td>TDEV: B 1,17, PM 60</td><td>13,21 meses</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="sec" id="s17" data-title="Cobertura do PDF" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R7</span><h2>Conferência: material × slides</h2></div>
+  <p class="lead">Mapa de onde cada slide foi tratado, para você confirmar que nada ficou de fora.</p>
+  <details class="acc"><summary>Aula 7 – COCOMO (61 slides)</summary><div class="in"><div class="tw"><table>
+    <tr><th>Slides</th><th>Assunto</th><th>Onde está aqui</th></tr>
+    <tr><td>1–2</td><td>Capa e sumário</td><td>Início</td></tr>
+    <tr><td>3–5</td><td>Introdução: definição, 63 projetos, ideia central, premissas, COCOMO II, calibração</td><td>Seção 1</td></tr>
+    <tr><td>6</td><td>Fórmulas gerais (MM, TDEV, E)</td><td>2.2 e 2.3</td></tr>
+    <tr><td>7–10</td><td>COCOMO 81: níveis, classes, tabela de características, E/T/P</td><td>2.1</td></tr>
+    <tr><td>11–12</td><td>Básico: constantes a, b, c, d</td><td>2.2</td></tr>
+    <tr><td>13–16</td><td>Intermediário: AEi, 15 atributos, RELY</td><td>2.3</td></tr>
+    <tr><td>17–21</td><td>Exemplo da biblioteca, PF → LOC, produtividade por linguagem</td><td>2.4 e 2.5</td></tr>
+    <tr><td>22–26</td><td>Cálculo do esforço, tempo e AEi</td><td>2.5</td></tr>
+    <tr><td>27–28</td><td>Detalhado: 4 fases, ACAP</td><td>2.6</td></tr>
+    <tr><td>29–30</td><td>COCOMO II: visão e 4 submodelos</td><td>Seção 3</td></tr>
+    <tr><td>31–32</td><td>Composição de aplicação e tabela PROD</td><td>Seção 4</td></tr>
+    <tr><td>33–34</td><td>Projeto preliminar: fórmula, A, B, M</td><td>Seção 5</td></tr>
+    <tr><td>35–39</td><td>Reuso: caixa-preta/branca, código gerado, ESLOC, AAM</td><td>Seção 6</td></tr>
+    <tr><td>40–48</td><td>Pós-arquitetura: tamanho, B, fatores, exemplo</td><td>7.1 a 7.3</td></tr>
+    <tr><td>49</td><td>Drivers de custo (17 atributos)</td><td>7.4</td></tr>
+    <tr><td>50–52</td><td>Efeito dos drivers na estimativa</td><td>7.6</td></tr>
+    <tr><td>53–54</td><td>Fórmula do composição, PROD e man-month (152 h)</td><td>4.2 e 8.3b</td></tr>
+    <tr><td>55–56</td><td>Fórmula geral mais usada e M</td><td>5.1 e 5.3</td></tr>
+    <tr><td>57–59</td><td>TDEV, compressão e requisitos de equipe</td><td>Seção 8</td></tr>
+    <tr><td>60–61</td><td>Desvantagens, calibração e referências</td><td>Seção 9</td></tr>
+  </table></div></div></details>
+  <details class="acc"><summary>Aula 7 – Exemplos (22 slides)</summary><div class="in"><div class="tw"><table>
+    <tr><th>Slides</th><th>Assunto</th><th>Onde está aqui</th></tr>
+    <tr><td>1–2</td><td>Capa e lista dos 4 submodelos</td><td>Início e seção 3</td></tr>
+    <tr><td>3–4</td><td>Exemplo de composição de aplicação (3,6 PM)</td><td>4.3</td></tr>
+    <tr><td>5–12</td><td>Exemplo do projeto preliminar (300 PF, fatores de escala, M, etapas 1 a 5, TDEV)</td><td>5.2 a 5.4</td></tr>
+    <tr><td>13</td><td>Fórmulas do modelo de reuso (PM e ESLOC)</td><td>6.2 e 6.3</td></tr>
+    <tr><td>14–16</td><td>Exemplo de reuso (gestão de estoque): AAM, ESLOC, PM, total KSLOC</td><td>6.4</td></tr>
+    <tr><td>17–22</td><td>Exemplo do pós-arquitetura (hospital): dados, fatores, M, etapas 1 a 6</td><td>7.5</td></tr>
+  </table></div></div></details>
+</section>
+<p class="note" style="margin-top:40px">Material elaborado a partir de: Aula 7 – COCOMO e Aula 7 – COCOMO Exemplos (Engenharia Econômica para Software, PUC Minas). Referências citadas nos slides: Mendes (2014), Sommerville (2016), Boehm (1981), ISBSG.</p></main>
+<script>(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function store(k,v){try{if(v===undefined){return localStorage.getItem(k)}localStorage.setItem(k,v)}catch(e){return null}}
+function fmt(n,d){if(!isFinite(n))return "—";return n.toLocaleString("pt-BR",{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d})}
+
+/* ---------- tabelas renderizadas ---------- */
+var ATTR=[["RELY","Confiabilidade de software",[.75,.88,1,1.15,1.40,null]],["DATA","Tamanho da base de dados",[null,.94,1,1.08,1.16,null]],["CPLX","Complexidade do produto",[.70,.85,1,1.15,1.30,1.65]],["TIME","Restrição de tempo",[null,null,1,1.11,1.30,1.66]],["STOR","Restrição de armazenamento",[null,null,1,1.06,1.21,1.56]],["VIRT","Volatilidade da máquina virtual",[null,.87,1,1.15,1.30,null]],["TURN","Tempo de resposta",[null,.87,1,1.07,1.15,null]],["ACAP","Habilidade do analista",[1.46,1.19,1,.86,.71,null]],["AEXP","Experiência das aplicações",[1.29,1.13,1,.91,.82,null]],["PCAP","Habilidade do programador",[1.42,1.17,1,.86,.70,null]],["VEXP","Experiência com máquina virtual",[1.21,1.10,1,.90,null,null]],["LEXP","Experiência em linguagem de programação",[1.14,1.07,1,.95,null,null]],["MODP","Práticas de programação",[1.24,1.10,1,.91,.82,null]],["TOOL","Ferramentas de software",[1.24,1.10,1,.91,.83,null]],["SCED","Cronograma de desenvolvimento",[1.23,1.08,1,1.04,1.10,null]]];
+var CH={RELY:2,DATA:3,CPLX:2,TIME:3,STOR:2,VIRT:2,TURN:2,ACAP:3,AEXP:2,PCAP:2,VEXP:2,LEXP:2,MODP:3,TOOL:2,SCED:3};
+var GR=[["Produto",0,3],["Computacionais",3,7],["Pessoal",7,12],["Projeto",12,15]];
+(function(){var el=$("#tblAttr81");if(!el)return;var h="<table><tr><th>Atributo</th><th>Descrição</th><th class='n'>MB</th><th class='n'>BA</th><th class='n'>NM</th><th class='n'>AL</th><th class='n'>MA</th><th class='n'>EA</th></tr>";
+GR.forEach(function(g){h+="<tr><td colspan='8'><b>Atributos de "+g[0].toLowerCase()+"</b></td></tr>";for(var i=g[1];i<g[2];i++){var a=ATTR[i];h+="<tr><td><b>"+a[0]+"</b></td><td>"+a[1]+"</td>";a[2].forEach(function(v,j){var hl=CH[a[0]]===j;h+="<td class='n' "+(hl?"style='background:var(--warnsoft);font-weight:700'":"")+">"+(v===null?"–":fmt(v)).replace(".",",")+"</td>"});h+="</tr>"}});
+el.innerHTML=h+"</table>"})();
+
+var DRV=[["RELY","Produto","Confiabilidade requerida do sistema"],["CPLX","Produto","Complexidade dos módulos do sistema"],["DOCU","Produto","Extensão da documentação requerida"],["DATA","Produto","Tamanho da base de dados utilizada"],["RUSE","Produto","Percentual requerido de componentes reusáveis"],["TIME","Computacional","Restrição de tempo de execução"],["PVOL","Computacional","Volatilidade da plataforma de desenvolvimento"],["STOR","Computacional","Restrições de memória"],["ACAP","Pessoal","Capacidade dos analistas do projeto"],["PCON","Pessoal","Continuidade do pessoal"],["PCAP","Pessoal","Capacidade dos programadores"],["PEXP","Pessoal","Experiência dos programadores no domínio do projeto"],["AEXP","Pessoal","Experiência dos analistas no domínio do projeto"],["LTEX","Pessoal","Experiência com a linguagem e as ferramentas"],["TOOL","Projeto","Uso de ferramentas de software"],["SCED","Projeto","Compressão do cronograma de desenvolvimento"],["SITE","Projeto","Extensão do trabalho em vários locais e qualidade da comunicação entre eles"]];
+(function(){var el=$("#tblDrivers");if(!el)return;var h="<table><tr><th>Sigla</th><th>Tipo</th><th>Descrição (tradução do slide)</th></tr>";DRV.forEach(function(d){h+="<tr><td><b>"+d[0]+"</b></td><td>"+d[1]+"</td><td>"+d[2]+"</td></tr>"});el.innerHTML=h+"</table>"})();
+
+/* ---------- navegação ---------- */
+var secs=$$("section.sec"),nav=$("#side .links"),doneSet={};
+try{doneSet=JSON.parse(store("cocomo_done")||"{}")}catch(e){doneSet={}}
+var lastGrp="";
+secs.forEach(function(s){var g=s.dataset.grp;if(g!==lastGrp){var d=document.createElement("div");d.className="grp";d.textContent=g;nav.appendChild(d);lastGrp=g}
+ var a=document.createElement("a");a.href="#"+s.id;a.dataset.id=s.id;a.innerHTML="<span class='dot'></span><span>"+s.dataset.title+"</span>";if(doneSet[s.id])a.classList.add("done");nav.appendChild(a);
+ a.addEventListener("click",function(){$("#side").classList.remove("open")});
+ var head=$(".sechead",s);if(head&&/^s([1-9]|1[0])$/.test(s.id)&&s.id!=="s10"||s.id==="s9"){var lab=document.createElement("label");lab.className="done";lab.innerHTML="<input type='checkbox'> estudado";var cb=$("input",lab);cb.checked=!!doneSet[s.id];cb.addEventListener("change",function(){if(cb.checked)doneSet[s.id]=1;else delete doneSet[s.id];store("cocomo_done",JSON.stringify(doneSet));a.classList.toggle("done",cb.checked);upd()});head.appendChild(lab)}});
+function upd(){var n=Object.keys(doneSet).length;$("#progtxt").textContent=n+" de 9 assuntos marcados como estudados"}
+upd();
+$("#menuBtn").addEventListener("click",function(){$("#side").classList.toggle("open")});
+window.addEventListener("scroll",function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;$("#bar").style.width=p+"%";var cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<140)cur=s.id});$$("#side a").forEach(function(a){a.classList.toggle("act",a.dataset.id===cur)})},{passive:true});
+
+/* ---------- acordeões / steppers / tabs ---------- */
+$("#openAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=true})});
+$("#closeAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=false})});
+$$("[data-stepper]").forEach(function(st){var steps=$$(".step",st),i=1;
+ function show(){steps.forEach(function(s,k){s.classList.toggle("show",k<i)});var nb=$("[data-next]",st);nb.disabled=i>=steps.length;nb.style.opacity=i>=steps.length?.4:1}
+ $("[data-next]",st).addEventListener("click",function(){if(i<steps.length){i++;show()}});
+ $("[data-reset]",st).addEventListener("click",function(){i=1;show()});show()});
+function tabs(id){var box=$("#"+id);$$("button",box).forEach(function(b){b.addEventListener("click",function(){$$("button",box).forEach(function(x){x.classList.toggle("on",x===b)});$$("#"+id+" ~ .panel").forEach(function(p){p.classList.toggle("on",p.id===b.dataset.tab)})})})}
+tabs("calcTabs");tabs("revTabs");
+
+/* ---------- calculadora ---------- */
+function num(id){var v=parseFloat(String($("#"+id).value).replace(",","."));return isNaN(v)?0:v}
+function c1(){var nap=num("c1nap"),r=num("c1reuso"),p=num("c1prod");var nova=nap*(1-r/100),pm=nova/p;
+$("#c1out").innerHTML="Parte nova = NAP × (1 − %reuso/100)<br>= "+fmt(nap,0)+" × "+fmt(1-r/100,2)+" = <b>"+fmt(nova)+"</b> pontos<br>PM = "+fmt(nova)+" ÷ "+fmt(p,0)+"<br>= <b>"+fmt(pm)+" pessoas-mês</b><br><span class='ok'>≈ "+fmt(pm*152,1)+" homens-hora (×152)</span>"}
+var LV=[["Extra alto (0)",0],["Muito alto (1)",1],["Alto (2)",2],["Nominal (3)",3],["Baixo (4)",4],["Muito baixo (5)",5]];
+for(var i=1;i<=5;i++){var sel=$("#c2s"+i);LV.forEach(function(l){var o=document.createElement("option");o.value=l[1];o.textContent=l[0];sel.appendChild(o)});sel.value=3}
+function c2(){var mode=$("#c2mode").value,ks=mode==="pf"?num("c2pf")*num("c2loc")/1000:num("c2k");var ext=num("c2extra");var tam=ks+ext;var A=num("c2a");var sum=0;for(var i=1;i<=5;i++)sum+=parseFloat($("#c2s"+i).value);var B=1.01+sum/100;
+var ms=$("#c2m").value.split(/[\s;]+/).map(function(x){return parseFloat(x.replace(",","."))}).filter(function(x){return !isNaN(x)});var M=ms.reduce(function(a,b){return a*b},1);
+var pm=A*Math.pow(tam,B)*M,td=3*Math.pow(pm,0.33+0.2*(B-1.01));
+$("#c2out").innerHTML="Tamanho = "+fmt(ks,3)+(ext?" + "+fmt(ext,3):"")+" = <b>"+fmt(tam,3)+" KSLOC</b><br>B = 1,01 + "+sum+"/100 = <b>"+fmt(B,2)+"</b><br>M = produto de "+ms.length+" valores = <b>"+fmt(M,3)+"</b><br>PM = "+fmt(A,2)+" × "+fmt(tam,2)+"<sup>"+fmt(B,2)+"</sup> × "+fmt(M,3)+" = <b>"+fmt(pm)+" pessoas-mês</b><br>TDEV = 3 × PM<sup>"+fmt(0.33+0.2*(B-1.01),3)+"</sup> = <b>"+fmt(td)+" meses</b><br><span class='ok'>Equipe média = PM ÷ TDEV ≈ "+fmt(pm/td)+" pessoas<br>PM em horas (×152) ≈ "+fmt(pm*152,0)+" h</span>"}
+function c3(){var as=num("c3asloc"),at=num("c3at"),ap=num("c3atp"),as2=num("c3asl2"),dm=num("c3dm"),cm=num("c3cm"),im=num("c3im");var pm=(as*at/100)/ap,aam=.4*dm/100+.3*cm/100+.3*im/100,es=as2*aam;
+$("#c3out").innerHTML="<b>Código gerado</b><br>PM = ("+fmt(as,0)+" × "+fmt(at,0)+"/100) ÷ "+fmt(ap,0)+" = <b>"+fmt(pm)+" pessoas-mês</b><br><br><b>Código alterado</b><br>AAM = 0,4×"+fmt(dm/100)+" + 0,3×"+fmt(cm/100)+" + 0,3×"+fmt(im/100)+" = <b>"+fmt(aam,3)+"</b><br>ESLOC = "+fmt(as2,0)+" × "+fmt(aam,3)+" = <b>"+fmt(es,0)+" linhas</b> = "+fmt(es/1000,3)+" KSLOC"}
+$$("#c1 input,#c1 select").forEach(function(e){e.addEventListener("input",c1)});$$("#c2 input,#c2 select").forEach(function(e){e.addEventListener("input",c2)});$$("#c3 input").forEach(function(e){e.addEventListener("input",c3)});
+function setS(a){a.forEach(function(v,i){$("#c2s"+(i+1)).value=v})}
+$("#ex2a").addEventListener("click",function(){$("#c2mode").value="pf";$("#c2pf").value=300;$("#c2loc").value=80;$("#c2extra").value=0;$("#c2a").value=2.94;setS([3,2,4,2,3]);$("#c2m").value="1.10 1.20 1.10 1.15 1.00 0.90 1.00";c2()});
+$("#ex2b").addEventListener("click",function(){$("#c2mode").value="k";$("#c2k").value=15;$("#c2extra").value=1.72;$("#c2a").value=2.94;setS([4,2,3,2,3]);$("#c2m").value="1.10 1.25 1.15 1.20 1.00 0.95 1.05 1.45";c2()});
+c1();c2();c3();
+
+/* ---------- simulado ---------- */
+var Q=[
+{t:"c",q:"Qual submodelo do COCOMO II é indicado para prototipação e projetos com reuso extensivo, usando pontos de aplicação?",o:["Pós-arquitetura","Composição de aplicação","Projeto preliminar","Reuso"],a:1,w:"Composição de aplicação (nível inicial de prototipação) usa NAP, %reuso e PROD."},
+{t:"n",q:"Composição de aplicação: NAP = 200, reuso de 25% e PROD = 25 NAP/mês. Qual o esforço?",o:["6 pessoas-mês","8 pessoas-mês","2 pessoas-mês","150 pessoas-mês"],a:0,w:"PM = 200 × (1 − 0,25) ÷ 25 = 150 ÷ 25 = 6. Quem deu 8 esqueceu o reuso (200 ÷ 25)."},
+{t:"n",q:"NAP = 120, reuso de 50%, desenvolvedor e CASE de capacidade nominal (PROD = 13). Esforço aproximado?",o:["9,23 PM","4,62 PM","60 PM","0,07 PM"],a:1,w:"PM = 120 × 0,5 ÷ 13 = 60 ÷ 13 ≈ 4,62. Em horas: ≈ 4,62 × 152 ≈ 702 h."},
+{t:"c",q:"Nos fatores de escala do expoente B, qual nota recebe o nível \"muito baixo\"?",o:["0","1","3","5"],a:3,w:"A escala vai de 0 (extra alto) a 5 (muito baixo). Pior situação = maior nota = maior B."},
+{t:"n",q:"Fatores de escala com notas 5, 4, 3, 3 e 2. Qual o expoente B?",o:["1,18","1,27","17,01","1,01"],a:0,w:"Soma = 17. B = 1,01 + 17/100 = 1,18."},
+{t:"n",q:"Qual o tamanho em KSLOC de um sistema de 150 PF desenvolvido em Python (53 LOC/PF)?",o:["7,95 KSLOC","79,5 KSLOC","12 KSLOC","7.950 KSLOC"],a:0,w:"150 × 53 = 7.950 linhas = 7,95 KSLOC (dividir por 1.000)."},
+{t:"c",q:"Qual a diferença entre os modelos de projeto preliminar e de pós-arquitetura?",o:["Fórmulas totalmente diferentes","O pós-arquitetura usa 17 multiplicadores e tamanho mais preciso; o preliminar usa 7","O preliminar usa 17 e o pós usa 7","O pós-arquitetura não usa expoente B"],a:1,w:"Mesma fórmula (A × Tam^B × M). Muda o nº de multiplicadores (7 × 17) e a precisão do tamanho."},
+{t:"c",q:"Um atributo de pessoal com avaliação \"muito alta\" (multiplicador 0,71) tende a:",o:["Aumentar o esforço","Reduzir o esforço","Não alterar o esforço","Aumentar o expoente B"],a:1,w:"Quanto melhor a equipe, menor o multiplicador. Nominal = 1,00; abaixo de 1 reduz o esforço."},
+{t:"n",q:"PM = 100 e B = 1,10. Qual o TDEV aproximado?",o:["14,9 meses","13,7 meses","3,0 meses","30,0 meses"],a:0,w:"Expoente = 0,33 + 0,2 × (1,10 − 1,01) = 0,348. TDEV = 3 × 100^0,348 ≈ 14,9. O valor 13,7 vem de esquecer o termo 0,2 × (B − 1,01)."},
+{t:"c",q:"Se o gerente dobrar o número de pessoas, o que a fórmula do COCOMO II prevê para o TDEV?",o:["Cai pela metade","Cai 25%","A fórmula não depende do número de pessoas","Dobra"],a:2,w:"O tempo necessário é independente do número de pessoas; além disso, acúmulo rápido de gente costuma correlacionar com atrasos."},
+{t:"n",q:"Um projeto tem PM = 170,82 e TDEV = 18,90 meses. Qual a equipe média?",o:["≈ 9,04 pessoas","≈ 0,11 pessoa","≈ 189 pessoas","≈ 18 pessoas"],a:0,w:"Equipe média = PM ÷ TDEV = 170,82 ÷ 18,90 ≈ 9,04."},
+{t:"c",q:"No modelo de reuso, o reuso \"caixa-preta\" refere-se a:",o:["Código modificado, calculando ESLOC","Código não modificado, com estimativa de esforço (PM)","Código gerado só por UML","Código sem documentação"],a:1,w:"Caixa-preta = não modificado → estimativa de PM. Caixa-branca = modificado → tamanho equivalente (ESLOC)."},
+{t:"n",q:"DM = 25%, CM = 40% e IM = 15%. Qual o AAM?",o:["0,265","0,80","0,40","2,65"],a:0,w:"AAM = 0,4 × 0,25 + 0,3 × 0,40 + 0,3 × 0,15 = 0,10 + 0,12 + 0,045 = 0,265."},
+{t:"n",q:"ASLOC = 8.000 e AAM = 0,215. Qual o ESLOC em KSLOC?",o:["1,72 KSLOC","17,2 KSLOC","0,215 KSLOC","8,215 KSLOC"],a:0,w:"ESLOC = 8.000 × 0,215 = 1.720 linhas = 1,72 KSLOC."},
+{t:"n",q:"Reuso de 20.000 linhas, 30% geradas automaticamente, ATPROD = 2.400. Qual o PM de integração do código gerado?",o:["2,5 pessoas-mês","8,33 pessoas-mês","6.000 pessoas-mês","0,4 pessoa-mês"],a:0,w:"PM = (20.000 × 30/100) ÷ 2.400 = 6.000 ÷ 2.400 = 2,5."},
+{t:"c",q:"No pós-arquitetura, o tamanho do código é a soma de quais parcelas?",o:["Só código novo","Código novo + ESLOC + linhas que podem mudar por alterações de requisitos","ESLOC + PM","Código gerado + PF"],a:1,w:"Três parcelas: código novo, ESLOC (do modelo de reuso) e código modificado por mudanças de requisitos."},
+{t:"n",q:"TDEV estimado = 13 meses e o cliente exige 11 meses. A compressão aproximada do cronograma é:",o:["≈ 15%","≈ 2%","≈ 85%","≈ 18%"],a:0,w:"(13 − 11) ÷ 13 ≈ 15%."},
+{t:"n",q:"Um esforço de 3,6 pessoas-mês equivale a quantas horas de trabalho (1 PM = 152 h)?",o:["547,2 h","68,4 h","43,2 h","1.440 h"],a:0,w:"3,6 × 152 = 547,2 horas. Em dias: 3,6 × 19 = 68,4."},
+{t:"n",q:"200 PF em Java (80 LOC/PF), cinco fatores de escala nominais (3 cada) e M = 1,0. Qual o esforço pelo modelo de projeto preliminar (A = 2,94)?",o:["≈ 73,3 PM","≈ 14,1 PM","≈ 5,2 PM","≈ 733 PM"],a:0,w:"KSLOC = 16; B = 1,01 + 15/100 = 1,16; PM = 2,94 × 16^1,16 ≈ 73,3. (TDEV ≈ 14,1 meses; equipe ≈ 5,2.)"},
+{t:"c",q:"Por que o expoente B é maior que 1 no COCOMO II?",o:["Para converter PF em linhas","Porque o esforço cresce mais que proporcionalmente ao tamanho","Porque o tempo cresce com o número de pessoas","Porque o A vale 2,94"],a:1,w:"B reflete o esforço aumentado conforme o projeto cresce: dobrar o tamanho mais que dobra o esforço."},
+{t:"n",q:"Um sistema tem 10 KSLOC de código novo e 5.000 linhas reusadas e alteradas com AAM = 0,20. Qual o tamanho total no pós-arquitetura?",o:["11 KSLOC","15 KSLOC","10,2 KSLOC","1 KSLOC"],a:0,w:"ESLOC = 5.000 × 0,20 = 1.000 linhas = 1 KSLOC. Tamanho = 10 + 1 = 11 KSLOC."},
+{t:"c",q:"Para aplicar PM = 2,5 × Tam^1,17 × M a um sistema de 128.000 DSI (slides do efeito dos drivers), qual valor de Tam deve entrar?",o:["128.000","128","1,28","12,8"],a:1,w:"Tamanho em KSLOC: 128. Com isso 2,5 × 128^1,17 ≈ 730 PM. Usar 128.000 daria um número absurdo."},
+{t:"c",q:"Um sistema embarcado, com alto risco tecnológico e que interage fortemente com hardware, é de qual classe do COCOMO 81 e quais constantes a e b?",o:["Orgânico: 2,4 e 1,05","Germinado: 3,0 e 1,12","Embutido: 3,6 e 1,20","Embutido: 2,5 e 0,32"],a:2,w:"Embutido (difícil): a = 3,6; b = 1,20. As constantes 2,5 e 0,32 são c e d do tempo."},
+{t:"c",q:"Qual a principal lição da comparação entre os cenários de drivers (M = 3,159 × M = 0,405) para o mesmo sistema de 128 KSLOC?",o:["Os drivers não afetam o resultado","A avaliação dos drivers pode mudar a estimativa em várias vezes (≈ 296 a ≈ 2.306 PM)","O tamanho é irrelevante","O TDEV cai quando M aumenta"],a:1,w:"Mesmo tamanho: de ~295,7 a ~2.306 PM, quase 8 vezes. Avaliar bem os drivers é tão importante quanto medir bem o tamanho."}
+];
+var quiz=$("#quiz"),answered=0,correct=0;
+function renderQuiz(){quiz.innerHTML="";answered=0;correct=0;score();var f=$("#quizFilter").value;Q.forEach(function(q,i){if(f!=="all"&&q.t!==f)return;var d=document.createElement("div");d.className="q";d.innerHTML="<div class='lvl'>"+(q.t==="c"?"Conceitual":"Cálculo")+" · questão "+(i+1)+"</div><div class='qt'>"+q.q+"</div><div class='opts'></div><div class='why'><b>Explicação:</b> "+q.w+"</div>";var box=$(".opts",d),opts=[];q.o.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=String.fromCharCode(65+k)+") "+t;b.addEventListener("click",function(){if(d.dataset.done)return;d.dataset.done=1;answered++;if(k===q.a){correct++;b.classList.add("right")}else{b.classList.add("wrong");opts[q.a].classList.add("right")}$(".why",d).classList.add("show");score()});opts.push(b);box.appendChild(b)});quiz.appendChild(d)})}
+function score(){$("#score").textContent="Acertos: "+correct+" / "+answered}
+$("#quizReset").addEventListener("click",renderQuiz);$("#quizFilter").addEventListener("change",renderQuiz);renderQuiz();
+})();
+</script></body></html>

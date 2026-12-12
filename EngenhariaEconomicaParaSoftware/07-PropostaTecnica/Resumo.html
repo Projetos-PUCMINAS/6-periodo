@@ -1,0 +1,598 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proposta Técnica — Material de Estudo</title><style>:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#1b2333;--muted:#5b667a;--line:#dfe4ee;
+  --brand:#1f3a5f;--brand2:#2f6fdb;--brandsoft:#e8f0fe;
+  --ok:#14804a;--oksoft:#e4f6ec;--warn:#b26a00;--warnsoft:#fff3dc;
+  --bad:#c0392b;--badsoft:#fde9e6;--info:#2f6fdb;--infosoft:#e8f0fe;
+  --code:#0f1b33;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1424;--card:#171f33;--ink:#e8ecf5;--muted:#9aa6bd;--line:#2a3550;
+  --brand:#8fb4ff;--brand2:#6aa0ff;--brandsoft:#1c2b4d;--oksoft:#123524;--ok:#5fd596;
+  --warnsoft:#3a2b0d;--warn:#f3b552;--badsoft:#3b1a16;--bad:#ff8c7d;--infosoft:#1c2b4d;--info:#8fb4ff;--code:#e8ecf5;
+  --shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--brand2),#18b6a3);z-index:100}
+.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:none;align-items:center;gap:10px;padding:10px 14px}
+.top button{background:var(--brandsoft);color:var(--brand);border:0;border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer}
+.top b{color:var(--brand)}
+nav#side{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:18px 14px;z-index:60}
+nav#side h2{font-size:15px;margin:0 0 4px;color:var(--brand)}
+nav#side small{color:var(--muted)}
+nav#side a{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:2px 0;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+nav#side a:hover{background:var(--brandsoft)}
+nav#side a.act{background:var(--brandsoft);color:var(--brand);font-weight:600}
+nav#side a .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--line);flex:none}
+nav#side a.done .dot{background:var(--ok);border-color:var(--ok)}
+nav#side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--brandsoft);color:var(--brand);font-weight:600;margin-left:auto}
+main{margin-left:270px;max-width:1040px;padding:26px 26px 80px}
+@media(max-width:1000px){
+  .top{display:flex}
+  nav#side{transform:translateX(-100%);transition:.2s;box-shadow:var(--shadow)}
+  nav#side.open{transform:none}
+  main{margin-left:0;padding:16px 14px 70px}
+}
+header.hero{background:linear-gradient(135deg,#1f3a5f,#2f6fdb 70%,#18b6a3);color:#fff;border-radius:20px;padding:30px 26px;box-shadow:var(--shadow)}
+header.hero h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.15}
+header.hero p{margin:6px 0;opacity:.95;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;font-size:13px}
+section.sec{margin-top:34px}
+.sechead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sechead h2{margin:0;font-size:clamp(22px,3vw,29px);color:var(--brand);line-height:1.2}
+.sechead .num{background:var(--brand);color:var(--card);font-weight:700;border-radius:10px;padding:2px 12px;font-size:20px}
+.sechead .done{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.lead{color:var(--muted);margin:4px 0 14px}
+h3{margin:22px 0 8px;font-size:19px}
+h3 .tag{font-size:11px;vertical-align:middle;margin-left:6px}
+h4{margin:12px 0 4px;font-size:16px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.block>h3:first-child{margin-top:0}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cardx{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.cardx h4{margin:0 0 4px;color:var(--brand)}
+.cardx .big{font-size:26px;line-height:1}
+.cardx.o{border-top:4px solid var(--ok)}.cardx.s{border-top:4px solid var(--warn)}.cardx.e{border-top:4px solid var(--bad)}
+.cardx.b{border-top:4px solid var(--brand2)}.cardx.t{border-top:4px solid #18b6a3}
+.callout{border-radius:12px;padding:11px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.callout b.t{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.callout.memo{background:var(--oksoft);border-color:var(--ok)}.callout.memo b.t{color:var(--ok)}
+.callout.conf{background:var(--warnsoft);border-color:var(--warn)}.callout.conf b.t{color:var(--warn)}
+.callout.trap{background:var(--badsoft);border-color:var(--bad)}.callout.trap b.t{color:var(--bad)}
+.callout.info{background:var(--infosoft);border-color:var(--info)}.callout.info b.t{color:var(--info)}
+.callout p{margin:3px 0}
+.formula{background:var(--code);color:#f2f6ff;border-radius:12px;padding:14px 16px;margin:10px 0;font:600 17px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;text-align:center}
+@media(prefers-color-scheme:dark){.formula{background:#0a1020;color:#eaf1ff;border:1px solid var(--line)}}
+.formula small{display:block;font:400 13px/1.5 system-ui,sans-serif;opacity:.8;margin-top:4px}
+.formula .k{color:#ffd166}.formula .v{color:#7fe3d4}
+code{background:var(--brandsoft);color:var(--brand);padding:1px 6px;border-radius:6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tw table{margin:0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--brandsoft);color:var(--brand);font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:center}
+tr.hl td{background:var(--warnsoft);font-weight:600}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card);overflow:hidden}
+details.acc>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px;background:var(--brandsoft);color:var(--brand)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"▸";transition:.15s;display:inline-block}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>.in{padding:6px 16px 14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+.flow .st{flex:1 1 140px;background:var(--brandsoft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:14px;position:relative}
+.flow .st b{display:block;color:var(--brand);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.flow .ar{display:flex;align-items:center;color:var(--brand2);font-size:22px;font-weight:700}
+@media(max-width:700px){.flow{flex-direction:column}.flow .ar{transform:rotate(90deg);justify-content:center}}
+.check{background:linear-gradient(180deg,var(--oksoft),var(--card));border:2px solid var(--ok);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.check h4{margin:0 0 6px;color:var(--ok);font-size:17px}
+.check ul{margin:4px 0 10px;padding-left:20px}
+.check li{margin:3px 0}
+.qa details{border:1px dashed var(--ok);border-radius:10px;margin:6px 0;background:var(--card)}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600}
+.qa details>div{padding:2px 14px 10px;border-top:1px dashed var(--line)}
+.review{background:var(--brandsoft);border:2px solid var(--brand2);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.review h4{margin:0 0 6px;color:var(--brand)}
+.stepper .step{display:none;border-left:4px solid var(--brand2);background:var(--card);padding:8px 14px;margin:8px 0;border-radius:0 10px 10px 0}
+.stepper .step.show{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.stepper .step b.h{color:var(--brand);display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.btn{background:var(--brand2);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--brandsoft);color:var(--brand)}
+.btn:hover{filter:brightness(1.08)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.tabs button{background:var(--brandsoft);color:var(--brand);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--brand2);color:#fff}
+.panel{display:none;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:12px 16px;background:var(--card)}
+.panel.on{display:block}
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.mem .m{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:10px 12px}
+.mem .m b{color:var(--ok)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.q .qt{font-weight:600;margin-bottom:6px}
+.q .opts{display:grid;gap:6px}
+.q .opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;color:var(--ink);font-size:15px}
+.q .opt:hover{border-color:var(--brand2)}
+.q .opt.right{background:var(--oksoft);border-color:var(--ok)}
+.q .opt.wrong{background:var(--badsoft);border-color:var(--bad)}
+.q .why{display:none;margin-top:8px;padding:8px 12px;border-radius:9px;background:var(--infosoft);font-size:14.5px}
+.q .why.show{display:block}
+.q .lvl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.score{position:sticky;top:8px;z-index:20;background:var(--brand);color:var(--card);padding:8px 14px;border-radius:10px;display:inline-block;font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);margin:6px 0;gap:2px}
+.calc input,.calc select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--bg);color:var(--ink)}
+.res{background:var(--code);color:#eaf1ff;border-radius:12px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.8}
+.res b{color:#ffd166}
+.res .ok{color:#7fe3d4}
+svg text{font-family:system-ui,sans-serif}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hide-ans .ans{display:none}
+.note{font-size:13px;color:var(--muted)}
+@media print{nav#side,.top,#bar{display:none}main{margin:0;max-width:none}details.acc>.in{display:block}}
+</style></head><body><div id="bar"></div><div class="top"><button id="menuBtn">☰ Menu</button><b>Proposta Técnica</b></div><nav id="side"><h2>Proposta Técnica</h2><small id="progtxt"></small><div class="links"></div></nav><main><header class="hero">
+  <h1>Proposta Técnica — do zero até a prova</h1>
+  <p>Material de estudo visual baseado na <b>Aula 10 – Proposta Técnica</b> (20 slides) de Engenharia Econômica para Software (PUC Minas).</p>
+  <p>Você pediu foco no <b>COCOMO II</b>. Esta aula <b>não traz fórmulas do COCOMO II</b>, mas fala de <b>custos e esforço</b>, que são o resultado dele. Por isso incluí uma seção-ponte (marcada como interpretação nossa) ligando a proposta ao COCOMO II da Aula 7.</p>
+  <div class="chips"><span class="chip">Checklist de "ouvir o cliente"</span><span class="chip">Distribuição do esforço por fase</span><span class="chip">Ponte com o COCOMO II</span><span class="chip">Simulado com correção</span></div>
+</header>
+
+<section class="sec" id="s0" data-title="Comece aqui" data-grp="Início">
+  <div class="sechead"><span class="num">0</span><h2>Comece aqui: mapa geral</h2></div>
+  <p class="lead">Proposta técnica é o documento com que você <b>convence o cliente</b> de que sabe o que fazer, quanto custa e em quanto tempo.</p>
+  <div class="block">
+    <h3>Legenda das caixas</h3>
+    <div class="grid g2">
+      <div class="callout memo"><b class="t">Memorize</b>Vai cair ou é base de resposta.</div>
+      <div class="callout conf"><b class="t">Não confunda</b>Conceitos parecidos.</div>
+      <div class="callout trap"><b class="t">Pegadinha</b>Detalhe que gera erro.</div>
+      <div class="callout info"><b class="t">Por quê?</b>A lógica por trás. Também uso esta caixa para marcar o que é interpretação nossa (fora do slide).</div>
+    </div>
+    <div class="toolbar"><button class="btn ghost" id="openAll">Abrir todos os acordeões</button><button class="btn ghost" id="closeAll">Fechar todos</button></div>
+  </div>
+  <div class="block">
+    <h3>Mapa conceitual</h3>
+    <div class="tw" style="padding:8px">
+    <svg viewBox="0 0 940 420" width="100%" role="img" aria-label="Mapa conceitual da proposta técnica">
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7a99"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <rect x="320" y="8" width="300" height="52" rx="14" fill="#1f3a5f"/><text x="470" y="32" fill="#fff" font-weight="700">PROPOSTA TÉCNICA</text><text x="470" y="50" fill="#cfe0ff" font-size="12">primeiro passo para uma parceria saudável</text>
+        <path d="M400 60 L130 105" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M440 60 L330 105" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M500 60 L600 105" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M540 60 L810 105" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="20" y="105" width="220" height="150" rx="12" fill="#e8f0fe" stroke="#2f6fdb"/><text x="130" y="129" font-weight="700" fill="#1f3a5f">1 · O QUE É</text><text x="130" y="152" font-size="12.5">simples, coesa, clara,</text><text x="130" y="170" font-size="12.5">consistente, convincente</text><text x="130" y="192" font-size="12.5">objetivos, custos e prazos</text><text x="130" y="210" font-size="12.5">claros às partes</text><text x="130" y="232" font-size="12.5">viabilidade + despesas</text>
+        <rect x="250" y="105" width="220" height="150" rx="12" fill="#e4f6ec" stroke="#14804a"/><text x="360" y="129" font-weight="700" fill="#0b5e35">2 · COMO ELABORAR</text><text x="360" y="152" font-size="12.5">ouvir o cliente</text><text x="360" y="170" font-size="12.5">decompor em micro</text><text x="360" y="188" font-size="12.5">atividades (EAP/WBS)</text><text x="360" y="208" font-size="12.5">distribuir o esforço por fase</text><text x="360" y="228" font-size="12.5">estrutura de 9 itens</text>
+        <rect x="480" y="105" width="220" height="150" rx="12" fill="#fff3dc" stroke="#b26a00"/><text x="590" y="129" font-weight="700" fill="#7a4800">3 · DECIDIR E CUSTEAR</text><text x="590" y="152" font-size="12.5">on-premise × SaaS</text><text x="590" y="170" font-size="12.5">10 perguntas de escolha</text><text x="590" y="192" font-size="12.5">custos diretos</text><text x="590" y="210" font-size="12.5">custos indiretos</text><text x="590" y="232" font-size="12.5">(fatores de influência)</text>
+        <rect x="710" y="105" width="215" height="150" rx="12" fill="#fde9e6" stroke="#c0392b"/><text x="817" y="129" font-weight="700" fill="#8a2a20">4 · RFP, RFI, RFQ</text><text x="817" y="152" font-size="12.5">RFP: pede proposta</text><text x="817" y="170" font-size="12.5">RFI: pede informação</text><text x="817" y="188" font-size="12.5">RFQ: pede cotação</text><text x="817" y="210" font-size="12.5">critérios de julgamento</text><text x="817" y="232" font-size="12.5">estrutura da RFP</text>
+        <path d="M590 255 L470 305" stroke="#b26a00" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/><path d="M360 255 L430 305" stroke="#b26a00" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+        <rect x="170" y="305" width="600" height="100" rx="12" fill="#fdf6e8" stroke="#b26a00" stroke-dasharray="5 4"/><text x="470" y="330" font-weight="700" fill="#7a4800">Ponte com o COCOMO II (interpretação nossa)</text><text x="470" y="352" font-size="13">esforço do projeto (PM) calculado pelo COCOMO II → custo direto da proposta</text><text x="470" y="372" font-size="13">fatores indiretos (equipe, ferramentas, maturidade...) → fatores de escala e drivers</text><text x="470" y="392" font-size="13">PM total × % por fase → distribuição do esforço</text>
+      </g>
+    </svg></div>
+  </div>
+  <div class="block">
+    <h3>Trilha de estudo sugerida</h3>
+    <div class="flow"><div class="st"><b>1</b>O que é a proposta</div><div class="ar">›</div><div class="st"><b>2</b>Como elaborar</div><div class="ar">›</div><div class="st"><b>3</b>Solução e custos</div><div class="ar">›</div><div class="st"><b>4</b>RFP, RFI, RFQ e critérios</div><div class="ar">›</div><div class="st"><b>5</b>Ponte com COCOMO II</div><div class="ar">›</div><div class="st"><b>6</b>Simulado</div></div>
+  </div>
+</section>
+
+<section class="sec" id="s1" data-title="1 · O que é" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">1</span><h2>O que é uma proposta técnica</h2></div>
+  <div class="block">
+    <h3>1.1 Em linguagem simples</h3>
+    <p>Quando um cliente tem uma necessidade, você apresenta uma proposta: "isto é o que faremos, por este preço, neste prazo". Ela é o <b>primeiro e um dos mais importantes passos</b> para uma parceria saudável e uma execução bem-sucedida.</p>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Para que serve</h4>Garante que <b>objetivos, custos e prazos</b> fiquem <b>claros para as partes</b>, evitando possíveis constrangimentos no futuro.</div>
+      <div class="cardx b"><h4>Como deve ser</h4><b>Simples, coesa, clara e consistente</b>, para uma apresentação convincente e mais chances de a ideia ser aceita.</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>4 adjetivos da boa proposta: <b>simples · coesa · clara · consistente</b>. Resultado: apresentação <b>convincente</b>.</div>
+  </div>
+  <div class="block">
+    <h3>1.2 Definição mais formal</h3>
+    <div class="grid g2">
+      <div class="cardx b"><h4>É a demonstração…</h4>do <b>conjunto dos elementos necessários e suficientes</b>, com <b>nível de precisão adequado</b>, para caracterizar o <b>trabalho técnico gerencial</b> definido, por exemplo, no <b>objeto da convocação pública</b>.</div>
+      <div class="cardx b"><h4>O proponente deve demonstrar…</h4>a <b>viabilidade técnica</b> e a <b>estimativa das despesas</b> da execução das atividades propostas, com definição de <b>métodos e prazos</b>, assegurada a <b>plena exequibilidade</b> do objeto da contratação.</div>
+    </div>
+    <div class="flow">
+      <div class="st"><b>Viabilidade técnica</b>consigo fazer?</div><div class="ar">+</div>
+      <div class="st"><b>Estimativa de despesas</b>quanto custa?</div><div class="ar">+</div>
+      <div class="st"><b>Métodos e prazos</b>como e quando?</div><div class="ar">=</div>
+      <div class="st"><b>Exequibilidade</b>o objeto pode mesmo ser executado</div>
+    </div>
+    <div class="callout info"><b class="t">Por quê?</b>"Necessários e suficientes" quer dizer: nem falta informação para o cliente julgar, nem sobra. "Convocação pública" é o contexto em que a proposta responde a um chamado (edital), como na seção de RFP.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Proposta: <b>1º passo</b> para parceria saudável e execução bem-sucedida.</li><li>Deixa claros <b>objetivos, custos e prazos</b>.</li><li>Demonstra <b>viabilidade técnica</b>, <b>estimativa de despesas</b>, <b>métodos e prazos</b>.</li></ul>
+    <div class="qa">
+      <details><summary>Por que uma boa proposta evita constrangimentos?</summary><div>Porque objetivos, custos e prazos ficam claros para as partes desde o início.</div></details>
+      <details><summary>O que o proponente deve demonstrar?</summary><div>A viabilidade técnica e a estimativa das despesas, com métodos e prazos, assegurando a plena exequibilidade do objeto.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 1</h4>Proposta = <b>o que, quanto e quando</b>, de forma simples, coesa, clara e consistente, provando que é <b>viável</b>.</div>
+</section>
+
+<section class="sec" id="s2" data-title="2 · Como elaborar" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">2</span><h2>Como elaborar a proposta</h2></div>
+  <p class="lead">Três movimentos: <b>ouvir</b> o cliente, <b>decompor</b> o trabalho e <b>escrever</b> a proposta na estrutura recomendada.</p>
+  <div class="block">
+    <h3>2.1 Passo 0: ouvir o cliente</h3>
+    <p>Antes de preparar a proposta, <b>"ouvir o cliente"</b> e <b>entender sua necessidade</b>. Isso é essencial para compreender o <b>escopo</b> do projeto. Marque cada pergunta que você já respondeu:</p>
+    <div class="grid g2" id="ouvir"></div>
+    <div class="toolbar"><span class="score" id="ouvirScore">0 de 8 respondidas</span></div>
+    <div class="callout memo"><b class="t">Memorize</b>As perguntas cobrem: <b>problema/produto · finalidade · situação de uso · usuários · porquê · integração com outros sistemas · restrições (tempo, orçamento, qualidade) · diferenciais</b>.</div>
+  </div>
+  <div class="block">
+    <h3>2.2 Detalhar as atividades: a decomposição</h3>
+    <p>Do entendimento inicial, obtenha o <b>detalhamento das atividades</b>: decomponha o projeto em <b>micro atividades</b>.</p>
+    <div class="flow">
+      <div class="st"><b>1</b>Dividir as principais <b>entregas (deliverables)</b> em micro atividades (unidades menores, mais fáceis de gerenciar)</div><div class="ar">›</div>
+      <div class="st"><b>2</b>Identificar as micro atividades de <b>cada entrega</b>, analisando o escopo em detalhe</div><div class="ar">›</div>
+      <div class="st"><b>3</b>Estruturar tudo em uma <b>EAP (WBS)</b></div><div class="ar">›</div>
+      <div class="st"><b>4</b>Verificar a <b>granularidade</b>: o nível é necessário e suficiente para gerenciar?</div>
+    </div>
+    <div class="callout conf"><b class="t">Não confunda</b><b>EAP</b> (Estrutura Analítica do Projeto) = <b>WBS</b> (Work Breakdown Structure): são o mesmo conceito em português e inglês. <b>Entrega (deliverable)</b> = resultado a ser entregue; <b>micro atividade</b> = unidade menor dentro da entrega.</div>
+    <div class="callout info"><b class="t">Por quê?</b>Pedaços menores são mais fáceis de gerenciar e de estimar. A verificação de granularidade evita decompor demais (inútil) ou de menos (impossível de gerenciar).</div>
+  </div>
+  <div class="block">
+    <h3>2.3 Distribuição do esforço do projeto em fases</h3>
+    <p>O slide traz um <b>exemplo</b> de como o esforço total se distribui entre <b>disciplinas</b> e <b>fases</b> (Concepção, Elaboração, Construção, Transição). Passe o mouse/toque nas células e veja onde está o peso.</p>
+    <div class="tw" id="tblDist"></div>
+    <div class="grid g4" style="margin-top:10px">
+      <div class="cardx t"><h4>Concepção</h4><span class="big">5%</span></div><div class="cardx t"><h4>Elaboração</h4><span class="big">20%</span></div><div class="cardx t"><h4>Construção</h4><span class="big">65%</span></div><div class="cardx t"><h4>Transição</h4><span class="big">10%</span></div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>Fases: <b>5% · 20% · 65% · 10%</b> (total 100%). Disciplinas com maior peso: <b>Implementação 27,00%</b>, <b>Testes 20,40%</b>, <b>Análise e Projeto 18,95%</b>. A <b>Construção</b> concentra o esforço (65%).</div>
+    <details class="acc"><summary>Por disciplina (totais)</summary><div class="in"><div class="tw"><table><tr><th>Disciplina</th><th class="n">Total</th></tr>
+      <tr><td>Gerenciamento de Projeto</td><td class="n">11,00%</td></tr><tr><td>Configuração e Mudanças</td><td class="n">5,85%</td></tr><tr><td>Requisitos</td><td class="n">11,10%</td></tr><tr><td>Análise e Projeto</td><td class="n">18,95%</td></tr><tr><td>Implementação</td><td class="n">27,00%</td></tr><tr><td>Testes</td><td class="n">20,40%</td></tr><tr><td>Implantação</td><td class="n">5,70%</td></tr></table></div>
+      <p class="note">Conferi: cada linha e cada coluna do slide somam corretamente (100,00%).</p></div></details>
+    <div class="callout trap"><b class="t">Pegadinha</b>O slide chama de "exemplo": os percentuais não são uma regra universal. Nele, a Implantação pesa mais na Transição (3,00%) do que em qualquer outra fase, e Requisitos pesa mais na Elaboração/Construção do que na Concepção.</div>
+  </div>
+  <div class="block">
+    <h3>2.4 Estrutura recomendada da proposta</h3>
+    <div class="grid g2">
+      <div class="cardx b"><h4>a) Carta de encaminhamento da proposta</h4>Documento que acompanha a proposta.</div>
+      <div class="cardx b"><h4>b) Proposta técnica</h4>Com 9 itens, na ordem abaixo.</div>
+    </div>
+    <div class="flow">
+      <div class="st"><b>1</b>Apresentação</div><div class="ar">›</div><div class="st"><b>2</b>Objetivo</div><div class="ar">›</div><div class="st"><b>3</b>Metodologia</div><div class="ar">›</div><div class="st"><b>4</b>Atividades e resultados</div><div class="ar">›</div><div class="st"><b>5</b>Cronograma de realização</div>
+    </div>
+    <div class="flow">
+      <div class="st"><b>6</b>Cronograma de execução</div><div class="ar">›</div><div class="st"><b>7</b>Investimento</div><div class="ar">›</div><div class="st"><b>8</b>Pagamento</div><div class="ar">›</div><div class="st"><b>9</b>Serviço de manutenção</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>Mnemônico: <b>A-O-M-A-C-C-I-P-S</b> (Apresentação, Objetivo, Metodologia, Atividades e resultados, Cronograma de realização, Cronograma de execução, Investimento, Pagamento, Serviço de manutenção).</div>
+    <div class="callout trap"><b class="t">Pegadinha</b>Existem <b>dois cronogramas</b> distintos (de realização e de execução) e, ao final, <b>investimento</b>, <b>pagamento</b> e <b>serviço de manutenção</b> são três itens separados. A <b>carta de encaminhamento</b> é o item (a), fora da proposta técnica (b).</div>
+    <div class="callout conf"><b class="t">Não confunda</b><b>Investimento</b> (quanto o cliente investe/valor da proposta) × <b>Pagamento</b> (como/quando será pago). O slide lista os dois como itens separados.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li><b>Ouvir o cliente</b> → escopo (8 perguntas).</li><li>Decompor: entregas → micro atividades → <b>EAP/WBS</b> → conferir granularidade.</li><li>Esforço por fase (exemplo): <b>5 · 20 · 65 · 10</b>.</li><li>Estrutura: carta + 9 itens.</li></ul>
+    <div class="qa">
+      <details><summary>Por que ouvir o cliente antes da proposta?</summary><div>Para entender sua necessidade e compreender o escopo do projeto.</div></details>
+      <details><summary>O que significa verificar a granularidade da EAP?</summary><div>Avaliar se o nível de decomposição é necessário e suficiente para permitir gerenciar o projeto.</div></details>
+      <details><summary>Em qual fase se concentra mais esforço no exemplo do slide?</summary><div>Construção, com 65%.</div></details>
+      <details><summary>Cite os 9 itens da proposta técnica.</summary><div>Apresentação, objetivo, metodologia, atividades e resultados, cronograma de realização, cronograma de execução, investimento, pagamento, serviço de manutenção.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 2</h4>Ouça → decomponha (EAP) → distribua o esforço → escreva na estrutura (carta + 9 itens).</div>
+</section>
+
+<section class="sec" id="s3" data-title="3 · Solução e custos" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">3</span><h2>Escolher a solução e calcular os custos</h2></div>
+  <div class="block">
+    <h3>3.1 On-premise ou SaaS?</h3>
+    <p>Qual é a melhor solução de software? O <b>custo</b> pode ser o principal critério, mas outros aspectos, como <b>segurança</b> e <b>propriedade dos dados</b>, também devem ser considerados.</p>
+    <div class="grid g2">
+      <div class="cardx s"><h4>On-premise</h4>A solução fica nos servidores da própria organização. <span class="note">(definição geral; o slide só nomeia as duas opções)</span></div>
+      <div class="cardx s"><h4>SaaS</h4>Software como serviço, oferecido por um provedor. <span class="note">(definição geral; o slide só nomeia as duas opções)</span></div>
+    </div>
+    <h4>As 10 perguntas do processo de escolha</h4>
+    <div class="tabs" id="solTabs"><button class="on" data-tab="sq1">Qualidade do serviço</button><button data-tab="sq2">Custos e responsabilidades</button><button data-tab="sq3">Contrato e uso</button></div>
+    <div class="panel on" id="sq1"><ul><li>Qual o nível de <b>desempenho</b>?</li><li>Qual o nível de <b>disponibilidade</b>?</li><li>Qual o nível de <b>confiabilidade</b>?</li><li>Quais os mecanismos de <b>segurança</b>?</li></ul></div>
+    <div class="panel" id="sq2"><ul><li>Quais os <b>custos de implantação e de manutenção</b>?</li><li>Qual organização é responsável pela <b>manutenção e suporte</b> do sistema?</li><li>Qual organização é responsável pelo <b>armazenamento e manutenção das informações</b>?</li></ul></div>
+    <div class="panel" id="sq3"><ul><li>A empresa oferece <b>flexibilidade contratual</b>?</li><li>Como serão feitas as <b>atualizações (upgrades)</b> e quem é o responsável?</li><li>Qual a <b>facilidade de usar e aprender</b> (usabilidade)?</li></ul></div>
+    <div class="callout memo"><b class="t">Memorize</b>Desempenho, disponibilidade, confiabilidade, segurança, custos, responsável pela manutenção, flexibilidade contratual, atualizações, responsável pelos dados, usabilidade. Mnemônico: <b>D-D-C-S-C-M-F-A-D-U</b>.</div>
+  </div>
+  <div class="block">
+    <h3>3.2 Custos diretos × indiretos</h3>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Custos DIRETOS (principais componentes)</h4><ul><li><b>Esforço</b> do projeto (equipe e duração da participação de cada membro)</li><li><b>Infraestrutura</b> (hardware, licenças de software, acesso a rede)</li><li><b>Treinamentos</b> necessários à equipe</li><li><b>Viagens, reuniões, eventos</b></li><li>etc.</li></ul></div>
+      <div class="cardx s"><h4>Componentes INDIRETOS</h4><ul><li><b>Volatilidade</b> dos requisitos</li><li>Aspecto <b>inovador</b> do projeto</li><li><b>Experiência</b> da equipe envolvida</li><li><b>Complexidade e tamanho</b> do projeto</li><li>Existência e apoio de <b>ferramentas</b> para desenvolvimento</li><li>Existência e <b>nível de maturidade</b> do processo</li><li>etc.</li></ul></div>
+    </div>
+    <div class="callout conf"><b class="t">Não confunda</b>Os <b>diretos</b> são itens de gasto que você lista (pessoas, infraestrutura, treinamento, viagens). Os <b>indiretos</b>, no slide, são <b>fatores que influenciam o custo</b> (volatilidade, inovação, experiência, complexidade, ferramentas, maturidade).</div>
+    <div class="callout info"><b class="t">Conexão com o COCOMO II (interpretação nossa)</b>Os fatores indiretos lembram os do COCOMO II da Aula 7: complexidade e tamanho (tamanho e CPLX), experiência da equipe (PERS/PREX/ACAP/PEXP), ferramentas (TOOL), maturidade do processo (PMAT), aspecto inovador (PREC) e volatilidade/cronograma (PVOL/SCED). O slide da Aula 10 <b>não faz</b> essa ligação; veja a seção 5.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Custo não é o único critério: <b>segurança</b> e <b>propriedade dos dados</b> também.</li><li>Diretos: esforço, infraestrutura, treinamento, viagens/reuniões/eventos.</li><li>Indiretos: volatilidade, inovação, experiência, complexidade/tamanho, ferramentas, maturidade.</li></ul>
+    <div class="qa">
+      <details><summary>Esforço do projeto é composto de quê?</summary><div>Da equipe e da duração da participação de cada membro na execução.</div></details>
+      <details><summary>Cite três itens de infraestrutura do projeto.</summary><div>Hardware, licenças de software e acesso a rede.</div></details>
+      <details><summary>Volatilidade dos requisitos é custo direto ou indireto no slide?</summary><div>Indireto.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 3</h4>Escolher on-premise × SaaS exige olhar além do custo. Custos <b>diretos</b> = esforço, infraestrutura, treinamento, viagens. <b>Indiretos</b> = fatores que mexem no custo.</div>
+</section>
+
+<section class="sec" id="s4" data-title="4 · RFP, RFI, RFQ" data-grp="Conteúdo">
+  <div class="sechead"><span class="num">4</span><h2>RFP, RFI, RFQ e critérios de julgamento</h2></div>
+  <div class="block">
+    <h3>4.1 RFP — Request for Proposal</h3>
+    <p>Também chamada de <b>Solicitação de Proposta</b> ou <b>Solicitação Técnico/Comercial para Aquisição de produto ou serviço</b>. É um documento <b>formal e escrito</b> muito usado quando se precisa pedir um <b>orçamento para um projeto complexo</b>, com <b>diferentes cenários</b> e para <b>várias empresas</b>.</p>
+    <div class="grid g2">
+      <div class="cardx b"><h4>Como exercício interno</h4>Obtém a <b>adesão de todas as partes interessadas</b> (liderança e subordinados), identificando requisitos e expectativas do produto em detalhes.</div>
+      <div class="cardx b"><h4>Como base de comparação</h4>Ajuda a esclarecer as necessidades da empresa e serve de base para <b>comparações detalhadas de fornecedores</b>. A chave: <b>comparar com precisão uma oferta com outra</b>.</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>RFP é usada em <b>projetos complexos</b>. Diferente de compras simples, <b>compara qualitativa e quantitativamente várias variáveis, e não só o custo</b>. Definir os valores desde o início atrai <b>apenas fornecedores qualificados</b> e funciona como <b>lista de verificação transparente e estruturada</b>.</div>
+  </div>
+  <div class="block">
+    <h3>4.2 As três irmãs: RFP, RFI e RFQ</h3>
+    <div class="tw"><table><tr><th>Sigla</th><th>Nome</th><th>Quando se usa</th></tr>
+      <tr><td><b>RFP</b></td><td>Request for Proposal (Solicitação de Proposta)</td><td>Projeto complexo, vários cenários e várias empresas; compara oferta com oferta.</td></tr>
+      <tr><td><b>RFI</b></td><td>Request for Information (Proposta para Informação)</td><td>A empresa solicitante quer saber <b>quais são os produtos</b> fornecidos por aquela fornecedora.</td></tr>
+      <tr><td><b>RFQ</b></td><td>Request for Quotation (Pedido de Cotação)</td><td>A solicitante <b>já sabe as especificações</b> do que quer comprar; <b>o preço é o fator principal</b> na negociação.</td></tr></table></div>
+    <div class="callout trap"><b class="t">Pegadinha</b>RFQ → o <b>preço</b> é o fator principal. RFP → <b>não é só preço</b>. RFI → <b>só informação</b> sobre o que o fornecedor oferece.</div>
+    <h4>Treine: qual sigla?</h4>
+    <div class="qa">
+      <details><summary>"Já sei exatamente o que quero comprar e preciso do menor preço."</summary><div><b>RFQ</b>.</div></details>
+      <details><summary>"Quero conhecer o que essa empresa oferece."</summary><div><b>RFI</b>.</div></details>
+      <details><summary>"Projeto complexo, preciso comparar várias empresas em vários critérios."</summary><div><b>RFP</b>.</div></details>
+    </div>
+  </div>
+  <div class="block">
+    <h3>4.3 Estrutura de uma RFP (5 partes)</h3>
+    <div class="grid g3">
+      <div class="cardx t"><h4>1 · Visão geral do projeto</h4>Introdução de alto nível, com metas e objetivos.</div>
+      <div class="cardx t"><h4>2 · Escopo do trabalho</h4>Lista detalhada de tarefas, entregáveis e cronogramas.</div>
+      <div class="cardx t"><h4>3 · Orçamento</h4>Orçamento indicativo ou faixa de preço.</div>
+      <div class="cardx t"><h4>4 · Critérios de avaliação</h4>Fatores-chave priorizados na avaliação: experiência, conhecimento técnico, abordagem, valor etc.</div>
+      <div class="cardx t"><h4>5 · Diretrizes de envio</h4>Como participar da licitação: formatos preferidos, prazos e mais.</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b>Mnemônico: <b>V-E-O-C-D</b> (Visão geral, Escopo, Orçamento, Critérios, Diretrizes).</div>
+    <div class="callout conf"><b class="t">Não confunda</b>A <b>estrutura da RFP</b> (quem pede, 5 partes) × a <b>estrutura da proposta técnica</b> (quem responde, carta + 9 itens). Quem emite a RFP define os <b>critérios de avaliação</b>; quem responde monta a <b>proposta</b>.</div>
+  </div>
+  <div class="block">
+    <h3>4.4 Critérios de avaliação/julgamento</h3>
+    <p>São estabelecidos por quem divulga o <b>edital ou RFP</b>, por isso <b>variam</b>. Exemplos do slide:</p>
+    <div class="tabs" id="critTabs"><button class="on" data-tab="k1">Experiência e plano</button><button data-tab="k2">Suporte de serviços</button><button data-tab="k3">Qualidade</button><button data-tab="k4">SERPRO</button></div>
+    <div class="panel on" id="k1"><ul><li>Experiência <b>geral</b> da empresa</li><li>Experiência <b>específica</b></li><li><b>Metodologia e plano de trabalho</b></li><li>Experiência da <b>equipe técnica</b></li></ul></div>
+    <div class="panel" id="k2"><p><b>Suporte de serviços</b>:</p><ul><li>Quantidade de implementadores / analistas / gerentes de projeto</li><li>Declaração de atendimento em <b>horário comercial</b></li><li>Prestação de serviços em <b>âmbito nacional</b> (filiais)</li><li><b>Certificações</b>, por exemplo IBM Rational, Oracle</li></ul></div>
+    <div class="panel" id="k3"><p><b>Qualidade</b>:</p><ul><li>Nível de <b>maturidade de software</b> (CMM / CMMI)</li><li>Certificação <b>ISO</b></li><li>Atestados / cópia resumida do <b>processo de engenharia de software</b></li><li>Relatório de <b>inspeção de código</b></li><li>Empregados certificados <b>MCSO</b>, <b>CISSP</b> (segurança)</li><li>Empregados certificados <b>CFPS</b> (especialista em pontos de função)</li><li>Cópia resumida da <b>política de segurança</b></li><li>Empregados certificados em <b>PMI</b></li></ul></div>
+    <div class="panel" id="k4"><p>Exemplos do <b>SERPRO</b>:</p><ul><li><b>Compatibilidade</b>: atestados comprovando experiência em <b>Fábrica de Software (FS)</b> usando a métrica de <b>Pontos por Função</b></li><li><b>Prazo de entrega</b>: declaração de atendimento ao chamado técnico em <b>24, 4 e 2 horas</b></li></ul></div>
+    <div class="callout info"><b class="t">Por quê?</b>Os critérios permitem comparar fornecedores de forma objetiva. Repare que alguns pedem evidências de <b>estimativa por pontos de função (CFPS, PF)</b>, a mesma base usada para converter em KLOC no COCOMO.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li><b>RFP</b>: projeto complexo, compara qualitativa e quantitativamente. <b>RFI</b>: informação. <b>RFQ</b>: specs conhecidas, preço principal.</li><li>Estrutura da RFP: visão geral, escopo, orçamento, critérios, diretrizes de envio.</li><li>Critérios de julgamento são definidos por quem divulga o edital/RFP e variam.</li></ul>
+    <div class="qa">
+      <details><summary>Quem define os critérios de avaliação?</summary><div>Os divulgadores do edital ou RFP.</div></details>
+      <details><summary>Por que a RFP não compara apenas custo?</summary><div>Porque é usada em projetos complexos, comparando qualitativa e quantitativamente diversas variáveis.</div></details>
+      <details><summary>Que certificações de segurança aparecem nos critérios de qualidade?</summary><div>MCSO e CISSP.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 4</h4>RFI informa · RFQ cota · RFP propõe. A RFP tem 5 partes e traz critérios de julgamento (experiência, suporte, qualidade, compatibilidade, prazo).</div>
+</section>
+
+<section class="sec" id="s5" data-title="5 · Ponte com COCOMO II" data-grp="Foco COCOMO II">
+  <div class="sechead"><span class="num">5</span><h2>Ponte com o COCOMO II: do esforço à proposta</h2></div>
+  <p class="lead">Esta seção é <b>nossa</b>: combina esta aula com o COCOMO II da Aula 7. As fórmulas do COCOMO II vêm da Aula 7; os percentuais por fase vêm do slide 7 desta aula.</p>
+  <div class="block">
+    <h3>5.1 Onde o COCOMO II entra numa proposta</h3>
+    <div class="flow">
+      <div class="st"><b>1</b>Ouvir o cliente → escopo</div><div class="ar">›</div>
+      <div class="st"><b>2</b>Decompor (EAP) e estimar tamanho (PF → KSLOC)</div><div class="ar">›</div>
+      <div class="st"><b>3</b>COCOMO II → <b>PM</b> e <b>TDEV</b></div><div class="ar">›</div>
+      <div class="st"><b>4</b>PM = <b>esforço</b>, custo direto da proposta</div><div class="ar">›</div>
+      <div class="st"><b>5</b>Distribuir por fase; montar cronograma e investimento</div>
+    </div>
+    <div class="callout info"><b class="t">Interpretação nossa</b>O slide 10 diz que o primeiro custo direto é o <b>esforço do projeto</b> (equipe e duração). O COCOMO II da Aula 7 é a técnica que calcula o esforço em pessoas-mês e o TDEV. Já o slide 7 mostra como repartir esse esforço por fases.</div>
+  </div>
+  <div class="block">
+    <h3>5.2 Fatores indiretos × COCOMO II</h3>
+    <div class="tw"><table><tr><th>Componente indireto (Aula 10)</th><th>Onde aparece no COCOMO II (Aula 7)</th></tr>
+      <tr><td>Complexidade e tamanho do projeto</td><td>Tamanho (KSLOC) e expoente B; driver de complexidade (CPLX/RCPX)</td></tr>
+      <tr><td>Experiência da equipe envolvida</td><td>PERS, PREX (preliminar); ACAP, PCAP, PEXP, AEXP, LTEX (pós-arquitetura); coesão de equipe (TEAM)</td></tr>
+      <tr><td>Ferramentas de apoio ao desenvolvimento</td><td>TOOL (pós-arquitetura); FCIL (preliminar)</td></tr>
+      <tr><td>Maturidade do processo</td><td>PMAT (fator de escala)</td></tr>
+      <tr><td>Aspecto inovador</td><td>Precedência (PREC)</td></tr>
+      <tr><td>Volatilidade dos requisitos</td><td>Tamanho no pós-arquitetura inclui linhas modificadas por mudança de requisitos; PVOL (volatilidade da plataforma)</td></tr></table></div>
+    <div class="callout trap"><b class="t">Atenção</b>Esta tabela é uma aproximação nossa. O slide 11 apenas lista os componentes indiretos; ele não os mapeia para o COCOMO II. Não cite o mapeamento como "afirmação da aula".</div>
+  </div>
+  <div class="block">
+    <h3>5.3 Mini-calculadora: PM → fases</h3>
+    <p>Calcule o esforço pelo <b>projeto preliminar</b> (Aula 7) e distribua pelas fases com os percentuais do slide 7. Valores iniciais: exemplo de gestão ambiental (24 KSLOC).</p>
+    <div class="calc"><div>
+      <label>Tamanho (KSLOC)<input type="number" id="cK" value="24" step="0.01"></label>
+      <label>A<input type="number" id="cA" value="2.94" step="0.01"></label>
+      <label>Soma dos 5 fatores de escala (notas 0 a 5)<input type="number" id="cS" value="14"></label>
+      <label>Multiplicadores M (espaço entre valores)<input type="text" id="cM" value="1.10 1.20 1.10 1.15 1.00 0.90 1.00"></label>
+    </div><div class="res" id="cOut"></div></div>
+    <div class="tw" id="cDist" style="margin-top:10px"></div>
+    <div class="callout info"><b class="t">Interpretação nossa</b>Distribuir o PM total pelos percentuais é uma aplicação direta do slide 7 ("exemplo da distribuição do esforço"). Os percentuais do slide são um exemplo; em uma proposta real use os da sua organização.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Custo direto 1º item = <b>esforço</b> (equipe × duração).</li><li>COCOMO II: PM = 2,94 × KSLOC<sup>B</sup> × M; TDEV = 3 × PM<sup>0,33+0,2·(B−1,01)</sup>.</li><li>Distribuição do exemplo: 5/20/65/10%.</li></ul>
+    <div class="qa">
+      <details><summary>Com PM = 100, quanto vai para a Construção (65%)?</summary><div>65 pessoas-mês.</div></details>
+      <details><summary>O que o TDEV ajuda a definir numa proposta?</summary><div>O prazo (cronograma) nominal do projeto, em meses de calendário.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 5</h4>COCOMO II calcula o esforço; a proposta usa esse esforço como <b>custo direto</b>, distribui por fases e o traduz em cronograma e investimento.</div>
+</section>
+
+<section class="sec" id="s6" data-title="Revisão geral" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R1</span><h2>Revisão geral</h2></div>
+  <div class="block">
+    <div class="tabs" id="revTabs"><button class="on" data-tab="r1">O que é</button><button data-tab="r2">Como elaborar</button><button data-tab="r3">Solução e custos</button><button data-tab="r4">RFP/RFI/RFQ</button><button data-tab="r5">COCOMO II</button></div>
+    <div class="panel on" id="r1"><ul><li>1º passo para parceria saudável; objetivos, custos e prazos claros.</li><li>Simples, coesa, clara, consistente, convincente.</li><li>Demonstra viabilidade técnica, estimativa de despesas, métodos e prazos.</li></ul></div>
+    <div class="panel" id="r2"><ul><li>Ouvir o cliente (8 perguntas) → escopo.</li><li>Entregas → micro atividades → EAP/WBS → granularidade.</li><li>Fases 5/20/65/10%.</li><li>Carta + 9 itens.</li></ul></div>
+    <div class="panel" id="r3"><ul><li>On-premise × SaaS: além do custo, segurança e propriedade dos dados.</li><li>10 perguntas de escolha.</li><li>Custos diretos (esforço, infraestrutura, treinamento, viagens) e indiretos (6 fatores).</li></ul></div>
+    <div class="panel" id="r4"><ul><li>RFP (proposta), RFI (informação), RFQ (cotação, preço principal).</li><li>Estrutura da RFP: 5 partes.</li><li>Critérios: experiência, metodologia, equipe, suporte, qualidade, compatibilidade (FS/PF), prazo.</li></ul></div>
+    <div class="panel" id="r5"><ul><li>Esforço do COCOMO II = custo direto; indiretos lembram fatores/drivers.</li><li>PM total × % de fase = esforço por fase.</li></ul></div>
+  </div>
+  <div class="block"><h3>Fluxo único: da demanda à proposta</h3>
+    <div class="flow"><div class="st"><b>1</b>Ouvir o cliente</div><div class="ar">›</div><div class="st"><b>2</b>EAP e micro atividades</div><div class="ar">›</div><div class="st"><b>3</b>Estimar esforço (COCOMO II) e custos</div><div class="ar">›</div><div class="st"><b>4</b>Escrever carta + 9 itens</div><div class="ar">›</div><div class="st"><b>5</b>Ser avaliado nos critérios da RFP</div></div></div>
+</section>
+
+<section class="sec" id="s7" data-title="Decore isto" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R2</span><h2>Decore isto</h2></div>
+  <div class="mem">
+    <div class="m"><b>Boa proposta</b><br>Simples · coesa · clara · consistente</div>
+    <div class="m"><b>Garante</b><br>Objetivos, custos e prazos claros</div>
+    <div class="m"><b>Demonstra</b><br>Viabilidade técnica + estimativa de despesas + métodos e prazos</div>
+    <div class="m"><b>Antes da proposta</b><br>Ouvir o cliente (escopo)</div>
+    <div class="m"><b>EAP = WBS</b><br>Entregas → micro atividades → granularidade</div>
+    <div class="m"><b>Fases (exemplo)</b><br>Concepção 5 · Elaboração 20 · Construção 65 · Transição 10</div>
+    <div class="m"><b>Estrutura</b><br>Carta + 9 itens (A-O-M-A-C-C-I-P-S)</div>
+    <div class="m"><b>Custos diretos</b><br>Esforço · infraestrutura · treinamento · viagens/reuniões/eventos</div>
+    <div class="m"><b>Custos indiretos</b><br>Volatilidade · inovação · experiência · complexidade/tamanho · ferramentas · maturidade</div>
+    <div class="m"><b>RFP</b><br>Projeto complexo; compara oferta com oferta</div>
+    <div class="m"><b>RFI</b><br>Quais produtos o fornecedor tem</div>
+    <div class="m"><b>RFQ</b><br>Specs conhecidas; preço principal</div>
+    <div class="m"><b>Estrutura da RFP</b><br>Visão geral · escopo · orçamento · critérios · diretrizes de envio</div>
+    <div class="m"><b>COCOMO II</b><br>PM = 2,94·KSLOC<sup>B</sup>·M · TDEV = 3·PM<sup>0,33+0,2(B−1,01)</sup></div>
+  </div>
+</section>
+
+<section class="sec" id="s8" data-title="Não confunda" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R3</span><h2>Conceitos que você não pode confundir</h2></div>
+  <div class="block"><div class="tw"><table><tr><th>Par</th><th>Diferença</th></tr>
+    <tr><td><b>RFP × RFI × RFQ</b></td><td>RFP: pede proposta (projeto complexo). RFI: pede informação sobre produtos. RFQ: pede cotação com specs conhecidas (preço principal).</td></tr>
+    <tr><td><b>Estrutura da RFP × estrutura da proposta</b></td><td>RFP (quem pede): 5 partes. Proposta técnica (quem responde): carta + 9 itens.</td></tr>
+    <tr><td><b>EAP × WBS</b></td><td>Mesmo conceito (português × inglês).</td></tr>
+    <tr><td><b>Entrega × micro atividade</b></td><td>Entrega = resultado; micro atividade = unidade menor para alcançá-lo.</td></tr>
+    <tr><td><b>Custos diretos × indiretos</b></td><td>Diretos: itens de gasto. Indiretos (no slide): fatores que influenciam o custo.</td></tr>
+    <tr><td><b>Cronograma de realização × de execução</b></td><td>São dois itens distintos da proposta técnica (itens 5 e 6).</td></tr>
+    <tr><td><b>Investimento × pagamento</b></td><td>Itens 7 e 8 da proposta: valor do investimento e condições de pagamento.</td></tr>
+    <tr><td><b>On-premise × SaaS</b></td><td>Duas formas de ter a solução; escolher exige olhar segurança, propriedade dos dados e outras 10 perguntas, não só custo.</td></tr>
+    <tr><td><b>Proposta técnica × business case (Aula 8)</b></td><td>Business case justifica o projeto à diretoria; proposta técnica responde a um cliente/edital com escopo, custos e prazos.</td></tr></table></div></div>
+</section>
+
+<section class="sec" id="s9" data-title="Pegadinhas" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R4</span><h2>Possíveis pegadinhas</h2></div>
+  <div class="block"><ul>
+    <li>Dizer que a RFQ compara só qualidade: na RFQ o <b>preço</b> é o fator principal.</li>
+    <li>Dizer que a RFP é usada em compras simples: ela é para <b>projetos complexos</b>.</li>
+    <li>Esquecer que a proposta passa por <b>ouvir o cliente</b> antes de qualquer cálculo.</li>
+    <li>Contar os itens da proposta técnica errado: são <b>9</b>, mais a <b>carta de encaminhamento</b> (a).</li>
+    <li>Confundir quem define os critérios de julgamento: <b>quem divulga o edital/RFP</b>.</li>
+    <li>Tratar os percentuais por fase como regra fixa: o slide os apresenta como <b>exemplo</b>.</li>
+    <li>Achar que custo é o único critério para escolher on-premise × SaaS.</li>
+    <li>Atribuir à Aula 10 fórmulas do COCOMO II: elas são da Aula 7; aqui só há a ligação por esforço e custos.</li>
+  </ul>
+  <div class="callout info"><b class="t">Observações sobre o slide</b><p>• O slide 19 ("EXEMPLOS DE RFPs") está em branco no PDF.</p><p>• No slide 16, "MCSO (Modulo Certified Security Officer)" está escrito assim; é como consta.</p></div></div>
+</section>
+
+<section class="sec" id="s10" data-title="Simulado" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R5</span><h2>Bateria de questões prováveis</h2></div>
+  <div class="toolbar"><span class="score" id="score">Acertos: 0 / 0</span><button class="btn ghost" id="quizReset">Refazer simulado</button><select id="quizFilter" class="btn ghost"><option value="all">Todas</option><option value="c">Só conceituais</option><option value="n">Só cálculos</option></select></div>
+  <div id="quiz"></div>
+</section>
+
+<section class="sec" id="s11" data-title="Revisão rápida" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R6</span><h2>Revisão rápida (últimos minutos antes da prova)</h2></div>
+  <div class="block">
+    <div class="toolbar"><button class="btn" onclick="window.print()">Imprimir esta página</button></div>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Proposta técnica</h4>Simples, coesa, clara, consistente.<br>Viabilidade técnica + despesas + métodos e prazos.</div>
+      <div class="cardx o"><h4>Elaborar</h4>Ouvir cliente → EAP/WBS → fases 5/20/65/10 → carta + 9 itens.</div>
+      <div class="cardx b"><h4>Custos</h4>Diretos: esforço, infra, treinamento, viagens.<br>Indiretos: volatilidade, inovação, experiência, complexidade/tamanho, ferramentas, maturidade.</div>
+      <div class="cardx s"><h4>RFP / RFI / RFQ</h4>RFP: complexo, várias variáveis.<br>RFI: informação.<br>RFQ: cotação, preço.<br>RFP: visão, escopo, orçamento, critérios, diretrizes.</div>
+      <div class="cardx t"><h4>COCOMO II (Aula 7)</h4>PM = 2,94·KSLOC<sup>B</sup>·M<br>B = 1,01 + Σ/100<br>TDEV = 3·PM<sup>0,33+0,2(B−1,01)</sup></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12" data-title="Cobertura do PDF" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R7</span><h2>Conferência: material × slides</h2></div>
+  <details class="acc"><summary>Mapa dos 20 slides</summary><div class="in"><div class="tw"><table>
+    <tr><th>Slides</th><th>Assunto</th><th>Onde está</th></tr>
+    <tr><td>1–2</td><td>Capa e sumário</td><td>Início</td></tr>
+    <tr><td>3</td><td>Importância da proposta e como deve ser</td><td>1.1</td></tr>
+    <tr><td>4</td><td>Definição formal e demonstração de viabilidade</td><td>1.2</td></tr>
+    <tr><td>5</td><td>Ouvir o cliente e as 8 perguntas</td><td>2.1</td></tr>
+    <tr><td>6</td><td>Decomposição em micro atividades e EAP</td><td>2.2</td></tr>
+    <tr><td>7</td><td>Distribuição do esforço em fases</td><td>2.3</td></tr>
+    <tr><td>8</td><td>Itens recomendados da proposta</td><td>2.4</td></tr>
+    <tr><td>9</td><td>On-premise × SaaS e 10 perguntas</td><td>3.1</td></tr>
+    <tr><td>10–11</td><td>Custos diretos e indiretos</td><td>3.2</td></tr>
+    <tr><td>12</td><td>RFP</td><td>4.1</td></tr>
+    <tr><td>13</td><td>RFI e RFQ</td><td>4.2</td></tr>
+    <tr><td>14–16</td><td>Critérios de avaliação (inclui SERPRO)</td><td>4.4</td></tr>
+    <tr><td>17–18</td><td>RFP em detalhes e estrutura</td><td>4.1 e 4.3</td></tr>
+    <tr><td>19</td><td>Exemplos de RFPs (slide em branco)</td><td>Pegadinhas (observação)</td></tr>
+    <tr><td>20</td><td>Referências</td><td>Rodapé</td></tr>
+  </table></div></div></details>
+  <div class="callout info"><b class="t">Sobre o foco em COCOMO II</b>Esta aula não contém conteúdo do COCOMO II. A seção 5 é a ponte, e o COCOMO II completo está no material da Aula 7.</div>
+</section>
+<p class="note">Material baseado na Aula 10 – Proposta Técnica. Seção 5 e observações marcadas como "interpretação nossa" não constam nos slides.</p></main><script>(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function fmt(n,d){if(!isFinite(n))return "—";d=d===undefined?2:d;return n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function nums(t){return String(t).split(/[\s;]+/).map(function(x){return parseFloat(x.replace(",","."))}).filter(function(x){return !isNaN(x)})}
+function num(id){var v=parseFloat(String($("#"+id).value).replace(",","."));return isNaN(v)?0:v}
+/* nav */
+var secs=$$("section.sec"),nav=$("#side .links"),done={};
+try{done=JSON.parse(store("via_done10")||"{}")}catch(e){done={}}
+var last="";
+secs.forEach(function(s){var g=s.dataset.grp;if(g!==last){var d=document.createElement("div");d.className="grp";d.textContent=g;nav.appendChild(d);last=g}
+ var a=document.createElement("a");a.href="#"+s.id;a.dataset.id=s.id;a.innerHTML="<span class='dot'></span><span>"+s.dataset.title+"</span>";if(done[s.id])a.classList.add("done");nav.appendChild(a);
+ a.addEventListener("click",function(){$("#side").classList.remove("open")});
+ if(/^s[1-5]$/.test(s.id)){var lab=document.createElement("label");lab.className="done";lab.innerHTML="<input type='checkbox'> estudado";var cb=$("input",lab);cb.checked=!!done[s.id];cb.addEventListener("change",function(){if(cb.checked)done[s.id]=1;else delete done[s.id];store("via_done10",JSON.stringify(done));a.classList.toggle("done",cb.checked);upd()});$(".sechead",s).appendChild(lab)}});
+function upd(){$("#progtxt").textContent=Object.keys(done).length+" de 5 assuntos marcados como estudados"}upd();
+$("#menuBtn").addEventListener("click",function(){$("#side").classList.toggle("open")});
+window.addEventListener("scroll",function(){var h=document.documentElement;$("#bar").style.width=h.scrollTop/(h.scrollHeight-h.clientHeight)*100+"%";var cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<140)cur=s.id});$$("#side a").forEach(function(a){a.classList.toggle("act",a.dataset.id===cur)})},{passive:true});
+$("#openAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=true})});
+$("#closeAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=false})});
+function tabs(id){var box=$("#"+id);$$("button",box).forEach(function(b){b.addEventListener("click",function(){$$("button",box).forEach(function(x){x.classList.toggle("on",x===b)});$$("#"+id+" ~ .panel").forEach(function(p){p.classList.toggle("on",p.id===b.dataset.tab)})})})}
+["solTabs","critTabs","revTabs"].forEach(tabs);
+/* ouvir o cliente */
+var OQ=["O que é o problema? Ou, o que é o produto (software)?","Para que serve o produto?","Em que situação será usado?","Quais serão os usuários do sistema ou produto?","Qual o porquê da necessidade deste sistema ou produto?","Será usado em conjunto com outro produto ou sistema?","Há alguma restrição de tempo, orçamento ou atributos de qualidade?","O que o novo produto tem de diferente em relação aos similares?"];
+var ov=$("#ouvir");
+OQ.forEach(function(t){var l=document.createElement("label");l.className="cardx b";l.style.cursor="pointer";l.innerHTML="<input type='checkbox'> "+t;ov.appendChild(l);$("input",l).addEventListener("change",function(){$("#ouvirScore").textContent=$$("input:checked",ov).length+" de 8 respondidas"})});
+/* distribuição do esforço */
+var DN=["Gerenciamento de Projeto","Configuração e Mudanças","Requisitos","Análise e Projeto","Implementação","Testes","Implantação"];
+var DD=[[0.70,2.40,6.50,1.40],[0.50,1.60,3.25,0.50],[1.90,3.60,5.20,0.40],[0.95,7.20,10.40,0.40],[0.40,2.60,22.10,1.90],[0.40,2.00,15.60,2.40],[0.15,0.60,1.95,3.00]];
+var PH=["Concepção","Elaboração","Construção","Transição"],PT=[5,20,65,10];
+(function(){var mx=0;DD.forEach(function(r){r.forEach(function(v){if(v>mx)mx=v})});
+ var h="<table><tr><th>Disciplina</th>"+PH.map(function(p){return "<th class='n'>"+p+"</th>"}).join("")+"<th class='n'>Total</th></tr>";
+ DD.forEach(function(r,i){var s=r.reduce(function(a,b){return a+b},0);h+="<tr><td>"+DN[i]+"</td>"+r.map(function(v){var a=(0.08+0.55*v/mx).toFixed(2);return "<td class='n' style='background:rgba(47,111,219,"+a+")'>"+fmt(v)+"%</td>"}).join("")+"<td class='n'><b>"+fmt(s)+"%</b></td></tr>"});
+ h+="<tr><th>Total</th>"+PT.map(function(v){return "<th class='n'>"+fmt(v)+"%</th>"}).join("")+"<th class='n'>100,00%</th></tr></table>";$("#tblDist").innerHTML=h})();
+/* COCOMO II → fases */
+function calc(){var K=num("cK"),A=num("cA"),S=num("cS"),M=nums($("#cM").value).reduce(function(a,b){return a*b},1),B=1.01+S/100,PM=A*Math.pow(K,B)*M,TD=3*Math.pow(PM,0.33+0.2*(B-1.01)),eq=PM/TD;
+ $("#cOut").innerHTML="B = 1,01 + "+fmt(S,0)+"/100 = <b>"+fmt(B,2)+"</b><br>M (produto) = <b>"+fmt(M,4)+"</b><br>PM = "+fmt(A,2)+" × "+"("+fmt(K,2)+")<sup>"+fmt(B,2)+"</sup> × "+fmt(M,4)+" = <b>"+fmt(PM)+" pessoas-mês</b><br>TDEV = 3 × PM<sup>"+fmt(0.33+0.2*(B-1.01),4)+"</sup> = <b>"+fmt(TD)+" meses</b><br>Equipe média = PM ÷ TDEV ≈ <b>"+fmt(eq)+" pessoas</b>";
+ var h="<table><tr><th>Fase (slide 7)</th><th class='n'>%</th><th class='n'>PM</th><th class='n'>Horas (152 h/PM)</th></tr>";
+ PH.forEach(function(p,i){var v=PM*PT[i]/100;h+="<tr><td>"+p+"</td><td class='n'>"+PT[i]+"%</td><td class='n'>"+fmt(v)+"</td><td class='n'>"+fmt(v*152,0)+"</td></tr>"});
+ $("#cDist").innerHTML=h+"<tr><th>Total</th><th class='n'>100%</th><th class='n'>"+fmt(PM)+"</th><th class='n'>"+fmt(PM*152,0)+"</th></tr></table>"}
+["cK","cA","cS","cM"].forEach(function(i){$("#"+i).addEventListener("input",calc)});calc();
+/* quiz */
+var Q=[
+{t:"c",q:"Quais são as qualidades de uma boa proposta técnica segundo a aula?",o:["Simples, coesa, clara e consistente","Longa, detalhada, técnica e cara","Rápida, barata, curta e vaga","Formal, jurídica, sigilosa e fixa"],a:0,w:"A proposta deve ser simples, coesa, clara e consistente, para ser convincente."},
+{t:"c",q:"A proposta técnica é considerada:",o:["O último passo do projeto","O primeiro e um dos mais importantes passos para uma parceria saudável","Opcional em qualquer contratação","Apenas um documento jurídico"],a:1,w:"É o primeiro passo para uma parceria saudável e execução bem-sucedida."},
+{t:"c",q:"O que o proponente deve demonstrar na proposta?",o:["Somente o preço","Viabilidade técnica e estimativa das despesas, com métodos e prazos","Apenas a lista de clientes","Somente a equipe"],a:1,w:"Viabilidade técnica + estimativa de despesas, com métodos e prazos, assegurando a plena exequibilidade."},
+{t:"c",q:"O que fazer ANTES de preparar a proposta?",o:["Definir o preço","Ouvir o cliente e entender sua necessidade","Contratar a equipe","Escrever o cronograma"],a:1,w:"Ouvir o cliente é essencial para compreender o escopo do projeto."},
+{t:"c",q:"Qual das perguntas abaixo NÃO está entre as de 'ouvir o cliente'?",o:["Para que serve o produto?","Quais serão os usuários?","Qual a margem de lucro da sua empresa?","Há restrição de tempo, orçamento ou qualidade?"],a:2,w:"As 8 perguntas tratam do produto, uso, usuários, porquê, integração, restrições e diferenciais; não de margem de lucro."},
+{t:"c",q:"EAP é o mesmo que:",o:["RFP","WBS","RFQ","PMI"],a:1,w:"EAP (Estrutura Analítica do Projeto) = WBS (Work Breakdown Structure)."},
+{t:"c",q:"Verificar a granularidade da EAP significa:",o:["Contar o número de pessoas","Avaliar se o nível de decomposição é necessário e suficiente para gerenciar","Calcular o custo total","Definir o prazo"],a:1,w:"É checar se a decomposição está no nível adequado para gerenciar o projeto."},
+{t:"n",q:"No exemplo do slide, qual fase concentra mais esforço e quanto?",o:["Concepção, 5%","Elaboração, 20%","Construção, 65%","Transição, 10%"],a:2,w:"Distribuição do exemplo: 5% / 20% / 65% / 10%; a Construção concentra 65%."},
+{t:"n",q:"No exemplo do slide, qual disciplina tem o maior percentual total?",o:["Testes (20,40%)","Análise e Projeto (18,95%)","Implementação (27,00%)","Gerenciamento (11,00%)"],a:2,w:"Implementação soma 27,00%, seguida de Testes (20,40%) e Análise e Projeto (18,95%)."},
+{t:"n",q:"Com esforço total de 200 PM e a distribuição do slide, quantos PM vão para a Elaboração?",o:["10","40","130","20"],a:1,w:"20% × 200 = 40 PM."},
+{t:"c",q:"Quantos itens tem a proposta técnica recomendada (além da carta de encaminhamento)?",o:["5","7","9","12"],a:2,w:"Apresentação, objetivo, metodologia, atividades e resultados, cronograma de realização, cronograma de execução, investimento, pagamento e serviço de manutenção."},
+{t:"c",q:"Qual item NÃO aparece na lista de 9 itens da proposta?",o:["Metodologia","Investimento","Serviço de manutenção","Análise de risco financeiro"],a:3,w:"Análise de risco financeiro não consta; os itens são os 9 listados no slide 8."},
+{t:"c",q:"Na escolha entre on-premise e SaaS, o custo é:",o:["O único critério","Possivelmente o principal, mas segurança e propriedade dos dados também importam","Irrelevante","Definido pelo cliente apenas"],a:1,w:"O custo pode ser o principal critério, mas outros, como segurança e propriedade dos dados, também devem ser considerados."},
+{t:"c",q:"Qual NÃO é custo direto listado no slide?",o:["Esforço do projeto","Infraestrutura","Treinamentos","Volatilidade dos requisitos"],a:3,w:"Volatilidade dos requisitos está entre os componentes indiretos."},
+{t:"c",q:"Qual destes é componente indireto de custo?",o:["Licenças de software","Viagens e reuniões","Maturidade do processo","Treinamentos"],a:2,w:"Indiretos: volatilidade, inovação, experiência da equipe, complexidade/tamanho, ferramentas, maturidade do processo."},
+{t:"c",q:"A RFP é mais adequada quando:",o:["A compra é simples e o preço é o único fator","O projeto é complexo, com vários cenários e várias empresas","Só se quer conhecer os produtos","O fornecedor já está escolhido"],a:1,w:"RFP é usada em projetos complexos, comparando qualitativa e quantitativamente várias variáveis."},
+{t:"c",q:"A RFQ (Request for Quotation) é usada quando:",o:["Se quer saber quais produtos o fornecedor tem","A solicitante já sabe as especificações e o preço é o fator principal","O projeto é muito complexo","Se quer a adesão das partes interessadas"],a:1,w:"RFQ = pedido de cotação: especificações conhecidas, preço como fator principal."},
+{t:"c",q:"Qual sigla se refere à solicitação de informação sobre os produtos do fornecedor?",o:["RFP","RFQ","RFI","EAP"],a:2,w:"RFI (Request for Information) pede informação sobre os produtos fornecidos."},
+{t:"c",q:"Qual das alternativas lista corretamente as 5 partes de uma RFP?",o:["Visão geral, escopo, orçamento, critérios de avaliação, diretrizes de envio","Capa, índice, contrato, preço, anexos","Apresentação, objetivo, metodologia, cronograma, pagamento","Risco, custo, prazo, qualidade, escopo"],a:0,w:"A estrutura da RFP: visão geral do projeto, escopo do trabalho, orçamento, critérios de avaliação e diretrizes de envio."},
+{t:"c",q:"Quem estabelece os critérios de avaliação/julgamento?",o:["O fornecedor","Os divulgadores do edital ou RFP","O PMI","Os usuários finais"],a:1,w:"Os critérios são definidos por quem divulga o edital/RFP e por isso variam."},
+{t:"c",q:"No exemplo do SERPRO, o critério 'compatibilidade' exige atestados de experiência em:",o:["Fábrica de Software usando Pontos por Função","Testes automatizados","Gestão de redes","Contratos de SaaS"],a:0,w:"Atestados de experiência em Fábrica de Software com a métrica de Pontos por Função."},
+{t:"n",q:"Calcule: A=2,94, tamanho 10 KSLOC, B=1,10 e M=1. Qual o PM aproximado? (10^1,10 ≈ 12,59)",o:["≈ 37,0","≈ 29,4","≈ 12,6","≈ 370"],a:0,w:"PM = 2,94 × 12,59 × 1 ≈ 37,0 pessoas-mês."},
+{t:"c",q:"A Aula 10 traz as fórmulas do COCOMO II?",o:["Sim, completas","Não; o COCOMO II vem da Aula 7 e aqui só se liga a esforço e custos","Sim, só o TDEV","Sim, só os fatores de escala"],a:1,w:"O PDF da Aula 10 não contém COCOMO II. A seção 5 é uma ponte nossa com a Aula 7."}
+];
+var qz=$("#quiz"),ans=0,ok=0;
+function sc(){$("#score").textContent="Acertos: "+ok+" / "+ans}
+function render(){qz.innerHTML="";ans=0;ok=0;sc();var f=$("#quizFilter").value;Q.forEach(function(q,i){if(f!=="all"&&q.t!==f)return;var d=document.createElement("div");d.className="q";d.innerHTML="<div class='lvl'>"+(q.t==="c"?"Conceitual":"Cálculo")+" · questão "+(i+1)+"</div><div class='qt'>"+q.q+"</div><div class='opts'></div><div class='why'><b>Explicação:</b> "+q.w+"</div>";var box=$(".opts",d),bs=[];q.o.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=String.fromCharCode(65+k)+") "+t;b.addEventListener("click",function(){if(d.dataset.done)return;d.dataset.done=1;ans++;if(k===q.a){ok++;b.classList.add("right")}else{b.classList.add("wrong");bs[q.a].classList.add("right")}$(".why",d).classList.add("show");sc()});bs.push(b);box.appendChild(b)});qz.appendChild(d)})}
+$("#quizReset").addEventListener("click",render);$("#quizFilter").addEventListener("change",render);render();
+})();
+</script></body></html>

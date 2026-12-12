@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COCOMO — Guia de Estudo</title>
+<style>
+:root{
+  --bg:#faf6f0;
+  --panel:#ffffff;
+  --ink:#2b2118;
+  --ink-soft:#6b5c4a;
+  --brand:#a1521c;
+  --brand-2:#c96f2b;
+  --brand-soft:#faeadb;
+  --gold:#dba62d;
+  --gold-soft:#fdf3dd;
+  --green:#1f8a5f;
+  --green-soft:#e4f6ee;
+  --red:#c23b3b;
+  --red-soft:#fbe7e7;
+  --purple:#6a4c93;
+  --purple-soft:#efe7f7;
+  --border:#ecdfcb;
+  --radius:16px;
+  --shadow:0 4px 18px rgba(161,82,28,.09);
+  --maxw:900px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1c1510; --panel:#251c15; --ink:#f5ede2; --ink-soft:#c9b7a1;
+    --brand:#e79a54; --brand-2:#d17f34; --brand-soft:#3a2a1a; --gold:#f0c25a; --gold-soft:#2c2513;
+    --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+    --purple:#b79ce0; --purple-soft:#241a35; --border:#3e2f20; --shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1c1510; --panel:#251c15; --ink:#f5ede2; --ink-soft:#c9b7a1;
+  --brand:#e79a54; --brand-2:#d17f34; --brand-soft:#3a2a1a; --gold:#f0c25a; --gold-soft:#2c2513;
+  --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+  --purple:#b79ce0; --purple-soft:#241a35; --border:#3e2f20; --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;
+  scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));
+}
+img,svg{max-width:100%;}
+::selection{background:var(--gold-soft);}
+
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:var(--brand); color:#fff;
+  padding:env(safe-area-inset-top,0px) 0 0 0;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.topbar-inner{
+  max-width:var(--maxw); margin:0 auto; padding:10px 16px;
+  display:flex; align-items:center; gap:10px; justify-content:space-between;
+}
+.brandline{display:flex; flex-direction:column; line-height:1.2;}
+.brandline b{font-size:14px;}
+.brandline span{font-size:11px; opacity:.85;}
+.progress-wrap{flex:1; max-width:160px; height:6px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin:0 8px;}
+.progress-bar{height:100%; width:0%; background:var(--gold); transition:width .3s;}
+.icon-btn{
+  background:rgba(255,255,255,.15); border:none; color:#fff; border-radius:10px;
+  width:34px; height:34px; font-size:16px; cursor:pointer; flex:none;
+}
+.icon-btn:active{transform:scale(.94);}
+
+.navstrip{
+  overflow-x:auto; white-space:nowrap; background:var(--brand-2);
+  -webkit-overflow-scrolling:touch;
+}
+.navstrip::-webkit-scrollbar{display:none;}
+.navstrip-inner{display:inline-flex; gap:6px; padding:8px 12px; max-width:var(--maxw); margin:0 auto;}
+.navchip{
+  display:inline-block; padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.14);
+  color:#fff; font-size:12.5px; text-decoration:none; white-space:nowrap; border:1px solid rgba(255,255,255,.2);
+}
+.navchip.done{background:var(--gold); color:#402d00; font-weight:700; border-color:transparent;}
+
+main{max-width:var(--maxw); margin:0 auto; padding:18px 14px 70px;}
+section.block{
+  scroll-margin-top:120px;
+  margin-bottom:34px;
+}
+.block-head{
+  display:flex; align-items:center; gap:10px; margin-bottom:6px;
+}
+.block-num{
+  background:var(--brand); color:#fff; font-weight:800; font-size:13px;
+  width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex:none;
+}
+.block-head h2{margin:0; font-size:19px; color:var(--brand);}
+.block-sub{color:var(--ink-soft); font-size:13.5px; margin:0 0 14px 40px;}
+
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.card h3{margin-top:0; font-size:16px; color:var(--brand);}
+.card h4{font-size:14.5px; color:var(--brand-2); margin:14px 0 6px;}
+.card p{margin:6px 0;}
+.lead{font-size:15.5px;}
+.small{font-size:12.5px; color:var(--ink-soft);}
+
+.tag{
+  display:inline-block; font-size:11px; font-weight:700; letter-spacing:.02em;
+  padding:3px 9px; border-radius:99px; margin:0 6px 6px 0; text-transform:uppercase;
+}
+.tag.simple{background:var(--green-soft); color:var(--green);}
+.tag.deep{background:var(--brand-soft); color:var(--brand-2);}
+.tag.exam{background:var(--gold-soft); color:#8a6800;}
+.tag.warn{background:var(--red-soft); color:var(--red);}
+.tag.confuse{background:var(--purple-soft); color:var(--purple);}
+
+.box{border-radius:14px; padding:14px 14px; margin:12px 0; border:1px solid transparent;}
+.box b.box-title{display:block; margin-bottom:6px; font-size:13.5px;}
+.box.simple{background:var(--green-soft); border-color:#bfe8d4;}
+.box.deep{background:var(--brand-soft); border-color:#e6cba3;}
+.box.exam{background:var(--gold-soft); border-color:#f0dca0;}
+.box.warn{background:var(--red-soft); border-color:#f0c4c4;}
+.box.confuse{background:var(--purple-soft); border-color:#d9c9ef;}
+.box.why{background:var(--bg); border-color:var(--border);}
+
+details.acc{
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  margin:10px 0; overflow:hidden;
+}
+details.acc>summary{
+  list-style:none; cursor:pointer; padding:13px 14px; font-weight:700; font-size:14.5px;
+  display:flex; align-items:center; gap:8px; color:var(--brand); user-select:none;
+}
+details.acc>summary::-webkit-details-marker{display:none;}
+details.acc>summary::before{
+  content:"▸"; display:inline-block; transition:transform .18s; color:var(--gold); font-size:13px;
+}
+details.acc[open]>summary::before{transform:rotate(90deg);}
+details.acc .acc-body{padding:0 14px 14px; font-size:14.5px;}
+details.acc .acc-body p{margin:6px 0;}
+
+.tbl-wrap{overflow-x:auto; border-radius:12px; border:1px solid var(--border);}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:420px;}
+table th{background:var(--brand); color:#fff; text-align:left; padding:9px 10px; font-size:12.5px;}
+table td{padding:9px 10px; border-top:1px solid var(--border); vertical-align:top;}
+table tr:nth-child(even) td{background:var(--bg);}
+
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0; justify-content:center;}
+.flow-step{
+  background:var(--brand-soft); border:1.5px solid var(--brand-2); color:var(--brand);
+  border-radius:12px; padding:9px 12px; font-size:12.5px; font-weight:700; text-align:center; min-width:88px;
+}
+.flow-step.gold{background:var(--gold-soft); border-color:var(--gold); color:#8a6800;}
+.flow-step.green{background:var(--green-soft); border-color:var(--green); color:var(--green);}
+.flow-step.red{background:var(--red-soft); border-color:var(--red); color:var(--red);}
+.flow-arrow{color:var(--ink-soft); font-size:18px; font-weight:700;}
+.flow-vert{flex-direction:column; align-items:stretch;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+@media (max-width:520px){.grid2{grid-template-columns:1fr;}}
+.mini-card{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:13px;}
+.mini-card b{color:var(--brand);}
+
+.recall{
+  background:var(--panel); border:2px solid var(--brand); border-radius:14px; padding:14px; margin:16px 0;
+}
+.recall b.recall-title{color:var(--brand); font-size:14px; display:flex; align-items:center; gap:6px;}
+.recall ul{margin:8px 0 0; padding-left:20px; font-size:13.5px;}
+.recall li{margin-bottom:5px;}
+
+.quiz{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin:12px 0;}
+.quiz p.q{font-weight:700; font-size:14px; margin:0 0 10px;}
+.quiz .opts{display:flex; flex-direction:column; gap:7px;}
+.opt-btn{
+  text-align:left; background:var(--bg); border:1.5px solid var(--border); border-radius:10px;
+  padding:9px 11px; font-size:13.5px; cursor:pointer; color:var(--ink); font-family:inherit;
+}
+.opt-btn:active{transform:scale(.99);}
+.opt-btn.correct{background:var(--green-soft); border-color:var(--green); font-weight:700;}
+.opt-btn.wrong{background:var(--red-soft); border-color:var(--red);}
+.opt-btn[disabled]{cursor:default;}
+.feedback{margin-top:9px; font-size:13px; padding:8px 10px; border-radius:8px; display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:var(--green-soft); color:var(--green);}
+.feedback.bad{background:var(--red-soft); color:var(--red);}
+
+.block-review{
+  background:var(--brand); color:#fff; border-radius:14px; padding:14px 16px; margin-top:14px;
+}
+.block-review b{display:block; margin-bottom:6px; font-size:13.5px; color:var(--gold);}
+.block-review p{margin:4px 0; font-size:13.5px;}
+
+.tabbar{display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; -webkit-overflow-scrolling:touch;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tabbtn{
+  flex:none; background:var(--panel); border:1px solid var(--border); color:var(--ink-soft);
+  padding:9px 13px; border-radius:99px; font-size:13px; font-weight:700; cursor:pointer;
+}
+.tabbtn.active{background:var(--brand); color:#fff; border-color:var(--brand);}
+.tabpane{display:none;}
+.tabpane.active{display:block;}
+
+footer.credits{text-align:center; color:var(--ink-soft); font-size:12px; padding:20px 14px 40px;}
+
+.fab{
+  position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:60;
+  background:var(--gold); color:#402d00; border:none; width:46px; height:46px; border-radius:50%;
+  font-size:18px; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer;
+}
+
+h1.title{font-size:22px; color:var(--brand); margin:6px 0 2px;}
+.subtitle{color:var(--ink-soft); font-size:14px; margin:0 0 18px;}
+hr.sep{border:none; border-top:1px dashed var(--border); margin:22px 0;}
+sup{font-size:70%;}
+.calc-line{font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin:5px 0;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandline">
+      <b>📈 COCOMO</b>
+      <span>Guia de estudo interativo</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <button class="icon-btn" id="themeBtn" title="Alternar tema" onclick="toggleTheme()">🌓</button>
+  </div>
+  <div class="navstrip">
+    <div class="navstrip-inner" id="navstripInner">
+      <a class="navchip" data-target="intro" href="#intro">Início</a>
+      <a class="navchip" data-target="b1" href="#b1">1. Introdução</a>
+      <a class="navchip" data-target="b2" href="#b2">2. COCOMO 81</a>
+      <a class="navchip" data-target="b3" href="#b3">3. Básico</a>
+      <a class="navchip" data-target="b4" href="#b4">4. Intermediário</a>
+      <a class="navchip" data-target="b5" href="#b5">5. Detalhado</a>
+      <a class="navchip" data-target="b6" href="#b6">6. COCOMO II</a>
+      <a class="navchip" data-target="b7" href="#b7">7. Composição</a>
+      <a class="navchip" data-target="b8" href="#b8">8. Preliminar</a>
+      <a class="navchip" data-target="b9" href="#b9">9. Reuso</a>
+      <a class="navchip" data-target="b10" href="#b10">10. Pós-Arquitetura</a>
+      <a class="navchip" data-target="b11" href="#b11">11. Prazo e Equipe</a>
+      <a class="navchip" data-target="final" href="#final">🏁 Revisão Final</a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section class="block" id="intro">
+  <h1 class="title">Bem-vindo(a) 👋</h1>
+  <p class="subtitle">Engenharia Econômica para Software — COCOMO (Constructive Cost Model)</p>
+  <div class="card">
+    <h3>Sobre este guia</h3>
+    <p class="lead">Este guia cobre <b>apenas</b> a Aula 7: o modelo <b>COCOMO</b>, criado por Barry Boehm, em suas duas grandes versões (COCOMO 81 e COCOMO II). É o modelo de <b>modelagem algorítmica</b> mais famoso da Engenharia de Software para estimar esforço, prazo e equipe.</p>
+    <div class="grid2">
+      <div class="mini-card"><b>🟢 Verde "Simples"</b><br>a ideia em linguagem do dia a dia.</div>
+      <div class="mini-card"><b>🔵 Azul "Aprofundando"</b><br>o nível técnico cobrado na prova.</div>
+      <div class="mini-card"><b>🟡 Dourado "Cai na prova"</b><br>o que é essencial memorizar.</div>
+      <div class="mini-card"><b>🟣 Roxo "Não confunda"</b><br>conceitos parecidos que se misturam.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Mapa deste guia</h3>
+    <div class="flow flow-vert" style="align-items:stretch">
+      <div class="flow-step gold">1. Introdução ao COCOMO</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">2. COCOMO 81: classes de sistema e níveis</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">3. Básico → 4. Intermediário (15 drivers) → 5. Detalhado (4 fases)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">6. COCOMO II: visão geral e 4 submodelos</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">7. Composição de Aplicação → 8. Projeto Preliminar → 9. Reuso → 10. Pós-Arquitetura</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step red">11. Duração do Projeto, Equipe e Desvantagens</div>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 1 ===================== -->
+<section class="block" id="b1">
+  <div class="block-head"><div class="block-num">1</div><h2>Introdução ao COCOMO</h2></div>
+  <p class="block-sub">O modelo algorítmico mais famoso da Engenharia de Software</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Pense no COCOMO como uma "calculadora" que, se você disser o <b>tamanho</b> do sistema, ela devolve quanto <b>esforço</b> (pessoas-mês) e quanto <b>tempo</b> (meses) o projeto provavelmente vai levar. A calculadora foi construída observando dados reais de projetos passados.</p>
+  </div>
+
+  <div class="card">
+    <h3>O que é o COCOMO?</h3>
+    <span class="tag exam">Cai na prova</span>
+    <p><b>COCOMO</b> = <b>CO</b>nstructive <b>CO</b>st <b>MO</b>del: um modelo de estimativa do <b>tempo</b> e do <b>esforço</b> de desenvolvimento de um software. Criado por <b>Barry Boehm</b>, com a versão inicial publicada em <b>1981</b> (COCOMO-81).</p>
+    <div class="box exam"><b class="box-title">🟡 De onde vieram as fórmulas?</b>É um modelo <b>empírico</b>: baseado no estudo de <b>63 projetos</b> reais, examinando de <b>2.000 a 100.000 linhas de código</b>, em linguagens de Assembly a PL/I. Os dados foram analisados para descobrir as fórmulas que melhor se ajustam às observações — vinculando tamanho do sistema, produto, projeto e fatores de equipe ao esforço necessário.</div>
+    <p class="small">É um modelo bem documentado, <b>independente</b> e não vinculado a nenhum fornecedor específico de software — por isso se tornou popular.</p>
+  </div>
+
+  <div class="card">
+    <h3>Ideia central e premissas</h3>
+    <span class="tag deep">Aprofundando</span>
+    <p><b>Ideia central:</b> conhecendo-se o <b>tamanho</b> do software, o modelo determina o <b>esforço total</b> em pessoas-mês necessário para executar o projeto.</p>
+    <h4>2 premissas importantes (COCOMO original)</h4>
+    <div class="grid2">
+      <div class="mini-card">1) Considera o desenvolvimento baseado no <b>Modelo Cascata</b></div>
+      <div class="mini-card">2) Considera que o projeto é <b>bem gerenciado</b>, sem perda de tempo</div>
+    </div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ As duas fórmulas gerais do COCOMO (visão geral)</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — fórmulas-mãe</span>
+      <div class="calc-line">MM = a (KDSI)<sup>b</sup></div>
+      <p class="small"><b>MM</b>: man-months (homem/mês). <b>KDSI</b>: thousands of delivered source instructions (milhares de instruções — linhas de código). <b>a, b</b>: constantes de projeto obtidas empiricamente.</p>
+      <div class="calc-line">TDEV = c (MM)<sup>d</sup></div>
+      <p class="small"><b>TDEV</b>: development schedule in months (cronograma de desenvolvimento, em meses). <b>c, d</b>: constantes de projeto obtidas empiricamente.</p>
+      <p>Uma forma equivalente, mais usada nos exemplos práticos deste guia:</p>
+      <div class="calc-line">E = a (TE)<sup>b</sup> (AE)</div>
+      <p class="small"><b>E</b>: esforço de projeto em pessoas-mês. <b>TE</b>: tamanho do projeto (em KLOC ou Pontos de Função). <b>AE</b>: ajuste do esforço. <b>a, b</b>: constantes empíricas.</p>
+    </div>
+  </details>
+
+  <div class="box why">
+    <b class="box-title">💡 Duas versões, duas épocas</b>
+    O <b>COCOMO original (81)</b> foi pensado para o mundo do desenvolvimento em cascata dos anos 80. Já o <b>COCOMO II</b> (1995) nasceu para lidar com o <b>modelo incremental</b>, a <b>orientação a objetos</b> e o <b>reuso</b> de código — realidades que não existiam (ou eram raras) quando o COCOMO original foi criado. Em ambos, a precisão melhora com <b>calibração</b> (ajustar às particularidades de complexidade, tecnologia e ambiente da própria organização).
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>COCOMO = Constructive Cost Model, criado por Barry Boehm, publicado em 1981.</li>
+      <li>Modelo empírico baseado em 63 projetos reais (2.000 a 100.000 LOC).</li>
+      <li>Premissas do COCOMO original: modelo cascata + projeto bem gerenciado.</li>
+      <li>Fórmulas gerais: MM = a(KDSI)^b (esforço) e TDEV = c(MM)^d (prazo).</li>
+      <li>COCOMO II (1995) atualiza o modelo para incremental, OO e reuso.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Quem criou o modelo COCOMO, e em que ano foi publicada sua versão inicial?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Ian Sommerville, em 1995</button>
+      <button class="opt-btn" data-correct="true">Barry Boehm, em 1981</button>
+      <button class="opt-btn" data-correct="false">Allan Albrecht, em 1979</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">O COCOMO é um modelo "empírico". Isso significa que:</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Suas fórmulas foram derivadas puramente de teoria matemática, sem dados reais</button>
+      <button class="opt-btn" data-correct="true">Suas fórmulas foram obtidas a partir da coleta e análise de dados de projetos reais</button>
+      <button class="opt-btn" data-correct="false">Ele só funciona para projetos embarcados</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 2 ===================== -->
+<section class="block" id="b2">
+  <div class="block-head"><div class="block-num">2</div><h2>COCOMO 81: Classes de Sistema e Níveis de Detalhe</h2></div>
+  <p class="block-sub">Como o COCOMO se adapta a diferentes tipos e fases de projeto</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Nem todo projeto é igual: um sistema comercial simples é mais fácil de prever que um sistema embarcado de alto risco. E, conforme o projeto avança, você tem mais informação disponível para refinar a estimativa. O COCOMO 81 lida com essas duas variações através de "classes de sistema" e "níveis de detalhe".</p>
+  </div>
+
+  <div class="card">
+    <h3>🏷️ As 3 Classes de Sistema</h3>
+    <span class="tag exam">Cai na prova — DECORAR</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Orgânico (organic) — Fácil</b><br>A maioria dos sistemas: sistemas de informação, sistemas comerciais simples. Desenvolvido por equipes pequenas.</div>
+      <div class="mini-card"><b>Semidestacado (semidetached) — Médio</b><br>SGBDs, sistemas operacionais, grandes sistemas de controle. Equipe multidisciplinar, atende vários atributos de qualidade.</div>
+      <div class="mini-card"><b>Embutido (embedded) — Difícil</b><br>Sistemas com alto grau de interação com hardware, ou embarcados. Alto risco tecnológico e/ou de pessoal; exige profissionais experientes.</div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <tr><th>Modo</th><th>Tamanho</th><th>Inovação</th><th>Restrição de Prazo</th><th>Ambiente de Dev.</th></tr>
+      <tr><td>Orgânico</td><td>Pequeno</td><td>Pouca</td><td>Não apertado</td><td>Estável</td></tr>
+      <tr><td>Semidestacado</td><td>Médio</td><td>Média</td><td>Médio</td><td>Médio</td></tr>
+      <tr><td>Embutido</td><td>Grande</td><td>Maior</td><td>Apertado</td><td>Complexo</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>📊 Os 3 Níveis de Detalhe</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Básico</b><br>Estimativa rápida — usado na concepção do projeto.</div>
+      <div class="mini-card"><b>Intermediário</b><br>Mais acurado, precisa de mais características do produto — usado durante levantamento/análise de requisitos.</div>
+      <div class="mini-card"><b>Detalhado</b><br>Usado quando todas as informações estão disponíveis e o projeto está completo.</div>
+    </div>
+    <p class="small">O tamanho do projeto, em qualquer nível, pode ser expresso em <b>linhas de código</b> ou <b>Pontos de Função</b>.</p>
+  </div>
+
+  <div class="box exam">
+    <b class="box-title">🟡 As 3 informações que o COCOMO 81 fornece</b>
+    <div class="grid2">
+      <div class="mini-card"><b>E</b> — esforço estimado em desenvolvedor-mês</div>
+      <div class="mini-card"><b>T</b> — tempo linear de desenvolvimento (meses corridos)</div>
+      <div class="mini-card"><b>P</b> — número médio de pessoas recomendado para a equipe</div>
+    </div>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Classe de Sistema × Nível de Detalhe</b>
+    <b>Classe de Sistema</b> (Orgânico/Semidestacado/Embutido) descreve <i>o tipo</i> de projeto — muda as <b>constantes a,b,c,d</b> usadas nas fórmulas.<br>
+    <b>Nível de Detalhe</b> (Básico/Intermediário/Detalhado) descreve <i>o quão refinada</i> é a estimativa — muda <b>quantos atributos/drivers de custo</b> são considerados.<br>
+    Você sempre escolhe <b>uma classe E um nível</b> ao aplicar o modelo (ex.: "COCOMO Básico para um sistema Orgânico").
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>3 classes: Orgânico (fácil), Semidestacado (médio), Embutido (difícil).</li>
+      <li>3 níveis: Básico (rápido/concepção), Intermediário (requisitos), Detalhado (projeto completo).</li>
+      <li>3 saídas do modelo: E (esforço), T (tempo), P (pessoas).</li>
+      <li>Classe muda as constantes das fórmulas; Nível muda a quantidade de atributos considerados.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Um sistema com alto grau de interação com hardware, alto risco tecnológico e que exige profissionais muito experientes é classificado como:</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Orgânico</button>
+      <button class="opt-btn" data-correct="false">Semidestacado</button>
+      <button class="opt-btn" data-correct="true">Embutido</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Qual nível de detalhe do COCOMO 81 é tipicamente usado bem no início, na concepção do projeto, com uma estimativa rápida?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Básico</button>
+      <button class="opt-btn" data-correct="false">Intermediário</button>
+      <button class="opt-btn" data-correct="false">Detalhado</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 3 ===================== -->
+<section class="block" id="b3">
+  <div class="block-head"><div class="block-num">3</div><h2>COCOMO Básico</h2></div>
+  <p class="block-sub">A versão mais simples: só tamanho, sem ajustes finos</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">No nível Básico, você só precisa saber o <b>tamanho</b> do sistema (em milhares de linhas de código) e a <b>classe</b> dele (Orgânico/Semidestacado/Embutido). Não há ajustes por características específicas do projeto.</p>
+  </div>
+
+  <div class="card">
+    <h3>Fórmula do Esforço</h3>
+    <span class="tag exam">Cai na prova — DECORAR as constantes</span>
+    <div class="calc-line">E = a (TE)<sup>b</sup></div>
+    <p class="small">Onde <b>TE = KLOC</b> (milhares de linhas de código), e o <b>valor de ajuste de esforço AE = 1</b> (isto é, no nível Básico não há ajuste algum).</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Classe de Sistema</th><th>a</th><th>b</th></tr>
+      <tr><td>Orgânico</td><td>2,4</td><td>1,05</td></tr>
+      <tr><td>Semidestacado</td><td>3,0</td><td>1,12</td></tr>
+      <tr><td>Embutido</td><td>3,6</td><td>1,20</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>Fórmula do Tempo de Desenvolvimento</h3>
+    <span class="tag exam">Cai na prova — DECORAR as constantes</span>
+    <div class="calc-line">T = c (E)<sup>d</sup></div>
+    <p class="small"><b>T</b>: tempo de desenvolvimento em meses. <b>E</b>: esforço estimado (calculado na fórmula anterior).</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Classe de Sistema</th><th>c</th><th>d</th></tr>
+      <tr><td>Orgânico</td><td>2,5</td><td>0,38</td></tr>
+      <tr><td>Semidestacado</td><td>2,5</td><td>0,35</td></tr>
+      <tr><td>Embutido</td><td>2,5</td><td>0,32</td></tr>
+    </table></div>
+    <p class="small">Note que <b>c = 2,5 para as três classes</b> — só o expoente <b>d</b> muda.</p>
+  </div>
+
+  <div class="box why">
+    <b class="box-title">💡 Por que "d" diminui conforme o sistema fica mais complexo?</b>
+    Repare: d = 0,38 (Orgânico) → 0,35 (Semidestacado) → 0,32 (Embutido). Isso reflete que sistemas mais complexos ganham <b>menos</b> "aceleração" de prazo ao aumentar a equipe/esforço — ou seja, jogar mais gente/esforço em um sistema embutido tem retorno decrescente mais acentuado do que em um sistema orgânico simples.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>E = a(TE)^b, com TE em KLOC e AE=1 (sem ajuste no nível Básico).</li>
+      <li>Constantes a,b por classe: Orgânico (2,4 / 1,05), Semidestacado (3,0 / 1,12), Embutido (3,6 / 1,20).</li>
+      <li>T = c(E)^d, com c=2,5 fixo e d variando: Orgânico (0,38), Semidestacado (0,35), Embutido (0,32).</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No COCOMO Básico, qual constante "c" é usada na fórmula do tempo de desenvolvimento, para as três classes de sistema?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Varia: 2,4 / 3,0 / 3,6</button>
+      <button class="opt-btn" data-correct="true">É sempre 2,5, para as três classes</button>
+      <button class="opt-btn" data-correct="false">É sempre 1,0</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 4 ===================== -->
+<section class="block" id="b4">
+  <div class="block-head"><div class="block-num">4</div><h2>COCOMO Intermediário</h2></div>
+  <p class="block-sub">Adicionando os 15 "drivers de custo" — e um exemplo completo do início ao fim</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">No nível Intermediário, além do tamanho, você também avalia <b>15 características do projeto</b> (os "drivers de custo") — coisas como confiabilidade exigida, experiência da equipe, ferramentas usadas. Isso refina a estimativa, tornando-a mais realista.</p>
+  </div>
+
+  <div class="card">
+    <h3>Fórmula com ajuste de esforço</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="calc-line">E = a (TE)<sup>b</sup> (AEi)</div>
+    <p class="small">Mesmas constantes a,b do nível Básico (por classe de sistema) — mas agora multiplicadas pelo <b>AEi</b> (Ajuste do Esforço, nível Intermediário), que é o produto de até <b>15 atributos influenciadores</b> (ACi).</p>
+  </div>
+
+  <div class="card">
+    <h3>🗂️ Os 15 Drivers de Custo, em 4 categorias</h3>
+    <span class="tag exam">Cai na prova — DECORAR as 4 categorias</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Atributos de Produto</b><br>RELY (confiabilidade), DATA (tamanho da base de dados), CPLX (complexidade do produto)</div>
+      <div class="mini-card"><b>Atributos Computacionais</b><br>TIME (restrição de tempo), STOR (restrição de armazenamento), VIRT (volatilidade da máquina virtual), TURN (tempo de resposta)</div>
+      <div class="mini-card"><b>Atributos de Pessoal</b><br>ACAP (habilidade do analista), AEXP (experiência em aplicações), PCAP (habilidade do programador), VEXP (experiência com máquina virtual), LEXP (experiência em linguagem)</div>
+      <div class="mini-card"><b>Atributos de Projeto</b><br>MODP (práticas de programação), TOOL (ferramentas de software), SCED (cronograma de desenvolvimento)</div>
+    </div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Tabela completa dos 15 drivers, com valores por nível de influência</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando — tabela de referência</span>
+      <div class="tbl-wrap"><table>
+        <tr><th>Sigla</th><th>Atributo</th><th>MB</th><th>BA</th><th>NM</th><th>AL</th><th>MA</th><th>EA</th></tr>
+        <tr><td>RELY</td><td>Confiabilidade de software</td><td>0,75</td><td>0,88</td><td>1,00</td><td>1,15</td><td>1,40</td><td>–</td></tr>
+        <tr><td>DATA</td><td>Tamanho da base de dados</td><td>–</td><td>0,94</td><td>1,00</td><td>1,08</td><td>1,16</td><td>–</td></tr>
+        <tr><td>CPLX</td><td>Complexidade do produto</td><td>0,70</td><td>0,85</td><td>1,00</td><td>1,15</td><td>1,30</td><td>1,65</td></tr>
+        <tr><td>TIME</td><td>Restrição de tempo</td><td>–</td><td>–</td><td>1,00</td><td>1,11</td><td>1,30</td><td>1,66</td></tr>
+        <tr><td>STOR</td><td>Restrição de armazenamento</td><td>–</td><td>–</td><td>1,00</td><td>1,06</td><td>1,21</td><td>1,56</td></tr>
+        <tr><td>VIRT</td><td>Volatilidade da máquina virtual</td><td>–</td><td>0,87</td><td>1,00</td><td>1,15</td><td>1,30</td><td>–</td></tr>
+        <tr><td>TURN</td><td>Tempo de resposta</td><td>–</td><td>0,87</td><td>1,00</td><td>1,07</td><td>1,15</td><td>–</td></tr>
+        <tr><td>ACAP</td><td>Habilidade do analista</td><td>1,46</td><td>1,19</td><td>1,00</td><td>0,86</td><td>0,71</td><td>–</td></tr>
+        <tr><td>AEXP</td><td>Experiência das aplicações</td><td>1,29</td><td>1,13</td><td>1,00</td><td>0,91</td><td>0,82</td><td>–</td></tr>
+        <tr><td>PCAP</td><td>Habilidade de programador</td><td>1,42</td><td>1,17</td><td>1,00</td><td>0,86</td><td>0,70</td><td>–</td></tr>
+        <tr><td>VEXP</td><td>Experiência com máquina virtual</td><td>1,21</td><td>1,10</td><td>1,00</td><td>0,90</td><td>–</td><td>–</td></tr>
+        <tr><td>LEXP</td><td>Experiência em linguagem</td><td>1,14</td><td>1,07</td><td>1,00</td><td>0,95</td><td>–</td><td>–</td></tr>
+        <tr><td>MODP</td><td>Práticas de programação</td><td>1,24</td><td>1,10</td><td>1,00</td><td>0,91</td><td>0,82</td><td>–</td></tr>
+        <tr><td>TOOL</td><td>Ferramentas de software</td><td>1,24</td><td>1,10</td><td>1,00</td><td>0,91</td><td>0,83</td><td>–</td></tr>
+        <tr><td>SCED</td><td>Cronograma de desenvolvimento</td><td>1,23</td><td>1,08</td><td>1,00</td><td>1,04</td><td>1,10</td><td>–</td></tr>
+      </table></div>
+      <p class="small">MB=Muito Baixo · BA=Baixo · NM=Nominal · AL=Alto · MA=Muito Alto · EA=Extra Alto.</p>
+    </div>
+  </details>
+
+  <div class="box exam">
+    <b class="box-title">🟡 Exemplo de leitura: o atributo RELY</b>
+    RELY (confiabilidade exigida) é avaliado como <b>MB</b> se uma falha causa apenas um inconveniente simples, facilmente corrigido — nesse caso, o multiplicador é <b>0,75</b> (reduz o esforço estimado). Já <b>MA</b> (muito alto) é usado quando uma falha pode resultar em <b>perdas de vidas humanas</b> — multiplicador <b>1,40</b> (aumenta bastante o esforço estimado). Cada um dos 15 atributos é avaliado de forma similar, pensando no grau de influência sobre o desenvolvimento.
+  </div>
+
+  <div class="card">
+    <h3>📚 Exemplo completo: Sistema de Biblioteca de uma Instituição de Ensino</h3>
+    <span class="tag exam">Cai na prova — exemplo modelo do início ao fim</span>
+    <p><b>Contexto:</b> instituição com +1.500 profissionais, +10.000 alunos, +40 cursos de graduação, +15 de pós — contaríamos cerca de <b>150 Pontos de Função</b>.</p>
+
+    <h4>Passo 1 — Converter PF em LOC (para poder usar o COCOMO)</h4>
+    <div class="box why"><b class="box-title">💡 Por que converter?</b>A contagem exata de linhas de código só é possível <b>no final</b> do desenvolvimento (quando o produto está pronto). Já a APF permite estimar o tamanho <b>na fase inicial</b>. Mas o COCOMO precisa de LOC/KLOC — então, se você só tem PF, precisa <b>converter PF em LOC</b> usando uma tabela de fator de conversão por linguagem.</div>
+    <div class="tbl-wrap"><table>
+      <tr><th>Linguagem</th><th>Fator de Conversão (LOC/PF)</th></tr>
+      <tr><td>C</td><td>225</td></tr>
+      <tr><td>Cobol 74</td><td>220</td></tr>
+      <tr><td>Cobol 85</td><td>175</td></tr>
+      <tr><td>C++</td><td>80</td></tr>
+      <tr><td>Java</td><td>80</td></tr>
+      <tr><td>Python</td><td>53</td></tr>
+      <tr><td>JavaScript</td><td>50</td></tr>
+      <tr><td>Visual Basic</td><td>27</td></tr>
+      <tr><td>ASP .NET</td><td>25</td></tr>
+    </table></div>
+    <p class="small">Considerando implementação em <b>Java</b> (80 LOC/PF): 150 PF × 80 = 12.000 LOC = <b>12 KLOC</b>.</p>
+
+    <h4>Passo 2 — Calcular o esforço (sem drivers de custo ainda)</h4>
+    <p class="small">Sistema Orgânico: a=2,4, b=1,05</p>
+    <div class="calc-line">E = 2,4 (12)^1,05 = <b>32,61 pessoas-mês</b></div>
+    <div class="calc-line">T = 2,5 (32,61)^0,38 = <b>9,40 meses</b></div>
+
+    <h4>Passo 3 — Aplicar os drivers de custo (AEi)</h4>
+    <p class="small">Considerando os valores de atributos avaliados para este sistema (produto: RELY=NM, DATA=AL...; resultando nos multiplicadores abaixo):</p>
+    <div class="calc-line">AEi = 1,00 × 1,08 × 1,00 × 1,11 × 1,00 × 1,00 × 1,00 × 0,86 × 1,00 × 1,00 × 1,00 × 1,00 × 0,91 × 1,00 × 1,04</div>
+    <div class="calc-line"><b>AEi = 0,97</b></div>
+
+    <h4>Passo 4 — Recalcular esforço e tempo com o AEi</h4>
+    <div class="calc-line">E = 2,4 (12)^1,05 × (0,97) = <b>31,63 pessoas-mês</b></div>
+    <div class="calc-line">T = 2,5 (31,63)^0,38 = <b>8,92 meses</b></div>
+    <div class="box why"><b class="box-title">💡 O que aconteceu aqui?</b>Como AEi = 0,97 (menor que 1), o esforço e o tempo estimados <b>diminuíram um pouco</b> em relação ao cálculo sem ajuste (de 32,61 para 31,63 pessoas-mês). Um AEi maior que 1 teria <b>aumentado</b> a estimativa.</div>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: COCOMO Básico × Intermediário, na prática</b>
+    O Básico usa <b>AE = 1</b> sempre (nenhum ajuste). O Intermediário calcula um <b>AEi específico</b> para o projeto, multiplicando até 15 fatores — por isso o resultado do Intermediário é sempre mais "customizado" ao projeto real.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>E = a(TE)^b(AEi) — mesma base do Básico, multiplicada pelo AEi.</li>
+      <li>15 drivers de custo em 4 categorias: Produto (RELY,DATA,CPLX), Computacional (TIME,STOR,VIRT,TURN), Pessoal (ACAP,AEXP,PCAP,VEXP,LEXP), Projeto (MODP,TOOL,SCED).</li>
+      <li>Escala de avaliação: MB (Muito Baixo) a EA (Extra Alto).</li>
+      <li>Se você só tem Pontos de Função, converta para LOC usando uma tabela de fator por linguagem, antes de aplicar o COCOMO.</li>
+      <li>No exemplo da biblioteca: sem ajuste, E=32,61 e T=9,40; com AEi=0,97, E=31,63 e T=8,92.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No COCOMO Intermediário, o que representa o AEi?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">A quantidade de linhas de código do sistema</button>
+      <button class="opt-btn" data-correct="true">O produto de até 15 atributos influenciadores (drivers de custo) que ajustam o esforço estimado</button>
+      <button class="opt-btn" data-correct="false">O número de pessoas na equipe</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Por que é necessário converter Pontos de Função em LOC antes de aplicar o modelo COCOMO?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Porque o COCOMO usa KLOC como principal medida de tamanho, e PF é obtido antes de haver código</button>
+      <button class="opt-btn" data-correct="false">Porque o COCOMO não aceita nenhuma medida de tamanho além de LOC, em hipótese alguma</button>
+      <button class="opt-btn" data-correct="false">Porque PF e LOC são a mesma coisa, só muda o nome</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Se o atributo RELY é avaliado como Muito Alto (MA) — falha pode causar perda de vidas humanas — o que acontece com a estimativa de esforço?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Aumenta, pois o multiplicador de RELY em MA é 1,40 (maior que 1)</button>
+      <button class="opt-btn" data-correct="false">Diminui, pois sistemas críticos são sempre mais simples</button>
+      <button class="opt-btn" data-correct="false">Não muda nada, RELY não afeta esforço</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 5 ===================== -->
+<section class="block" id="b5">
+  <div class="block-head"><div class="block-num">5</div><h2>COCOMO Detalhado</h2></div>
+  <p class="block-sub">O nível mais refinado: drivers avaliados fase a fase</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">O Detalhado pega a mesma ideia do Intermediário, mas em vez de avaliar cada um dos 15 drivers <b>uma única vez</b> para o projeto inteiro, avalia a influência de <b>cada driver em cada fase</b> do desenvolvimento — muito mais granular.</p>
+  </div>
+
+  <div class="card">
+    <h3>As 4 fases consideradas</h3>
+    <span class="tag exam">Cai na prova — DECORAR as siglas</span>
+    <div class="grid2">
+      <div class="mini-card"><b>PRD</b> — Planejamento de Requisitos e Projeto do Produto</div>
+      <div class="mini-card"><b>DD</b> — Projeto Detalhado do Produto</div>
+      <div class="mini-card"><b>CUT</b> — Codificação e Teste Unitário</div>
+      <div class="mini-card"><b>IT</b> — Teste de Sistema e Integração</div>
+    </div>
+    <p class="small">Cada um dos 15 atributos de custo deve ser analisado <b>individualmente para cada uma das 4 fases</b>, a fim de avaliar sua influência específica em cada momento do projeto.</p>
+  </div>
+
+  <div class="box why">
+    <b class="box-title">💡 Por que vale a pena esse trabalho extra?</b>
+    Um atributo pode pesar diferente em cada fase — por exemplo, a experiência da equipe (AEXP) pode importar muito mais na fase de Codificação (CUT) do que na fase de Planejamento (PRD). Ao ponderar fase a fase, o Detalhado produz a estimativa <b>mais precisa</b> dos três níveis — mas exige que <b>todas as informações do projeto já estejam disponíveis</b>.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>4 fases do Detalhado: PRD, DD, CUT, IT.</li>
+      <li>Cada um dos 15 drivers de custo é avaliado individualmente em cada uma das 4 fases.</li>
+      <li>É o nível mais preciso, mas exige que o projeto esteja completo/bem definido.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">O que diferencia o COCOMO Detalhado do Intermediário?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">O Detalhado não usa nenhum driver de custo</button>
+      <button class="opt-btn" data-correct="true">O Detalhado pondera cada um dos 15 drivers de custo individualmente para cada uma das 4 fases do projeto</button>
+      <button class="opt-btn" data-correct="false">O Detalhado só serve para sistemas embarcados</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 6 ===================== -->
+<section class="block" id="b6">
+  <div class="block-head"><div class="block-num">6</div><h2>COCOMO II — Visão Geral</h2></div>
+  <p class="block-sub">A atualização de 1995 para o mundo moderno do desenvolvimento de software</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">O COCOMO original foi feito pensando em projetos "cascata" dos anos 80. O <b>COCOMO II</b> (1995) percebeu que o mundo mudou: agora existe desenvolvimento incremental, orientação a objetos e muito reuso de código. Por isso, em vez de um único modelo, o COCOMO II oferece <b>4 submodelos</b> diferentes, um para cada momento/situação do projeto.</p>
+  </div>
+
+  <div class="box exam">
+    <b class="box-title">🟡 O que o COCOMO II passou a considerar</b>
+    <div class="grid2">
+      <div class="mini-card">Modelo Incremental</div>
+      <div class="mini-card">Orientação a Objetos</div>
+      <div class="mini-card">Reuso de código</div>
+    </div>
+    <p class="small">Considera também o aspecto <b>não sequencial</b> do desenvolvimento de software, e a necessidade de <b>prototipação</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>🧩 Os 4 Submodelos do COCOMO II</h3>
+    <span class="tag exam">Cai na prova — DECORAR os 4 nomes e quando usar cada um</span>
+    <div class="flow flow-vert" style="align-items:stretch">
+      <div class="flow-step gold">1. Modelo de Composição de Aplicação — nível inicial de prototipação</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">2. Modelo de Projeto Preliminar — nível inicial de projeto (requisitos já acordados)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">3. Modelo de Reuso — para código reaproveitado (caixa-preta/caixa-branca)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step red">4. Modelo de Pós-Arquitetura — o mais detalhado, quando a arquitetura já está definida</div>
+    </div>
+    <p class="small">Estes submodelos produzem estimativas <b>cada vez mais detalhadas</b>, conforme o projeto avança e mais informação fica disponível — é um pouco parecido com a lógica Básico → Intermediário → Detalhado do COCOMO 81, mas agora dividido por "situação do projeto" em vez de "quantidade de atributos".</p>
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>COCOMO II foi apresentado em 1995, considerando modelo incremental, OO e reuso.</li>
+      <li>4 submodelos: Composição de Aplicação, Projeto Preliminar, Reuso, Pós-Arquitetura.</li>
+      <li>Cada submodelo é usado em um momento diferente do ciclo de vida do projeto (do mais inicial/impreciso ao mais avançado/preciso).</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Quais 3 novidades o COCOMO II passou a considerar, em relação ao COCOMO 81?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Modelo incremental, orientação a objetos e reuso</button>
+      <button class="opt-btn" data-correct="false">Inteligência artificial, blockchain e computação em nuvem</button>
+      <button class="opt-btn" data-correct="false">Apenas o modelo cascata, de forma mais detalhada</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Quantos submodelos compõem o COCOMO II?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">3</button>
+      <button class="opt-btn" data-correct="true">4</button>
+      <button class="opt-btn" data-correct="false">15</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 7 ===================== -->
+<section class="block" id="b7">
+  <div class="block-head"><div class="block-num">7</div><h2>COCOMO II: Modelo de Composição de Aplicação</h2></div>
+  <p class="block-sub">Para protótipos e projetos com reuso extensivo</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Quando o projeto é basicamente "montar" telas, relatórios e módulos prontos (como em ferramentas low-code), o COCOMO II mede o tamanho em <b>"Pontos de Aplicação"</b> em vez de linhas de código.</p>
+  </div>
+
+  <div class="card">
+    <h3>O que são "Pontos de Aplicação" (Object Points)?</h3>
+    <span class="tag deep">Aprofundando</span>
+    <p>São as <b>telas</b> exibidas, os <b>relatórios</b> produzidos, os <b>módulos</b> em linguagens de programação e as <b>linhas de script</b> ou código de banco de dados. A estimativa é uma <b>aplicação ponderada</b> desses pontos, dividida por um padrão estimado de produtividade.</p>
+    <p class="small">A produtividade depende da <b>experiência/capacidade do desenvolvedor</b> e dos <b>recursos das ferramentas CASE</b> usadas para apoiar o desenvolvimento.</p>
+  </div>
+
+  <div class="card">
+    <h3>Tabela de Produtividade de Ponto de Aplicação (PROD)</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="tbl-wrap"><table>
+      <tr><th></th><th>Muito baixa</th><th>Baixa</th><th>Média</th><th>Alta</th><th>Muito Alta</th></tr>
+      <tr><td>Experiência e capacidade de desenvolvimento</td><td colspan="5">↓ cruza com a linha abaixo ↓</td></tr>
+      <tr><td>Capacidade e maturidade em ferramentas (CASE)</td><td colspan="5"></td></tr>
+      <tr><td><b>PROD (NAP/mês)</b></td><td><b>4</b></td><td><b>7</b></td><td><b>13</b></td><td><b>25</b></td><td><b>50</b></td></tr>
+    </table></div>
+    <p class="small">PROD é medido em <b>NAP/mês</b> (Number of Application Points por mês) — quanto maior a experiência da equipe e a maturidade das ferramentas, maior a produtividade.</p>
+  </div>
+
+  <div class="box exam">
+    <b class="box-title">🟡 A fórmula do Modelo de Composição de Aplicação</b>
+    <div class="calc-line">PM = (NAP × (1 − %reuso / 100)) / PROD</div>
+    <p class="small"><b>PM</b>: estimativa de esforço em pessoas-mês. <b>NAP</b>: número de pontos de aplicação do sistema a ser entregue. <b>%reuso</b>: estimativa da quantidade de código reusado no desenvolvimento. <b>PROD</b>: produtividade de pontos de aplicação (tabela acima).</p>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Pontos de Aplicação × Pontos de Função</b>
+    <b>Pontos de Função (APF)</b> medem funcionalidades sob a ótica do usuário, de forma bem detalhada (ALI/AIE/EE/SE/CE).<br>
+    <b>Pontos de Aplicação (Object Points)</b> são uma unidade <b>mais grosseira e rápida</b> de medir, pensada especificamente para o Modelo de Composição do COCOMO II — conta telas, relatórios e módulos, não campos/transações detalhadas.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Pontos de Aplicação = telas + relatórios + módulos + linhas de script/BD.</li>
+      <li>PROD varia de 4 a 50 NAP/mês, conforme experiência da equipe e maturidade das ferramentas CASE.</li>
+      <li>Fórmula: PM = (NAP × (1 − %reuso/100)) / PROD.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No Modelo de Composição de Aplicação, o que a fórmula PM = (NAP × (1 − %reuso/100)) / PROD calcula?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">O prazo do projeto em meses</button>
+      <button class="opt-btn" data-correct="true">A estimativa de esforço em pessoas-mês</button>
+      <button class="opt-btn" data-correct="false">O número de pessoas na equipe</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 8 ===================== -->
+<section class="block" id="b8">
+  <div class="block-head"><div class="block-num">8</div><h2>COCOMO II: Modelo de Projeto Preliminar</h2></div>
+  <p class="block-sub">Uma estimativa rápida, logo depois de os requisitos serem acordados</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Assim que os requisitos são fechados (mesmo sem arquitetura definida), você já pode fazer uma estimativa "de custo rápida e aproximada" com este modelo.</p>
+  </div>
+
+  <div class="card">
+    <h3>A fórmula padrão (base de todos os modelos algorítmicos)</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="calc-line">Esforço = A × Tamanho<sup>B</sup> × M</div>
+    <p class="small">Boehm propôs, com base em seu grande conjunto de dados: <b>A = 2,94</b> (coeficiente calibrado). O <b>Tamanho</b> é expresso em <b>KSLOC</b> (Kilo Source Lines of Code) — calculado estimando o número de Pontos de Função e convertendo. O expoente <b>B</b> reflete o esforço crescente conforme o projeto fica maior, variando de <b>1,1 a 1,24</b>, dependendo da novidade do projeto, flexibilidade de desenvolvimento, coesão da equipe e maturidade do processo.</p>
+    <div class="calc-line">PM = 2,94 × Tamanho<sup>(1,1 a 1,24)</sup> × M</div>
+  </div>
+
+  <div class="box exam">
+    <b class="box-title">🟡 O multiplicador M — 7 atributos, DECORAR as siglas</b>
+    <div class="calc-line">M = PERS × RCPX × RUSE × PDIF × PREX × FCIL × SCED</div>
+    <div class="grid2">
+      <div class="mini-card"><b>PERS</b> — Personnel Capability (capacidade de pessoal)</div>
+      <div class="mini-card"><b>RCPX</b> — Product Reliability and Complexity (confiabilidade e complexidade do produto)</div>
+      <div class="mini-card"><b>RUSE</b> — Required Reuse (reuso requerido)</div>
+      <div class="mini-card"><b>PDIF</b> — Platform Difficulty (dificuldade de plataforma)</div>
+      <div class="mini-card"><b>PREX</b> — Personnel Experience (experiência de pessoal)</div>
+      <div class="mini-card"><b>FCIL</b> — Facilities (recursos de apoio)</div>
+      <div class="mini-card"><b>SCED</b> — Schedule (cronograma)</div>
+    </div>
+    <p class="small">Cada atributo é avaliado numa <b>escala de 6 pontos</b>: 1 = "muito baixo" e 6 = "muito alto".</p>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: 7 atributos (Projeto Preliminar) × 15/17 atributos (COCOMO 81/Pós-Arquitetura)</b>
+    O Modelo de Projeto Preliminar do COCOMO II usa apenas <b>7 multiplicadores</b> — uma versão "resumida" dos drivers de custo, adequada para uma estimativa rápida. Já o COCOMO 81 Intermediário usa 15, e o COCOMO II Pós-Arquitetura (mais adiante) usa 17.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Fórmula padrão dos modelos algorítmicos COCOMO II: Esforço = A × Tamanho^B × M.</li>
+      <li>A = 2,94 (valor calibrado por Boehm). Tamanho em KSLOC. B entre 1,1 e 1,24.</li>
+      <li>M = produto de 7 atributos: PERS, RCPX, RUSE, PDIF, PREX, FCIL, SCED — cada um numa escala de 1 (muito baixo) a 6 (muito alto).</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Qual valor Boehm propôs para o coeficiente "A" na fórmula geral dos modelos algorítmicos do COCOMO II?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">1,01</button>
+      <button class="opt-btn" data-correct="true">2,94</button>
+      <button class="opt-btn" data-correct="false">3,6</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Quantos atributos compõem o multiplicador M no Modelo de Projeto Preliminar?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">7</button>
+      <button class="opt-btn" data-correct="false">15</button>
+      <button class="opt-btn" data-correct="false">17</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 9 ===================== -->
+<section class="block" id="b9">
+  <div class="block-head"><div class="block-num">9</div><h2>COCOMO II: Modelo de Reuso</h2></div>
+  <p class="block-sub">Estimando o esforço de aproveitar código que já existe</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Reaproveitar código não é "de graça" — ainda dá trabalho entender, adaptar e integrar. O Modelo de Reuso do COCOMO II calcula esse esforço, tratando de forma diferente o código <b>gerado automaticamente</b> e o código <b>reusado manualmente</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Dois tipos de reuso</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Reuso Caixa-Preta</b><br>O código <b>não é modificado</b>. Calcula-se uma estimativa de esforço (PM) diretamente.</div>
+      <div class="mini-card"><b>Reuso Caixa-Branca</b><br>O código <b>é modificado</b>. Computa-se uma estimativa do tamanho equivalente ao número de linhas do <i>novo</i> código, ajustando a estimativa.</div>
+    </div>
+  </div>
+
+  <details class="acc" open>
+    <summary>▸ Estimativa 1: código gerado automaticamente (a partir de modelos/UML)</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>Muitos sistemas incluem código gerado automaticamente a partir de modelos (frequentemente em UML): o modelo é analisado e o código para implementar os objetos especificados é gerado.</p>
+      <div class="box exam">
+        <div class="calc-line">PM = (ASLOC × AT/100) / ATPROD</div>
+        <p class="small"><b>ASLOC</b>: número total de linhas de código reusado (incluindo o gerado automaticamente). <b>AT</b>: percentual de código reusado gerado automaticamente. <b>ATPROD</b>: produtividade dos engenheiros na integração do código.</p>
+      </div>
+      <h4>Exemplo resolvido</h4>
+      <p><i>"Boehm mediu ATPROD em cerca de 2.400 declarações-fonte por mês. Se existem 20.000 linhas de código-fonte reusado em um sistema, e 30% disso é gerado automaticamente, qual é o esforço necessário para integrar o código gerado?"</i></p>
+      <div class="calc-line">PM = (20.000 × 30/100) / 2.400</div>
+      <div class="calc-line"><b>PM = 2,5 pessoas-mês</b></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Estimativa 2: código reusado de outros sistemas (ESLOC)</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>Um cálculo separado estima o esforço para integrar código reusado de <b>outros sistemas</b>. Em vez de calcular o esforço diretamente do número de componentes reusáveis, o modelo calcula primeiro o <b>número equivalente de linhas de código novo</b> (ESLOC) — baseado em quantas linhas do código reusado precisam ser alteradas, e um multiplicador que reflete o trabalho necessário para reusar.</p>
+      <div class="box exam">
+        <div class="calc-line">ESLOC = ASLOC × AAM</div>
+        <p class="small"><b>ESLOC</b>: número de linhas equivalentes do novo código-fonte. <b>ASLOC</b>: número de linhas de código nos componentes que precisam ser alterados. <b>AAM</b>: multiplicador de ajuste de adaptação.</p>
+      </div>
+      <p><b>AAM é a soma de 3 componentes:</b></p>
+      <div class="grid2">
+        <div class="mini-card">Custos de alteração do código reusado</div>
+        <div class="mini-card">Custos de compreensão de como integrar o código</div>
+        <div class="mini-card">Custos de tomada de decisão de reuso</div>
+      </div>
+    </div>
+  </details>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Estimativa 1 × Estimativa 2 do Modelo de Reuso</b>
+    <b>Estimativa 1</b> (PM = ASLOC×AT/100 / ATPROD) é para código <b>gerado automaticamente</b> a partir de modelos — dá o esforço direto.<br>
+    <b>Estimativa 2</b> (ESLOC = ASLOC × AAM) é para código reusado <b>de outros sistemas</b>, que pode ter sido alterado — dá primeiro um "tamanho equivalente", que depois entra nas fórmulas gerais de esforço.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Reuso caixa-preta (sem modificação, PM direto) × caixa-branca (com modificação, calcula tamanho equivalente).</li>
+      <li>PM = (ASLOC × AT/100) / ATPROD — para código gerado automaticamente.</li>
+      <li>ESLOC = ASLOC × AAM — para código reusado de outros sistemas, com AAM somando custos de alteração + compreensão + decisão de reuso.</li>
+      <li>Exemplo: 20.000 linhas reusadas, 30% automáticas, ATPROD=2.400 → PM = 2,5 pessoas-mês.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No reuso "caixa-preta", o que caracteriza esse tipo de reuso?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">O código reusado não é modificado</button>
+      <button class="opt-btn" data-correct="false">O código reusado é sempre reescrito do zero</button>
+      <button class="opt-btn" data-correct="false">Só se aplica a código gerado por IA</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Se ASLOC = 30.000 linhas, AT = 40% gerado automaticamente, e ATPROD = 2.000 declarações/mês, qual o esforço (PM) para integrar o código gerado?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">6 pessoas-mês</button>
+      <button class="opt-btn" data-correct="false">12 pessoas-mês</button>
+      <button class="opt-btn" data-correct="false">600 pessoas-mês</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 10 ===================== -->
+<section class="block" id="b10">
+  <div class="block-head"><div class="block-num">10</div><h2>COCOMO II: Modelo de Pós-Arquitetura</h2></div>
+  <p class="block-sub">O modelo mais detalhado — com 17 drivers e um exemplo completo</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Este é o modelo "top de linha" do COCOMO II: usado quando já existe um <b>projeto de arquitetura preliminar</b>, permitindo estimar cada parte do sistema com mais precisão.</p>
+  </div>
+
+  <div class="card">
+    <h3>A mesma fórmula, agora com 17 multiplicadores</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="calc-line">Esforço = A × Tamanho<sup>B</sup> × M</div>
+    <p class="small">Usa a <b>mesma fórmula</b> do Modelo de Projeto Preliminar, mas com <b>17</b>, em vez de 7, multiplicadores associados. <b>A</b> continua valendo <b>2,94</b>.</p>
+    <p>O <b>tamanho do código</b> é estimado a partir de 3 parâmetros somados (todos em KSLOC):</p>
+    <div class="grid2">
+      <div class="mini-card">Número de linhas de código <b>novo</b> a desenvolver</div>
+      <div class="mini-card">Número equivalente de linhas do novo código (ESLOC), do Modelo de Reuso</div>
+      <div class="mini-card">Número de linhas de código que podem ser <b>modificadas</b> por mudanças de requisitos</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📐 Calculando o expoente B — os 5 Fatores de Escala</h3>
+    <span class="tag exam">Cai na prova — DECORAR os 5 fatores</span>
+    <p>O expoente B está relacionado ao nível de <b>complexidade do projeto</b>: quanto mais complexo, mais significativos os efeitos do aumento de tamanho.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Fator de Escala</th><th>O que reflete</th></tr>
+      <tr><td>Precedência</td><td>Experiência anterior da organização com esse tipo de projeto (muito baixa = nenhuma experiência; muito alta = domínio totalmente familiar)</td></tr>
+      <tr><td>Flexibilidade de desenvolvimento</td><td>Grau de flexibilidade no processo (muito baixa = processo predeterminado; muito alta = cliente define só metas gerais)</td></tr>
+      <tr><td>Arquitetura/Resolução de riscos</td><td>Medida da análise de risco realizada (muito baixa = pouca análise; muito alta = análise completa e exaustiva)</td></tr>
+      <tr><td>Coesão da equipe</td><td>Quão bem os membros da equipe se conhecem e trabalham juntos (muito baixa = muita dificuldade; muito alta = equipe integrada, sem problemas de comunicação)</td></tr>
+      <tr><td>Maturidade do processo</td><td>Maturidade do processo da organização (calculado a partir do nível de maturidade CMM, subtraindo de 5)</td></tr>
+    </table></div>
+    <p class="small">Cada fator é classificado numa escala de <b>6 pontos, de 0 a 5</b> — onde <b>0 = "extra alto"</b> e <b>5 = "muito baixo"</b> (escala invertida em relação à intuição comum!). Para calcular B: <b>some as 5 classificações, divida por 100, e some 1,01.</b></p>
+    <div class="box warn"><b class="box-title">⚠️ Pegadinha da escala invertida</b>Cuidado: nesta tabela, quanto <b>menor</b> a pontuação atribuída, <b>melhor</b> a situação do projeto (0 = extra alto = ótimo; 5 = muito baixo = ruim). É fácil confundir com escalas onde "5" é o melhor valor.</div>
+  </div>
+
+  <div class="card">
+    <h3>🧮 Exemplo completo: calculando o expoente B</h3>
+    <span class="tag exam">Cai na prova — exemplo resolvido</span>
+    <p><b>Cenário:</b> organização vai assumir um projeto em domínio com pouca experiência; cliente não definiu processo nem tempo para análise de riscos; equipe nova será formada; organização é Nível 2 no CMMI (com algum controle de processo).</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Fator de Escala</th><th>Avaliação</th><th>Pontuação</th></tr>
+      <tr><td>Precedência</td><td>Baixa (novo projeto para a organização)</td><td>4</td></tr>
+      <tr><td>Flexibilidade de desenvolvimento</td><td>Muito Alta (nenhum envolvimento do cliente)</td><td>1</td></tr>
+      <tr><td>Arquitetura/Resolução de riscos</td><td>Muito Baixa (nenhuma análise de risco)</td><td>5</td></tr>
+      <tr><td>Coesão da equipe</td><td>Média/Nominal (equipe nova, sem histórico)</td><td>3</td></tr>
+      <tr><td>Maturidade do processo</td><td>Média/Nominal (algum controle existe)</td><td>3</td></tr>
+    </table></div>
+    <div class="calc-line">Soma dos fatores de escala = 4 + 1 + 5 + 3 + 3 = 16</div>
+    <div class="calc-line">B = 16 / 100 + 1,01</div>
+    <div class="calc-line"><b>B = 1,17</b></div>
+  </div>
+
+  <div class="card">
+    <h3>🗂️ Os 17 Drivers de Custo, em 4 categorias</h3>
+    <span class="tag exam">Cai na prova — DECORAR as 4 categorias (mesmas do COCOMO 81, mais atributos)</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Atributos de Produto</b><br>Características exigidas do produto de software em desenvolvimento</div>
+      <div class="mini-card"><b>Atributos Computacionais</b><br>Restrições impostas ao software pela plataforma de hardware</div>
+      <div class="mini-card"><b>Atributos Pessoais</b><br>Multiplicadores que consideram experiência/capacidade das pessoas no projeto</div>
+      <div class="mini-card"><b>Atributos do Projeto</b><br>Características particulares do próprio projeto de desenvolvimento</div>
+    </div>
+    <p class="small">São essencialmente as <b>mesmas 4 categorias</b> vistas no COCOMO 81 Intermediário — mas agora com <b>17 atributos</b> no total, em vez de 15.</p>
+  </div>
+
+  <details class="acc">
+    <summary>▸ 🧮 Exemplo completo: aplicando drivers de custo ao esforço final</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — 3 cenários de M diferentes</span>
+      <p>Com B = 1,17 e Tamanho = 128.000 (KSLOC, conforme o slide original):</p>
+      <p><b>Cenário 1 — sem nenhum ajuste (M = 1):</b></p>
+      <div class="calc-line">PM = 2,5 × 128.000^1,17 × 1 = <b>730 pessoas-mês</b></div>
+      <p><b>Cenário 2 — com drivers que aumentam o esforço:</b></p>
+      <div class="calc-line">M = 1,39 × 1,3 × 1,21 × 1,12 × 1,28 = 3,159</div>
+      <div class="calc-line">PM = 2,5 × 128.000^1,17 × 6,31 = <b>2.306,35 pessoas-mês</b></div>
+      <p><b>Cenário 3 — com drivers que reduzem o esforço:</b></p>
+      <div class="calc-line">M = 0,75 × 0,75 × 1 × 0,72 × 1 = 0,405</div>
+      <div class="calc-line">PM = 2,5 × 128.000^1,17 × 0,405 = <b>295,69 pessoas-mês</b></div>
+      <div class="box warn"><b class="box-title">⚠️ Atenção — inconsistência no material original</b>O slide original calcula M=3,159 no Cenário 2, mas depois usa <b>6,31</b> na fórmula final (aparenta ser um erro de digitação/typo no material da aula). Fique atento: se a prova pedir esse cálculo, confira com a professora qual valor de M usar, ou refaça a conta você mesmo a partir dos multiplicadores individuais.</div>
+      <div class="box why"><b class="box-title">💡 A lição principal deste exemplo</b>Independentemente do valor exato, o padrão importa: os <b>mesmos</b> A, Tamanho e B geram esforços <b>muito diferentes</b> (de ~296 a ~2.306 pessoas-mês) dependendo unicamente do valor de M — ou seja, os drivers de custo têm um <b>impacto multiplicativo enorme</b> na estimativa final.</div>
+    </div>
+  </details>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Modelo de Pós-Arquitetura: mesma fórmula (A×Tamanho^B×M), mas com 17 multiplicadores em vez de 7.</li>
+      <li>Expoente B = (soma dos 5 fatores de escala)/100 + 1,01. Escala invertida: 0=extra alto, 5=muito baixo.</li>
+      <li>5 fatores de escala: Precedência, Flexibilidade de desenvolvimento, Arquitetura/Resolução de riscos, Coesão da equipe, Maturidade do processo.</li>
+      <li>17 drivers em 4 categorias (produto, computacional, pessoal, projeto) — mesmas categorias do COCOMO 81.</li>
+      <li>O valor de M tem impacto multiplicativo grande na estimativa final de esforço.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Na escala dos Fatores de Escala do Modelo de Pós-Arquitetura, o que significa uma pontuação "0"?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Extra alto (a melhor situação possível para aquele fator)</button>
+      <button class="opt-btn" data-correct="false">Muito baixo (a pior situação possível)</button>
+      <button class="opt-btn" data-correct="false">Que o fator não se aplica ao projeto</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Se a soma dos 5 fatores de escala for 30, qual o valor do expoente B?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">1,30</button>
+      <button class="opt-btn" data-correct="true">1,31</button>
+      <button class="opt-btn" data-correct="false">3,01</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">O Modelo de Pós-Arquitetura usa quantos drivers de custo, no total?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">7</button>
+      <button class="opt-btn" data-correct="false">15</button>
+      <button class="opt-btn" data-correct="true">17</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="block-review">
+    <b>🔁 Revisão rápida (Blocos 6 a 10)</b>
+    <p>O COCOMO II (1995) divide a estimativa em 4 submodelos, cada um adequado a um momento do projeto: Composição de Aplicação (prototipação, Pontos de Aplicação), Projeto Preliminar (requisitos acordados, 7 atributos M), Reuso (código automático ou de outros sistemas, PM ou ESLOC), e Pós-Arquitetura (arquitetura definida, 17 drivers + 5 fatores de escala para o expoente B). Em todos, a fórmula-base é Esforço = A × Tamanho^B × M, com A=2,94 (ou 2,5 em alguns exemplos) calibrado empiricamente.</p>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 11 ===================== -->
+<section class="block" id="b11">
+  <div class="block-head"><div class="block-num">11</div><h2>Duração do Projeto, Equipe e Limitações</h2></div>
+  <p class="block-sub">Do esforço ao cronograma real — e os limites do modelo</p>
+
+  <div class="card">
+    <h3>Fórmula do Cronograma (TDEV) — COCOMO II</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="calc-line">TDEV = 3 × (PM)<sup>(0,33 + 0,2 × (B − 1,01))</sup></div>
+    <p class="small"><b>TDEV</b>: cronograma nominal do projeto, em meses de calendário. <b>PM</b>: o esforço calculado (pessoas-mês). <b>B</b>: o expoente relacionado à complexidade (visto no Bloco 10).</p>
+    <div class="box exam"><b class="box-title">🟡 Exemplo resolvido</b>Se B = 1,17 e PM = 60:<br>TDEV = 3 × (60)^0,362 = <b>13,21 meses</b> (aproximadamente 13 meses)</div>
+  </div>
+
+  <div class="box why">
+    <b class="box-title">💡 Um detalhe contraintuitivo: o tempo não depende do número de pessoas</b>
+    O TDEV é <b>independente</b> do número de pessoas trabalhando no projeto — é uma estimativa de cronograma "nominal", baseada no esforço total e na complexidade, não em quantas pessoas você aloca. Isso choca com a intuição de "colocar mais gente = terminar mais rápido" — e é exatamente aí que mora um dos principais riscos de gestão de projetos.
+  </div>
+
+  <details class="acc">
+    <summary>▸ Compressão de cronograma: quando o prazo real é menor que o TDEV</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>Suponha que um projeto estime TDEV = 13 meses, mas o cronograma real exigido pelo cliente seja de apenas <b>11 meses</b>. Isso representa uma <b>compressão de cronograma de cerca de 15%</b>.</p>
+      <div class="box warn"><b class="box-title">⚠️ Cuidado com compressões agressivas</b>Comprimir o cronograma normalmente exige mais pessoas ou mais recursos — o que nem sempre acelera o projeto na mesma proporção (ver "Requisitos de Equipe" abaixo).</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>👥 Requisitos de Equipe</h3>
+    <span class="tag exam">Cai na prova</span>
+    <ul>
+      <li>A equipe necessária <b>não pode</b> ser computada apenas a partir da estimativa de tempo de desenvolvimento.</li>
+      <li>O número de pessoas trabalhando em um projeto <b>varia conforme a fase</b> do projeto.</li>
+      <li>Normalmente, <b>quanto mais pessoas</b> trabalham no projeto, <b>mais esforço total</b> é exigido (coordenação, comunicação etc.).</li>
+      <li><b>O acúmulo muito rápido de pessoas</b> frequentemente se correlaciona com o <b>não cumprimento do cronograma</b>.</li>
+    </ul>
+    <div class="box why"><b class="box-title">💡 Isto é a "Lei de Brooks" (não citada pelo nome no slide, mas é o mesmo fenômeno)</b>Adicionar pessoas a um projeto atrasado tende a atrasá-lo ainda mais — por isso o COCOMO trata "esforço" e "prazo" como duas variáveis relacionadas, mas não simplesmente intercambiáveis.</div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ ⏱️ Man-Month: quanto é, de fato, um "pessoa-mês"?</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — conversões</span>
+      <p>Segundo Boehm (1981, p. 57): <b>1 Man-Month equivale a 152 horas de trabalho</b> — consistente com a experiência prática de uma média mensal considerando folgas, feriados, férias e licenças médicas.</p>
+      <h4>Tabela de conversão</h4>
+      <div class="tbl-wrap"><table>
+        <tr><th>Para converter Man-Month em:</th><th>Multiplique por</th></tr>
+        <tr><td>Man-hours (horas)</td><td>152</td></tr>
+        <tr><td>Man-days (dias)</td><td>19</td></tr>
+        <tr><td>Man-Years (anos)</td><td>÷ 12 (ou multiplique por 1/12)</td></tr>
+      </table></div>
+      <p class="small">Note a consistência: 152 horas ÷ 8 horas/dia = 19 dias — batendo com o multiplicador de "Man-days".</p>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>⚠️ Desvantagens da Modelagem Algorítmica de Custos</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="grid2">
+      <div class="mini-card"><b>Modelos complexos e difíceis de usar</b><br>Muitos atributos e margem considerável de incerteza em estimar seus valores — a complexidade desencoraja potenciais usuários, limitando a aplicação prática a um pequeno número de empresas.</div>
+      <div class="mini-card"><b>Necessidade de calibração</b><br>Os usuários devem calibrar o modelo com seus próprios dados históricos de projeto — mas poucas organizações coletam dados suficientes de projetos antigos para isso.</div>
+    </div>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Esforço × Prazo × Equipe</b>
+    <b>Esforço (PM)</b> = quantidade total de trabalho, em pessoas-mês.<br>
+    <b>Prazo (TDEV)</b> = tempo de calendário até a entrega — não é apenas "esforço dividido por pessoas", pois é calculado de forma independente e não-linear.<br>
+    <b>Equipe (P)</b> = quantas pessoas alocar — varia por fase, e aumentá-la não reduz o prazo na mesma proporção (risco de atraso ainda maior).
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>TDEV = 3×(PM)^(0,33+0,2×(B−1,01)) — independente do número de pessoas.</li>
+      <li>Mais pessoas ≠ proporcionalmente menos tempo; acúmulo rápido de pessoal está ligado a atrasos.</li>
+      <li>1 Man-Month = 152 horas (Boehm, 1981). Conversões: ×152 (horas), ×19 (dias), ÷12 (anos).</li>
+      <li>Desvantagens: modelos complexos/difíceis de usar + necessidade de calibração com dados históricos (que poucas empresas têm).</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">O tempo de desenvolvimento (TDEV) calculado pelo COCOMO II depende de quantas pessoas estão alocadas no projeto?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Sim, é calculado diretamente dividindo o esforço pelo número de pessoas</button>
+      <button class="opt-btn" data-correct="true">Não — o TDEV é calculado de forma independente do número de pessoas alocadas</button>
+      <button class="opt-btn" data-correct="false">Sim, mas só em projetos do tipo Embutido</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Segundo Boehm (1981), a quantas horas de trabalho equivale 1 Man-Month?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">160 horas</button>
+      <button class="opt-btn" data-correct="true">152 horas</button>
+      <button class="opt-btn" data-correct="false">176 horas</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Qual é uma das principais desvantagens apontadas para a modelagem algorítmica de custos (como o COCOMO)?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">É complexa e exige calibração com dados históricos, que poucas organizações possuem</button>
+      <button class="opt-btn" data-correct="false">Não pode ser usada por nenhuma empresa de software</button>
+      <button class="opt-btn" data-correct="false">Sempre superestima o esforço em 100%</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+<!-- ===================== REVISÃO FINAL ===================== -->
+<section class="block" id="final">
+  <div class="block-head"><div class="block-num">🏁</div><h2>Revisão Final</h2></div>
+  <p class="block-sub">Tudo o que você precisa antes da prova, em um só lugar</p>
+
+  <div class="tabbar" id="tabbar">
+    <button class="tabbtn active" data-tab="geral">📋 Revisão Geral</button>
+    <button class="tabbtn" data-tab="decore">🧠 Decore Isto</button>
+    <button class="tabbtn" data-tab="confunda">🟣 Não Confunda</button>
+    <button class="tabbtn" data-tab="pegadinhas">🪤 Pegadinhas</button>
+    <button class="tabbtn" data-tab="questoes">📝 Banco de Questões</button>
+    <button class="tabbtn" data-tab="relampago">⚡ Revisão Relâmpago</button>
+  </div>
+
+  <!-- TAB: REVISÃO GERAL -->
+  <div class="tabpane active" id="tab-geral">
+    <div class="card">
+      <h3>Mapa geral do conteúdo</h3>
+      <div class="flow flow-vert" style="align-items:stretch">
+        <div class="flow-step gold">COCOMO 81 (Boehm, 1981): Orgânico/Semidestacado/Embutido × Básico/Intermediário/Detalhado</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step">COCOMO II (1995): 4 submodelos para diferentes fases do projeto</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step red">Do Esforço ao Cronograma: TDEV, Equipe, Man-Month, Limitações</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>A linha do raciocínio deste guia</h3>
+      <p>O COCOMO nasceu para responder uma pergunta simples: <b>dado o tamanho do software, quanto esforço e tempo ele exige?</b> O COCOMO 81 respondia isso com 3 classes de sistema × 3 níveis de detalhe. O COCOMO II (1995) atualizou o modelo para a era do reuso e da orientação a objetos, quebrando a estimativa em 4 submodelos conforme a fase do projeto. Em ambas as versões, a fórmula-base é sempre <b>Esforço = constante × Tamanho^expoente × ajuste</b> — e o ajuste (drivers de custo) pode multiplicar o resultado dramaticamente para cima ou para baixo.</p>
+    </div>
+    <div class="card">
+      <h3>🧮 Todas as fórmulas deste guia, num só lugar</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Fórmula</th><th>Modelo / O que calcula</th></tr>
+        <tr><td>MM = a(KDSI)^b · TDEV = c(MM)^d</td><td>Fórmulas gerais do COCOMO</td></tr>
+        <tr><td>E = a(TE)^b · T = c(E)^d</td><td>COCOMO 81 Básico (AE=1)</td></tr>
+        <tr><td>E = a(TE)^b(AEi)</td><td>COCOMO 81 Intermediário/Detalhado (com 15 drivers)</td></tr>
+        <tr><td>PM = (NAP×(1−%reuso/100))/PROD</td><td>COCOMO II — Composição de Aplicação</td></tr>
+        <tr><td>PM = A×Tamanho^B×M (A=2,94; M=7 atributos)</td><td>COCOMO II — Projeto Preliminar</td></tr>
+        <tr><td>PM = (ASLOC×AT/100)/ATPROD</td><td>COCOMO II — Reuso (código gerado automaticamente)</td></tr>
+        <tr><td>ESLOC = ASLOC × AAM</td><td>COCOMO II — Reuso (código de outros sistemas)</td></tr>
+        <tr><td>PM = A×Tamanho^B×M (M=17 atributos); B=(Σ fatores de escala)/100+1,01</td><td>COCOMO II — Pós-Arquitetura</td></tr>
+        <tr><td>TDEV = 3×(PM)^(0,33+0,2×(B−1,01))</td><td>COCOMO II — Cronograma (prazo)</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- TAB: DECORE ISTO -->
+  <div class="tabpane" id="tab-decore">
+    <div class="card">
+      <h3>🧠 Números que caem direto na prova</h3>
+      <div class="grid2">
+        <div class="mini-card"><b>1981</b> — publicação do COCOMO original</div>
+        <div class="mini-card"><b>1995</b> — publicação do COCOMO II</div>
+        <div class="mini-card"><b>63</b> projetos usados para calibrar o COCOMO</div>
+        <div class="mini-card"><b>3</b> classes de sistema (Orgânico/Semidestacado/Embutido)</div>
+        <div class="mini-card"><b>3</b> níveis de detalhe (Básico/Intermediário/Detalhado)</div>
+        <div class="mini-card"><b>15</b> drivers de custo no COCOMO 81</div>
+        <div class="mini-card"><b>4</b> fases do COCOMO Detalhado (PRD/DD/CUT/IT)</div>
+        <div class="mini-card"><b>4</b> submodelos do COCOMO II</div>
+        <div class="mini-card"><b>7</b> atributos (M) no Modelo de Projeto Preliminar</div>
+        <div class="mini-card"><b>17</b> drivers de custo no Modelo de Pós-Arquitetura</div>
+        <div class="mini-card"><b>5</b> fatores de escala (expoente B) no Pós-Arquitetura</div>
+        <div class="mini-card"><b>2,94</b> — valor calibrado de "A" no COCOMO II</div>
+        <div class="mini-card"><b>152h</b> — 1 Man-Month (Boehm, 1981)</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Sequências e fórmulas-chave</h3>
+      <p><b>Classes de sistema (a,b para esforço):</b> Orgânico (2,4 / 1,05) → Semidestacado (3,0 / 1,12) → Embutido (3,6 / 1,20).</p>
+      <p><b>4 categorias de drivers de custo (ambas as versões):</b> Produto → Computacional → Pessoal → Projeto.</p>
+      <p><b>4 submodelos do COCOMO II, em ordem de maturidade do projeto:</b> Composição de Aplicação → Projeto Preliminar → Reuso → Pós-Arquitetura.</p>
+      <p><b>Escala de influência dos drivers (COCOMO 81):</b> MB (Muito Baixo) → BA (Baixo) → NM (Nominal) → AL (Alto) → MA (Muito Alto) → EA (Extra Alto).</p>
+      <p><b>Escala dos fatores de escala (Pós-Arquitetura, invertida!):</b> 0 = Extra Alto → 5 = Muito Baixo.</p>
+    </div>
+  </div>
+
+  <!-- TAB: NÃO CONFUNDA -->
+  <div class="tabpane" id="tab-confunda">
+    <div class="box confuse"><b class="box-title">Classe de Sistema × Nível de Detalhe (COCOMO 81)</b>Classe (Orgânico/Semidestacado/Embutido) muda as constantes a,b,c,d. Nível (Básico/Intermediário/Detalhado) muda quantos atributos são considerados e quão granular é a análise.</div>
+    <div class="box confuse"><b class="box-title">COCOMO 81 × COCOMO II</b>COCOMO 81 (1981) pressupõe cascata e é dividido por nível de detalhe. COCOMO II (1995) pressupõe incremental/OO/reuso e é dividido por 4 submodelos conforme a fase do projeto.</div>
+    <div class="box confuse"><b class="box-title">Pontos de Aplicação × Pontos de Função</b>Pontos de Aplicação (Object Points) são uma unidade rápida e grosseira (telas, relatórios, módulos) usada só no Modelo de Composição do COCOMO II. Pontos de Função são a contagem detalhada (ALI/AIE/EE/SE/CE) vista nos guias anteriores.</div>
+    <div class="box confuse"><b class="box-title">7 atributos (Preliminar) × 17 atributos (Pós-Arquitetura)</b>O Modelo de Projeto Preliminar usa 7 multiplicadores para uma estimativa rápida. O Pós-Arquitetura usa 17, para uma estimativa mais precisa, quando a arquitetura já está definida.</div>
+    <div class="box confuse"><b class="box-title">Reuso Caixa-Preta × Caixa-Branca</b>Caixa-preta = código não modificado, esforço calculado diretamente. Caixa-branca = código modificado, calcula-se primeiro um tamanho equivalente (ESLOC).</div>
+    <div class="box confuse"><b class="box-title">Esforço (PM) × Prazo (TDEV) × Equipe</b>São 3 grandezas relacionadas, mas não diretamente proporcionais. Prazo NÃO é esforço dividido pelo número de pessoas — é calculado por uma fórmula própria, independente da equipe.</div>
+  </div>
+
+  <!-- TAB: PEGADINHAS -->
+  <div class="tabpane" id="tab-pegadinhas">
+    <div class="box warn"><b class="box-title">🪤 Escala invertida dos Fatores de Escala (Pós-Arquitetura)</b>Ao contrário da escala MB→EA (onde "mais alto" geralmente é numérico maior), aqui <b>0 = Extra Alto (melhor)</b> e <b>5 = Muito Baixo (pior)</b>. Fácil de errar se você não prestar atenção.</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que mais pessoas = projeto proporcionalmente mais rápido</b>O TDEV é calculado independentemente do número de pessoas; e o acúmulo rápido de pessoal costuma correlacionar com atraso, não com aceleração.</div>
+    <div class="box warn"><b class="box-title">🪤 Confundir Pontos de Aplicação com Pontos de Função</b>São conceitos diferentes! Pontos de Aplicação (Object Points) só existem dentro do Modelo de Composição de Aplicação do COCOMO II.</div>
+    <div class="box warn"><b class="box-title">🪤 Esquecer de converter PF em LOC antes de usar o COCOMO</b>O COCOMO tradicional trabalha com KLOC. Se você só tem a contagem em Pontos de Função, precisa converter usando uma tabela de fator por linguagem antes de aplicar as fórmulas.</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que "c" muda por classe de sistema no COCOMO Básico</b>No cálculo do tempo (T = c×E^d), o valor de <b>c é sempre 2,5</b> para as três classes — só o expoente <b>d</b> varia.</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que o COCOMO não tem limitações</b>É um modelo complexo, com muita incerteza na estimativa dos próprios atributos, e que exige calibração com dados históricos — que poucas organizações realmente possuem.</div>
+  </div>
+
+  <!-- TAB: QUESTÕES -->
+  <div class="tabpane" id="tab-questoes">
+    <p class="small">Clique em "Ver resposta" para revelar o gabarito e a explicação.</p>
+    <div id="examBank"></div>
+  </div>
+
+  <!-- TAB: REVISÃO RELÂMPAGO -->
+  <div class="tabpane" id="tab-relampago">
+    <div class="card">
+      <h3>⚡ 3 minutos antes da prova</h3>
+      <ul>
+        <li><b>COCOMO</b> = Constructive Cost Model, Barry Boehm, 1981. Modelo empírico (63 projetos). Premissas: cascata + projeto bem gerenciado.</li>
+        <li><b>3 classes:</b> Orgânico (fácil) / Semidestacado (médio) / Embutido (difícil). <b>3 níveis:</b> Básico / Intermediário / Detalhado.</li>
+        <li><b>Básico:</b> E=a(TE)^b, T=c(E)^d, AE=1 (sem ajuste). Constantes por classe: (2,4/1,05), (3,0/1,12), (3,6/1,20); c sempre 2,5.</li>
+        <li><b>Intermediário:</b> E=a(TE)^b(AEi), com AEi = produto de até 15 drivers de custo (4 categorias: Produto, Computacional, Pessoal, Projeto).</li>
+        <li><b>Detalhado:</b> os 15 drivers avaliados fase a fase (PRD, DD, CUT, IT).</li>
+        <li><b>COCOMO II (1995):</b> considera incremental/OO/reuso. 4 submodelos: Composição de Aplicação, Projeto Preliminar, Reuso, Pós-Arquitetura.</li>
+        <li><b>Composição de Aplicação:</b> PM=(NAP×(1−%reuso/100))/PROD, usando Pontos de Aplicação (Object Points).</li>
+        <li><b>Projeto Preliminar:</b> PM=2,94×Tamanho^B×M, com M=7 atributos (PERS,RCPX,RUSE,PDIF,PREX,FCIL,SCED), B entre 1,1 e 1,24.</li>
+        <li><b>Reuso:</b> caixa-preta (PM direto) × caixa-branca (ESLOC=ASLOC×AAM). Código automático: PM=(ASLOC×AT/100)/ATPROD.</li>
+        <li><b>Pós-Arquitetura:</b> mesma fórmula, 17 drivers. B=(Σ 5 fatores de escala)/100+1,01 — escala 0(extra alto)-5(muito baixo).</li>
+        <li><b>TDEV</b> = 3×(PM)^(0,33+0,2×(B−1,01)) — independente do nº de pessoas.</li>
+        <li><b>Man-Month</b> = 152 horas (Boehm, 1981). ×152=horas, ×19=dias, ÷12=anos.</li>
+        <li><b>Desvantagens:</b> modelo complexo/difícil de usar + exige calibração com dados históricos (raros).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Checklist final — marque mentalmente</h3>
+      <div class="grid2">
+        <div class="mini-card">☑ Sei as 3 classes e os 3 níveis do COCOMO 81</div>
+        <div class="mini-card">☑ Sei as fórmulas do Básico (E e T) com as constantes</div>
+        <div class="mini-card">☑ Sei as 4 categorias e 15 drivers do Intermediário</div>
+        <div class="mini-card">☑ Sei converter PF em LOC usando a tabela de linguagens</div>
+        <div class="mini-card">☑ Sei os 4 submodelos do COCOMO II e quando usar cada um</div>
+        <div class="mini-card">☑ Sei a fórmula geral A×Tamanho^B×M e os 7 vs 17 atributos</div>
+        <div class="mini-card">☑ Sei calcular o expoente B a partir dos 5 fatores de escala</div>
+        <div class="mini-card">☑ Sei a fórmula do TDEV e por que é independente da equipe</div>
+        <div class="mini-card">☑ Sei a conversão de Man-Month para horas/dias/anos</div>
+        <div class="mini-card">☑ Sei citar as 2 desvantagens da modelagem algorítmica</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="credits">
+  Material de estudo gerado a partir da Aula 7 (COCOMO) — disciplina "Engenharia Econômica para Software" (Profa. Michelle Hanne Soares de Andrade — PUC Minas). Uso pessoal de estudo.
+</footer>
+
+</main>
+
+<button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleTheme(){
+  const r=document.documentElement;
+  const cur=r.getAttribute('data-theme');
+  r.setAttribute('data-theme', cur==='dark' ? 'light' : 'dark');
+}
+
+/* ---------- quiz click handling ---------- */
+document.querySelectorAll('.quiz[data-quiz]').forEach(function(quiz){
+  const btns = quiz.querySelectorAll('.opt-btn');
+  const fb = quiz.querySelector('.feedback');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(quiz.dataset.answered) return;
+      quiz.dataset.answered = "1";
+      const isCorrect = btn.dataset.correct === "true";
+      btns.forEach(function(b){
+        b.disabled = true;
+        if(b.dataset.correct === "true"){ b.classList.add('correct'); }
+        else if(b===btn){ b.classList.add('wrong'); }
+      });
+      fb.textContent = isCorrect ? "✅ Correto! Muito bem." : "❌ Não é essa. A opção certa está destacada em verde.";
+      fb.classList.add('show', isCorrect ? 'ok' : 'bad');
+      updateProgress();
+    });
+  });
+});
+
+/* ---------- final tabs ---------- */
+document.querySelectorAll('.tabbtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- exam question bank ---------- */
+const examBank = [
+  {
+    q: "O que representam as siglas MM e KDSI na fórmula geral do COCOMO (MM = a(KDSI)^b)?",
+    opts: [
+      "MM = esforço em pessoas-mês; KDSI = milhares de linhas de código entregues",
+      "MM = meses de manutenção; KDSI = quantidade de desenvolvedores",
+      "MM = modelo de manutenção; KDSI = key data system information"
+    ],
+    correct: 0,
+    exp: "MM (man-months) é o esforço em pessoas-mês, e KDSI (thousands of delivered source instructions) é o tamanho do sistema em milhares de linhas de código."
+  },
+  {
+    q: "Um sistema com equipe pequena, baixa inovação, prazo não apertado e ambiente de desenvolvimento estável é classificado como:",
+    opts: ["Embutido", "Semidestacado", "Orgânico"],
+    correct: 2,
+    exp: "Essas são exatamente as características do modo Orgânico: tamanho pequeno, pouca inovação, prazo não apertado, ambiente estável."
+  },
+  {
+    q: "No COCOMO Básico, qual o valor do Ajuste de Esforço (AE)?",
+    opts: ["AE = 0", "AE = 1 (não há ajuste)", "AE = 1,05"],
+    correct: 1,
+    exp: "No nível Básico, AE = 1, ou seja, não há nenhum ajuste por características específicas do projeto — só entram tamanho e classe de sistema."
+  },
+  {
+    q: "Quantos drivers de custo (atributos influenciadores) o COCOMO 81 Intermediário utiliza, e em quantas categorias eles se dividem?",
+    opts: ["10 drivers em 2 categorias", "15 drivers em 4 categorias (Produto, Computacional, Pessoal, Projeto)", "20 drivers em 5 categorias"],
+    correct: 1,
+    exp: "São 15 drivers de custo, organizados em 4 categorias: atributos de Produto, Computacionais, Pessoal e de Projeto."
+  },
+  {
+    q: "Por que é necessário converter Pontos de Função em Linhas de Código (LOC) para aplicar o COCOMO tradicional?",
+    opts: [
+      "Porque o COCOMO usa KLOC como sua principal medida de tamanho, e PF é obtido antes de o código existir",
+      "Porque Pontos de Função não podem ser usados em nenhum modelo de estimativa",
+      "Porque LOC é sempre mais preciso que Pontos de Função"
+    ],
+    correct: 0,
+    exp: "O COCOMO precisa de KLOC como entrada. Como a APF permite estimar o tamanho antes do código existir, é preciso converter PF em LOC usando uma tabela de fator por linguagem de programação."
+  },
+  {
+    q: "Quais são os 4 submodelos do COCOMO II?",
+    opts: [
+      "Básico, Intermediário, Detalhado, Calibrado",
+      "Composição de Aplicação, Projeto Preliminar, Reuso, Pós-Arquitetura",
+      "Orgânico, Semidestacado, Embutido, Híbrido"
+    ],
+    correct: 1,
+    exp: "Os 4 submodelos do COCOMO II são: Composição de Aplicação (prototipação), Projeto Preliminar (requisitos acordados), Reuso (código reaproveitado) e Pós-Arquitetura (arquitetura definida)."
+  },
+  {
+    q: "No Modelo de Composição de Aplicação do COCOMO II, o que são 'Pontos de Aplicação' (Object Points)?",
+    opts: [
+      "O mesmo que Pontos de Função, apenas com outro nome",
+      "Telas exibidas, relatórios produzidos, módulos e linhas de script/código de banco de dados",
+      "Uma medida exclusiva de linhas de código em C++"
+    ],
+    correct: 1,
+    exp: "Pontos de Aplicação são uma unidade mais rápida e grosseira de medir tamanho, contando telas, relatórios, módulos e scripts — usada especificamente no Modelo de Composição de Aplicação."
+  },
+  {
+    q: "No Modelo de Projeto Preliminar do COCOMO II, o multiplicador M é composto por quantos e quais atributos?",
+    opts: [
+      "15 atributos, os mesmos do COCOMO 81",
+      "7 atributos: PERS, RCPX, RUSE, PDIF, PREX, FCIL, SCED",
+      "17 atributos, incluindo fatores de escala"
+    ],
+    correct: 1,
+    exp: "O Modelo de Projeto Preliminar usa 7 atributos no multiplicador M, cada um avaliado numa escala de 1 (muito baixo) a 6 (muito alto)."
+  },
+  {
+    q: "No Modelo de Reuso do COCOMO II, qual a diferença entre reuso 'caixa-preta' e 'caixa-branca'?",
+    opts: [
+      "Caixa-preta = código modificado; caixa-branca = código não modificado",
+      "Caixa-preta = código não modificado (esforço direto); caixa-branca = código modificado (calcula-se um tamanho equivalente)",
+      "Não há diferença real, são só nomes alternativos para o mesmo conceito"
+    ],
+    correct: 1,
+    exp: "No reuso caixa-preta, o código não é alterado e o esforço é calculado diretamente. No caixa-branca, o código é modificado, exigindo o cálculo de um tamanho equivalente (ESLOC) antes de estimar o esforço."
+  },
+  {
+    q: "Como se calcula o expoente B no Modelo de Pós-Arquitetura do COCOMO II?",
+    opts: [
+      "B = soma dos 17 drivers de custo, dividida por 17",
+      "B = (soma dos 5 fatores de escala) / 100 + 1,01",
+      "B é sempre igual a 2,94"
+    ],
+    correct: 1,
+    exp: "O expoente B é calculado somando as pontuações dos 5 fatores de escala (Precedência, Flexibilidade de desenvolvimento, Arquitetura/Resolução de riscos, Coesão da equipe, Maturidade do processo), dividindo por 100, e somando 1,01."
+  },
+  {
+    q: "O tempo de desenvolvimento (TDEV) calculado pelo COCOMO II é diretamente proporcional a quê?",
+    opts: [
+      "Ao número de pessoas alocadas no projeto",
+      "Ao esforço (PM) e ao expoente de complexidade (B), mas não ao número de pessoas",
+      "Apenas ao orçamento disponível para o projeto"
+    ],
+    correct: 1,
+    exp: "TDEV = 3×(PM)^(0,33+0,2×(B−1,01)) depende do esforço total e da complexidade, mas é calculado independentemente de quantas pessoas estão alocadas."
+  },
+  {
+    q: "Segundo Boehm (1981), quantas horas de trabalho equivalem a 1 Man-Month?",
+    opts: ["140 horas", "152 horas", "168 horas"],
+    correct: 1,
+    exp: "1 Man-Month equivale a 152 horas de trabalho, considerando uma média mensal realista com folgas, feriados, férias e licenças."
+  }
+];
+
+const bankEl = document.getElementById('examBank');
+examBank.forEach(function(item, idx){
+  const wrap = document.createElement('details');
+  wrap.className = 'acc';
+  const summary = document.createElement('summary');
+  summary.textContent = (idx+1) + '. ' + item.q;
+  wrap.appendChild(summary);
+  const body = document.createElement('div');
+  body.className = 'acc-body';
+
+  const optsList = document.createElement('div');
+  optsList.style.margin = '6px 0 10px';
+  item.opts.forEach(function(opt, i){
+    const p = document.createElement('p');
+    p.style.margin = '4px 0';
+    p.style.fontSize = '13.5px';
+    p.innerHTML = '<b>' + String.fromCharCode(65+i) + ')</b> ' + opt;
+    optsList.appendChild(p);
+  });
+  body.appendChild(optsList);
+
+  const revealBtn = document.createElement('button');
+  revealBtn.className = 'opt-btn';
+  revealBtn.style.fontWeight = '700';
+  revealBtn.textContent = '👁️ Ver resposta e explicação';
+  const ansBox = document.createElement('div');
+  ansBox.className = 'box exam';
+  ansBox.style.display = 'none';
+  ansBox.innerHTML = '<b class="box-title">✅ Resposta: ' + String.fromCharCode(65+item.correct) + ') ' + item.opts[item.correct] + '</b>' + item.exp;
+  revealBtn.addEventListener('click', function(){
+    ansBox.style.display = ansBox.style.display === 'none' ? 'block' : 'none';
+  });
+  body.appendChild(revealBtn);
+  body.appendChild(ansBox);
+  wrap.appendChild(body);
+  bankEl.appendChild(wrap);
+});
+
+/* ---------- progress bar + nav highlighting ---------- */
+const totalQuizzes = document.querySelectorAll('.quiz[data-quiz]').length;
+function updateProgress(){
+  const answered = document.querySelectorAll('.quiz[data-quiz][data-answered]').length;
+  const pct = totalQuizzes ? Math.round((answered/totalQuizzes)*100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+updateProgress();
+
+const sections = document.querySelectorAll('section.block');
+const chips = document.querySelectorAll('.navchip');
+const navstripInner = document.getElementById('navstripInner');
+const navstrip = navstripInner ? navstripInner.parentElement : null;
+
+function centerChipHorizontally(chip){
+  if(!navstrip || !chip) return;
+  const target = chip.offsetLeft - (navstrip.clientWidth / 2) + (chip.clientWidth / 2);
+  navstrip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+}
+
+const io = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    const chip = document.querySelector('.navchip[data-target="'+entry.target.id+'"]');
+    if(!chip) return;
+    if(entry.isIntersecting){
+      chips.forEach(c=>c.classList.remove('done'));
+      chip.classList.add('done');
+      centerChipHorizontally(chip);
+    }
+  });
+},{rootMargin:"-40% 0px -55% 0px", threshold:0});
+sections.forEach(s=>io.observe(s));
+
+chips.forEach(function(chip){
+  chip.addEventListener('click', function(e){
+    const id = chip.getAttribute('data-target');
+    const el = document.getElementById(id);
+    if(el){
+      e.preventDefault();
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 92;
+      window.scrollTo({top: y, behavior:'smooth'});
+    }
+  });
+});
+</script>
+</body>
+</html>
