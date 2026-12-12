@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas de Produto — Guia de Estudo Visual</title>
+<style>
+
+:root{
+  --bg:#f5f7fb;--card:#fff;--ink:#1d2433;--muted:#5d6779;--line:#e2e7f0;--accent:#2f6fed;
+  --good:#12a36b;--goodbg:#e6f7ef;--bad:#d6453d;--badbg:#fdecea;--warn:#c77a00;--warnbg:#fff4de;--key:#2f6fed;--keybg:#e8f0ff;
+  --trap:#8a3ffc;--trapbg:#f1e8ff;--code:#0f1623;--codeink:#e6edf7;--shadow:0 2px 10px rgba(20,30,60,.07);
+}
+[data-theme=dark]{
+  --bg:#0f1420;--card:#171e2e;--ink:#e8edf7;--muted:#9aa6bd;--line:#26304a;--accent:#6c9bff;
+  --goodbg:#10322a;--badbg:#3a1b1b;--warnbg:#3a2d10;--keybg:#16264a;--trapbg:#2a1d48;--shadow:none;--code:#0a0e17;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top h1{font-size:1rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{width:160px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.ptxt{font-size:.8rem;color:var(--muted);white-space:nowrap}
+button,.btn{font:inherit;cursor:pointer}
+.ibtn{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:16px 10px 40px 16px;font-size:.88rem}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:2px}
+nav.side a:hover{background:var(--card)}
+nav.side a.on{background:var(--keybg);color:var(--accent);font-weight:600}
+nav.side .grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+main{padding:20px 20px 80px;min-width:0}
+#menuBtn{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;left:0;top:57px;width:260px;background:var(--card);z-index:60;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
+  nav.side.open{transform:none}
+  #menuBtn{display:inline-block}
+  .pbar{width:70px}
+}
+.hero{background:linear-gradient(135deg,#2f6fed,#7b4dff);color:#fff;border-radius:18px;padding:28px 26px;margin-bottom:22px}
+.hero h2{margin:0 0 6px;font-size:1.8rem}
+.hero p{margin:6px 0;opacity:.95}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.how div{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font-size:.9rem}
+section.module,section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin:0 0 26px;border-top:6px solid var(--c,var(--accent))}
+.mh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.num{background:var(--c,var(--accent));color:#fff;font-weight:700;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center}
+.mh h2{margin:0;font-size:1.5rem;flex:1}
+.slidetag{font-size:.75rem;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.done{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+h3{font-size:1.02rem;margin:22px 0 8px;color:var(--c,var(--accent))}
+h3 .n{display:inline-grid;place-items:center;background:var(--c,var(--accent));color:#fff;width:24px;height:24px;border-radius:50%;font-size:.8rem;margin-right:6px}
+p{margin:8px 0}
+.callout{border-left:5px solid;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.callout b.t{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.callout.key{background:var(--keybg);border-color:var(--key)}.callout.key b.t{color:var(--key)}
+.callout.warn{background:var(--warnbg);border-color:var(--warn)}.callout.warn b.t{color:var(--warn)}
+.callout.trap{background:var(--trapbg);border-color:var(--trap)}.callout.trap b.t{color:var(--trap)}
+.callout.good{background:var(--goodbg);border-color:var(--good)}.callout.good b.t{color:var(--good)}
+.callout.bad{background:var(--badbg);border-color:var(--bad)}.callout.bad b.t{color:var(--bad)}
+.dg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.node{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;max-width:260px}
+.node small{color:var(--muted)}
+.node.bad{border-color:var(--bad);background:var(--badbg)}
+.node.good{border-color:var(--good);background:var(--goodbg)}
+.node.key{border-color:var(--key);background:var(--keybg)}
+.arrow{font-weight:700;color:var(--c,var(--accent));text-align:center;font-size:.85rem;padding:0 4px}
+.arrow::after{content:" ➜";font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rcard h4{margin:0 0 4px;font-size:.98rem;color:var(--c,var(--accent))}
+.rcard p{margin:0;font-size:.92rem}
+.chip{display:inline-block;background:var(--keybg);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600;margin:2px 3px 2px 0}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card)}
+details.acc>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.acc>summary::before{content:"▸";color:var(--c,var(--accent));transition:transform .15s}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>div{padding:2px 16px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px 8px 0 0;padding:6px 12px;font-size:.85rem}
+.tabs button.on{background:var(--code);color:var(--codeink);border-color:var(--code)}
+pre.code{background:var(--code);color:var(--codeink);border-radius:0 10px 10px 10px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre}
+pre.code .cm{color:#7f8ea8;font-style:italic}pre.code .kw{color:#7fb2ff}
+.tabpane{display:none}.tabpane.on{display:block}
+.cap{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
+.must{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 16px;margin-top:18px}
+.must h3{margin:0 0 6px;color:var(--good)}
+.must ul{margin:6px 0 10px;padding-left:20px}
+.qa{border:1px solid var(--line);background:var(--card);border-radius:10px;margin:6px 0}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.93rem}
+.qa div{padding:0 12px 10px;font-size:.93rem}
+.review{background:var(--keybg);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.93rem}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0;display:block;overflow-x:auto}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--bg);position:sticky;top:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fc{perspective:800px;cursor:pointer;min-height:150px}
+.fc>div{border:2px solid var(--line);border-radius:14px;padding:14px;min-height:150px;background:var(--card);display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.9rem}
+.fc .front{font-weight:700;font-size:1.05rem}
+.fc .back{display:none;text-align:left;border-color:var(--accent);background:var(--keybg)}
+.fc.flip .front{display:none}.fc.flip .back{display:flex}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sm{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;font-size:.85rem;background:var(--bg);color:var(--muted)}
+.sm.cov{background:var(--keybg);color:var(--ink);font-weight:700;border-color:var(--accent);text-decoration:none;display:block}
+.sm.shot{border-style:dashed;border-color:var(--warn);color:var(--ink);font-weight:700;background:var(--warnbg)}
+.quiz .q{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.quiz .q p.qq{font-weight:600;margin:0 0 8px}
+.quiz pre{margin:6px 0 10px;border-radius:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:5px 0}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:var(--goodbg);border-color:var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.exp{display:none;margin-top:6px;font-size:.92rem}
+.q.answered .exp{display:block}
+.score{position:sticky;top:60px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.drill{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.drill select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.drill .r.ok select{border-color:var(--good);background:var(--goodbg)}
+.drill .r.no select{border-color:var(--bad);background:var(--badbg)}
+.diag button.sym{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:4px 4px 4px 0;text-align:left}
+.diag button.sym.on{border-color:var(--accent);background:var(--keybg)}
+#diagOut{margin-top:10px}
+.pri{display:inline-block;background:var(--bad);color:#fff;border-radius:6px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp,.drill{grid-template-columns:1fr}main{padding:14px 12px 80px}section.module,section.sec{padding:16px}}
+.quick li{margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+.svgbox{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:10px;margin:10px 0;overflow-x:auto}
+.svgbox svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.ds{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--card)}
+.ds .b button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;margin-left:4px}
+.ds.ok{background:var(--goodbg);border-color:var(--good)}.ds.no{background:var(--badbg);border-color:var(--bad)}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ibtn" id="menuBtn" aria-label="Menu">☰</button>
+  <h1>📏 Métricas de Produto — Guia de Estudo</h1>
+  <div class="pbar" title="Progresso"><i id="pfill"></i></div>
+  <span class="ptxt" id="ptxt">0/5</span>
+  <button class="ibtn" id="themeBtn" aria-label="Tema">🌓</button>
+</header>
+<div class="layout">
+<nav class="side" id="nav"></nav>
+<main id="main">
+
+<div class="hero" id="topo">
+  <h2>Métricas de Produto de Software</h2>
+  <p>PUC Minas · Teste de Software · Engenharia de Software · Prof. Cleiton Tavares</p>
+  <p>Construído a partir do PDF (9 slides). Do zero até resolver questões de prova — em blocos curtos.</p>
+  <div class="how">
+    <div>🪜 <b>Blocos pequenos</b><br>Simples → imagem → aprofunde → "Eu preciso saber".</div>
+    <div>👆 <b>Clique para revelar</b><br>Setas ▸ abrem explicações; respostas ficam escondidas.</div>
+    <div>✅ <b>Marque "Entendi"</b><br>A barra do topo conta os módulos concluídos.</div>
+    <div>🏷️ <b>Legenda</b><br><span class="chip">PDF</span> = está nos slides · <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span> = ajuda minha, <u>não</u> está no PDF.</div>
+  </div>
+</div>
+
+<section class="sec" id="mapa0" data-nav="Mapa: as 5 métricas" data-grp="Base" style="--c:#2f6fed">
+  <div class="mh"><h2>🗺️ Mapa geral (slide 5)</h2></div>
+  <p>O PDF dá <b>5 exemplos de métricas</b>. Este é o conteúdo todo — o resto do guia explica cada uma.</p>
+  <div class="grid" id="mapaCards"></div>
+  <div class="callout key"><b class="t">Fixe</b>Fan-in/Fan-out · Length of Code · Cyclomatic Complexity · Vocabulary Size · Depth of Conditional Nesting.</div>
+  <div class="callout trap"><b class="t">Detalhe</b>O PDF usa os nomes em inglês nos exemplos (slide 5) e em português nas explicações (ex.: Complexidade Ciclomática, Comprimento do Código, Tamanho do vocabulário, Profundidade do Aninhamento Condicional). Saiba os dois.</div>
+</section>
+
+<div id="modules"></div>
+
+<section class="sec" id="treino" data-nav="Treino: dinâmica ou estática?" data-grp="Ferramentas" style="--c:#0e9aa7">
+  <div class="mh"><h2>🎯 Treino: dinâmica ou estática?</h2></div>
+  <p>Classifique cada afirmação (todas vêm dos slides 3 e 4).</p>
+  <div id="dsList"></div>
+  <div style="margin:8px 0"><button class="ibtn" id="dsBtn">Verificar</button> <span id="dsRes"></span></div>
+</section>
+
+<section class="sec" id="geral" data-nav="Revisão geral" data-grp="Fechamento" style="--c:#2f6fed">
+  <div class="mh"><h2>🧭 Revisão geral do PDF</h2></div>
+  <h3>Tabela-resumo das 5 métricas</h3>
+  <div id="resumoTab"></div>
+  <h3>Dinâmica × Estática</h3>
+  <div id="dsTab"></div>
+  <details class="acc"><summary>Ligação com o PDF de Bad Smells <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></summary><div>
+    <p>Ligações minhas para ajudar a relacionar as matérias (os PDFs não as declaram):</p>
+    <ul><li><b>Comprimento do código</b> ↔ smells de tamanho, como Long Method e Large Class ("muito código").</li>
+    <li><b>Aninhamento condicional / complexidade ciclomática</b> ↔ código difícil de entender, o que facilita smells como Long Method.</li>
+    <li><b>Fan-out alto</b> ↔ um método que depende de muita coisa de fora (ideia próxima de Feature Envy, mas não é a mesma coisa).</li></ul>
+  </div></details>
+</section>
+
+<section class="sec" id="decore" data-nav="Decore isto" data-grp="Fechamento" style="--c:#12a36b">
+  <div class="mh"><h2>🧠 Decore isto</h2></div>
+  <h3>Flashcards (clique para virar)</h3>
+  <div class="fgrid" id="fcards"></div>
+  <h3>Frases-chave</h3>
+  <table class="t"><tr><th>Tema</th><th>Frase para decorar</th></tr>
+  <tr><td>Métrica de produto</td><td>Quantifica os <b>atributos</b> do software (tamanho, acoplamento, coesão…).</td></tr>
+  <tr><td>Dinâmica</td><td>Medida <b>em tempo de execução</b>; avalia o sistema <b>depois de implementado</b>; eficiência e confiabilidade.</td></tr>
+  <tr><td>Estática</td><td>Medida no <b>código-fonte ou documentos</b>; pode ser coletada em <b>fases anteriores</b>; complexidade e manutenção.</td></tr>
+  <tr><td>Fan-in</td><td>Nº de funções que <b>chamam</b> uma função → alto = alto impacto de mudança (efeito cascata).</td></tr>
+  <tr><td>Fan-out</td><td>Nº de funções <b>chamadas por</b> uma função → alto = alta complexidade.</td></tr>
+  <tr><td>Comprimento do código</td><td>Mais útil e confiável em muitos casos; maior → mais complexo e propenso a erros (provavelmente).</td></tr>
+  <tr><td>Complexidade ciclomática</td><td>Mede o <b>fluxo de controle</b> (if, while, for…); relacionada à <b>compreensibilidade</b>.</td></tr>
+  <tr><td>Tamanho do vocabulário</td><td>Nº de <b>identificadores</b>; mais identificadores → provavelmente mais significativos.</td></tr>
+  <tr><td>Aninhamento condicional</td><td>Nº de declarações (if, while…) aninhadas; profundo → mais difícil de entender e propenso a erros.</td></tr></table>
+</section>
+
+<section class="sec" id="confusos" data-nav="Não confundir" data-grp="Fechamento" style="--c:#8a3ffc">
+  <div class="mh"><h2>⚖️ Conceitos que não posso confundir</h2></div>
+  <div id="confBox"></div>
+</section>
+
+<section class="sec" id="pegadinhas" data-nav="Pegadinhas" data-grp="Fechamento" style="--c:#d6453d">
+  <div class="mh"><h2>⚠️ Possíveis pegadinhas</h2></div>
+  <div id="trapBox"></div>
+</section>
+
+<section class="sec" id="prova" data-nav="Bateria de questões" data-grp="Prova" style="--c:#c77a00">
+  <div class="mh"><h2>📝 Bateria de questões prováveis</h2></div>
+  <p>Clique na alternativa. A explicação aparece depois.</p>
+  <div class="score"><b id="sc">0 acertos / 0 respondidas</b><span id="scTot"></span><button class="ibtn" id="resetQ">Reiniciar</button></div>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<section class="sec" id="rapida" data-nav="Revisão rápida (pré-prova)" data-grp="Prova" style="--c:#12a36b">
+  <div class="mh"><h2>⚡ Revisão rápida para antes da prova</h2></div>
+  <ol class="quick" id="quickList"></ol>
+</section>
+
+<section class="sec" id="cobertura" data-nav="Conferência com o PDF" data-grp="Prova" style="--c:#5d6779">
+  <div class="mh"><h2>🔎 Conferência: PDF × este material</h2></div>
+  <details class="acc"><summary>Ver slide a slide</summary><div>
+  <table class="t"><tr><th>Slide</th><th>Conteúdo</th><th>Onde está aqui</th></tr>
+  <tr><td>1</td><td>Título: Métricas de Produto de Software (Prof. Cleiton Tavares)</td><td>Topo</td></tr>
+  <tr><td>2</td><td>Métricas quantificam atributos; internos: tamanho, acoplamento, coesão</td><td>Módulo 1</td></tr>
+  <tr><td>3</td><td>Classificação: dinâmicas × estáticas</td><td>Módulo 2</td></tr>
+  <tr><td>4</td><td>Dinâmica vs Estática (eficiência/confiabilidade × complexidade/manutenção)</td><td>Módulo 2 e treino</td></tr>
+  <tr><td>5</td><td>Exemplos: Fan-in/out, Length of Code, Cyclomatic Complexity, Vocabulary Size, Depth of Conditional Nesting</td><td>Mapa geral</td></tr>
+  <tr><td>6</td><td>Fan-in &amp; Fan-out</td><td>Módulo 3</td></tr>
+  <tr><td>7</td><td>Tamanho e Complexidade (comprimento, ciclomática)</td><td>Módulo 4</td></tr>
+  <tr><td>8</td><td>Vocabulary &amp; Nesting</td><td>Módulo 5</td></tr>
+  <tr><td>9</td><td>Referência: Sommerville, <i>Software Engineering</i>, 10ª ed., Pearson, 2016, seção 24.5 (e 24.4)</td><td>Abaixo</td></tr></table>
+  <p><b>Referência do PDF:</b> Ian Sommerville. <i>Software Engineering</i>, 10th Edition. Pearson Education, 2016. Section 24.5: Software Measurement (Section 24.4 Software Measurement and Metrics).</p>
+  <p class="cap">Lacuna declarada: o PDF não traz fórmulas (nem da complexidade ciclomática) nem valores-limite. O que for além disso está marcado como "Ilustrativo".</p>
+  </div></details>
+</section>
+
+<footer>Material gerado a partir do PDF "Métricas de Produto de Software" — PUC Minas.</footer>
+</main>
+</div>
+
+<script>
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl=c=>esc(c).replace(/(\/\/[^\n]*)|\b(public|private|class|return|if|else|for|while|new|void|int|double|boolean|true|false)\b/g,(m,cm,kw)=>cm?`<span class="cm">${cm}</span>`:`<span class="kw">${kw}</span>`);
+const N=(t,c='')=>`<div class="node ${c}">${t}</div>`;
+const AR=t=>`<div class="arrow">${t}</div>`;
+const DG=(...x)=>`<div class="dg">${x.join('')}</div>`;
+const IL=`<span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span>`;
+
+const fanSVG=`<div class="svgbox"><svg viewBox="0 0 700 230" width="700" role="img" aria-label="Fan-in e fan-out">
+<defs><marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2f6fed"/></marker></defs>
+<g stroke="#2f6fed" stroke-width="2" fill="none" marker-end="url(#ah)">
+<line x1="130" y1="45" x2="285" y2="100"/><line x1="130" y1="115" x2="285" y2="115"/><line x1="130" y1="185" x2="285" y2="130"/>
+<line x1="405" y1="105" x2="560" y2="60"/><line x1="405" y1="125" x2="560" y2="170"/></g>
+<g stroke-width="2" style="fill:var(--card)">
+<rect x="30" y="28" width="100" height="36" rx="8" stroke="#8a94a8"/><rect x="30" y="98" width="100" height="36" rx="8" stroke="#8a94a8"/><rect x="30" y="168" width="100" height="36" rx="8" stroke="#8a94a8"/>
+<rect x="285" y="90" width="120" height="50" rx="10" stroke="#d6453d" stroke-width="3"/>
+<rect x="560" y="42" width="100" height="36" rx="8" stroke="#8a94a8"/><rect x="560" y="152" width="100" height="36" rx="8" stroke="#8a94a8"/></g>
+<g text-anchor="middle"><text x="80" y="51">funçãoA()</text><text x="80" y="121">funçãoB()</text><text x="80" y="191">funçãoC()</text>
+<text x="345" y="120" style="font-weight:700">X()</text><text x="610" y="65">funçãoY()</text><text x="610" y="175">funçãoZ()</text>
+<text x="190" y="20" style="font-weight:700">3 chamam X → fan-in(X) = 3</text><text x="500" y="20" style="font-weight:700">X chama 2 → fan-out(X) = 2</text></g></svg>
+<p class="cap" style="text-align:center">${'Ilustrativo'}: números do desenho são só um exemplo para visualizar as definições do slide 6.</p></div>`;
+
+const M=[
+{id:'m1',n:1,t:'O que são métricas de produto',c:'#2f6fed',slides:'slide 2',
+ one:'As métricas do produto quantificam os atributos de software.',
+ simple:`<p>Uma <b>métrica de produto</b> transforma uma característica do software em <b>número</b>. O PDF diz: elas <b>quantificam os atributos de software</b>.</p>
+ <p>Exemplos de <b>atributos internos</b> citados: <b>tamanho</b>, <b>acoplamento</b>, <b>coesão</b>, "etc." (a lista não é completa).</p>`,
+ analogy:`É como o termômetro: a "temperatura" é o atributo; o número na tela é a métrica. (Analogia minha, não está no PDF.)`,
+ diagram:DG(N('Software<br><small>produto</small>','key'),AR('tem'),N('Atributos internos<br><small>tamanho · acoplamento · coesão · etc.</small>','key'),AR('métricas<br>quantificam'),N('Números<br><small>comparáveis e acompanháveis</small>','good')),
+ deep:`<div class="callout key"><b class="t">Do PDF</b>O slide só afirma que as métricas quantificam atributos e dá três exemplos de atributos <b>internos</b>: tamanho, acoplamento, coesão.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>"Interno" = atributo do próprio software (do código/estrutura). Não confunda a lista de atributos (tamanho, acoplamento, coesão) com a lista de <b>métricas</b> do slide 5 (fan-in/out, length of code…).</div>`,
+ must:['Métricas de produto <b>quantificam atributos</b> de software.','Atributos internos: <b>tamanho, acoplamento, coesão</b> (etc.).'],
+ qs:[['O que as métricas de produto fazem?','Quantificam os atributos de software.'],['Três atributos internos citados?','Tamanho, acoplamento e coesão.']],
+ rev:'Métrica = número que quantifica um atributo (tamanho, acoplamento, coesão…).'},
+
+{id:'m2',n:2,t:'Dinâmicas × Estáticas',c:'#e8590c',slides:'slides 3–4',
+ one:'Dinâmicas: medidas em tempo de execução. Estáticas: medidas no código-fonte ou documentos.',
+ simple:`<p>As métricas se classificam em duas famílias:</p>
+ <ul><li><b>Dinâmicas</b>: coletadas <b>medindo programas em tempo de execução</b>.</li><li><b>Estáticas</b>: coletadas <b>medindo código-fonte ou documentos</b>.</li></ul>`,
+ analogy:`Estática = inspecionar a planta e o projeto do carro. Dinâmica = andar com o carro e medir consumo. (Analogia minha.)`,
+ diagram:DG(N('Código-fonte<br>ou documentos','key'),AR('medir'),N('Métricas ESTÁTICAS<br><small>fases anteriores · complexidade e manutenção</small>','good'))+DG(N('Programa<br>em execução','key'),AR('medir'),N('Métricas DINÂMICAS<br><small>depois de implementado · eficiência e confiabilidade</small>','bad')),
+ deep:`<table class="t"><tr><th></th><th>Dinâmicas</th><th>Estáticas</th></tr>
+ <tr><td>Como são coletadas</td><td>Medindo programas em <b>tempo de execução</b></td><td>Medindo <b>código-fonte ou documentos</b></td></tr>
+ <tr><td>Quando</td><td>Avaliam o sistema <b>depois de implementado</b></td><td>Podem ser coletadas em <b>fases anteriores</b> do desenvolvimento</td></tr>
+ <tr><td>Atributos quantificados</td><td><b>Eficiência</b> e <b>confiabilidade</b></td><td><b>Complexidade</b> e <b>manutenção</b></td></tr></table>
+ <div class="callout warn"><b class="t">Atenção (dedução)</b>O PDF <u>não diz explicitamente</u> em qual família estão as 5 métricas do slide 5. Como elas são calculadas sobre o código (chamadas, tamanho, if/while, identificadores), deduz-se que são <b>estáticas</b> — mas isso é minha leitura.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>"Pode ser coletada em fases anteriores" é característica das <b>estáticas</b>. Dinâmicas só depois de o sistema estar implementado (e rodando).</div>`,
+ must:['Dinâmica = <b>tempo de execução</b>; depois de implementado; <b>eficiência e confiabilidade</b>.','Estática = <b>código-fonte ou documentos</b>; fases anteriores; <b>complexidade e manutenção</b>.'],
+ qs:[['Qual família pode ser coletada antes de o sistema estar pronto?','As estáticas (fases anteriores do desenvolvimento).'],['Que atributos as dinâmicas quantificam?','Eficiência e confiabilidade.'],['O que se mede nas estáticas?','Código-fonte ou documentos.']],
+ rev:'Dinâmica: execução/depois de pronto/eficiência+confiabilidade. Estática: código ou documentos/antes/complexidade+manutenção.'},
+
+{id:'m3',n:3,t:'Fan-in e Fan-out',c:'#7048e8',slides:'slide 6',
+ one:'Fan-in: funções que chamam uma função. Fan-out: funções chamadas por uma função.',
+ simple:`<p>Duas contagens sobre <b>chamadas entre funções</b>:</p>
+ <ul><li><b>Fan-in</b>: número de funções que <b>chamam</b> uma função específica (setas <b>entrando</b>).</li><li><b>Fan-out</b>: número de funções <b>chamadas por</b> uma função (setas <b>saindo</b>).</li></ul>`,
+ analogy:`No slide, o círculo com setas entrando é o fan-in; com setas saindo, fan-out. (Macete meu: <b>in</b> = quem chama entra nela; <b>out</b> = ela chama para fora.)`,
+ diagram:fanSVG,
+ deep:`<div class="grid"><div class="rcard"><h4>Fan-in alto</h4><p>Pode significar <b>alto impacto de mudança</b> (por exemplo, <b>efeitos cascata</b>): mexer na função afeta muitas quem a chamam.</p></div>
+ <div class="rcard"><h4>Fan-out alto</h4><p>Pode significar <b>alta complexidade</b>: a função depende de muitas outras.</p></div></div>
+ <div class="callout trap"><b class="t">Pegadinha</b>Os valores altos <b>"podem significar"</b> — não é garantia. E é fácil trocar: <b>fan-in → impacto de mudança</b>; <b>fan-out → complexidade</b>.</div>`,
+ must:['<b>Fan-in</b> = nº de funções que <b>chamam</b> uma função.','<b>Fan-out</b> = nº de funções <b>chamadas</b> por uma função.','Fan-in alto → impacto de mudança (cascata). Fan-out alto → complexidade.'],
+ qs:[['Fan-in alto sugere o quê?','Alto impacto de mudança (efeitos cascata).'],['Fan-out alto sugere o quê?','Alta complexidade.'],['No desenho, X é chamada por 3 funções e chama 2. Fan-in e fan-out de X?','Fan-in = 3; fan-out = 2.']],
+ rev:'Fan-in: quantos chamam a função → impacto de mudança. Fan-out: quantas ela chama → complexidade.'},
+
+{id:'m4',n:4,t:'Tamanho e Complexidade',c:'#d6336c',slides:'slide 7',
+ one:'Comprimento do código e complexidade ciclomática.',
+ simple:`<p>Duas métricas sobre o "tamanho" e o "emaranhado" do código:</p>
+ <ul><li><b>Comprimento do código</b>: quanto o código é grande. O PDF diz que se mostrou <b>a mais útil e confiável em muitos casos</b>. Em geral, quanto maior, <b>mais complexo e propenso a erros, provavelmente</b>.</li>
+ <li><b>Complexidade ciclomática</b>: mede o <b>fluxo de controle</b> (if, while, for…). Está relacionada à <b>compreensibilidade</b>.</li></ul>`,
+ analogy:`Comprimento = número de páginas do texto. Complexidade ciclomática = quantas bifurcações ("se… senão…", repetições) há no caminho. (Analogia minha.)`,
+ diagram:DG(N('Comprimento do código<br><small>quanto maior → mais complexo e propenso a erros<br>(provavelmente)</small>','key'),N('Complexidade ciclomática<br><small>fluxo de controle: if · while · for<br>↔ compreensibilidade</small>','key')),
+ deep:`<div class="callout key"><b class="t">Do PDF</b>Comprimento: "mais útil e confiável em muitos casos". Ciclomática: mede fluxo de controle e se relaciona à compreensibilidade. <b>O PDF não traz fórmula nem limites.</b></div>
+ <details class="acc"><summary>Intuição com código ${IL}</summary><div><pre class="code">${'${CODE1}'}</pre>
+ <p class="cap">Cada decisão (if, while, for) cria um caminho a mais. Regra prática comum, <u>que não está no PDF</u>: número de pontos de decisão + 1. Aqui: 2 decisões → 3 caminhos. Confirme com o professor se a prova cobra a fórmula.</p></div></details>
+ <div class="callout trap"><b class="t">Pegadinha</b>Ciclomática está ligada à <b>compreensibilidade</b> (facilidade de entender), e mede <b>fluxo de controle</b>, não "linhas". Linhas é o comprimento do código.</div>`,
+ must:['Comprimento do código: <b>mais útil e confiável em muitos casos</b>; maior → mais complexo e propenso a erros (provavelmente).','Complexidade ciclomática: <b>fluxo de controle</b> (if, while, for); relacionada à <b>compreensibilidade</b>.'],
+ qs:[['Qual métrica de tamanho o PDF diz ser a mais útil e confiável?','Comprimento do código (em muitos casos).'],['O que a complexidade ciclomática mede?','O fluxo de controle do programa (if, while, for…).'],['A ciclomática relaciona-se a qual qualidade?','Compreensibilidade.']],
+ rev:'Comprimento: tamanho do código, o mais útil. Ciclomática: fluxo de controle, ligada à compreensibilidade.'},
+
+{id:'m5',n:5,t:'Vocabulário e Aninhamento',c:'#2b8a3e',slides:'slide 8',
+ one:'Tamanho do vocabulário (identificadores) e profundidade do aninhamento condicional.',
+ simple:`<ul><li><b>Tamanho do vocabulário (Vocabulary Size)</b>: conta o número de <b>identificadores</b> (por exemplo, nomes de classe em OOP). Quanto mais identificadores, <b>mais significativos</b> eles provavelmente serão.</li>
+ <li><b>Profundidade do aninhamento condicional (Depth of Conditional Nesting)</b>: conta o número de declarações (if, while…) <b>aninhadas</b>. Instruções <b>profundamente aninhadas</b> são <b>mais difíceis de compreender</b> e <b>propensas a erros</b>.</li></ul>`,
+ analogy:`Aninhamento é como bonecas russas: if dentro de if dentro de while… Quanto mais fundo, mais difícil de seguir. (Analogia minha.)`,
+ diagram:DG(N('if<br><small>if<br><small>while<br><small>if …</small></small></small>','bad'),AR('quanto mais fundo'),N('mais difícil de entender<br>e mais propenso a erros','bad')),
+ deep:`<details class="acc" open><summary>Exemplo de aninhamento ${IL}</summary><div><pre class="code">${'${CODE2}'}</pre><p class="cap">Profundidade 3 (if → if → while). Exemplo meu para visualizar o conceito.</p></div></details>
+ <div class="callout trap"><b class="t">Pegadinha</b>Sobre vocabulário, a lógica do PDF é: <b>mais identificadores → provavelmente mais significativos</b> (nomes descritivos). Não é "mais identificadores = pior". Já para aninhamento: <b>mais fundo = pior</b>.</div>`,
+ must:['Vocabulário = nº de <b>identificadores</b> (ex.: nomes de classe em OOP); mais → provavelmente mais significativos.','Aninhamento condicional = nº de declarações (if, while…) <b>aninhadas</b>; profundo → difícil de compreender e propenso a erros.'],
+ qs:[['O que conta o tamanho do vocabulário?','O número de identificadores (ex.: nomes de classe em OOP).'],['Por que aninhamento profundo é ruim?','Instruções profundamente aninhadas são mais difíceis de compreender e propensas a erros.'],['O que o aninhamento condicional conta?','O número de declarações (if, while…) aninhadas.']],
+ rev:'Vocabulário: identificadores (mais = provavelmente mais significativos). Aninhamento: if/while dentro de if/while — fundo é ruim.'}
+];
+const CODE1=`// ILUSTRATIVO
+void processa(int[] v) {
+    for (int i = 0; i < v.length; i++) {   // decisão 1
+        if (v[i] > 0) {                    // decisão 2
+            imprime(v[i]);
+        }
+    }
+}`;
+const CODE2=`// ILUSTRATIVO
+if (a > 0) {
+    if (b > 0) {
+        while (c < 10) {
+            c++;
+        }
+    }
+}`;
+M.forEach(m=>{m.deep=m.deep.replace('${CODE1}',hl(CODE1)).replace('${CODE2}',hl(CODE2))});
+
+function renderModule(m){
+  return `<section class="module" id="m-${m.id}" data-nav="${m.n} · ${m.t}" data-grp="Módulos" style="--c:${m.c}">
+  <div class="mh"><div class="num">${m.n}</div><h2>${m.t}</h2><span class="slidetag">${m.slides}</span>
+  <label class="done"><input type="checkbox" data-done="${m.id}"> Entendi</label></div>
+  <div class="callout key"><b class="t">Definição do PDF</b>${m.one}</div>
+  <h3><span class="n">1</span>Em palavras simples</h3>${m.simple}
+  <div class="callout good"><b class="t">Comparação</b>${m.analogy}</div>
+  <h3><span class="n">2</span>Em imagem</h3>${m.diagram}
+  <details class="acc"><summary>3 · Aprofunde (clique para abrir)</summary><div>${m.deep}</div></details>
+  <div class="must"><h3>Eu preciso saber isso</h3><ul>${m.must.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${m.qs.map(q=>`<details class="qa"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div>
+  <div class="review"><b>🔁 Revisão curta:</b> ${m.rev}</div></section>`;
+}
+document.getElementById('modules').innerHTML=M.map(renderModule).join('');
+
+/* mapa */
+const MAP=[['Fan-in / Fan-out','m3','Chamadas entre funções','#7048e8'],['Length of Code','m4','Comprimento do código (tamanho)','#d6336c'],['Cyclomatic Complexity','m4','Fluxo de controle (if, while, for)','#d6336c'],['Vocabulary Size','m5','Número de identificadores','#2b8a3e'],['Depth of Conditional Nesting','m5','Profundidade de if/while aninhados','#2b8a3e']];
+document.getElementById('mapaCards').innerHTML=MAP.map(x=>`<a href="#m-${x[1]}" style="text-decoration:none;color:inherit"><div class="rcard" style="--c:${x[3]}"><h4>${x[0]}</h4><p>${x[2]}</p></div></a>`).join('');
+
+/* treino */
+const DS=[['Coletada medindo programas em tempo de execução','d'],['Coletada medindo código-fonte ou documentos','e'],['Avalia o sistema depois de implementado','d'],['Pode ser coletada em fases anteriores do desenvolvimento','e'],['Quantifica eficiência e confiabilidade','d'],['Quantifica complexidade e manutenção','e']];
+document.getElementById('dsList').innerHTML=DS.map((x,i)=>`<div class="ds" id="ds${i}"><div>${x[0]}</div><div class="b"><button data-i="${i}" data-v="d">Dinâmica</button><button data-i="${i}" data-v="e">Estática</button></div></div>`).join('');
+const dsAns={};
+document.getElementById('dsList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dsAns[b.dataset.i]=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.style.outline=x===b?'2px solid var(--accent)':'none')});
+document.getElementById('dsBtn').onclick=()=>{let ok=0;DS.forEach((x,i)=>{const r=document.getElementById('ds'+i);const g=dsAns[i]===x[1];r.className='ds '+(g?'ok':'no');if(g)ok++});document.getElementById('dsRes').textContent=`${ok}/${DS.length} corretas`};
+
+/* revisão */
+document.getElementById('resumoTab').innerHTML=`<table class="t"><tr><th>Métrica</th><th>O que mede (PDF)</th><th>O que valores altos indicam</th></tr>
+<tr><td>Fan-in</td><td>Nº de funções que chamam uma função</td><td>Pode significar alto impacto de mudança (efeito cascata)</td></tr>
+<tr><td>Fan-out</td><td>Nº de funções chamadas por uma função</td><td>Pode significar alta complexidade</td></tr>
+<tr><td>Comprimento do código</td><td>Tamanho do código</td><td>Mais complexo e propenso a erros, provavelmente</td></tr>
+<tr><td>Complexidade ciclomática</td><td>Fluxo de controle (if, while, for…)</td><td>Relacionada à compreensibilidade</td></tr>
+<tr><td>Tamanho do vocabulário</td><td>Nº de identificadores</td><td>Mais identificadores → provavelmente mais significativos</td></tr>
+<tr><td>Aninhamento condicional</td><td>Nº de declarações (if, while…) aninhadas</td><td>Mais difícil de compreender e propenso a erros</td></tr></table>`;
+document.getElementById('dsTab').innerHTML=`<table class="t"><tr><th></th><th>Dinâmicas</th><th>Estáticas</th></tr>
+<tr><td>Coleta</td><td>Programas em tempo de execução</td><td>Código-fonte ou documentos</td></tr>
+<tr><td>Momento</td><td>Depois de implementado</td><td>Fases anteriores</td></tr>
+<tr><td>Atributos</td><td>Eficiência, confiabilidade</td><td>Complexidade, manutenção</td></tr></table>`;
+
+/* flashcards */
+const FC=[['Métrica de produto','Quantifica os atributos de software (internos: tamanho, acoplamento, coesão…).'],['Métrica dinâmica','Medida em tempo de execução; depois de implementado; eficiência e confiabilidade.'],['Métrica estática','Medida em código-fonte ou documentos; fases anteriores; complexidade e manutenção.'],['Fan-in','Nº de funções que chamam uma função. Alto → impacto de mudança (cascata).'],['Fan-out','Nº de funções chamadas por uma função. Alto → complexidade.'],['Comprimento do código','Mais útil e confiável em muitos casos; maior → mais complexo e propenso a erros (provavelmente).'],['Complexidade ciclomática','Fluxo de controle (if, while, for); relacionada à compreensibilidade.'],['Tamanho do vocabulário','Nº de identificadores (ex.: nomes de classe em OOP).'],['Aninhamento condicional','Nº de declarações aninhadas (if, while…); profundo → difícil e propenso a erros.']];
+document.getElementById('fcards').innerHTML=FC.map(f=>`<div class="fc"><div class="front">${f[0]}<br><small style="font-weight:400;color:var(--muted)">clique para virar</small></div><div class="back">${f[1]}</div></div>`).join('');
+document.getElementById('fcards').addEventListener('click',e=>{const f=e.target.closest('.fc');if(f)f.classList.toggle('flip')});
+
+const CONF=[
+ ['Fan-in × Fan-out','Fan-in: quantas funções <b>chamam</b> a função (impacto de mudança). Fan-out: quantas funções a função <b>chama</b> (complexidade).'],
+ ['Métrica dinâmica × estática','Dinâmica: execução, depois de implementado, eficiência/confiabilidade. Estática: código ou documentos, fases anteriores, complexidade/manutenção.'],
+ ['Comprimento do código × Complexidade ciclomática','Comprimento é tamanho. Ciclomática é fluxo de controle (if, while, for) e se liga à compreensibilidade.'],
+ ['Complexidade ciclomática × Aninhamento condicional','Ciclomática mede o fluxo de controle do programa; aninhamento conta quão <b>fundo</b> estão as declarações (if, while…) umas dentro das outras.'],
+ ['Tamanho do vocabulário × Comprimento do código','Vocabulário conta <b>identificadores</b>; comprimento conta o tamanho do código.'],
+ ['Atributo × Métrica','Atributo: característica (tamanho, acoplamento, coesão). Métrica: a medida que o quantifica (ex.: comprimento do código).']];
+document.getElementById('confBox').innerHTML=CONF.map(c=>`<details class="acc"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join('');
+const TRAPS=[
+ ['Fan-in e fan-out trocados','Fan-in = chamadores da função. Fan-out = funções que ela chama. Fan-in alto → mudança (cascata); fan-out alto → complexidade.'],
+ ['"Pode significar"','Os slides usam "podem significar" e "provavelmente": são indicativos, não garantias.'],
+ ['Qual métrica de tamanho é a mais útil?','Comprimento do código — "mais útil e confiável em muitos casos".'],
+ ['Estática só depois de pronto?','Falso: estáticas podem ser coletadas em fases anteriores. Dinâmicas é que avaliam depois de implementado.'],
+ ['Ciclomática mede o quê?','Fluxo de controle, ligada à compreensibilidade — não eficiência em tempo de execução.'],
+ ['Vocabulário maior é pior?','Pelo PDF, mais identificadores → provavelmente mais significativos. Não é uma métrica "quanto menos, melhor".'],
+ ['Atributos internos','Tamanho, acoplamento, coesão (etc.). Não são as 5 métricas do slide 5.'],
+ ['Nomes em português e inglês','Depth of Conditional Nesting = Profundidade do Aninhamento Condicional; Vocabulary Size = Tamanho do vocabulário; Length of Code = Comprimento do Código.'],
+ ['Fórmulas','O PDF não traz fórmulas nem limites numéricos. Se a prova pedir, é conteúdo de fora dos slides (veja Sommerville, seção 24.5).']];
+document.getElementById('trapBox').innerHTML=TRAPS.map(t=>`<div class="callout trap"><b class="t">${t[0]}</b>${t[1]}</div>`).join('');
+
+document.getElementById('quickList').innerHTML=['<b>Métrica de produto</b> — quantifica atributos de software (tamanho, acoplamento, coesão).','<b>Dinâmica</b> — execução; depois de implementado; eficiência e confiabilidade.','<b>Estática</b> — código-fonte/documentos; fases anteriores; complexidade e manutenção.','<b>Fan-in</b> — quem chama a função; alto → impacto de mudança (cascata).','<b>Fan-out</b> — quem a função chama; alto → complexidade.','<b>Comprimento do código</b> — o mais útil e confiável em muitos casos; maior → mais complexo e propenso a erros.','<b>Complexidade ciclomática</b> — fluxo de controle (if, while, for); compreensibilidade.','<b>Tamanho do vocabulário</b> — nº de identificadores; mais → provavelmente mais significativos.','<b>Aninhamento condicional</b> — nº de declarações aninhadas; fundo → difícil e propenso a erros.'].map(x=>`<li>${x}</li>`).join('');
+
+/* quiz */
+const Q=[
+ {q:'As métricas de produto servem para:',o:['Quantificar atributos de software','Substituir testes','Medir só o desempenho da equipe','Gerar código automaticamente'],a:0,e:'Slide 2: quantificam os atributos de software.'},
+ {q:'Qual conjunto lista atributos internos citados no PDF?',o:['Tamanho, acoplamento, coesão','Eficiência, confiabilidade, portabilidade','Fan-in, fan-out, vocabulário','Custo, prazo, risco'],a:0,e:'Eficiência e confiabilidade aparecem como atributos das métricas dinâmicas; fan-in/out são métricas.'},
+ {q:'Métricas dinâmicas são coletadas:',o:['Medindo programas em tempo de execução','Lendo apenas documentos','Antes de escrever qualquer código','Somente por revisão manual'],a:0,e:'Slide 3.'},
+ {q:'Métricas estáticas são coletadas medindo:',o:['Código-fonte ou documentos','Somente o desempenho em produção','Somente logs de execução','O número de usuários'],a:0,e:'Slide 3.'},
+ {q:'Quais atributos as métricas dinâmicas quantificam?',o:['Eficiência e confiabilidade','Complexidade e manutenção','Tamanho e coesão','Acoplamento e vocabulário'],a:0,e:'Slide 4.'},
+ {q:'Quais atributos as métricas estáticas quantificam, segundo o slide 4?',o:['Complexidade e manutenção','Eficiência e confiabilidade','Somente desempenho','Somente segurança'],a:0,e:'Slide 4.'},
+ {q:'Qual tipo de métrica pode ser coletada em fases anteriores do desenvolvimento?',o:['Estática','Dinâmica','Nenhuma','Apenas as de confiabilidade'],a:0,e:'As dinâmicas avaliam o sistema depois de implementado.'},
+ {q:'Fan-in de uma função é:',o:['O número de funções que a chamam','O número de funções que ela chama','O número de linhas dela','O número de variáveis dela'],a:0,e:'Slide 6.'},
+ {q:'Fan-out de uma função é:',o:['O número de funções chamadas por ela','O número de funções que a chamam','Sua complexidade ciclomática','Seu comprimento'],a:0,e:'Slide 6.'},
+ {q:'Um fan-in alto pode significar:',o:['Alto impacto de mudança (efeitos cascata)','Baixa coesão obrigatoriamente','Alta eficiência','Código sem erros'],a:0,e:'Slide 6.'},
+ {q:'Um fan-out alto pode significar:',o:['Alta complexidade','Alto impacto de mudança apenas','Código sem dependências','Alta confiabilidade'],a:0,e:'Slide 6.'},
+ {q:'Função X é chamada por 4 funções e chama 1. Quais são fan-in e fan-out?',o:['Fan-in 4, fan-out 1','Fan-in 1, fan-out 4','Ambos 4','Ambos 5'],a:0,e:'Fan-in conta quem chama X; fan-out conta quem X chama.'},
+ {q:'Qual métrica de tamanho o PDF diz ser a mais útil e confiável em muitos casos?',o:['Comprimento do código','Fan-out','Vocabulário','Aninhamento'],a:0,e:'Slide 7.'},
+ {q:'Em geral, quanto maior o código:',o:['Mais complexo e propenso a erros, provavelmente','Mais compreensível','Mais eficiente','Menos acoplado'],a:0,e:'Slide 7.'},
+ {q:'A complexidade ciclomática mede:',o:['O fluxo de controle (if, while, for…)','O número de identificadores','O número de classes','O tempo de execução'],a:0,e:'Slide 7.'},
+ {q:'A complexidade ciclomática está relacionada a:',o:['Compreensibilidade','Confiabilidade em execução','Vocabulário','Fan-in'],a:0,e:'Slide 7.'},
+ {q:'O tamanho do vocabulário conta:',o:['O número de identificadores (ex.: nomes de classe em OOP)','O número de if/while','O número de linhas','O número de chamadas'],a:0,e:'Slide 8.'},
+ {q:'Segundo o PDF, quanto mais identificadores:',o:['Mais significativos eles provavelmente serão','Mais difícil será o código','Menor o acoplamento','Maior o aninhamento'],a:0,e:'Slide 8.'},
+ {q:'A profundidade do aninhamento condicional conta:',o:['O número de declarações (if, while…) aninhadas','O número de funções','O número de classes','O número de usuários'],a:0,e:'Slide 8.'},
+ {q:'Instruções profundamente aninhadas são:',o:['Mais difíceis de compreender e propensas a erros','Mais fáceis de testar','Sinal de baixo fan-out','Sempre eficientes'],a:0,e:'Slide 8.'},
+ {q:'Quais são os 5 exemplos de métricas do slide 5?',o:['Fan-in/out, Length of Code, Cyclomatic Complexity, Vocabulary Size, Depth of Conditional Nesting','Eficiência, confiabilidade, complexidade, manutenção, custo','Tamanho, acoplamento, coesão, risco, prazo','Fan-in, fan-out, tempo, memória, CPU'],a:0,e:'Slide 5.'},
+ {q:'Trecho: if (a) { if (b) { while (c) { ... } } }. Qual a profundidade de aninhamento?',o:['3','1','2','4'],a:0,e:'if → if → while: três níveis. (Exemplo ilustrativo, conceito do slide 8.)'},
+ {q:'Qual a referência bibliográfica do PDF?',o:['Sommerville, Software Engineering, 10ª ed., Pearson, 2016','Fowler, Refactoring, 1999','Pressman, Engenharia de Software','Martin, Clean Code'],a:0,e:'Slide 9: seção 24.5 (e 24.4).'}
+];
+let answered=0,right=0;
+function renderQuiz(){answered=0;right=0;
+  document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qq">${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div class="exp"><div class="callout good"><b class="t">Explicação</b>${q.e}</div></div></div>`).join('');upd();}
+function upd(){document.getElementById('sc').textContent=`${right} acertos / ${answered} respondidas`;document.getElementById('scTot').textContent=`(de ${Q.length})`;}
+document.getElementById('quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.q');if(box.classList.contains('answered'))return;const q=Q[+box.dataset.i];const j=+b.dataset.j;box.classList.add('answered');answered++;box.querySelectorAll('.opt')[q.a].classList.add('ok');if(j===q.a)right++;else b.classList.add('no');upd();});
+document.getElementById('resetQ').onclick=renderQuiz;
+/* embaralhar alternativas: a resposta certa está sempre no índice 0 nos dados */
+Q.forEach(q=>{const ans=q.o[q.a];const arr=q.o.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}q.o=arr;q.a=arr.indexOf(ans)});
+renderQuiz();
+
+/* navegação */
+const secs=[...document.querySelectorAll('[data-nav]')];let navH='<a href="#topo">⬆ Início</a>',g='';
+secs.forEach(s=>{const gr=s.dataset.grp;if(gr!==g){g=gr;navH+=`<div class="grp">${gr}</div>`}navH+=`<a href="#${s.id}" data-t="${s.id}">${s.dataset.nav}</a>`});
+const nav=document.getElementById('nav');nav.innerHTML=navH;
+document.getElementById('menuBtn').onclick=()=>nav.classList.toggle('open');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A')nav.classList.remove('open')});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.t===en.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s));}
+
+/* progresso */
+const keys=M.map(m=>m.id);let st={};try{st=JSON.parse(localStorage.getItem('mp-done')||'{}')}catch(e){}
+function prog(){const n=keys.filter(k=>st[k]).length;document.getElementById('pfill').style.width=(n/keys.length*100)+'%';document.getElementById('ptxt').textContent=`${n}/${keys.length}`;}
+document.querySelectorAll('input[data-done]').forEach(c=>{c.checked=!!st[c.dataset.done];c.onchange=()=>{st[c.dataset.done]=c.checked;try{localStorage.setItem('mp-done',JSON.stringify(st))}catch(e){}prog()}});
+prog();
+document.getElementById('themeBtn').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark'};
+</script>
+</body>
+</html>

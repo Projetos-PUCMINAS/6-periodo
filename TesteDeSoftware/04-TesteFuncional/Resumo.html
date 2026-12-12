@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste Funcional — Guia de Estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF7F0;
+  --paper-2:#F2EEE3;
+  --ink:#20302C;
+  --ink-soft:#4B5C56;
+  --teal:#1F4B49;
+  --teal-soft:#E4EEEC;
+  --sage:#6E9C82;
+  --sage-soft:#E7F1EA;
+  --amber:#C97F2E;
+  --amber-soft:#FBEEDD;
+  --rust:#B14B3B;
+  --rust-soft:#FBE6E1;
+  --line:rgba(32,48,44,0.14);
+  --radius:7px;
+  --maxw:900px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:16px; line-height:1.6;}
+::selection{background:var(--amber-soft);}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--ink); line-height:1.15; margin:0 0 .5em 0;}
+p{margin:0 0 1em 0; max-width:70ch;}
+a{color:var(--teal);}
+code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+.shell{display:flex; min-height:100vh;}
+.sidebar{width:250px; flex-shrink:0; background:var(--teal); color:#EFF5F2; position:sticky; top:0; height:100vh; overflow-y:auto; padding:28px 20px 40px;}
+.sidebar h1{font-size:1.25rem; color:#fff; margin-bottom:4px;}
+.sidebar .kicker{font-size:.78rem; color:#B9D2C9; margin-bottom:24px; font-family:'IBM Plex Mono',monospace;}
+.progress-wrap{margin-bottom:24px;}
+.progress-track{height:6px; background:rgba(255,255,255,0.18); border-radius:4px; overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:var(--amber); transition:width .4s ease;}
+.progress-label{font-size:.75rem; color:#C9DED6; margin-top:6px;}
+.navlist{list-style:none; margin:0; padding:0;}
+.navlist li{margin-bottom:2px;}
+.navlist a{display:flex; align-items:center; gap:8px; color:#DCEAE5; text-decoration:none; font-size:.87rem; padding:7px 10px; border-radius:5px; border-left:2px solid transparent;}
+.navlist a:hover{background:rgba(255,255,255,0.08);}
+.navlist a.active{background:rgba(255,255,255,0.14); border-left-color:var(--amber); color:#fff;}
+.navlist .group-title{font-size:.72rem; color:#9FC1B6; margin:18px 0 6px 10px; font-family:'IBM Plex Mono',monospace;}
+.check-dot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.25); flex-shrink:0;}
+.check-dot.done{background:var(--sage);}
+
+.main{flex:1; min-width:0;}
+.hero{padding:64px 40px 48px; max-width:var(--maxw); margin:0 auto;}
+.hero .eyebrow{color:var(--sage); font-family:'IBM Plex Mono',monospace; font-size:.85rem; margin-bottom:10px;}
+.hero h1{font-size:2.4rem; max-width:18ch;}
+.hero p.lead{font-size:1.1rem; color:var(--ink-soft); max-width:60ch;}
+.hero-note{background:var(--sage-soft); border:1px solid var(--sage); border-radius:var(--radius); padding:16px 18px; font-size:.92rem; margin-top:20px; max-width:60ch;}
+
+section.block-section{padding:0 40px 20px; max-width:var(--maxw); margin:0 auto;}
+.module-title{font-size:1.8rem; margin-top:60px; padding-top:24px; border-top:2px solid var(--ink);}
+.module-sub{color:var(--ink-soft); margin-bottom:30px;}
+
+.card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px; margin-bottom:18px;}
+.card h3{font-size:1.3rem; margin-bottom:14px;}
+.card h4{font-size:1.02rem; margin:18px 0 8px; color:var(--teal);}
+.tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:3px 9px; border-radius:20px; margin-bottom:10px;}
+.tag.simples{background:var(--sage-soft); color:#3B6650;}
+.tag.aprofunda{background:var(--teal-soft); color:var(--teal);}
+.tag.exemplo{background:var(--amber-soft); color:#8A5719;}
+
+.simple-box{background:var(--sage-soft); border-left:3px solid var(--sage); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.deep-box{background:var(--teal-soft); border-left:3px solid var(--teal); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.example-box{background:var(--amber-soft); border-left:3px solid var(--amber); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.warn-box{background:var(--rust-soft); border-left:3px solid var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box{background:#fff; border:2px dashed var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box .lbl,.warn-box .lbl,.example-box .lbl,.simple-box .lbl,.deep-box .lbl{font-weight:600; font-size:.82rem; display:block; margin-bottom:6px; font-family:'IBM Plex Mono',monospace;}
+.simple-box .lbl{color:#3B6650;} .deep-box .lbl{color:var(--teal);} .example-box .lbl{color:#8A5719;} .warn-box .lbl{color:var(--rust);} .memo-box .lbl{color:var(--rust);}
+
+details.acc{border:1px solid var(--line); border-radius:var(--radius); margin:12px 0; overflow:hidden;}
+details.acc summary{cursor:pointer; padding:12px 16px; font-weight:600; list-style:none; display:flex; align-items:center; justify-content:space-between; background:var(--paper-2); font-size:.95rem;}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary:after{content:"+"; font-size:1.2rem; color:var(--teal); font-weight:400;}
+details.acc[open] summary:after{content:"–";}
+details.acc .acc-body{padding:16px; font-size:.95rem;}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem;}
+th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{background:var(--paper-2); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; color:var(--ink-soft);}
+tr:last-child td{border-bottom:none;}
+
+.flow{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:18px 0;}
+.flow-step{background:var(--teal); color:#fff; padding:10px 16px; border-radius:5px; font-size:.88rem; text-align:center; flex:1; min-width:120px;}
+.flow-arrow{color:var(--ink-soft); font-size:1.3rem;}
+.flow.vert{flex-direction:column; align-items:stretch;}
+.flow.vert .flow-arrow{align-self:center;}
+
+.pill-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:14px 0;}
+.pill{background:var(--paper-2); border:1px solid var(--line); border-radius:5px; padding:8px 10px; font-size:.85rem; text-align:center;}
+
+.incident-grid{display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0;}
+.incident{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:grid; grid-template-columns:auto 1fr auto; gap:0;}
+.incident .yr{background:var(--ink); color:#fff; padding:14px 16px; font-family:'IBM Plex Mono',monospace; font-size:.8rem; display:flex; align-items:center; min-width:70px; justify-content:center;}
+.incident .body{padding:14px 16px;}
+.incident .body h5{margin:0 0 4px; font-family:'Fraunces',serif; font-size:1.05rem;}
+.incident .body p{margin:0; font-size:.87rem; color:var(--ink-soft);}
+.incident .cost{background:var(--rust-soft); padding:14px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px;}
+.incident .cost .val{font-family:'Fraunces',serif; font-weight:700; color:var(--rust); font-size:1.1rem;}
+.incident .cost .sub{font-size:.68rem; color:var(--ink-soft); text-align:center;}
+@media (max-width:640px){.incident{grid-template-columns:1fr;} .incident .yr{justify-content:flex-start;}}
+
+.check-block{background:var(--paper-2); border-radius:var(--radius); padding:18px 20px; margin-top:16px;}
+.check-block h4{margin-top:0; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:.85rem;}
+.qa{margin-bottom:10px;}
+.qa button{background:#fff; border:1px solid var(--line); border-radius:4px; padding:8px 12px; font-size:.88rem; cursor:pointer; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif; color:var(--ink);}
+.qa button:hover{border-color:var(--teal);}
+.qa .answer{display:none; padding:10px 12px; margin-top:6px; background:var(--sage-soft); border-left:3px solid var(--sage); border-radius:4px; font-size:.87rem;}
+.qa .answer.show{display:block;}
+
+.mark-read{display:inline-flex; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--ink-soft); cursor:pointer; user-select:none;}
+.mark-read input{width:16px; height:16px; accent-color:var(--sage);}
+
+.recap{background:var(--ink); color:#EFF5F2; border-radius:var(--radius); padding:20px 22px; margin:22px 0;}
+.recap h4{color:#fff; margin-top:0;}
+.recap ul{margin:0; padding-left:18px;}
+.recap li{margin-bottom:5px;}
+
+.final-hero{background:var(--ink); color:#F3EFE4; padding:50px 40px; margin-top:60px;}
+.final-hero-inner{max-width:var(--maxw); margin:0 auto;}
+.final-hero h2{color:#fff; font-size:2.1rem;}
+
+.confuse-pair{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:14px;}
+.confuse-pair > div{padding:16px 18px;}
+.confuse-pair .a{background:var(--teal-soft); border-right:1px solid var(--line);}
+.confuse-pair .b{background:var(--amber-soft);}
+.confuse-pair h5{margin:0 0 6px; font-family:'IBM Plex Mono',monospace; font-size:.8rem;}
+@media (max-width:640px){.confuse-pair{grid-template-columns:1fr;} .confuse-pair .a{border-right:none; border-bottom:1px solid var(--line);}}
+
+.trap{border:1px solid var(--rust); background:var(--rust-soft); border-radius:var(--radius); padding:14px 16px; margin-bottom:12px;}
+.trap .lbl{color:var(--rust); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; display:block; margin-bottom:4px;}
+
+.quiz-item{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px;}
+.quiz-item .qnum{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--teal); margin-bottom:6px; display:block;}
+.quiz-item .opts{list-style:none; padding:0; margin:10px 0;}
+.quiz-item .opts li{padding:8px 12px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; font-size:.9rem;}
+.quiz-item .opts li:hover{border-color:var(--teal);}
+.quiz-item .opts li.correct{background:var(--sage-soft); border-color:var(--sage); font-weight:600;}
+.quiz-item .opts li.wrong{background:var(--rust-soft); border-color:var(--rust);}
+.quiz-item .explain{display:none; margin-top:10px; padding:10px 12px; background:var(--paper-2); border-radius:4px; font-size:.87rem;}
+.quiz-item .explain.show{display:block;}
+
+.cram-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:700px){.cram-grid{grid-template-columns:1fr;}}
+.cram-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;}
+.cram-card h5{margin:0 0 8px; font-family:'IBM Plex Mono',monospace; font-size:.82rem; color:var(--teal);}
+.cram-card ul{margin:0; padding-left:18px; font-size:.87rem;}
+.cram-card li{margin-bottom:5px;}
+
+footer{text-align:center; padding:40px; color:var(--ink-soft); font-size:.85rem;}
+
+.mobile-toggle{display:none;}
+@media (max-width:860px){
+  .shell{flex-direction:column;}
+  .sidebar{position:sticky; top:0; width:100%; height:auto; z-index:20; padding:14px 18px;}
+  .sidebar h1{font-size:1.05rem;}
+  .navlist{display:none;}
+  .navlist.open{display:block;}
+  .mobile-toggle{display:block; background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:5px; padding:8px 12px; font-size:.85rem; cursor:pointer; margin-bottom:6px; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif;}
+  .hero{padding:34px 20px 30px;}
+  .hero h1{font-size:1.8rem;}
+  section.block-section{padding:0 20px 10px;}
+  .final-hero{padding:34px 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <h1>Teste de Software</h1>
+    <div class="kicker">Aula 4 — PUC Minas</div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 blocos lidos</div>
+    </div>
+    <button class="mobile-toggle" id="mobileToggle">☰ Sumário</button>
+    <ul class="navlist" id="navlist">
+      <li class="group-title">Aula 4 · Teste Funcional</li>
+      <li><a href="#b-caixapreta" data-target="b-caixapreta"><span class="check-dot" data-dot="b-caixapreta"></span>Técnica caixa preta</a></li>
+      <li><a href="#b-estruturact" data-target="b-estruturact"><span class="check-dot" data-dot="b-estruturact"></span>Caso de teste (5 partes)</a></li>
+      <li><a href="#b-caracteristicasfun" data-target="b-caracteristicasfun"><span class="check-dot" data-dot="b-caracteristicasfun"></span>Características e domínio</a></li>
+      <li><a href="#b-plano" data-target="b-plano"><span class="check-dot" data-dot="b-plano"></span>Projeto de plano de teste</a></li>
+      <li><a href="#b-particionamento" data-target="b-particionamento"><span class="check-dot" data-dot="b-particionamento"></span>Particionamento de Equivalência</a></li>
+      <li><a href="#b-valorlimite" data-target="b-valorlimite"><span class="check-dot" data-dot="b-valorlimite"></span>Análise do Valor Limite</a></li>
+      <li><a href="#b-sistemico" data-target="b-sistemico"><span class="check-dot" data-dot="b-sistemico"></span>Teste Funcional Sistêmico</a></li>
+      <li><a href="#b-causaefeito" data-target="b-causaefeito"><span class="check-dot" data-dot="b-causaefeito"></span>Grafo Causa-Efeito</a></li>
+      <li><a href="#b-errorguessing" data-target="b-errorguessing"><span class="check-dot" data-dot="b-errorguessing"></span>Error-Guessing</a></li>
+      <li><a href="#recap4" data-target="recap4"><span class="check-dot" data-dot="recap4"></span>Revisão Aula 4</a></li>
+
+      <li class="group-title">Fechamento</li>
+      <li><a href="#mapa" data-target="mapa"><span class="check-dot" data-dot="mapa"></span>Mapa geral</a></li>
+      <li><a href="#decore" data-target="decore"><span class="check-dot" data-dot="decore"></span>Decore isto</a></li>
+      <li><a href="#confusoes" data-target="confusoes"><span class="check-dot" data-dot="confusoes"></span>Não confunda</a></li>
+      <li><a href="#pegadinhas" data-target="pegadinhas"><span class="check-dot" data-dot="pegadinhas"></span>Pegadinhas</a></li>
+      <li><a href="#quiz" data-target="quiz"><span class="check-dot" data-dot="quiz"></span>Bateria de questões</a></li>
+      <li><a href="#cram" data-target="cram"><span class="check-dot" data-dot="cram"></span>Revisão relâmpago</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <div class="hero">
+      <div class="eyebrow">Engenharia de Software — Teste de Software</div>
+      <h1>Teste funcional: como testar por fora (caixa preta)</h1>
+      <p class="lead">Este guia cobre fielmente o PDF "Estratégias de Teste Funcional de Software". Linguagem simples primeiro, aprofundamento depois, exemplos concretos, tabelas, e revisão com questões ao final.</p>
+      <div class="hero-note">
+        <strong>Como usar:</strong> siga o menu lateral em ordem. Marque os blocos como lidos para acompanhar seu progresso. No final há mapa geral, pares que não podem ser confundidos, pegadinhas e uma bateria de questões com gabarito comentado.
+      </div>
+    </div>
+
+    <!-- =================== AULA 4 =================== -->
+    <section class="block-section">
+      <h2 class="module-title">Aula 4 — Estratégias de Teste Funcional de Software</h2>
+      <p class="module-sub">Agora entramos no "como" concreto de gerar casos de teste caixa preta: 5 estratégias clássicas, cada uma com sua própria lógica de escolha de dados.</p>
+
+      <!-- BLOCO: CAIXA PRETA -->
+      <div class="card" id="b-caixapreta">
+        <span class="tag simples">fundação da aula</span>
+        <h3>A técnica de Teste Funcional (caixa preta)</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          No teste funcional, o sistema é uma caixa fechada: você não vê o que tem dentro, só coloca uma entrada e observa a saída.
+        </div>
+        <div class="flow">
+          <div class="flow-step">Caso de Teste</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Dado de Teste</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step" style="background:var(--ink);">Sistema (caixa preta)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Saída Gerada</div>
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          <p>O sistema é considerado uma caixa preta — por essa razão, Teste Funcional é muitas vezes chamado de teste "caixa preta".</p>
+          <p>A pergunta central de todo teste funcional é: <strong>a "saída gerada pelo sistema" é igual à "Saída Esperada"?</strong></p>
+          <ul>
+            <li>Sim → "Sucesso": o sistema passou no teste;</li>
+            <li>Não → "Falha": o sistema não passou no teste.</li>
+          </ul>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <ul><li>Teste Funcional = Teste Caixa Preta (mesma coisa, nomes diferentes).</li></ul>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-caixapreta', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: ESTRUTURA CT (aula 4, 5 partes) -->
+      <div class="card" id="b-estruturact">
+        <span class="tag aprofunda">clássico de prova</span>
+        <h3>Caso de Teste — agora com 5 partes (visão da Aula 4)</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          A Aula 4 detalha o caso de teste em 5 partes — mais completo do que a visão simplificada da Aula 3 (que tinha 4 partes).
+        </div>
+        <table>
+          <tr><th>Elemento</th><th>O que é</th></tr>
+          <tr><td><strong>Pré-condições</strong></td><td>Diz o estado obrigatório do software antes do início do teste. Se não for atendido, o teste pode falhar sem que exista um defeito</td></tr>
+          <tr><td><strong>Entradas</strong></td><td>São dados a serem fornecidos ao software para execução</td></tr>
+          <tr><td><strong>Ação</strong></td><td>Execução que faz o software e que será objeto do teste</td></tr>
+          <tr><td><strong>Resultados esperados</strong></td><td>Saídas conhecidas (correspondentes à entrada) e que se espera que o software gere</td></tr>
+          <tr><td><strong>Pós-condições</strong></td><td>Diz o estado obrigatório do software após a execução da ação</td></tr>
+        </table>
+        <div class="warn-box">
+          <span class="lbl">atenção — pegadinha comum</span>
+          Se a <strong>pré-condição</strong> não for atendida, o teste pode falhar <strong>sem que exista defeito real</strong> no sistema. Uma falha de pré-condição não é a mesma coisa que uma falha de resultado esperado.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual a diferença entre "Ação" e "Resultados esperados" em um caso de teste?</button>
+            <div class="answer">Ação é a execução em si (o que fazemos o software fazer); Resultados esperados são as saídas que esperamos observar como consequência dessa ação.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-estruturact', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: CARACTERISTICAS + DOMINIO -->
+      <div class="card" id="b-caracteristicasfun">
+        <span class="tag aprofunda">clássico de prova</span>
+        <h3>Características do Teste Funcional e o problema do domínio infinito</h3>
+        <table>
+          <tr><th>Característica</th><th>Explicação</th></tr>
+          <tr><td>Independente da implementação</td><td>Não importa a plataforma, o framework ou a linguagem de programação usada</td></tr>
+          <tr><td>Casos derivados da especificação</td><td>Idealmente deve haver uma especificação detalhada do sistema</td></tr>
+        </table>
+        <h4>Exemplo: quantos casos de teste existem para testar uma função simples?</h4>
+        <div class="example-box">
+          <span class="lbl">exemplo do PDF</span>
+          Comando <span class="mono">transforma</span>, entrada: int, saída: int. Considerando valores inteiros de 16 bits (menor valor -32768, maior valor 32767), existem <strong>65536 valores diferentes de entrada</strong> possíveis.
+        </div>
+        <div class="warn-box">
+          <span class="lbl">atenção — o defeito que passa despercebido se você não testar o certo</span>
+          <p>O PDF mostra que <span class="mono">transforma</span> foi implementado como <span class="mono">saida = (entrada - 1) / 30000</span>, mas deveria ser <span class="mono">saida = (entrada + 1) / 30000</span>.</p>
+          <table>
+            <tr><th>Entrada</th><th>Saída Esperada</th><th>Saída Obtida</th></tr>
+            <tr><td>1</td><td>42</td><td>32000</td></tr>
+            <tr><td>—</td><td>—</td><td>-32000</td></tr>
+          </table>
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando — o problema central do teste funcional (formalização)</span>
+          <p>Seja <strong>P</strong> um programa a ser testado. Seja <strong>D(P)</strong> o domínio de todos os casos de teste possíveis para P. Testar todo o domínio D(P) pode ser inviável (lembre do exemplo dos 65536 valores!).</p>
+          <p>A busca é por um conjunto <strong>T</strong> (sendo T ⊂ D(P)), bastante reduzido em relação a D(P), mas que representa cada um dos elementos de D(P).</p>
+          <p>Informalmente: <em>qual o subconjunto de todos os casos de teste possíveis tem a maior probabilidade de detectar a maioria dos defeitos?</em></p>
+        </div>
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          É exatamente para resolver esse problema de "escolher bem o subconjunto T" que existem as 5 estratégias de teste funcional que vêm a seguir.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Na formalização do PDF, o que significa D(P) e o que significa T?</button>
+            <div class="answer">D(P) é o domínio de todos os casos de teste possíveis para o programa P. T é um subconjunto reduzido de D(P), escolhido por ter alta probabilidade de detectar a maioria dos defeitos.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-caracteristicasfun', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: PLANO DE TESTE (introdução às estratégias) -->
+      <div class="card" id="b-plano">
+        <span class="tag simples">visão geral</span>
+        <h3>As 5 estratégias clássicas de Teste Funcional</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Uma estratégia de teste é uma "receita" que diz quais critérios seguir para escolher os casos de teste — cada uma ataca o problema de um jeito diferente.
+        </div>
+        <div class="pill-grid">
+          <div class="pill">1. Particionamento de Equivalência</div>
+          <div class="pill">2. Análise do Valor Limite</div>
+          <div class="pill">3. Teste Funcional Sistêmico</div>
+          <div class="pill">4. Grafo Causa-Efeito</div>
+          <div class="pill">5. Error-Guessing</div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <ul><li>Decore os 5 nomes na ordem — é comum a prova pedir para identificar qual estratégia está sendo descrita em um enunciado.</li></ul>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-plano', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: PARTICIONAMENTO -->
+      <div class="card" id="b-particionamento">
+        <span class="tag aprofunda">estratégia 1 de 5</span>
+        <h3>Particionamento de Equivalência</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Se vários valores de entrada "dariam no mesmo" — mesmo comportamento, mesmo defeito revelado — você só precisa testar UM deles, não todos.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          <p>O domínio de entrada do sistema é dividido em <strong>classes de equivalência</strong>. Dados de entrada em uma mesma classe:</p>
+          <ul>
+            <li>levariam o sistema a se comportar de forma similar;</li>
+            <li>revelariam o mesmo defeito.</li>
+          </ul>
+          <p>Apenas um dado de cada classe precisa ser usado para testar o sistema — isso reduz o domínio de entrada a um tamanho viável.</p>
+        </div>
+
+        <h4>Exemplo do PDF</h4>
+        <div class="example-box">
+          <span class="lbl">Especificação: aceita entradas de 4 a 10, valores inteiros de cinco dígitos superiores a 10.000</span>
+          <table>
+            <tr><th>Partição (nº de valores de entrada)</th><th>Partição (valores de entrada)</th></tr>
+            <tr><td>Menor do que 4 | Entre 4 e 10 | Mais do que 10</td><td>Menor do que 10000 | Entre 10000 e 99999 | Mais do que 99999</td></tr>
+          </table>
+        </div>
+
+        <h4>4 diretrizes para definir classes de equivalência</h4>
+        <table>
+          <tr><th>Situação</th><th>Regra</th><th>Exemplo do PDF</th></tr>
+          <tr><td>1. Intervalo de valores</td><td>1 classe válida + 2 classes inválidas</td><td><span class="mono">calculaPagamento(t, l)</span> — t (taxa) fica entre 0 e 1</td></tr>
+          <tr><td>2. Número (quantidade) de valores</td><td>1 classe válida + 2 classes inválidas</td><td><span class="mono">formaEquipe(nalunos)</span> — equipe pode ter de 2 a 4 alunos</td></tr>
+          <tr><td>3. Conjunto de valores, cada um processado de forma diferente</td><td>1 classe válida para cada valor + 1 classe inválida</td><td><span class="mono">dosaMedicacao(paciente)</span> — paciente pode ser "criança", "adulto", "idoso"</td></tr>
+          <tr><td>4. Condição do tipo "deve ser de tal forma"</td><td>1 classe válida + 1 classe inválida</td><td><span class="mono">validaNovaSenha(senha)</span> — 1º caractere deve ser um número</td></tr>
+        </table>
+
+        <h4>Elemento distinto</h4>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          Elemento distinto é um valor que tem tratamento diferenciado. Se em uma classe houver um elemento distinto, isso implica em particionar essa classe em classes menores. Exemplo do PDF: tratamento diferenciado para o valor zero (0) em alguns cálculos matemáticos.
+        </div>
+
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          A regra geral é <strong>"1 válida, 2 inválidas"</strong> para intervalo e quantidade de valores. As exceções são: conjunto de valores (1 válida <em>por valor</em> + 1 inválida) e "deve ser de tal forma" (1 válida + 1 inválida, sem multiplicar).
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Para "equipe de alunos deve ter no mínimo 2 e no máximo 4 alunos", quantas classes de equivalência inválidas existem?</button>
+            <div class="answer">2 classes inválidas (menos de 2 alunos, e mais de 4 alunos) — é o caso de "número de valores", que segue a regra 1 válida + 2 inválidas.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que é um "elemento distinto" dentro de uma classe de equivalência?</button>
+            <div class="answer">Um valor ou elemento que recebe tratamento diferenciado dentro do sistema, o que obriga a dividir a classe original em classes menores (ex.: o valor 0 em cálculos matemáticos).</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-particionamento', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: VALOR LIMITE -->
+      <div class="card" id="b-valorlimite">
+        <span class="tag aprofunda">estratégia 2 de 5</span>
+        <h3>Análise do Valor Limite</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Defeitos adoram se esconder bem na fronteira das regras — por isso, testar exatamente "no limite" tem mais chance de encontrar bugs do que testar no meio confortável de uma faixa de valores.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          <p>Conjectura-se que casos de teste que exploram condições limites têm maior probabilidade de encontrar defeitos.</p>
+          <p><strong>Valor limite</strong> é o valor imediatamente acima ou imediatamente abaixo do limite de uma classe de equivalência.</p>
+          <p>Esta estratégia <strong>complementa</strong> o Particionamento de Equivalência — não o substitui.</p>
+        </div>
+        <h4>6 diretrizes do PDF</h4>
+        <table>
+          <tr><th>#</th><th>Diretriz</th><th>Exemplo</th></tr>
+          <tr><td>1</td><td>Definir classes vizinhas no intervalo</td><td>Intervalo válido -1.0 a +1.0 → testar -1.1; -1.0; -0.9; +0.9; +1.0; +1.1</td></tr>
+          <tr><td>2</td><td>Definir limites vizinhos à quantidade de valores</td><td>Testar de 1 a 255 valores → testar 0; 1; 2; 254; 255; 256</td></tr>
+          <tr><td>3</td><td>Usar a diretriz 1 para condições de saída</td><td>—</td></tr>
+          <tr><td>4</td><td>Usar a diretriz 2 para condições de saída</td><td>—</td></tr>
+          <tr><td>5</td><td>Para entrada/saída de conjunto ordenado</td><td>Maior atenção ao primeiro e último elemento</td></tr>
+          <tr><td>6</td><td>Usar a intuição</td><td>Para definir outras condições limite</td></tr>
+        </table>
+        <div class="example-box">
+          <span class="lbl">Exemplo do PDF (continuação do particionamento)</span>
+          Para a partição "Entre 4 e 10", testar os limites 3, 4 (vizinhos do limite inferior) e 10, 11 (vizinhos do limite superior). Para "Entre 10000 e 99999", testar 9999, 10000 e 99999, 100000.
+        </div>
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          Valor limite = valor <strong>imediatamente acima</strong> ou <strong>imediatamente abaixo</strong> do limite — nunca o valor "do meio" de uma classe.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Para um sistema que aceita de 1 a 255 valores, quais valores a Análise do Valor Limite recomenda testar?</button>
+            <div class="answer">0, 1, 2, 254, 255, 256 — os vizinhos imediatos de cada limite (0 e 2 vizinham o 1; 254 e 256 vizinham o 255).</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-valorlimite', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: SISTEMICO -->
+      <div class="card" id="b-sistemico">
+        <span class="tag aprofunda">estratégia 3 de 5</span>
+        <h3>Teste Funcional Sistêmico</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          É juntar as duas estratégias anteriores (particionamento + valor limite) e aplicar de forma sistemática e minuciosa, cobrindo tipos de dados variados: números, textos, arranjos, valores especiais.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          Combina Particionamento de Equivalência e Análise do Valor Limite. Requer:
+          <ul>
+            <li>Dois casos de teste de cada partição;</li>
+            <li>Avaliação nos limites de cada partição.</li>
+          </ul>
+        </div>
+        <h4>Diretrizes por tipo de dado</h4>
+        <details class="acc" open>
+          <summary>Valores numéricos</summary>
+          <div class="acc-body">
+            <ul>
+              <li><strong>Entrada:</strong> testar todos os valores discretos, testar os extremos e um valor interior do intervalo;</li>
+              <li><strong>Saída:</strong> gerar cada um deles e gerar cada um dos extremos e um valor interior do intervalo;</li>
+              <li>Testar tipos de valores diferentes e casos especiais (ex.: 0, valores em branco);</li>
+              <li>Explorar tanto na entrada quanto na saída;</li>
+              <li>Incluir casos de teste com <strong>valores ilegais</strong> (entradas inválidas).</li>
+            </ul>
+          </div>
+        </details>
+        <details class="acc">
+          <summary>Valores reais (com casas decimais)</summary>
+          <div class="acc-body">
+            <p>Limites de números reais podem não ser exatos, mas deve haver casos de teste aproximados em uma margem de erro. Exemplo: números reais bem pequenos, e também o 0.</p>
+          </div>
+        </details>
+        <details class="acc">
+          <summary>Intervalos variáveis (que dependem de outro valor de entrada)</summary>
+          <div class="acc-body">
+            <p>Exemplo do PDF: para x que varia de 0 a y, testar:</p>
+            <ul>
+              <li><strong>Legais:</strong> x=y=0; x=0&lt;y; 0&lt;x=y; 0&lt;x&lt;y</li>
+              <li><strong>Ilegais:</strong> y=0&lt;x; 0&lt;y&lt;x; x&lt;0; y&lt;0</li>
+            </ul>
+          </div>
+        </details>
+        <details class="acc">
+          <summary>Arranjos (arrays)</summary>
+          <div class="acc-body">
+            <ul>
+              <li>Testar como única estrutura;</li>
+              <li>Testar como coleção de estruturas;</li>
+              <li>Testar subestruturas independentes.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="acc">
+          <summary>Dados do tipo texto ou string</summary>
+          <div class="acc-body">
+            <ul>
+              <li>Validar comprimento;</li>
+              <li>Validar tipo de caracteres: alfabéticos, alfanuméricos, caracteres especiais.</li>
+            </ul>
+          </div>
+        </details>
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          Teste Funcional Sistêmico não é uma técnica nova — é a aplicação disciplinada e "sem deixar passar nada" das duas estratégias anteriores, estendida a diferentes tipos de dados (números, reais, intervalos variáveis, arranjos, strings).
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais duas estratégias o Teste Funcional Sistêmico combina?</button>
+            <div class="answer">Particionamento de Equivalência e Análise do Valor Limite.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-sistemico', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: CAUSA-EFEITO -->
+      <div class="card" id="b-causaefeito">
+        <span class="tag aprofunda">estratégia 4 de 5 · a mais elaborada</span>
+        <h3>Grafo Causa-Efeito</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Quando o comportamento do sistema depende da COMBINAÇÃO de várias condições de entrada (não de uma só por vez), desenhamos um grafo ligando "causas" a "efeitos" para não esquecer nenhuma combinação importante.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          <p>Explora <strong>combinações</strong> de entrada de dados.</p>
+          <ul>
+            <li><strong>Causas:</strong> condições de entrada, estímulo, ou qualquer coisa que provoque uma reação do sistema (valor lógico: verdadeiro/falso);</li>
+            <li><strong>Efeitos:</strong> ações realizadas em resposta às diferentes condições de entrada — saídas, mudanças de estado ou qualquer resposta observável.</li>
+          </ul>
+        </div>
+
+        <h4>Exemplo do PDF</h4>
+        <div class="example-box">
+          <span class="lbl">Especificação</span>
+          "O primeiro caractere deve ser 'A' ou 'B'. O segundo caractere deve ser um número. Assim sendo, o arquivo deve ser atualizado. Se o primeiro caractere for incorreto, escrever X12. Se o segundo caractere não for número, escrever X13."
+          <table>
+            <tr><th>Causas</th><th>Efeitos</th></tr>
+            <tr><td>C1 = o primeiro caractere é 'A'<br>C2 = o primeiro caractere é 'B'<br>C3 = o segundo caractere é um número</td><td>E1 = Atualiza o arquivo<br>E2 = Escreve X12<br>E3 = Escreve X13</td></tr>
+          </table>
+        </div>
+
+        <h4>6 diretrizes para construir o grafo e chegar aos casos de teste</h4>
+        <ol style="margin:0 0 14px 0; padding-left:20px; font-size:.95rem;">
+          <li>Dividir a especificação do software em partes;</li>
+          <li>Identificar as causas e efeitos na especificação;</li>
+          <li>Criar o grafo de causa-efeito, ligando as causas aos efeitos;</li>
+          <li>Adicionar anotações ao grafo, descrevendo combinações de causas e efeitos devido a restrições sintáticas ou de ambiente;</li>
+          <li>Converter o grafo em <strong>tabela de decisão</strong>;</li>
+          <li>Converter as colunas da tabela em <strong>casos de teste</strong>.</li>
+        </ol>
+
+        <h4>4 operadores lógicos do grafo</h4>
+        <table>
+          <tr><th>Operador</th><th>Regra</th></tr>
+          <tr><td><strong>Identidade</strong></td><td>Se c1=1, então e1=1, senão e1=0</td></tr>
+          <tr><td><strong>Negação (NOT)</strong></td><td>Se c1=1, então e1=0, senão e1=1</td></tr>
+          <tr><td><strong>Ou (OR)</strong></td><td>Se c1=1 ou c2=1, então e1=1, senão e1=0</td></tr>
+          <tr><td><strong>E (AND)</strong></td><td>Se c1=1 e c2=1, então e1=1, senão e1=0</td></tr>
+        </table>
+
+        <h4>5 tipos de restrição do grafo</h4>
+        <table>
+          <tr><th>Restrição</th><th>Aplica-se a</th><th>Regra</th></tr>
+          <tr><td><strong>E (Exclusiva)</strong></td><td>Causas</td><td>c1 e c2 não podem ser 1 simultaneamente</td></tr>
+          <tr><td><strong>I (Inclusiva)</strong></td><td>Causas</td><td>c1 e c2 não podem ser 0 simultaneamente</td></tr>
+          <tr><td><strong>O (Ou exclusivo)</strong></td><td>Causas</td><td>um e somente um entre c1 e c2 deve ser igual a 1</td></tr>
+          <tr><td><strong>R (Requer)</strong></td><td>Efeitos</td><td>é impossível e1=1 se e2=0</td></tr>
+          <tr><td><strong>M (Mascara)</strong></td><td>Efeitos</td><td>se e1=1, então e2=0</td></tr>
+        </table>
+        <div class="warn-box">
+          <span class="lbl">atenção — pegadinha comum</span>
+          As restrições E, I e O se aplicam a <strong>causas</strong>. As restrições R e M se aplicam a <strong>efeitos</strong>. É fácil confundir qual restrição vale para qual lado do grafo.
+        </div>
+
+        <h4>Tabela de decisão: 2ⁿ entradas</h4>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          <p>A tabela de decisão mostra os efeitos que ocorrem para todas as combinações de causas. Se podem ocorrer <strong>n</strong> causas, a tabela contém <strong>2ⁿ</strong> entradas (linhas).</p>
+          <p>Passos para elaborar a tabela:</p>
+          <ol style="margin:0; padding-left:20px;">
+            <li>Selecionar um efeito com valor 1;</li>
+            <li>Rastrear todas as combinações de causas (sujeitas a restrições) que fazem esse efeito ser 1;</li>
+            <li>Criar uma coluna na tabela para cada combinação de causa;</li>
+            <li>Determinar, para cada combinação, os estados de todos os outros efeitos.</li>
+          </ol>
+        </div>
+        <details class="acc">
+          <summary>Ver a tabela de decisão completa do exemplo (3 causas → 2³ = 8 linhas)</summary>
+          <div class="acc-body">
+            <table>
+              <tr><th>Regra</th><th>C1: "A"</th><th>C2: "B"</th><th>C3: dígito</th><th>E1: Atualiza</th><th>E2: X12</th><th>E3: X13</th></tr>
+              <tr><td>1</td><td>V</td><td>V</td><td>V</td><td>V</td><td>F</td><td>F</td></tr>
+              <tr><td>2</td><td>V</td><td>V</td><td>F</td><td>F</td><td>F</td><td>V</td></tr>
+              <tr><td>3</td><td>V</td><td>F</td><td>V</td><td>V</td><td>F</td><td>F</td></tr>
+              <tr><td>4</td><td>V</td><td>F</td><td>F</td><td>F</td><td>F</td><td>V</td></tr>
+              <tr><td>5</td><td>F</td><td>V</td><td>V</td><td>V</td><td>F</td><td>F</td></tr>
+              <tr><td>6</td><td>F</td><td>V</td><td>F</td><td>F</td><td>F</td><td>V</td></tr>
+              <tr><td>7</td><td>F</td><td>F</td><td>V</td><td>F</td><td>V</td><td>F</td></tr>
+              <tr><td>8</td><td>F</td><td>F</td><td>F</td><td>F</td><td>V</td><td>V</td></tr>
+            </table>
+            <p style="margin-top:10px;"><strong>Atenção:</strong> as regras 1, 2, 3, 4 têm C1=V e C2=V ao mesmo tempo — como o primeiro caractere só pode ser 'A' <em>ou</em> 'B' (nunca ambos), essas combinações são de fato <strong>impossíveis</strong> na conversão final para casos de teste (é a restrição "E" — exclusiva — em ação).</p>
+          </div>
+        </details>
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          Converter cada linha da tabela de decisão em um caso de teste. Linhas logicamente impossíveis (por causa de restrições) são marcadas como "impossível" e não geram um caso de teste executável real.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Se um sistema tem 4 causas possíveis, quantas linhas terá a tabela de decisão?</button>
+            <div class="answer">2⁴ = 16 linhas.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">A restrição "R" (é impossível e1=1 se e2=0) se aplica a causas ou a efeitos?</button>
+            <div class="answer">A efeitos — junto com a restrição M. As restrições E, I e O é que se aplicam a causas.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-causaefeito', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: ERROR GUESSING -->
+      <div class="card" id="b-errorguessing">
+        <span class="tag aprofunda">estratégia 5 de 5</span>
+        <h3>Error-Guessing</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          É usar a experiência e a intuição do testador para "adivinhar" onde os bugs mais provavelmente estão escondidos.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          Abordagem <strong>ad hoc</strong>: supõe-se, por intuição e experiência, alguns tipos prováveis de erros e, a partir disso, define-se os casos de teste para detectá-los.
+        </div>
+        <div class="example-box">
+          <span class="lbl">Exemplo do PDF — módulo de ordenação</span>
+          <ul style="margin:0;">
+            <li>Lista de entrada vazia;</li>
+            <li>Lista com apenas uma entrada;</li>
+            <li>Todas as entradas com o mesmo valor;</li>
+            <li>Lista de entrada já ordenada.</li>
+          </ul>
+        </div>
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          Error-Guessing é a única das 5 estratégias que <strong>não segue um algoritmo formal</strong> — depende da experiência prévia do testador com bugs comuns.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual das 5 estratégias de teste funcional é descrita como "abordagem ad hoc"?</button>
+            <div class="answer">Error-Guessing.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-errorguessing', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="recap" id="recap4">
+        <h4>Revisão rápida — Aula 4 (Teste Funcional)</h4>
+        <ul>
+          <li>Teste Funcional = Teste Caixa Preta. Pergunta central: saída gerada = saída esperada?</li>
+          <li>Caso de teste tem 5 partes: pré-condições, entradas, ação, resultados esperados, pós-condições.</li>
+          <li>Problema central: D(P) (domínio total) é grande demais; buscamos T ⊂ D(P) reduzido, mas representativo.</li>
+          <li>Particionamento de Equivalência: divide entrada em classes; testa 1 valor por classe. Regra geral: 1 válida + 2 inválidas.</li>
+          <li>Análise do Valor Limite: complementa o particionamento, testando os vizinhos imediatos de cada limite.</li>
+          <li>Teste Funcional Sistêmico: combina as duas anteriores, de forma minuciosa, para vários tipos de dado (números, reais, intervalos variáveis, arranjos, strings).</li>
+          <li>Grafo Causa-Efeito: para combinações de entrada. Causas → operadores (Identidade, NOT, OR, AND) → Efeitos. Restrições E/I/O (causas) e R/M (efeitos). Tabela de decisão com 2ⁿ linhas.</li>
+          <li>Error-Guessing: abordagem ad hoc, baseada em intuição e experiência.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================== FECHAMENTO =================== -->
+    <div class="final-hero">
+      <div class="final-hero-inner">
+        <div class="eyebrow" style="color:var(--sage);">Fechamento</div>
+        <h2>Agora, junte tudo</h2>
+        <p style="color:#D9D3C4; max-width:60ch;">Mapa geral da aula, pontos para decorar, pares que não podem ser confundidos, pegadinhas típicas e uma bateria de questões com respostas explicadas.</p>
+      </div>
+    </div>
+
+    <section class="block-section" style="margin-top:30px;">
+
+      <!-- MAPA GERAL -->
+      <div class="card" id="mapa">
+        <h3>Mapa geral do assunto</h3>
+        <p>Esta aula ensina <strong>como escolher</strong>, de forma sistemática, os dados concretos dos casos de teste caixa preta.</p>
+        <div class="flow vert">
+          <div class="flow-step" style="background:var(--teal);">Teste Funcional = caixa preta: saída gerada = saída esperada?</div>
+          <div class="flow-arrow">↓ cada caso de teste tem</div>
+          <div class="flow-step" style="background:var(--sage); color:#20302C;">Pré-condições · Entradas · Ação · Resultados esperados · Pós-condições</div>
+          <div class="flow-arrow">↓ o problema é que</div>
+          <div class="flow-step" style="background:var(--amber); color:#20302C;">D(P) é grande demais → escolher T ⊂ D(P) reduzido e representativo</div>
+          <div class="flow-arrow">↓ escolhendo os dados com</div>
+          <div class="flow-step" style="background:var(--ink);">Particionamento de Equivalência · Valor Limite · Sistêmico · Causa-Efeito · Error-Guessing</div>
+        </div>
+      </div>
+
+      <!-- DECORE ISTO -->
+      <div class="card" id="decore">
+        <h3>Decore isto</h3>
+        <div class="cram-grid">
+          <div class="cram-card">
+            <h5>Caso de teste (5 partes)</h5>
+            <ul>
+              <li>Pré-condições</li>
+              <li>Entradas</li>
+              <li>Ação</li>
+              <li>Resultados esperados</li>
+              <li>Pós-condições</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>5 estratégias de teste funcional</h5>
+            <ul>
+              <li>Particionamento de Equivalência</li>
+              <li>Análise do Valor Limite</li>
+              <li>Teste Funcional Sistêmico</li>
+              <li>Grafo Causa-Efeito</li>
+              <li>Error-Guessing</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>Operadores do Grafo Causa-Efeito</h5>
+            <ul>
+              <li>Identidade</li>
+              <li>Negação (NOT)</li>
+              <li>Ou (OR)</li>
+              <li>E (AND)</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>Restrições do Grafo Causa-Efeito</h5>
+            <ul>
+              <li>E, I, O → causas</li>
+              <li>R, M → efeitos</li>
+              <li>Tabela de decisão: 2ⁿ linhas</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÃO CONFUNDA -->
+      <div class="card" id="confusoes">
+        <h3>Conceitos que não posso confundir</h3>
+
+        <div class="confuse-pair">
+          <div class="a"><h5>PARTICIONAMENTO DE EQUIVALÊNCIA</h5>Reduz o domínio de entrada agrupando valores que "dariam no mesmo". Testa 1 valor por classe.</div>
+          <div class="b"><h5>ANÁLISE DO VALOR LIMITE</h5>Testa especificamente os vizinhos das fronteiras entre classes — não o valor "do meio" da classe.</div>
+        </div>
+
+        <div class="confuse-pair">
+          <div class="a"><h5>RESTRIÇÕES E, I, O</h5>Aplicam-se às CAUSAS do grafo causa-efeito (condições de entrada).</div>
+          <div class="b"><h5>RESTRIÇÕES R, M</h5>Aplicam-se aos EFEITOS do grafo causa-efeito (ações/saídas do sistema).</div>
+        </div>
+
+        <div class="confuse-pair">
+          <div class="a"><h5>D(P)</h5>O domínio TOTAL de todos os casos de teste possíveis para o programa P. Geralmente inviável de testar por completo.</div>
+          <div class="b"><h5>T</h5>Um subconjunto reduzido de D(P), escolhido por representar bem o domínio e ter alta chance de achar defeitos.</div>
+        </div>
+
+        <div class="confuse-pair">
+          <div class="a"><h5>ERROR-GUESSING</h5>Abordagem ad hoc, baseada em intuição/experiência do testador. Não segue algoritmo formal.</div>
+          <div class="b"><h5>GRAFO CAUSA-EFEITO</h5>Abordagem formal e sistemática, com passos definidos (grafo → tabela de decisão → casos de teste).</div>
+        </div>
+      </div>
+
+      <!-- PEGADINHAS -->
+      <div class="card" id="pegadinhas">
+        <h3>Pegadinhas típicas de prova</h3>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Trocar a regra do Particionamento de Equivalência: para intervalo e para número de valores, é 1 válida + 2 inválidas. Para conjunto de valores é 1 válida <em>por valor</em> + 1 inválida. Para "deve ser de tal forma" é 1 válida + 1 inválida.
+        </div>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Achar que Análise do Valor Limite testa o "meio" da classe. Ela testa exatamente os vizinhos imediatos do limite (acima e abaixo).
+        </div>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Trocar as restrições do grafo causa-efeito: E/I/O são de CAUSAS; R/M são de EFEITOS. É um erro comum inverter isso.
+        </div>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Esquecer que a tabela de decisão do grafo causa-efeito tem <strong>2ⁿ</strong> linhas, onde n é o número de causas — não o número de efeitos.
+        </div>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Confundir Teste Funcional Sistêmico com uma estratégia "nova e independente". Ele é a combinação disciplinada do Particionamento de Equivalência com a Análise do Valor Limite.
+        </div>
+      </div>
+
+      <!-- QUIZ -->
+      <div class="card" id="quiz">
+        <h3>Bateria de questões prováveis de prova</h3>
+        <p>Clique em uma alternativa para ver se acertou e a explicação.</p>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 1</span>
+          <p>Para o requisito "o sistema deve permitir cadastro de equipes com no mínimo 2 e no máximo 4 alunos", aplicando Particionamento de Equivalência (regra de número de valores), quantas classes de equivalência inválidas existem?</p>
+          <ul class="opts">
+            <li data-correct="false">0</li>
+            <li data-correct="false">1</li>
+            <li data-correct="true">2</li>
+            <li data-correct="false">3</li>
+          </ul>
+          <div class="explain">Para número de valores, a regra é 1 classe válida + 2 classes inválidas: menos de 2 alunos, e mais de 4 alunos.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 2</span>
+          <p>Um sistema aceita valores inteiros de 1 a 255. Segundo a Análise do Valor Limite, qual conjunto de valores é o mais indicado para teste?</p>
+          <ul class="opts">
+            <li data-correct="false">1, 128, 255</li>
+            <li data-correct="true">0, 1, 2, 254, 255, 256</li>
+            <li data-correct="false">Qualquer valor entre 1 e 255, aleatoriamente</li>
+            <li data-correct="false">Apenas o valor 128 (meio do intervalo)</li>
+          </ul>
+          <div class="explain">A Análise do Valor Limite recomenda testar os vizinhos imediatos de cada limite: 0, 1, 2 (vizinhos do limite inferior 1) e 254, 255, 256 (vizinhos do limite superior 255).</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 3</span>
+          <p>No Grafo Causa-Efeito, a restrição que estabelece que "c1 e c2 não podem ser 1 simultaneamente" é chamada de:</p>
+          <ul class="opts">
+            <li data-correct="true">Restrição E (Exclusiva)</li>
+            <li data-correct="false">Restrição I (Inclusiva)</li>
+            <li data-correct="false">Restrição R (Requer)</li>
+            <li data-correct="false">Restrição M (Mascara)</li>
+          </ul>
+          <div class="explain">Restrição E (Exclusiva): c1 e c2 não podem ser 1 simultaneamente. É uma restrição aplicada a causas (assim como I e O).</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 4</span>
+          <p>Se um sistema possui 5 causas de entrada relevantes para o Grafo Causa-Efeito, quantas linhas terá a tabela de decisão completa?</p>
+          <ul class="opts">
+            <li data-correct="false">5</li>
+            <li data-correct="false">10</li>
+            <li data-correct="true">32</li>
+            <li data-correct="false">25</li>
+          </ul>
+          <div class="explain">A tabela de decisão contém 2ⁿ entradas, onde n é o número de causas. Para 5 causas: 2⁵ = 32 linhas.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 5</span>
+          <p>Testar um módulo de ordenação com "lista vazia", "lista com um elemento" e "lista já ordenada" — sem seguir um algoritmo formal, apenas com base na experiência do testador — é um exemplo de:</p>
+          <ul class="opts">
+            <li data-correct="false">Grafo Causa-Efeito</li>
+            <li data-correct="false">Análise do Valor Limite</li>
+            <li data-correct="true">Error-Guessing</li>
+            <li data-correct="false">Teste Funcional Sistêmico</li>
+          </ul>
+          <div class="explain">Error-Guessing é uma abordagem ad hoc: supõe-se, por intuição e experiência, tipos prováveis de erros, e a partir disso definem-se os casos de teste — exatamente o exemplo do módulo de ordenação citado no PDF.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 6</span>
+          <p>Em um caso de teste, se a pré-condição não for atendida antes da execução, o resultado observado é:</p>
+          <ul class="opts">
+            <li data-correct="false">Sempre indica um defeito real no sistema</li>
+            <li data-correct="true">O teste pode falhar sem que exista um defeito</li>
+            <li data-correct="false">O teste é automaticamente considerado sucesso</li>
+            <li data-correct="false">Isso não afeta o resultado do teste</li>
+          </ul>
+          <div class="explain">A pré-condição diz o estado obrigatório do software antes do início do teste. Se não for atendida, o teste pode falhar mesmo sem existir um defeito real no sistema — a falha é do ambiente/preparação do teste, não do software.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 7</span>
+          <p>Qual estratégia de teste funcional combina Particionamento de Equivalência e Análise do Valor Limite, exigindo dois casos de teste de cada partição e avaliação nos limites?</p>
+          <ul class="opts">
+            <li data-correct="false">Grafo Causa-Efeito</li>
+            <li data-correct="true">Teste Funcional Sistêmico</li>
+            <li data-correct="false">Error-Guessing</li>
+            <li data-correct="false">Particionamento de Equivalência (sozinho)</li>
+          </ul>
+          <div class="explain">Teste Funcional Sistêmico combina as duas estratégias anteriores, requerendo dois casos de teste de cada partição e avaliação nos limites de cada uma.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 8</span>
+          <p>Para uma condição de entrada do tipo "deve ser de tal forma" (ex.: "o primeiro caractere da senha deve ser um número"), o Particionamento de Equivalência recomenda definir:</p>
+          <ul class="opts">
+            <li data-correct="false">1 classe válida e 2 classes inválidas</li>
+            <li data-correct="true">1 classe válida e 1 classe inválida</li>
+            <li data-correct="false">2 classes válidas e 2 classes inválidas</li>
+            <li data-correct="false">Apenas 1 classe válida, sem classes inválidas</li>
+          </ul>
+          <div class="explain">Para condições do tipo "deve ser de tal forma", a diretriz é: 1 classe válida + 1 classe inválida — diferente da regra "1 válida + 2 inválidas" usada para intervalos e quantidades de valores.</div>
+        </div>
+      </div>
+
+      <!-- REVISÃO RELÂMPAGO -->
+      <div class="card" id="cram">
+        <h3>Revisão relâmpago (para os últimos minutos antes da prova)</h3>
+        <div class="cram-grid">
+          <div class="cram-card">
+            <h5>Caso de teste = 5 partes</h5>
+            <ul>
+              <li>Pré-condições, Entradas, Ação</li>
+              <li>Resultados esperados, Pós-condições</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>5 estratégias funcionais</h5>
+            <ul>
+              <li>Particionamento (1 valor por classe)</li>
+              <li>Valor Limite (vizinhos da fronteira)</li>
+              <li>Sistêmico (combina as 2 acima)</li>
+              <li>Causa-Efeito (combinações)</li>
+              <li>Error-Guessing (intuição)</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>Grafo Causa-Efeito</h5>
+            <ul>
+              <li>Operadores: Identidade, NOT, OR, AND</li>
+              <li>Restrições causas: E, I, O</li>
+              <li>Restrições efeitos: R, M</li>
+              <li>Tabela: 2ⁿ linhas</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer>
+      Material gerado a partir dos slides "Estratégias de Teste Funcional de Software" (Prof. Cleiton Tavares, PUC Minas). Todo o conteúdo segue fielmente o PDF original.
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const totalBlocks = document.querySelectorAll('[data-dot]').length;
+let readSet = new Set();
+
+function updateProgress(){
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const pct = Math.round((readSet.size/totalBlocks)*100);
+  fill.style.width = pct + '%';
+  label.textContent = readSet.size + ' de ' + totalBlocks + ' blocos lidos';
+}
+
+function markRead(id, checkbox){
+  if(checkbox.checked){ readSet.add(id); } else { readSet.delete(id); }
+  const dot = document.querySelector('[data-dot="'+id+'"]');
+  if(dot){ dot.classList.toggle('done', checkbox.checked); }
+  updateProgress();
+}
+
+const autoIds = ['recap4','mapa','decore','confusoes','pegadinhas','quiz','cram'];
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      if(autoIds.includes(id) && !readSet.has(id)){
+        readSet.add(id);
+        const dot = document.querySelector('[data-dot="'+id+'"]');
+        if(dot){ dot.classList.add('done'); }
+        updateProgress();
+      }
+    }
+  });
+},{threshold:0.4});
+autoIds.forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) observer.observe(el);
+});
+
+function toggleAns(btn){
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+}
+
+document.querySelectorAll('.quiz-item').forEach(item=>{
+  const opts = item.querySelectorAll('.opts li');
+  const explain = item.querySelector('.explain');
+  opts.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      if(item.classList.contains('answered')) return;
+      item.classList.add('answered');
+      opts.forEach(o=>{
+        if(o.dataset.correct === 'true'){ o.classList.add('correct'); }
+        else if(o === opt){ o.classList.add('wrong'); }
+      });
+      explain.classList.add('show');
+    });
+  });
+});
+
+const navLinks = document.querySelectorAll('.navlist a');
+const sectionsToWatch = Array.from(navLinks).map(a=>document.getElementById(a.dataset.target)).filter(Boolean);
+const navObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const link = document.querySelector('.navlist a[data-target="'+entry.target.id+'"]');
+    if(!link) return;
+    if(entry.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+},{rootMargin:'-15% 0px -70% 0px'});
+sectionsToWatch.forEach(sec=>navObserver.observe(sec));
+
+const mobileToggle = document.getElementById('mobileToggle');
+const navlist = document.getElementById('navlist');
+if(mobileToggle){
+  mobileToggle.addEventListener('click', ()=>{ navlist.classList.toggle('open'); });
+  navlist.addEventListener('click', (e)=>{
+    if(e.target.tagName === 'A' && window.innerWidth <= 860){ navlist.classList.remove('open'); }
+  });
+}
+</script>
+</body>
+</html>

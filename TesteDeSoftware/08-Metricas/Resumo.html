@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métricas de Teste — Guia de Estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF7F0;
+  --paper-2:#F2EEE3;
+  --ink:#20302C;
+  --ink-soft:#4B5C56;
+  --teal:#1F4B49;
+  --teal-soft:#E4EEEC;
+  --sage:#6E9C82;
+  --sage-soft:#E7F1EA;
+  --amber:#C97F2E;
+  --amber-soft:#FBEEDD;
+  --rust:#B14B3B;
+  --rust-soft:#FBE6E1;
+  --line:rgba(32,48,44,0.14);
+  --radius:7px;
+  --maxw:900px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:16px; line-height:1.6;}
+::selection{background:var(--amber-soft);}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--ink); line-height:1.15; margin:0 0 .5em 0;}
+p{margin:0 0 1em 0; max-width:70ch;}
+a{color:var(--teal);}
+code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+.shell{display:flex; min-height:100vh;}
+.sidebar{width:250px; flex-shrink:0; background:var(--teal); color:#EFF5F2; position:sticky; top:0; height:100vh; overflow-y:auto; padding:28px 20px 40px;}
+.sidebar h1{font-size:1.25rem; color:#fff; margin-bottom:4px;}
+.sidebar .kicker{font-size:.78rem; color:#B9D2C9; margin-bottom:24px; font-family:'IBM Plex Mono',monospace;}
+.progress-wrap{margin-bottom:24px;}
+.progress-track{height:6px; background:rgba(255,255,255,0.18); border-radius:4px; overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:var(--amber); transition:width .4s ease;}
+.progress-label{font-size:.75rem; color:#C9DED6; margin-top:6px;}
+.navlist{list-style:none; margin:0; padding:0;}
+.navlist li{margin-bottom:2px;}
+.navlist a{display:flex; align-items:center; gap:8px; color:#DCEAE5; text-decoration:none; font-size:.87rem; padding:7px 10px; border-radius:5px; border-left:2px solid transparent;}
+.navlist a:hover{background:rgba(255,255,255,0.08);}
+.navlist a.active{background:rgba(255,255,255,0.14); border-left-color:var(--amber); color:#fff;}
+.navlist .group-title{font-size:.72rem; color:#9FC1B6; margin:18px 0 6px 10px; font-family:'IBM Plex Mono',monospace;}
+.check-dot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.25); flex-shrink:0;}
+.check-dot.done{background:var(--sage);}
+
+.main{flex:1; min-width:0;}
+.hero{padding:64px 40px 48px; max-width:var(--maxw); margin:0 auto;}
+.hero .eyebrow{color:var(--sage); font-family:'IBM Plex Mono',monospace; font-size:.85rem; margin-bottom:10px;}
+.hero h1{font-size:2.4rem; max-width:18ch;}
+.hero p.lead{font-size:1.1rem; color:var(--ink-soft); max-width:60ch;}
+.hero-note{background:var(--sage-soft); border:1px solid var(--sage); border-radius:var(--radius); padding:16px 18px; font-size:.92rem; margin-top:20px; max-width:60ch;}
+
+section.block-section{padding:0 40px 20px; max-width:var(--maxw); margin:0 auto;}
+.module-title{font-size:1.8rem; margin-top:60px; padding-top:24px; border-top:2px solid var(--ink);}
+.module-sub{color:var(--ink-soft); margin-bottom:30px;}
+
+.card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px; margin-bottom:18px;}
+.card h3{font-size:1.3rem; margin-bottom:14px;}
+.card h4{font-size:1.02rem; margin:18px 0 8px; color:var(--teal);}
+.tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:3px 9px; border-radius:20px; margin-bottom:10px;}
+.tag.simples{background:var(--sage-soft); color:#3B6650;}
+.tag.aprofunda{background:var(--teal-soft); color:var(--teal);}
+.tag.exemplo{background:var(--amber-soft); color:#8A5719;}
+
+.simple-box{background:var(--sage-soft); border-left:3px solid var(--sage); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.deep-box{background:var(--teal-soft); border-left:3px solid var(--teal); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.example-box{background:var(--amber-soft); border-left:3px solid var(--amber); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.warn-box{background:var(--rust-soft); border-left:3px solid var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box{background:#fff; border:2px dashed var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box .lbl,.warn-box .lbl,.example-box .lbl,.simple-box .lbl,.deep-box .lbl{font-weight:600; font-size:.82rem; display:block; margin-bottom:6px; font-family:'IBM Plex Mono',monospace;}
+.simple-box .lbl{color:#3B6650;} .deep-box .lbl{color:var(--teal);} .example-box .lbl{color:#8A5719;} .warn-box .lbl{color:var(--rust);} .memo-box .lbl{color:var(--rust);}
+
+details.acc{border:1px solid var(--line); border-radius:var(--radius); margin:12px 0; overflow:hidden;}
+details.acc summary{cursor:pointer; padding:12px 16px; font-weight:600; list-style:none; display:flex; align-items:center; justify-content:space-between; background:var(--paper-2); font-size:.95rem;}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary:after{content:"+"; font-size:1.2rem; color:var(--teal); font-weight:400;}
+details.acc[open] summary:after{content:"–";}
+details.acc .acc-body{padding:16px; font-size:.95rem;}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem;}
+th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{background:var(--paper-2); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; color:var(--ink-soft);}
+tr:last-child td{border-bottom:none;}
+
+.flow{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:18px 0;}
+.flow-step{background:var(--teal); color:#fff; padding:10px 16px; border-radius:5px; font-size:.88rem; text-align:center; flex:1; min-width:120px;}
+.flow-arrow{color:var(--ink-soft); font-size:1.3rem;}
+.flow.vert{flex-direction:column; align-items:stretch;}
+.flow.vert .flow-arrow{align-self:center;}
+
+.pill-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:14px 0;}
+.pill{background:var(--paper-2); border:1px solid var(--line); border-radius:5px; padding:8px 10px; font-size:.85rem; text-align:center;}
+
+.incident-grid{display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0;}
+.incident{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:grid; grid-template-columns:auto 1fr auto; gap:0;}
+.incident .yr{background:var(--ink); color:#fff; padding:14px 16px; font-family:'IBM Plex Mono',monospace; font-size:.8rem; display:flex; align-items:center; min-width:70px; justify-content:center;}
+.incident .body{padding:14px 16px;}
+.incident .body h5{margin:0 0 4px; font-family:'Fraunces',serif; font-size:1.05rem;}
+.incident .body p{margin:0; font-size:.87rem; color:var(--ink-soft);}
+.incident .cost{background:var(--rust-soft); padding:14px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px;}
+.incident .cost .val{font-family:'Fraunces',serif; font-weight:700; color:var(--rust); font-size:1.1rem;}
+.incident .cost .sub{font-size:.68rem; color:var(--ink-soft); text-align:center;}
+@media (max-width:640px){.incident{grid-template-columns:1fr;} .incident .yr{justify-content:flex-start;}}
+
+.check-block{background:var(--paper-2); border-radius:var(--radius); padding:18px 20px; margin-top:16px;}
+.check-block h4{margin-top:0; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:.85rem;}
+.qa{margin-bottom:10px;}
+.qa button{background:#fff; border:1px solid var(--line); border-radius:4px; padding:8px 12px; font-size:.88rem; cursor:pointer; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif; color:var(--ink);}
+.qa button:hover{border-color:var(--teal);}
+.qa .answer{display:none; padding:10px 12px; margin-top:6px; background:var(--sage-soft); border-left:3px solid var(--sage); border-radius:4px; font-size:.87rem;}
+.qa .answer.show{display:block;}
+
+.mark-read{display:inline-flex; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--ink-soft); cursor:pointer; user-select:none;}
+.mark-read input{width:16px; height:16px; accent-color:var(--sage);}
+
+.recap{background:var(--ink); color:#EFF5F2; border-radius:var(--radius); padding:20px 22px; margin:22px 0;}
+.recap h4{color:#fff; margin-top:0;}
+.recap ul{margin:0; padding-left:18px;}
+.recap li{margin-bottom:5px;}
+
+.final-hero{background:var(--ink); color:#F3EFE4; padding:50px 40px; margin-top:60px;}
+.final-hero-inner{max-width:var(--maxw); margin:0 auto;}
+.final-hero h2{color:#fff; font-size:2.1rem;}
+
+.confuse-pair{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:14px;}
+.confuse-pair > div{padding:16px 18px;}
+.confuse-pair .a{background:var(--teal-soft); border-right:1px solid var(--line);}
+.confuse-pair .b{background:var(--amber-soft);}
+.confuse-pair h5{margin:0 0 6px; font-family:'IBM Plex Mono',monospace; font-size:.8rem;}
+@media (max-width:640px){.confuse-pair{grid-template-columns:1fr;} .confuse-pair .a{border-right:none; border-bottom:1px solid var(--line);}}
+
+.trap{border:1px solid var(--rust); background:var(--rust-soft); border-radius:var(--radius); padding:14px 16px; margin-bottom:12px;}
+.trap .lbl{color:var(--rust); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; display:block; margin-bottom:4px;}
+
+.quiz-item{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px;}
+.quiz-item .qnum{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--teal); margin-bottom:6px; display:block;}
+.quiz-item .opts{list-style:none; padding:0; margin:10px 0;}
+.quiz-item .opts li{padding:8px 12px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; font-size:.9rem;}
+.quiz-item .opts li:hover{border-color:var(--teal);}
+.quiz-item .opts li.correct{background:var(--sage-soft); border-color:var(--sage); font-weight:600;}
+.quiz-item .opts li.wrong{background:var(--rust-soft); border-color:var(--rust);}
+.quiz-item .explain{display:none; margin-top:10px; padding:10px 12px; background:var(--paper-2); border-radius:4px; font-size:.87rem;}
+.quiz-item .explain.show{display:block;}
+
+.cram-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:700px){.cram-grid{grid-template-columns:1fr;}}
+.cram-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;}
+.cram-card h5{margin:0 0 8px; font-family:'IBM Plex Mono',monospace; font-size:.82rem; color:var(--teal);}
+.cram-card ul{margin:0; padding-left:18px; font-size:.87rem;}
+.cram-card li{margin-bottom:5px;}
+
+footer{text-align:center; padding:40px; color:var(--ink-soft); font-size:.85rem;}
+
+.mobile-toggle{display:none;}
+@media (max-width:860px){
+  .shell{flex-direction:column;}
+  .sidebar{position:sticky; top:0; width:100%; height:auto; z-index:20; padding:14px 18px;}
+  .sidebar h1{font-size:1.05rem;}
+  .navlist{display:none;}
+  .navlist.open{display:block;}
+  .mobile-toggle{display:block; background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:5px; padding:8px 12px; font-size:.85rem; cursor:pointer; margin-bottom:6px; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif;}
+  .hero{padding:34px 20px 30px;}
+  .hero h1{font-size:1.8rem;}
+  section.block-section{padding:0 20px 10px;}
+  .final-hero{padding:34px 20px;}
+}
+
+/* ---- extras: código, diagramas, fórmulas ---- */
+pre.code{background:#1D2A27; color:#E8EFEA; font-family:'IBM Plex Mono',monospace; font-size:.82rem; line-height:1.55; padding:14px 16px; border-radius:var(--radius); overflow-x:auto; margin:12px 0;}
+pre.code .ln{color:#7E968D; user-select:none; display:inline-block; width:2.2em;}
+pre.code .hl{background:rgba(201,127,46,.28); display:inline-block; width:100%;}
+.diagram{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px; margin:12px 0; text-align:center; overflow-x:auto;}
+.diagram svg{max-width:100%; height:auto;}
+.diagram .cap{font-size:.8rem; color:var(--ink-soft); margin-top:6px; font-family:'IBM Plex Mono',monospace;}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start;}
+@media (max-width:700px){.two-col{grid-template-columns:1fr;}}
+.formula{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:12px 0; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:.95rem;}
+.formula .frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 6px;}
+.formula .frac > span:first-child{border-bottom:1.5px solid var(--ink); padding:0 6px 3px;}
+.formula .frac > span:last-child{padding:3px 6px 0;}
+.formula{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 6px;}
+.formula .frac{flex:0 1 auto; min-width:0; max-width:calc(100% - 64px);}
+.formula > strong, .formula > div{width:100%;}
+.formula .name{display:block; width:100%; font-size:.75rem; color:var(--ink-soft); margin-bottom:6px; font-family:'IBM Plex Sans',sans-serif;}
+.calc{background:#fff; border:1px solid var(--amber); border-radius:var(--radius); padding:14px 16px; margin:12px 0;}
+.calc .step{display:flex; gap:10px; margin-bottom:8px; font-size:.92rem;}
+.calc .step b.n{background:var(--amber); color:#fff; border-radius:50%; min-width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:.78rem;}
+.tabs{margin:14px 0;}
+.tab-btns{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:0;}
+.tab-btns button{background:var(--paper-2); border:1px solid var(--line); border-bottom:none; border-radius:6px 6px 0 0; padding:8px 14px; font-size:.85rem; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; color:var(--ink-soft);}
+.tab-btns button.on{background:#fff; color:var(--teal); font-weight:600;}
+.tab-panel{display:none; background:#fff; border:1px solid var(--line); border-radius:0 6px 6px 6px; padding:16px;}
+.tab-panel.on{display:block;}
+.score{font-family:'IBM Plex Mono',monospace; font-size:.85rem; color:var(--teal); margin:6px 0 14px;}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <h1>Teste de Software</h1>
+    <div class="kicker">Aula 9 — PUC Minas</div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 blocos lidos</div>
+    </div>
+    <button class="mobile-toggle" id="mobileToggle">☰ Sumário</button>
+    <ul class="navlist" id="navlist">
+      <li class="group-title">Aula 9 · Métricas de Teste</li>
+      <li><a href="#b-oque" data-target="b-oque"><span class="check-dot" data-dot="b-oque"></span>O que são métricas de teste</a></li>
+      <li><a href="#b-classificacao" data-target="b-classificacao"><span class="check-dot" data-dot="b-classificacao"></span>Processo × produto</a></li>
+      <li><a href="#b-onze" data-target="b-onze"><span class="check-dot" data-dot="b-onze"></span>As 11 métricas básicas</a></li>
+      <li><a href="#b-finalidades" data-target="b-finalidades"><span class="check-dot" data-dot="b-finalidades"></span>As 6 finalidades</a></li>
+      <li><a href="#b-esforco" data-target="b-esforco"><span class="check-dot" data-dot="b-esforco"></span>1 · Esforço de teste</a></li>
+      <li><a href="#b-eficacia" data-target="b-eficacia"><span class="check-dot" data-dot="b-eficacia"></span>2 · Eficácia do teste</a></li>
+      <li><a href="#b-coberturam" data-target="b-coberturam"><span class="check-dot" data-dot="b-coberturam"></span>3 e 4 · Cobertura e casos por requisito</a></li>
+      <li><a href="#b-equipe" data-target="b-equipe"><span class="check-dot" data-dot="b-equipe"></span>5 · Equipe de teste</a></li>
+      <li><a href="#b-defeitos" data-target="b-defeitos"><span class="check-dot" data-dot="b-defeitos"></span>6 · Defeitos e índice de gravidade</a></li>
+      <li><a href="#b-custo" data-target="b-custo"><span class="check-dot" data-dot="b-custo"></span>Custo real do teste</a></li>
+      <li><a href="#recap9" data-target="recap9"><span class="check-dot" data-dot="recap9"></span>Revisão Aula 9</a></li>
+      <li class="group-title">Fechamento</li>
+      <li><a href="#mapa" data-target="mapa"><span class="check-dot" data-dot="mapa"></span>Mapa geral</a></li>
+      <li><a href="#decore" data-target="decore"><span class="check-dot" data-dot="decore"></span>Decore isto</a></li>
+      <li><a href="#confusoes" data-target="confusoes"><span class="check-dot" data-dot="confusoes"></span>Não confunda</a></li>
+      <li><a href="#pegadinhas" data-target="pegadinhas"><span class="check-dot" data-dot="pegadinhas"></span>Pegadinhas</a></li>
+      <li><a href="#quiz" data-target="quiz"><span class="check-dot" data-dot="quiz"></span>Bateria de questões</a></li>
+      <li><a href="#cram" data-target="cram"><span class="check-dot" data-dot="cram"></span>Revisão relâmpago</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <div class="hero">
+      <div class="eyebrow">Engenharia de Software — Teste de Software</div>
+      <h1>Métricas de teste: as fórmulas que avaliam o plano de teste</h1>
+      <p class="lead">Este guia cobre fielmente o PDF "Métricas de Teste". Você vai entender o que são métricas de teste, como são classificadas, as 11 métricas básicas e as fórmulas de cada finalidade (esforço, eficácia, cobertura, equipe e defeitos), com contas resolvidas e calculadoras para treinar.</p>
+      <div class="hero-note">
+        <strong>Como usar:</strong> siga o menu lateral em ordem. Marque os blocos como lidos para acompanhar seu progresso. Clique nas perguntas de "Eu preciso saber isso" para revelar a resposta e abra os blocos "+" para aprofundar. No final há mapa geral, decore isto, conceitos que não pode confundir, pegadinhas, bateria de questões com gabarito comentado e revisão relâmpago.
+      </div>
+    </div>
+
+    <!-- =================== AULA 9 =================== -->
+    <section class="block-section">
+      <h2 class="module-title" data-group="Aula 9 · Métricas de Teste">Aula 9 — Métricas de Teste</h2>
+      <p class="module-sub">A aula anterior apresentou medidas, métricas e indicadores de forma geral. Esta aula foca nas <strong>fórmulas concretas</strong> usadas para avaliar um plano de teste.</p>
+
+      <!-- BLOCO: O QUE SÃO -->
+      <div class="card" id="b-oque" data-nav="O que são métricas de teste">
+        <span class="tag simples">definição</span>
+        <h3>O que são métricas de teste?</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Métricas de teste são as "réguas" que você usa para saber <strong>como está</strong> o teste: quanto já foi testado, quantos defeitos apareceram, se a equipe está sobrecarregada. Elas transformam impressões ("acho que está bom") em números.
+        </div>
+        <p>Objetivos da aula, segundo o PDF:</p>
+        <div class="flow">
+          <div class="flow-step">Contextualizar métricas para avaliação de plano de teste</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Familiarizar quanto à finalidade das métricas</div>
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Definição do PDF</span>
+          <ul style="margin:0">
+            <li>As métricas são usadas como <strong>padrão de medição</strong>, para fornecer uma análise <strong>qualitativa e quantitativa</strong> do processo/produto que está sendo avaliado.</li>
+            <li>As métricas precisam ser <strong>facilmente mensuráveis</strong> e <strong>acionáveis</strong>, para realinhar com os processos de produção existentes que estão sendo usados.</li>
+          </ul>
+        </div>
+        <div class="memo-box"><span class="lbl">memorizar</span>Métrica boa = <strong>facilmente mensurável</strong> + <strong>acionável</strong> (dá para agir com base nela). Fornece análise <strong>qualitativa e quantitativa</strong>.</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Que dois tipos de análise as métricas fornecem?</button>
+            <div class="answer">Qualitativa e quantitativa, do processo/produto avaliado.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Que duas características as métricas precisam ter?</button>
+            <div class="answer">Ser facilmente mensuráveis e acionáveis.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-oque', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: CLASSIFICAÇÃO -->
+      <div class="card" id="b-classificacao" data-nav="Processo × produto">
+        <span class="tag aprofunda">classificação — 2 objetivos</span>
+        <h3>Classificação: baseada em processo × baseada no produto</h3>
+        <div class="confuse-pair">
+          <div class="a"><h5>MÉTRICA BASEADA EM PROCESSO</h5>Usada para <strong>melhorar os processos</strong> envolvidos nos testes.</div>
+          <div class="b"><h5>MÉTRICA BASEADA NO PRODUTO</h5>Usada para medir a <strong>qualidade, usabilidade e desempenho</strong> do produto e fornecer um <strong>feedback sobre os defeitos</strong> detectados.</div>
+        </div>
+        <div class="warn-box">
+          <span class="lbl">importante</span>
+          <ul style="margin:0">
+            <li>Um projeto <strong>não envolve todas</strong> as métricas de teste disponíveis para avaliar seu processo.</li>
+            <li>A escolha da métrica <strong>depende da estratégia de teste</strong> do projeto e da <strong>metodologia de desenvolvimento</strong> usada.</li>
+          </ul>
+        </div>
+        <div class="example-box"><span class="lbl">para fixar</span>"Tempo médio para retestar uma correção" fala de <strong>como a equipe trabalha</strong> (processo). "Número de defeitos críticos" fala de <strong>como está o software</strong> (produto).</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Uma métrica que dá feedback sobre os defeitos detectados no produto é de qual tipo?</button>
+            <div class="answer">Baseada no produto.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Todo projeto deve usar todas as métricas de teste?</button>
+            <div class="answer">Não. A escolha depende da estratégia de teste e da metodologia de desenvolvimento.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-classificacao', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: 11 MÉTRICAS -->
+      <div class="card" id="b-onze" data-nav="As 11 métricas básicas">
+        <span class="tag aprofunda">lista — decore os nomes</span>
+        <h3>As 11 métricas básicas de teste de software</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          São contagens simples (números absolutos). Elas são a <strong>matéria-prima</strong> das fórmulas dos próximos blocos. O PDF traz a lista em inglês e em português; as fórmulas usam os nomes em inglês.
+        </div>
+        <table>
+          <tr><th>#</th><th>Português</th><th>English (como aparece nas fórmulas)</th></tr>
+          <tr><td>1</td><td>Número total de casos de teste</td><td>Total number of test cases</td></tr>
+          <tr><td>2</td><td>Número de casos de teste aprovados</td><td>Number of test cases passed</td></tr>
+          <tr><td>3</td><td>Número de casos de teste com falha</td><td>Number of test cases failed</td></tr>
+          <tr><td>4</td><td>Número de casos de teste bloqueados</td><td>Number of test cases blocked</td></tr>
+          <tr><td>5</td><td>Número de defeitos encontrados</td><td>Number of defects found</td></tr>
+          <tr><td>6</td><td>Número de defeitos aceitos</td><td>Number of defects accepted</td></tr>
+          <tr><td>7</td><td>Número de defeitos rejeitados</td><td>Number of defects rejected</td></tr>
+          <tr><td>8</td><td>Número de defeitos críticos</td><td>Number of critical defects</td></tr>
+          <tr><td>9</td><td>Número de horas de teste planejadas</td><td>Number of planned test hours</td></tr>
+          <tr><td>10</td><td>Número de horas reais de teste</td><td>Number of actual test hours</td></tr>
+          <tr><td>11</td><td>Número de bugs encontrados após a entrega</td><td>Number of bugs found after shipping</td></tr>
+        </table>
+        <div class="memo-box"><span class="lbl">truque para lembrar: 4 grupos</span>
+          <strong>Casos de teste</strong> (1–4: total, aprovados, com falha, bloqueados) · <strong>Defeitos</strong> (5–8: encontrados, aceitos, rejeitados, críticos) · <strong>Horas</strong> (9–10: planejadas, reais) · <strong>Pós-entrega</strong> (11: bugs após a entrega).
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que significa "bugs found after shipping"?</button>
+            <div class="answer">Número de bugs encontrados após a entrega do software.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são os 4 estados de casos de teste contados na lista?</button>
+            <div class="answer">Total, aprovados (passed), com falha (failed) e bloqueados (blocked).</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-onze', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: FINALIDADES -->
+      <div class="card" id="b-finalidades" data-nav="As 6 finalidades">
+        <span class="tag simples">mapa da aula</span>
+        <h3>Quanto à finalidade das métricas</h3>
+        <p>O PDF agrupa as métricas em <strong>6 finalidades</strong>. Os próximos blocos detalham cada uma.</p>
+        <div class="pill-grid">
+          <div class="pill"><strong>1. Esforço de Teste</strong><br>como/quanto?</div>
+          <div class="pill"><strong>2. Eficácia do Teste</strong><br>quanto o teste vale?</div>
+          <div class="pill"><strong>3. Cobertura de Teste</strong><br>quanto já foi testado?</div>
+          <div class="pill"><strong>4. Casos de Teste por Requisito</strong></div>
+          <div class="pill"><strong>5. Equipe de Teste</strong><br>carga por membro</div>
+          <div class="pill"><strong>6. Defeitos</strong><br>remoção, vazamento, gravidade</div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são as 6 finalidades das métricas?</button>
+            <div class="answer">Esforço de Teste, Eficácia do Teste, Cobertura de Teste, Casos de Teste por Requisito, Equipe de Teste e Defeitos.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-finalidades', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: ESFORÇO -->
+      <div class="card" id="b-esforco" data-nav="1 · Esforço de teste">
+        <span class="tag aprofunda">finalidade 1 — fórmulas</span>
+        <h3>Esforço de teste</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Responde <strong>"quanto conseguimos testar e quanto tempo vai levar?"</strong>. Quase todas as fórmulas são "quantidade de algo ÷ tempo".
+        </div>
+        <div class="deep-box">
+          <span class="lbl">O que o PDF diz</span>
+          <ul style="margin:0">
+            <li>Mostra o número de testes <strong>projetados/executados/revisados</strong>.</li>
+            <li>Estima o <strong>tempo e a eficiência</strong> dos procedimentos de teste.</li>
+            <li>Responde às perguntas <strong>"como/quanto"</strong>. Ex.: quanto podemos testar e quanto tempo levará?</li>
+            <li>Os dados tornam-se a <strong>base para o planejamento futuro</strong>.</li>
+          </ul>
+        </div>
+        <h4>As 6 fórmulas do slide</h4>
+        <div class="two-col">
+          <div class="formula"><span class="name">Number of tests run per time period<br>(testes executados por período)</span><span class="frac"><span>No. of tests run</span><span>Total time</span></span> × 100</div>
+          <div class="formula"><span class="name">Test design efficiency<br>(eficiência de projeto de testes)</span><span class="frac"><span>No. of tests designed</span><span>Total time</span></span></div>
+          <div class="formula"><span class="name">Test review efficiency<br>(eficiência de revisão de testes)</span><span class="frac"><span>No. of tests reviewed</span><span>Total time</span></span></div>
+          <div class="formula"><span class="name">Bug find rate<br>(taxa de descoberta de bugs)</span><span class="frac"><span>Total No. of defects</span><span>Total testing time (in hours)</span></span></div>
+          <div class="formula"><span class="name">No. of bugs per test<br>(bugs por teste)</span><span class="frac"><span>Total No. of defects</span><span>Total No. of tests</span></span></div>
+          <div class="formula"><span class="name">Average time to test a bug fix<br>(tempo médio para testar uma correção)</span><span class="frac"><span>Total No. of bug fixes to retest</span><span>Time spent for testing bug fixes (in hours)</span></span></div>
+        </div>
+        <div class="calc">
+          <div class="step"><b class="n">ex</b><span>Em <strong>40 horas</strong> de teste, a equipe encontrou <strong>20 defeitos</strong> executando <strong>100 testes</strong>.</span></div>
+          <div class="step"><b class="n">1</b><span>Bug find rate = 20 / 40 = <strong>0,5 defeito por hora</strong></span></div>
+          <div class="step"><b class="n">2</b><span>Bugs per test = 20 / 100 = <strong>0,2 defeito por teste</strong></span></div>
+        </div>
+        <div class="warn-box"><span class="lbl">repare</span>No slide, só a primeira fórmula ("tests run per time period") tem o <strong>× 100</strong>. As outras cinco são divisões simples.</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">A que perguntas as métricas de esforço respondem?</button>
+            <div class="answer">"Como/quanto": quanto podemos testar e quanto tempo levará?</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Como se calcula o bug find rate?</button>
+            <div class="answer">Total de defeitos / tempo total de teste (em horas).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">30 testes projetados em 10 horas: qual a test design efficiency?</button>
+            <div class="answer">30 / 10 = 3 testes projetados por hora.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-esforco', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: EFICÁCIA -->
+      <div class="card" id="b-eficacia" data-nav="2 · Eficácia do teste">
+        <span class="tag aprofunda">finalidade 2 — fórmula</span>
+        <h3>Eficácia do teste</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Mede o quanto seus testes "pegam" os bugs <strong>antes</strong> de o software chegar ao usuário. Se muitos bugs só aparecem depois da entrega, os testes foram pouco eficazes.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">O que o PDF diz</span>
+          A eficácia abrange cálculos baseados em métricas ou em contexto que permitem <strong>estimar o valor de um conjunto de teste</strong> usado.
+        </div>
+        <div class="formula"><span class="name">Test effectiveness (eficácia do teste)</span><span class="frac"><span>No. of bugs found in test</span><span>No. of bugs found in test + No. of bugs found after shipping</span></span> × 100</div>
+        <div class="calc" id="tecalc">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem">
+            <label>Bugs achados em teste <input type="number" id="teT" value="80" style="width:70px"></label>
+            <label>Bugs após a entrega <input type="number" id="teS" value="20" style="width:70px"></label>
+          </div>
+          <p id="teOut" style="margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-size:.9rem"></p>
+        </div>
+        <script>
+          (function(){const a=document.getElementById('teT'),b=document.getElementById('teS'),o=document.getElementById('teOut');
+            function u(){const t=+a.value,s=+b.value,r=(t+s)?t/(t+s)*100:0;o.innerHTML=t+' / ('+t+' + '+s+') × 100 = <b>'+(Math.round(r*10)/10).toString().replace('.',',')+'%</b>';}
+            [a,b].forEach(x=>x.addEventListener('input',u));u();})();
+        </script>
+        <div class="warn-box"><span class="lbl">frase do PDF que cai em prova</span><strong>Lembre-se que a eficácia não pode ser 100%.</strong> Ainda assim, sempre revise os testes para buscar um valor mais alto.</div>
+        <div class="deep-box"><span class="lbl">ligação com a aula anterior</span>É a mesma ideia da "Eficácia na Detecção de Defeitos" (DD / (DD + FU) × 100): bugs achados em teste ÷ (achados em teste + achados depois, pelo usuário).</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais números entram na fórmula de test effectiveness?</button>
+            <div class="answer">Bugs encontrados em teste e bugs encontrados após a entrega (shipping).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Segundo o PDF, a eficácia pode chegar a 100%?</button>
+            <div class="answer">Não. A eficácia não pode ser 100%, mas deve-se sempre revisar os testes para buscar um valor mais alto.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-eficacia', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: COBERTURA -->
+      <div class="card" id="b-coberturam" data-nav="3 e 4 · Cobertura e casos por requisito">
+        <span class="tag aprofunda">finalidades 3 e 4 — fórmulas</span>
+        <h3>Cobertura de teste e casos de teste por requisito</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Cobertura responde <strong>"quanto do software já foi testado?"</strong> ou <strong>"quantos requisitos já foram verificados?"</strong>.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">O que o PDF diz</span>
+          A cobertura mostra quanto do software foi testado ou quantos requisitos já foram verificados. Exemplo: uma série de <strong>requisitos cobertos</strong>, <strong>casos de teste por requisitos</strong> e <strong>requisitos sem cobertura</strong>.
+        </div>
+        <div class="two-col">
+          <div class="formula"><span class="name">Test coverage (cobertura de teste)</span><span class="frac"><span>No. of tests run</span><span>Total no. of tests to run</span></span> × 100</div>
+          <div class="formula"><span class="name">Requirements coverage (cobertura de requisitos)</span><span class="frac"><span>No. of tests run</span><span>Total no. of tests to run</span></span> × 100</div>
+        </div>
+        <div class="warn-box"><span class="lbl">atenção a um detalhe do slide</span>No slide, as duas fórmulas aparecem <strong>com o mesmo numerador e denominador</strong> (testes executados ÷ total de testes a executar). Se a prova cobrar exatamente o slide, é isso que ele mostra. A ideia de "requirements coverage" é medir a cobertura <strong>em relação aos requisitos</strong> (requisitos cobertos, casos de teste por requisito, requisitos sem cobertura), como diz o texto do mesmo slide.</div>
+        <div class="example-box"><span class="lbl">exemplo de cálculo</span>Foram planejados <strong>200</strong> testes e <strong>150</strong> já foram executados: Test coverage = 150 / 200 × 100 = <strong>75%</strong>.</div>
+        <h4>Casos de Teste por Requisito</h4>
+        <p>É uma das 6 finalidades listadas no PDF. Ela aparece no exemplo do slide de cobertura ("casos de teste por requisitos"): quantos casos de teste existem para cada requisito, o que ajuda a enxergar <strong>requisitos sem cobertura</strong>.</p>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que a cobertura mostra, segundo o PDF?</button>
+            <div class="answer">Quanto do software foi testado ou quantos requisitos já foram verificados.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">80 testes executados de 100 planejados: qual a test coverage?</button>
+            <div class="answer">80 / 100 × 100 = 80%.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-coberturam', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: EQUIPE -->
+      <div class="card" id="b-equipe" data-nav="5 · Equipe de teste">
+        <span class="tag simples">finalidade 5</span>
+        <h3>Métricas da equipe de teste</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Olham para as <strong>pessoas</strong>: quem está com trabalho demais, quem está com pouco, quem está tendo muitos defeitos devolvidos.
+        </div>
+        <div class="two-col">
+          <div class="deep-box"><span class="lbl">o que apresentam</span><ul style="margin:0"><li>Casos de teste <strong>alocados/executados por membro</strong> da equipe</li><li>Distribuição de <strong>defeitos retornados</strong></li><li><strong>Defeitos para reteste</strong> por membro da equipe etc.</li></ul></div>
+          <div class="example-box"><span class="lbl">para que servem</span>Ajudam a entender a <strong>carga de trabalho</strong> de cada membro e saber se alguns <strong>precisam de esclarecimento</strong> ou, ao contrário, <strong>podem assumir tarefas extras</strong>.</div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Para que servem as métricas da equipe de teste?</button>
+            <div class="answer">Para entender a carga de trabalho de cada membro: quem precisa de esclarecimento e quem pode assumir tarefas extras.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-equipe', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: DEFEITOS -->
+      <div class="card" id="b-defeitos" data-nav="6 · Defeitos e índice de gravidade">
+        <span class="tag aprofunda">finalidade 6 — fórmulas — cai em prova</span>
+        <h3>Métricas relacionadas a defeitos</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Olham para os <strong>bugs</strong>: quantos foram consertados, quantos "vazaram" para o usuário, quantos são críticos e o quão grave é o conjunto.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">O que o PDF diz</span>
+          <ul style="margin:0">
+            <li>Demonstram a análise de <strong>lacunas</strong> e <strong>eficiência de remoção</strong>, <strong>densidade</strong>, <strong>idade</strong> etc.</li>
+            <li>Da mesma forma que as métricas absolutas, permitem <strong>compreender melhor o sistema como um todo</strong> e <strong>estimar a eficiência da equipe</strong>.</li>
+          </ul>
+        </div>
+        <h4>As 4 fórmulas do slide</h4>
+        <div class="two-col">
+          <div class="formula"><span class="name">Fixed defects (defeitos corrigidos)</span><span class="frac"><span>No. of defects fixed</span><span>Total No. of defects reported</span></span> × 100</div>
+          <div class="formula"><span class="name">Defect leakage (vazamento de defeitos)</span><span class="frac"><span>No. of defects reported by users</span><span>Total No. of defects found</span></span> × 100</div>
+          <div class="formula"><span class="name">Critical defects (defeitos críticos)</span><span class="frac"><span>No. of critical defects</span><span>Total No. of defects reported</span></span> × 100</div>
+          <div class="formula"><span class="name">Defect severity index* (índice de gravidade)</span><span class="frac"><span>(críticos × 8) + (alta × 6) + (média × 3) + (baixa × 1)</span><span>Total No. of defects</span></span></div>
+        </div>
+        <h4>Coeficientes de gravidade (para o índice)</h4>
+        <table>
+          <tr><th>Gravidade</th><th>Coeficiente</th></tr>
+          <tr><td>Bugs críticos</td><td><strong>8</strong></td></tr>
+          <tr><td>Bugs de alta gravidade</td><td><strong>6</strong></td></tr>
+          <tr><td>Bugs de média gravidade</td><td><strong>3</strong></td></tr>
+          <tr><td>Bugs de baixa gravidade</td><td><strong>1</strong></td></tr>
+        </table>
+        <div class="memo-box"><span class="lbl">truque: 8 · 6 · 3 · 1</span>Do mais grave para o menos grave: <strong>crítico 8, alta 6, média 3, baixa 1</strong>. O índice <strong>não tem × 100</strong>: é uma média ponderada (resultado entre 1 e 8).</div>
+        <div class="calc">
+          <div class="step"><b class="n">ex</b><span>Defeitos encontrados: <strong>2 críticos, 3 de alta, 4 de média, 1 de baixa</strong> (total = 10).</span></div>
+          <div class="step"><b class="n">1</b><span>Numerador: 2×8 + 3×6 + 4×3 + 1×1 = 16 + 18 + 12 + 1 = <strong>47</strong></span></div>
+          <div class="step"><b class="n">2</b><span>Índice de gravidade = 47 / 10 = <strong>4,7</strong></span></div>
+        </div>
+        <h4>Calculadora do índice de gravidade</h4>
+        <div class="calc" id="dsicalc">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem">
+            <label>Críticos <input type="number" class="dsi" data-w="8" value="2" style="width:60px"></label>
+            <label>Alta <input type="number" class="dsi" data-w="6" value="3" style="width:60px"></label>
+            <label>Média <input type="number" class="dsi" data-w="3" value="4" style="width:60px"></label>
+            <label>Baixa <input type="number" class="dsi" data-w="1" value="1" style="width:60px"></label>
+          </div>
+          <p id="dsiOut" style="margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-size:.9rem"></p>
+        </div>
+        <script>
+          (function(){const ins=document.querySelectorAll('#dsicalc .dsi'),o=document.getElementById('dsiOut');
+            function u(){let num=0,tot=0,parts=[];ins.forEach(i=>{const n=+i.value,w=+i.dataset.w;num+=n*w;tot+=n;parts.push(n+'×'+w);});
+              const r=tot?num/tot:0;o.innerHTML='('+parts.join(' + ')+') / '+tot+' = '+num+' / '+tot+' = <b>'+(Math.round(r*100)/100).toString().replace('.',',')+'</b>';}
+            ins.forEach(i=>i.addEventListener('input',u));u();})();
+        </script>
+        <div class="example-box"><span class="lbl">exemplo de defect leakage</span>De <strong>50</strong> defeitos encontrados no total, <strong>5</strong> foram reportados por usuários: leakage = 5 / 50 × 100 = <strong>10%</strong> (10% dos defeitos "vazaram" para o usuário).</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são os coeficientes do índice de gravidade?</button>
+            <div class="answer">Crítico = 8, alta = 6, média = 3, baixa = 1.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que mede o defect leakage?</button>
+            <div class="answer">A porcentagem dos defeitos encontrados que foi reportada por usuários (defeitos que "vazaram" para depois da entrega).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">40 defeitos corrigidos de 50 reportados: quanto dá fixed defects?</button>
+            <div class="answer">40 / 50 × 100 = 80%.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-defeitos', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: CUSTO -->
+      <div class="card" id="b-custo" data-nav="Custo real do teste">
+        <span class="tag exemplo">cálculo do PDF</span>
+        <h3>Custo real do teste</h3>
+        <div class="two-col">
+          <div class="calc">
+            <div class="step"><b class="n">R</b><span><strong>Custo por requisito</strong>: orçamento de US$ 1.000 para testar 100 requisitos → 1.000 / 100 = <strong>US$ 10 por requisito</strong></span></div>
+          </div>
+          <div class="calc">
+            <div class="step"><b class="n">H</b><span><strong>Custo por hora de teste</strong>: US$ 1.000 por 100 horas → <strong>US$ 10 por hora</strong></span></div>
+          </div>
+        </div>
+        <div class="warn-box"><span class="lbl">a ressalva do PDF (pegadinha)</span>Obviamente, isso <strong>pressupõe que todos os requisitos são iguais em complexidade e testabilidade</strong>. Na prática, um requisito complexo custa mais para testar do que um simples.</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Orçamento de US$ 2.000 para 50 requisitos: qual o custo por requisito?</button>
+            <div class="answer">2.000 / 50 = US$ 40 por requisito.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Que suposição esse cálculo faz?</button>
+            <div class="answer">Que todos os requisitos são iguais em complexidade e testabilidade.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-custo', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="recap" id="recap9" data-nav="Revisão Aula 9" data-auto>
+        <h4>Revisão rápida — Aula 9 (Métricas de Teste)</h4>
+        <ul>
+          <li>Métricas = padrão de medição; análise qualitativa e quantitativa; facilmente mensuráveis e acionáveis.</li>
+          <li>Baseadas em processo (melhorar processos) × baseadas no produto (qualidade, usabilidade, desempenho, feedback de defeitos). Nem todo projeto usa todas: depende da estratégia e da metodologia.</li>
+          <li>11 métricas básicas: casos (total, aprovados, falha, bloqueados), defeitos (encontrados, aceitos, rejeitados, críticos), horas (planejadas, reais), bugs após a entrega.</li>
+          <li>6 finalidades: esforço, eficácia, cobertura, casos por requisito, equipe, defeitos.</li>
+          <li>Esforço: "como/quanto"; fórmulas de quantidade ÷ tempo (tests run, design, review, bug find rate, bugs per test, tempo para testar correção).</li>
+          <li>Eficácia = achados em teste / (em teste + após entrega) × 100; não pode ser 100%.</li>
+          <li>Cobertura = testes executados / total a executar × 100.</li>
+          <li>Defeitos: fixed, leakage, critical (× 100) e índice de gravidade (8/6/3/1, sem × 100).</li>
+          <li>Custo: US$ 1.000 / 100 requisitos = US$ 10 por requisito (pressupõe requisitos iguais).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================== FECHAMENTO =================== -->
+    <div class="final-hero">
+      <div class="final-hero-inner">
+        <div class="eyebrow" style="color:var(--sage);">Fechamento</div>
+        <h2>Agora, junte tudo</h2>
+        <p style="color:#D9D3C4; max-width:60ch;">Mapa geral da aula, pontos para decorar, pares que não podem ser confundidos, pegadinhas típicas e uma bateria de questões com respostas comentadas.</p>
+      </div>
+    </div>
+
+    <section class="block-section" style="margin-top:30px;">
+      <h2 class="module-title" data-group="Fechamento" style="display:none"></h2>
+
+      <div class="card" id="mapa" data-nav="Mapa geral" data-auto>
+        <h3>Mapa geral do assunto</h3>
+        <div class="flow vert">
+          <div class="flow-step" style="background:var(--teal);">Métricas de teste: padrão de medição, mensuráveis e acionáveis</div>
+          <div class="flow-arrow">↓ classificadas por objetivo</div>
+          <div class="flow-step" style="background:var(--sage); color:#20302C;">Baseadas em processo × baseadas no produto</div>
+          <div class="flow-arrow">↓ alimentadas por</div>
+          <div class="flow-step" style="background:var(--amber); color:#20302C;">11 métricas básicas (casos, defeitos, horas, bugs pós-entrega)</div>
+          <div class="flow-arrow">↓ combinadas em fórmulas por finalidade</div>
+          <div class="flow-step" style="background:var(--ink);">Esforço · Eficácia · Cobertura · Casos por requisito · Equipe · Defeitos</div>
+          <div class="flow-arrow">↓ e traduzidas em</div>
+          <div class="flow-step" style="background:var(--rust);">Custo real do teste (por requisito, por hora)</div>
+        </div>
+      </div>
+
+      <div class="card" id="decore" data-nav="Decore isto" data-auto>
+        <h3>Decore isto</h3>
+        <div class="cram-grid">
+          <div class="cram-card"><h5>Eficácia e cobertura</h5><ul><li>Eficácia = em teste / (em teste + após entrega) × 100</li><li>Cobertura = executados / total a executar × 100</li><li>Eficácia não pode ser 100%</li></ul></div>
+          <div class="cram-card"><h5>Defeitos (× 100)</h5><ul><li>Fixed = corrigidos / reportados</li><li>Leakage = reportados por usuários / encontrados</li><li>Critical = críticos / reportados</li></ul></div>
+          <div class="cram-card"><h5>Índice de gravidade</h5><ul><li>(8c + 6a + 3m + 1b) / total</li><li>Sem × 100</li></ul></div>
+          <div class="cram-card"><h5>Esforço (÷ tempo)</h5><ul><li>Tests run / total time × 100</li><li>Designed / time · Reviewed / time</li><li>Bug find rate = defeitos / horas</li><li>Bugs per test = defeitos / testes</li></ul></div>
+          <div class="cram-card"><h5>6 finalidades</h5><ul><li>Esforço, Eficácia, Cobertura</li><li>Casos por requisito, Equipe, Defeitos</li></ul></div>
+          <div class="cram-card"><h5>Processo × produto</h5><ul><li>Processo: melhorar processos de teste</li><li>Produto: qualidade, usabilidade, desempenho, feedback de defeitos</li></ul></div>
+        </div>
+      </div>
+
+      <div class="card" id="confusoes" data-nav="Não confunda" data-auto>
+        <h3>Conceitos que não posso confundir</h3>
+        <div class="confuse-pair">
+          <div class="a"><h5>TEST EFFECTIVENESS</h5>Bugs em teste ÷ (bugs em teste + bugs <strong>após a entrega</strong>) × 100. Quanto o teste pegou.</div>
+          <div class="b"><h5>DEFECT LEAKAGE</h5>Defeitos <strong>reportados por usuários</strong> ÷ total encontrado × 100. Quanto escapou.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>FIXED DEFECTS</h5>Corrigidos ÷ total <strong>reportado</strong> × 100.</div>
+          <div class="b"><h5>CRITICAL DEFECTS</h5>Críticos ÷ total <strong>reportado</strong> × 100.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>BUG FIND RATE</h5>Defeitos ÷ <strong>horas</strong> de teste (por tempo).</div>
+          <div class="b"><h5>BUGS PER TEST</h5>Defeitos ÷ <strong>número de testes</strong> (por teste).</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>MÉTRICA DE PROCESSO</h5>Melhorar os processos envolvidos nos testes.</div>
+          <div class="b"><h5>MÉTRICA DE PRODUTO</h5>Qualidade, usabilidade, desempenho e feedback sobre defeitos.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>CASOS DE TESTE COM FALHA (failed)</h5>Executados, mas o resultado não foi o esperado.</div>
+          <div class="b"><h5>CASOS DE TESTE BLOQUEADOS (blocked)</h5>Não puderam ser executados.</div>
+        </div>
+      </div>
+
+      <div class="card" id="pegadinhas" data-nav="Pegadinhas" data-auto>
+        <h3>Pegadinhas típicas de prova</h3>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que a eficácia pode (ou deve) chegar a 100%. O PDF diz: <strong>a eficácia não pode ser 100%</strong>; busque sempre um valor mais alto.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Colocar × 100 no índice de gravidade. Ele é uma média ponderada: (8c + 6a + 3m + 1b) / total.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Trocar os coeficientes. É <strong>8 · 6 · 3 · 1</strong> (crítico, alta, média, baixa), não 4 · 3 · 2 · 1.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Confundir eficácia com leakage. Eficácia olha o que foi <strong>pego</strong>; leakage olha o que <strong>escapou</strong> para o usuário.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que todo projeto usa todas as métricas. A escolha depende da <strong>estratégia de teste</strong> e da <strong>metodologia de desenvolvimento</strong>.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Esquecer a ressalva do custo: US$ 10 por requisito só vale se todos os requisitos forem <strong>iguais em complexidade e testabilidade</strong>.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que métricas de esforço medem qualidade do produto. Elas respondem <strong>"como/quanto"</strong> (quanto testar, quanto tempo).</div>
+      </div>
+
+      <div class="card" id="quiz" data-nav="Bateria de questões" data-auto>
+        <h3>Bateria de questões prováveis de prova</h3>
+        <p>Clique em uma alternativa para ver se acertou e a explicação.</p>
+        <div class="score" id="quizScore"></div>
+
+        <div class="quiz-item"><span class="qnum">Questão 1</span>
+          <p>Segundo o PDF, as métricas de teste precisam ser:</p>
+          <ul class="opts">
+            <li data-correct="false">Complexas e detalhadas</li>
+            <li data-correct="true">Facilmente mensuráveis e acionáveis</li>
+            <li data-correct="false">Exclusivamente qualitativas</li>
+            <li data-correct="false">Iguais para todos os projetos</li>
+          </ul>
+          <div class="explain">As métricas precisam ser facilmente mensuráveis e acionáveis para realinhar com os processos de produção existentes. Elas fornecem análise qualitativa e quantitativa.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 2</span>
+          <p>Uma métrica usada para medir qualidade, usabilidade e desempenho do produto e dar feedback sobre defeitos é:</p>
+          <ul class="opts">
+            <li data-correct="false">Baseada em processo</li>
+            <li data-correct="true">Baseada no produto</li>
+            <li data-correct="false">Baseada na equipe</li>
+            <li data-correct="false">Baseada em custo</li>
+          </ul>
+          <div class="explain">Métrica baseada no produto: mede qualidade, usabilidade, desempenho e fornece feedback sobre defeitos. A baseada em processo serve para melhorar os processos dos testes.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 3</span>
+          <p>Foram encontrados 90 bugs em teste e 10 bugs após a entrega. A eficácia do teste é:</p>
+          <ul class="opts">
+            <li data-correct="false">10%</li>
+            <li data-correct="false">11%</li>
+            <li data-correct="true">90%</li>
+            <li data-correct="false">100%</li>
+          </ul>
+          <div class="explain">Test effectiveness = 90 / (90 + 10) × 100 = 90%.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 4</span>
+          <p>Sobre a eficácia do teste, o PDF afirma que:</p>
+          <ul class="opts">
+            <li data-correct="false">Deve sempre ser 100%</li>
+            <li data-correct="true">Não pode ser 100%, mas deve-se revisar os testes para buscar um valor mais alto</li>
+            <li data-correct="false">Não deve ser medida</li>
+            <li data-correct="false">Só vale para testes automatizados</li>
+          </ul>
+          <div class="explain">"Lembre-se que a eficácia não pode ser 100%. Ainda assim, sempre revise os testes para buscar um valor mais alto."</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 5</span>
+          <p>Um conjunto tem 1 bug crítico, 2 de alta, 3 de média e 4 de baixa gravidade. O índice de gravidade é:</p>
+          <ul class="opts">
+            <li data-correct="false">2,5</li>
+            <li data-correct="true">3,3</li>
+            <li data-correct="false">33</li>
+            <li data-correct="false">4,0</li>
+          </ul>
+          <div class="explain">(1×8 + 2×6 + 3×3 + 4×1) / 10 = (8 + 12 + 9 + 4) / 10 = 33 / 10 = 3,3. Não há × 100.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 6</span>
+          <p>De 200 defeitos encontrados, 20 foram reportados por usuários. O defect leakage é:</p>
+          <ul class="opts">
+            <li data-correct="true">10%</li>
+            <li data-correct="false">20%</li>
+            <li data-correct="false">90%</li>
+            <li data-correct="false">0,1%</li>
+          </ul>
+          <div class="explain">Defect leakage = defeitos reportados por usuários / total de defeitos encontrados × 100 = 20 / 200 × 100 = 10%.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 7</span>
+          <p>As métricas de esforço de teste destinam-se a responder às perguntas:</p>
+          <ul class="opts">
+            <li data-correct="false">"Quem/onde"</li>
+            <li data-correct="true">"Como/quanto"</li>
+            <li data-correct="false">"Por que/quando"</li>
+            <li data-correct="false">"O que/qual"</li>
+          </ul>
+          <div class="explain">Esforço de teste: destina-se a responder às perguntas "como/quanto". Ex.: quanto podemos testar e quanto tempo levará?</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 8</span>
+          <p>Em 50 horas de teste foram encontrados 25 defeitos. O bug find rate é:</p>
+          <ul class="opts">
+            <li data-correct="false">2 defeitos por hora</li>
+            <li data-correct="true">0,5 defeito por hora</li>
+            <li data-correct="false">50%</li>
+            <li data-correct="false">1.250</li>
+          </ul>
+          <div class="explain">Bug find rate = total de defeitos / tempo total de teste (horas) = 25 / 50 = 0,5.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 9</span>
+          <p>Planejaram-se 120 testes e 90 foram executados. A test coverage é:</p>
+          <ul class="opts">
+            <li data-correct="false">25%</li>
+            <li data-correct="false">90%</li>
+            <li data-correct="true">75%</li>
+            <li data-correct="false">133%</li>
+          </ul>
+          <div class="explain">Test coverage = testes executados / total de testes a executar × 100 = 90 / 120 × 100 = 75%.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 10</span>
+          <p>Qual é o coeficiente atribuído a bugs de alta gravidade no índice de gravidade?</p>
+          <ul class="opts">
+            <li data-correct="false">8</li>
+            <li data-correct="true">6</li>
+            <li data-correct="false">3</li>
+            <li data-correct="false">1</li>
+          </ul>
+          <div class="explain">Críticos 8, alta 6, média 3, baixa 1.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 11</span>
+          <p>Métricas que mostram casos de teste alocados/executados por membro e defeitos para reteste por membro pertencem a qual finalidade?</p>
+          <ul class="opts">
+            <li data-correct="false">Esforço de teste</li>
+            <li data-correct="false">Cobertura</li>
+            <li data-correct="true">Equipe de teste</li>
+            <li data-correct="false">Eficácia</li>
+          </ul>
+          <div class="explain">Métricas da equipe de teste: ajudam a entender a carga de trabalho de cada membro.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 12</span>
+          <p>Com orçamento de US$ 1.000 para testar 100 requisitos, o custo de testar um requisito é US$ 10. Esse cálculo pressupõe que:</p>
+          <ul class="opts">
+            <li data-correct="false">Todos os testes serão automatizados</li>
+            <li data-correct="false">Não haverá defeitos</li>
+            <li data-correct="true">Todos os requisitos são iguais em complexidade e testabilidade</li>
+            <li data-correct="false">A equipe trabalha 40 horas por semana</li>
+          </ul>
+          <div class="explain">É a ressalva literal do slide "Custo Real do Teste".</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 13</span>
+          <p>Qual destas NÃO é uma das 6 finalidades das métricas listadas no PDF?</p>
+          <ul class="opts">
+            <li data-correct="false">Casos de Teste por Requisito</li>
+            <li data-correct="false">Equipe de Teste</li>
+            <li data-correct="true">Satisfação do cliente</li>
+            <li data-correct="false">Eficácia do Teste</li>
+          </ul>
+          <div class="explain">As 6 finalidades são: Esforço, Eficácia, Cobertura, Casos de Teste por Requisito, Equipe e Defeitos.</div>
+        </div>
+      </div>
+
+      <div class="card" id="cram" data-nav="Revisão relâmpago" data-auto>
+        <h3>Revisão relâmpago (para os últimos minutos antes da prova)</h3>
+        <div class="cram-grid">
+          <div class="cram-card"><h5>Definição</h5><ul><li>Padrão de medição</li><li>Qualitativa + quantitativa</li><li>Mensuráveis + acionáveis</li></ul></div>
+          <div class="cram-card"><h5>Classificação</h5><ul><li>Processo: melhorar processos</li><li>Produto: qualidade, usabilidade, desempenho, defeitos</li></ul></div>
+          <div class="cram-card"><h5>Eficácia</h5><ul><li>em teste / (em teste + após entrega) × 100</li><li>Não pode ser 100%</li></ul></div>
+          <div class="cram-card"><h5>Defeitos</h5><ul><li>Fixed, leakage, critical: × 100</li><li>Gravidade: 8 · 6 · 3 · 1, sem × 100</li></ul></div>
+          <div class="cram-card"><h5>Esforço</h5><ul><li>"Como/quanto"</li><li>Quantidade ÷ tempo</li><li>Base do planejamento futuro</li></ul></div>
+          <div class="cram-card"><h5>Custo</h5><ul><li>1.000 / 100 = US$ 10 por requisito</li><li>1.000 / 100 h = US$ 10 por hora</li><li>Supõe requisitos iguais</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Material gerado a partir dos slides "Métricas de Teste" (Prof. Cleiton Tavares, PUC Minas; referência: QA Madness, "Metrics in Software Testing: How Are They Helpful?", 2020). Todo o conteúdo segue fielmente o PDF original.
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const totalBlocks = document.querySelectorAll('[data-dot]').length;
+let readSet = new Set();
+
+function updateProgress(){
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const pct = Math.round((readSet.size/totalBlocks)*100);
+  fill.style.width = pct + '%';
+  label.textContent = readSet.size + ' de ' + totalBlocks + ' blocos lidos';
+}
+
+function markRead(id, checkbox){
+  if(checkbox.checked){ readSet.add(id); } else { readSet.delete(id); }
+  const dot = document.querySelector('[data-dot="'+id+'"]');
+  if(dot){ dot.classList.toggle('done', checkbox.checked); }
+  updateProgress();
+}
+
+const autoIds = ['recap9', 'mapa', 'decore', 'confusoes', 'pegadinhas', 'quiz', 'cram'];
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      if(autoIds.includes(id) && !readSet.has(id)){
+        readSet.add(id);
+        const dot = document.querySelector('[data-dot="'+id+'"]');
+        if(dot){ dot.classList.add('done'); }
+        updateProgress();
+      }
+    }
+  });
+},{threshold:0.4});
+autoIds.forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) observer.observe(el);
+});
+
+function toggleAns(btn){
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+}
+
+document.querySelectorAll('.quiz-item').forEach(item=>{
+  const opts = item.querySelectorAll('.opts li');
+  const explain = item.querySelector('.explain');
+  opts.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      if(item.classList.contains('answered')) return;
+      item.classList.add('answered');
+      opts.forEach(o=>{
+        if(o.dataset.correct === 'true'){ o.classList.add('correct'); }
+        else if(o === opt){ o.classList.add('wrong'); }
+      });
+      explain.classList.add('show');
+    });
+  });
+});
+
+const navLinks = document.querySelectorAll('.navlist a');
+const sectionsToWatch = Array.from(navLinks).map(a=>document.getElementById(a.dataset.target)).filter(Boolean);
+const navObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const link = document.querySelector('.navlist a[data-target="'+entry.target.id+'"]');
+    if(!link) return;
+    if(entry.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+},{rootMargin:'-15% 0px -70% 0px'});
+sectionsToWatch.forEach(sec=>navObserver.observe(sec));
+
+const mobileToggle = document.getElementById('mobileToggle');
+const navlist = document.getElementById('navlist');
+if(mobileToggle){
+  mobileToggle.addEventListener('click', ()=>{ navlist.classList.toggle('open'); });
+  navlist.addEventListener('click', (e)=>{
+    if(e.target.tagName === 'A' && window.innerWidth <= 860){ navlist.classList.remove('open'); }
+  });
+}
+
+document.querySelectorAll('.tabs').forEach(tb=>{
+  const btns = tb.querySelectorAll('.tab-btns button');
+  const panels = tb.querySelectorAll('.tab-panel');
+  btns.forEach((b,i)=>b.addEventListener('click',()=>{
+    btns.forEach(x=>x.classList.remove('on')); panels.forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); panels[i].classList.add('on');
+  }));
+});
+(function(){
+  const items = document.querySelectorAll('#quiz .quiz-item');
+  const sc = document.getElementById('quizScore');
+  if(!sc) return;
+  let ok=0, done=0;
+  const upd=()=>{ sc.textContent = 'Acertos: '+ok+' de '+done+' respondidas ('+items.length+' no total)'; };
+  items.forEach(it=>{
+    it.querySelectorAll('.opts li').forEach(li=>li.addEventListener('click',()=>{
+      if(it.dataset.counted) return; it.dataset.counted='1'; done++;
+      if(li.dataset.correct==='true') ok++; upd();
+    }));
+  });
+  upd();
+})();
+</script>
+</body>
+</html>

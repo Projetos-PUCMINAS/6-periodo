@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test Smells — do zero à prova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F1F5F7; --surface:#FFFFFF; --surface2:#E8EEF2; --ink:#12222D; --muted:#4A5C6A; --line:#CFD9E0;
+  --brand:#0B6B52; --brand-soft:#DAF0E6; --brand-ink:#FFFFFF;
+  --dead:#B3302A; --dead-soft:#FBE2E0;
+  --alive:#8A5A00; --alive-soft:#FFEFC4;
+  --equiv:#2556A0; --equiv-soft:#DFEAFA;
+  --ok:#17794D; --ok-soft:#DBF2E5;
+  --code-bg:#EAF0F4; --focus:#1B5FD1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A21; --surface:#16252F; --surface2:#1E3140; --ink:#E5EEF3; --muted:#9FB2BF; --line:#2B3E4B;
+    --brand:#4FCFA4; --brand-soft:#143A2F; --brand-ink:#06251C;
+    --dead:#FF8F86; --dead-soft:#40201F;
+    --alive:#F3C455; --alive-soft:#3B3013;
+    --equiv:#86B6F5; --equiv-soft:#18304D;
+    --ok:#62D69C; --ok-soft:#133A2B;
+    --code-bg:#0F1D26; --focus:#8DB8FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A21; --surface:#16252F; --surface2:#1E3140; --ink:#E5EEF3; --muted:#9FB2BF; --line:#2B3E4B;
+  --brand:#4FCFA4; --brand-soft:#143A2F; --brand-ink:#06251C;
+  --dead:#FF8F86; --dead-soft:#40201F;
+  --alive:#F3C455; --alive-soft:#3B3013;
+  --equiv:#86B6F5; --equiv-soft:#18304D;
+  --ok:#62D69C; --ok-soft:#133A2B;
+  --code-bg:#0F1D26; --focus:#8DB8FF;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.2;margin:0 0 .5em;letter-spacing:-.01em}
+h2{font-size:1.9rem;font-weight:800}
+h3{font-size:1.2rem;font-weight:700}
+h4{font-size:1.02rem;font-weight:700}
+p{margin:0 0 .9em}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--code-bg);padding:.1em .35em;border-radius:5px;font-size:.88em}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* layout */
+.app{display:flex;min-height:100vh}
+.side{width:280px;flex:0 0 280px;position:sticky;top:env(safe-area-inset-top,0px);align-self:flex-start;height:calc(100vh - env(safe-area-inset-top,0px));overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);padding:18px 14px 24px}
+.side .brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.15rem;display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.progress i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.ptxt{font-size:.82rem;color:var(--muted);margin-bottom:12px}
+.navgroup{font-size:.82rem;color:var(--muted);font-weight:700;margin:14px 6px 4px}
+.side nav a{display:flex;justify-content:space-between;gap:8px;align-items:center;text-decoration:none;color:var(--ink);padding:7px 10px;border-radius:9px;font-size:.93rem;line-height:1.3}
+.side nav a:hover{background:var(--surface2)}
+.side nav a.on{background:var(--brand-soft);font-weight:700}
+.side nav a .tick{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:0 0 16px}
+.side nav a.done .tick{background:var(--ok);border-color:var(--ok)}
+.tools{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:10px;font-size:.92rem}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.topbar{display:none}
+main{flex:1;min-width:0;padding:32px clamp(16px,4vw,48px) 90px}
+.wrap{max-width:860px;margin:0 auto}
+
+@media (max-width:900px){
+  .app{display:block}
+  .topbar{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:30;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 14px}
+  .topbar .bar{flex:1}
+  .side{position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(86vw,320px);height:auto;padding-top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-102%);transition:transform .25s}
+  .side.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35;display:none}
+  .scrim.on{display:block}
+  h2{font-size:1.6rem}
+  body{font-size:16.5px}
+}
+
+/* hero */
+.hero{padding:6px 0 26px}
+.hero h1{font-size:clamp(2.1rem,6vw,3.3rem);font-weight:800;margin-bottom:.3em}
+.hero p.big{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.strip{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:22px 0}
+.strip .st{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.strip .st .em{font-size:2rem;display:block}
+.strip .arr{align-self:center;color:var(--muted);font-size:1.5rem}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip .arr{transform:rotate(90deg);justify-self:center}}
+
+/* sections */
+section.blk{margin:0 0 64px}
+.mh{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--line)}
+.mnum{flex:0 0 46px;height:46px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.3rem}
+.mh .sub{margin:0;color:var(--muted)}
+.mh h2{margin:0 0 .15em}
+
+.lead{background:var(--brand-soft);border-radius:14px;padding:16px 18px;margin:0 0 18px}
+.lead p:last-child{margin:0}
+.co{border-left:5px solid var(--line);background:var(--surface);border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.co>strong:first-child{display:block;margin-bottom:3px}
+.co p:last-child,.co ul:last-child{margin-bottom:0}
+.co.key{border-left-color:var(--brand);background:var(--brand-soft)}
+.co.warn{border-left-color:var(--alive);background:var(--alive-soft)}
+.co.why{border-left-color:var(--equiv);background:var(--equiv-soft)}
+.co.extra{border-left-color:var(--muted);border-style:dashed;border-left-style:solid}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h4{margin-bottom:.3em}
+.card p:last-child{margin-bottom:0}
+.card.dead{border-top:5px solid var(--dead)}
+.card.alive{border-top:5px solid var(--alive)}
+.card.eq{border-top:5px solid var(--equiv)}
+.card.ok{border-top:5px solid var(--ok)}
+.card.brand{border-top:5px solid var(--brand)}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 11px;font-size:.88rem;font-weight:700;white-space:nowrap}
+.chip.dead{background:var(--dead-soft);color:var(--dead)}
+.chip.alive{background:var(--alive-soft);color:var(--alive)}
+.chip.eq{background:var(--equiv-soft);color:var(--equiv)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+ul,ol{margin:0 0 .9em;padding-left:1.3em}
+li{margin:.2em 0}
+
+details.acc{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:12px 0}
+details.acc>summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--brand);font-weight:800}
+details.acc[open]>summary::after{content:"–"}
+details.acc[open]>summary{border-bottom:1px solid var(--line)}
+.accb{padding:14px 16px}
+.accb>*:last-child{margin-bottom:0}
+
+.need{background:var(--surface);border:2px solid var(--brand);border-radius:16px;padding:16px 18px;margin:24px 0 12px}
+.need h3{color:var(--brand);margin-bottom:.4em}
+.qqt{font-weight:700;margin:14px 0 6px}
+details.qq{border:1px solid var(--line);border-radius:10px;margin:7px 0;background:var(--bg)}
+details.qq>summary{cursor:pointer;padding:9px 13px;font-weight:700;list-style:none}
+details.qq>summary::-webkit-details-marker{display:none}
+details.qq>summary::before{content:"❓ "}
+details.qq[open]>summary::before{content:"💡 "}
+details.qq>div{padding:2px 14px 12px}
+.recap{background:var(--surface2);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.recap strong{color:var(--brand)}
+.donebar{display:flex;justify-content:flex-end;margin-top:8px}
+
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:.88rem;line-height:1.5;margin:10px 0}
+pre.code .hl{background:var(--alive-soft);color:var(--alive);display:inline-block;width:100%;font-weight:600}
+pre.code .hd{background:var(--dead-soft);color:var(--dead);display:inline-block;width:100%;font-weight:600}
+pre.code .hn{background:var(--ok-soft);color:var(--ok);display:inline-block;width:100%;font-weight:600}
+pre.code .cm{color:var(--muted);font-style:italic}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.pair h4{margin:0 0 4px}
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface2);font-weight:700}
+td.c,th.c{text-align:center}
+.pass{color:var(--ok);font-weight:700}
+.fail{color:var(--dead);font-weight:700;background:var(--dead-soft)}
+td.dead{background:var(--dead-soft)}td.alive{background:var(--alive-soft)}td.eq{background:var(--equiv-soft)}
+
+.tabs{margin:14px 0}
+.tablist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tablist button{border:1px solid var(--line);background:var(--surface);padding:7px 13px;border-radius:99px;font-size:.92rem}
+.tablist button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.tabpanel[hidden]{display:none}
+
+.lab{background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.lab>h4{margin-bottom:.6em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+input[type=number]{font:inherit;width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{accent-color:var(--brand);width:min(260px,100%)}
+.verdict{border-radius:12px;padding:12px 16px;font-weight:700;margin-top:10px}
+.verdict.dead{background:var(--dead-soft);color:var(--dead)}
+.verdict.alive{background:var(--alive-soft);color:var(--alive)}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.verdict.neutral{background:var(--surface2);color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px}
+.chk:hover{background:var(--surface2)}
+.chk input{margin-top:5px;accent-color:var(--brand)}
+
+svg.dg{width:100%;height:auto;display:block}
+svg.dg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);font-size:14px}
+svg.dg .nd rect,svg.dg .nd polygon{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;transition:fill .2s}
+svg.dg .nd.act rect,svg.dg .nd.act polygon{fill:var(--alive-soft);stroke:var(--alive);stroke-width:3}
+svg.dg .nd.end rect{fill:var(--brand-soft)}
+svg.dg .nd.bad rect{fill:var(--dead-soft)}
+svg.dg .ln{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg.dg .lb{font-size:13px;font-weight:700;fill:var(--muted)}
+svg.dg .soft rect{fill:var(--surface2);stroke:var(--muted)}
+
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.mapgrid a{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mapgrid a:hover{border-color:var(--brand);background:var(--brand-soft)}
+.mapgrid a b{display:block;font-family:"Bricolage Grotesque",sans-serif}
+.mapgrid a span{font-size:.88rem;color:var(--muted)}
+.trail{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.trail .t{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700}
+.trail .a{color:var(--muted)}
+
+.flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fc{display:block;width:100%;perspective:900px;min-height:170px;border:none;background:none;padding:0;text-align:left}
+.fc .in{display:block;position:relative;width:100%;height:100%;min-height:170px;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px 16px;border:1px solid var(--line);overflow:auto;font-size:.95rem}
+.fc .f{background:var(--surface);display:flex;align-items:center;font-weight:700;font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem;border-top:5px solid var(--brand)}
+.fc .b{background:var(--brand-soft);transform:rotateY(180deg)}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0;background:var(--surface)}
+.vs>div{padding:12px 14px}
+.vs>div:first-child{border-right:1px solid var(--line)}
+.vs h4{margin-bottom:.2em}
+.vs .tip{grid-column:1/-1;background:var(--surface2);border-top:1px solid var(--line);padding:8px 14px;font-size:.93rem}
+@media (max-width:640px){.vs{grid-template-columns:1fr}.vs>div:first-child{border-right:none;border-bottom:1px solid var(--line)}}
+
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.qcard .qt{font-weight:700;margin-bottom:8px}
+.qcard .tg{font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.opts{display:grid;gap:7px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
+.opts button:hover:not(:disabled){border-color:var(--brand);background:var(--brand-soft)}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--dead-soft);border-color:var(--dead);color:var(--dead)}
+.opts button:disabled{cursor:default}
+.why2{margin-top:9px;padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:.95rem}
+.scorebox{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;background:var(--surface);border:2px solid var(--brand);border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+@media (max-width:900px){.scorebox{top:calc(env(safe-area-inset-top,0px) + 62px)}}
+
+.sheet{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.sheet .card h4{color:var(--brand)}
+.formula{font-family:"JetBrains Mono",monospace;font-size:1.15rem;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 18px;text-align:center;margin:12px 0;font-weight:600}
+.big{font-size:1.1rem}
+.bigscore{font-family:"Bricolage Grotesque",sans-serif;font-size:2.6rem;font-weight:800;line-height:1}
+.note{font-size:.88rem;color:var(--muted)}
+.hide-print{}
+@media print{
+  .side,.topbar,.tools,.donebar,.hide-print{display:none!important}
+  details>*{display:block!important}
+  body{background:#fff;color:#000}
+  .app{display:block}
+}
+.co.dead-co{}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="btn small" id="menuBtn" aria-label="Abrir menu de navegação">☰ Menu</button>
+  <div class="bar"><div class="progress"><i id="pbar2"></i></div></div>
+  <span class="note" id="ptxt2">0%</span>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side" aria-label="Navegação">
+  <div class="brand"><span aria-hidden="true">👃</span> Test Smells</div>
+  <div class="progress"><i id="pbar"></i></div>
+  <div class="ptxt" id="ptxt">0 de 11 módulos concluídos</div>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button class="btn" id="expandAll">Abrir todos os blocos</button>
+    <button class="btn" id="collapseAll">Fechar todos os blocos</button>
+    <button class="btn" id="themeBtn">Alternar claro / escuro</button>
+    <button class="btn" id="resetBtn">Zerar progresso</button>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+
+<!-- ===================== INÍCIO ===================== -->
+<section class="blk hero" id="inicio" data-nav="Comece aqui" data-group="Aprenda">
+  <h1>Test Smells: o “mau cheiro” dos testes</h1>
+  <p class="big">Material de estudo feito a partir do PDF <em>Test Smells</em> (Prof. Cleiton Tavares, PUC Minas). Nada aqui foi inventado: quando eu acrescento um exemplo ou explicação meus, vem marcado como <b>dica extra</b> ou <b>exemplo meu</b>.</p>
+
+  <div class="strip" aria-label="Ideia em três passos">
+    <div class="st"><span class="em">✅</span><b>1. O teste passa</b><br><span class="note">mas algo não cheira bem</span></div>
+    <div class="arr">➜</div>
+    <div class="st"><span class="em">👃</span><b>2. Reconheça o smell</b><br><span class="note">o sintoma no código</span></div>
+    <div class="arr">➜</div>
+    <div class="st"><span class="em">🔧</span><b>3. Corrija</b><br><span class="note">com AAA e boas práticas</span></div>
+  </div>
+
+  <div class="co key"><strong>A ideia inteira em uma frase</strong>
+    <p>Um <b>test smell</b> é a luz de “verificar motor” da sua suíte de testes: <b>não é um bug</b> (o teste pode estar passando), mas avisa que o design, a manutenção ou a eficácia do teste têm um problema.</p></div>
+
+  <h3>Como estudar</h3>
+  <div class="grid">
+    <div class="card brand"><h4>Um smell de cada vez</h4><p>Cada smell tem: o problema, o exemplo ruim, a correção e um laboratório.</p></div>
+    <div class="card brand"><h4>Teste-se sempre</h4><p>Cada módulo termina com “Eu preciso saber isso”, perguntas rápidas e uma revisão curta.</p></div>
+    <div class="card brand"><h4>Caça aos Smells</h4><p>O PDF anuncia uma atividade prática. Montei uma versão para você treinar no módulo 13.</p></div>
+  </div>
+
+  <h3>Mapa do conteúdo</h3>
+  <div class="trail"><span class="t">Teste de mutação</span><span class="a">➜</span><span class="t">Por que os mutantes sobrevivem?</span><span class="a">➜</span><span class="t">Test Smells</span></div>
+  <div class="mapgrid">
+    <a href="#m1"><b>1 · A ponte</b><span>do teste de mutação aos smells</span></a>
+    <a href="#m2"><b>2 · O que é e por que importa</b><span>definição e consequências</span></a>
+    <a href="#m3"><b>3 · Código × Projeto</b><span>as duas famílias de smells</span></a>
+    <a href="#m4"><b>4 · Padrão AAA</b><span>Arrange · Act · Assert</span></a>
+    <a href="#m5"><b>5 · Mystery Guest</b><span>dados invisíveis</span></a>
+    <a href="#m6"><b>6 · Fragile Test</b><span>acoplado à implementação</span></a>
+    <a href="#m7"><b>7 · Lógica condicional</b><span>if, for, while no teste</span></a>
+    <a href="#m8"><b>8 · Giant e Sleeper</b><span>longo e lento</span></a>
+    <a href="#m9"><b>9 · General Fixture</b><span>setup gigante</span></a>
+    <a href="#m10"><b>10 · Mais smells + catálogo</b><span>Roulette, Eager, Redundant</span></a>
+    <a href="#m11"><b>11 · Smells de projeto</b><span>Buggy, Slow, cultura…</span></a>
+    <a href="#m12"><b>12 · Principais lições</b><span>o que levar da aula</span></a>
+    <a href="#m13"><b>13 · Caça aos Smells</b><span>atividade prática</span></a>
+  </div>
+</section>
+
+<!-- ===================== M1 ===================== -->
+<section class="blk mod" id="m1" data-nav="1 · A ponte">
+  <header class="mh"><span class="mnum">1</span><div><h2>A ponte: do diagnóstico à ação</h2><p class="sub">Como esta aula se liga ao Teste de Mutação</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> o teste de mutação foi o <b>exame</b> que mostrou que sua suíte estava fraca. Os test smells são a <b>causa</b> e o <b>tratamento</b>.</p>
+  <p class="note">(A analogia do exame é minha, para ajudar a memorizar.)</p></div>
+
+  <div class="grid">
+    <div class="card eq"><h4>Na aula passada (mutação)</h4>
+      <ul><li>Alta cobertura de código <b>NÃO</b> garante testes eficazes.</li><li>Vimos dezenas de “mutantes” <b>sobrevivendo</b> à suíte fraca.</li></ul></div>
+    <div class="card ok"><h4>Na aula de hoje (smells)</h4>
+      <ul><li><b>Causa raiz:</b> entender POR QUE os mutantes podem sobreviver.</li><li><b>Ação:</b> identificar e corrigir os problemas estruturais nos testes que os tornam ineficazes.</li></ul></div>
+  </div>
+
+  <div class="trail" aria-label="O quê para o porquê">
+    <span class="t">O quê? testes fracos</span><span class="a">➜</span><span class="t">Por quê? Test Smells</span>
+  </div>
+  <div class="co key"><strong>Memorize</strong><p>Passamos do <b>“O quê?”</b> (testes fracos) para o <b>“Por quê?”</b> (Test Smells).</p></div>
+
+  <details class="acc"><summary>Aprofundar: um exemplo da ligação (dica extra)</summary><div class="accb">
+    <p class="note">O PDF afirma a ligação em geral. O exemplo abaixo é uma dedução minha usando um smell que você verá no módulo 7.</p>
+    <p>Um teste com <code>for</code> + <code>if</code> que nunca encontra o caso procurado <b>passa sem verificar nada</b>. Se um mutante for plantado exatamente nesse código, nenhum <code>expect</code> roda, ninguém percebe e o mutante <b>sobrevive</b>. O smell é a causa; o mutante vivo é o sintoma que o teste de mutação revela.</p>
+  </div></details>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Alta cobertura não garante testes eficazes.</li><li>Mutantes sobreviventes mostram suíte fraca; smells ajudam a explicar o porquê.</li><li>Objetivo da aula: identificar e corrigir problemas estruturais dos testes.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Alta cobertura significa testes eficazes?</summary><div><b>Não.</b> Foi o que a aula de mutação mostrou.</div></details>
+    <details class="qq"><summary>Qual pergunta a aula de smells responde?</summary><div>O <b>“Por quê?”</b>: por que os mutantes podem sobreviver.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> mutação mostra <i>o quê</i> (testes fracos) · smells explicam <i>por quê</i> e ensinam a corrigir.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m1">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M2 ===================== -->
+<section class="blk mod" id="m2" data-nav="2 · O que é e por que importa">
+  <header class="mh"><span class="mnum">2</span><div><h2>O que é um Test Smell e por que nos importar</h2><p class="sub">Definição, analogia e consequências</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> é um <b>cheiro estranho</b> no código do teste. Ainda não é um incêndio (o teste pode passar), mas indica que algo está errado por baixo.</p></div>
+
+  <div class="co key"><strong>Definição (PDF)</strong>
+    <p>Um <b>Test Smell</b> é um <b>sintoma no código de um teste</b> que sugere um problema mais profundo em seu <b>design</b>, <b>manutenibilidade</b> ou <b>eficácia</b>.</p></div>
+
+  <h3>A luz de “verificar motor” 🚗</h3>
+  <div class="grid">
+    <div class="card"><h4>Não é um bug</h4><p>O teste pode estar <b>passando</b>.</p></div>
+    <div class="card"><h4>É um sinal de alerta</h4><p>Algo está errado no teste.</p></div>
+    <div class="card dead"><h4>Ignorar tem custo</h4><p>Leva a uma suíte <b>frágil</b>, <b>lenta</b> e em que <b>ninguém confia</b>.</p></div>
+  </div>
+
+  <h3>Por que devemos nos importar?</h3>
+  <div class="grid">
+    <div class="card eq"><h4>🔧 Manutenibilidade</h4><p>Corrigir smells melhora a manutenção dos testes.</p></div>
+    <div class="card ok"><h4>🐛 Eficácia</h4><p>Aumenta a capacidade dos testes de <b>encontrar bugs</b> (e matar mutantes!).</p></div>
+    <div class="card brand"><h4>🤝 Confiança</h4><p>Uma suíte de qualidade inspira confiança e deixa a equipe refatorar e entregar com mais velocidade e segurança.</p></div>
+  </div>
+
+  <div class="co warn"><strong>Confusão comum</strong><p>Smell ≠ bug. Um teste cheio de smells pode estar <b>verde</b>. O problema dele é de design, manutenção ou eficácia, não de “falhar”.</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Test smell = sintoma no código de teste que sugere problema mais profundo (design, manutenibilidade, eficácia).</li><li>É a luz de “verificar motor”: não é bug; é alerta.</li><li>Ignorar → suíte frágil, lenta e sem confiança.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Um teste com smell pode estar passando?</summary><div>Sim. Smell não é bug.</div></details>
+    <details class="qq"><summary>Três adjetivos de uma suíte que ignora smells?</summary><div>Frágil, lenta e em que ninguém confia.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> smell = sintoma, não bug · afeta design, manutenção e eficácia · ignorar gera suíte frágil, lenta e desacreditada.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m2">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M3 ===================== -->
+<section class="blk mod" id="m3" data-nav="3 · Código × Projeto">
+  <header class="mh"><span class="mnum">3</span><div><h2>Catálogos: smells de código × smells de projeto</h2><p class="sub">A principal divisão</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> alguns cheiros estão <b>dentro de um teste</b> (como ele foi escrito). Outros estão <b>no jeito como a equipe lida com os testes</b>.</p></div>
+
+  <div class="vs">
+    <div><h4>💻 Smells de Código</h4><p>Problemas ligados diretamente à <b>forma como o código do teste foi escrito</b>.</p></div>
+    <div><h4>🏗️ Smells de Projeto</h4><p>Problemas de como os testes são <b>gerenciados, executados ou integrados</b> ao projeto.</p></div>
+    <div class="tip">📌 Smells de projeto são problemas <b>mais amplos, não ligados a um único teste</b>.</div>
+  </div>
+
+  <h3>Mapa dos smells (catálogos resumidos do PDF)</h3>
+  <div class="tabs" data-tabs>
+    <div class="tablist" role="tablist"><button role="tab" aria-selected="true" data-t="k1">Smells de código</button><button role="tab" aria-selected="false" data-t="k2">Smells de projeto</button></div>
+    <div class="tabpanel" data-p="k1"><div class="tw"><table>
+      <thead><tr><th>Categoria</th><th>Smells</th></tr></thead><tbody>
+      <tr><td><b>Dados e Configuração (Fixture)</b></td><td>Mystery Guest, General Fixture</td></tr>
+      <tr><td><b>Estrutura e Lógica</b></td><td>The Giant, Conditional Logic, Eager Test</td></tr>
+      <tr><td><b>Verificações (Asserts)</b></td><td>Assertion Roulette, Redundant Assertion, <b>Fragile Test</b></td></tr>
+      <tr><td><b>Performance</b></td><td>The Sleeper (Testes Lentos)</td></tr></tbody></table></div></div>
+    <div class="tabpanel" data-p="k2" hidden><div class="tw"><table>
+      <thead><tr><th>Smell</th><th>Descrição</th></tr></thead><tbody>
+      <tr><td><b>Buggy Tests</b></td><td>Testes com bugs neles mesmos que falham esporadicamente (flaky tests).</td></tr>
+      <tr><td><b>Developers Not Writing Tests</b></td><td>A cultura da equipe não valoriza os testes.</td></tr>
+      <tr><td><b>Slow Tests</b></td><td>A suíte completa demora horas, desestimulando seu uso.</td></tr>
+      <tr><td><b>Production Code for Testing</b></td><td>Código (<code>if (isTest)</code>) na aplicação principal só para facilitar os testes.</td></tr></tbody></table></div></div>
+  </div>
+
+  <div class="co warn"><strong>Detalhe cobrável</strong><p>No catálogo do PDF, o <b>Fragile Test</b> aparece na categoria <b>Verificações (Asserts)</b>, e o <b>The Sleeper</b> sozinho na categoria <b>Performance</b>.</p></div>
+
+  <div class="co extra"><strong>Dica extra: mnemônico das 4 categorias</strong><p>“<b>D</b>ados, <b>E</b>strutura, <b>V</b>erificações, <b>P</b>erformance” = <b>DEVP</b>. (Criei só para memorizar.)</p></div>
+
+  <div class="lab"><h4>🎯 Mini-treino: em qual categoria está?</h4><div id="quizCat"></div></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Código: como o teste foi escrito. Projeto: como os testes são gerenciados, executados e integrados.</li><li>4 categorias de código: Fixture, Estrutura e Lógica, Verificações, Performance.</li><li>4 smells de projeto: Buggy Tests, Developers Not Writing Tests, Slow Tests, Production Code for Testing.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Mystery Guest e General Fixture estão em qual categoria?</summary><div><b>Dados e Configuração (Fixture).</b></div></details>
+    <details class="qq"><summary>Um smell “não ligado a um único teste” é de código ou de projeto?</summary><div><b>Projeto.</b></div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> código (escrita do teste) × projeto (gestão, execução, integração) · 4 categorias de código · 4 smells de projeto.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m3">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M4 ===================== -->
+<section class="blk mod" id="m4" data-nav="4 · Padrão AAA">
+  <header class="mh"><span class="mnum">4</span><div><h2>O padrão “Arrange, Act, Assert” (AAA)</h2><p class="sub">Seu guia para testes limpos</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> todo teste limpo conta uma história em 3 partes: <b>(1) monte o cenário, (2) faça a ação, (3) confira o resultado</b>. Se as três partes estão claras e separadas, fica difícil esconder smells.</p></div>
+  <div class="co key"><strong>Por que importa</strong><p>O PDF diz: a melhor maneira de <b>evitar e corrigir</b> Test Smells é seguir rigorosamente o padrão AAA.</p></div>
+
+  <div class="grid">
+    <div class="card eq"><h4>A · Arrange (Organizar)</h4><ul><li>Prepare o cenário.</li><li>Crie objetos, variáveis e <b>mocks</b>.</li><li><b>Nenhuma lógica de teste aqui.</b></li></ul></div>
+    <div class="card alive"><h4>A · Act (Agir)</h4><ul><li>Execute <b>a única função ou método</b> testado.</li><li>Idealmente, <b>uma única linha</b>.</li></ul></div>
+    <div class="card ok"><h4>A · Assert (Verificar)</h4><ul><li>Verifique se o resultado do Act é o esperado.</li><li>Use <code>expect()</code> ou <code>assert()</code>.</li></ul></div>
+  </div>
+  <p>Um teste limpo tem <b>clara separação</b> (muitas vezes com <b>linhas em branco</b>) entre as três fases.</p>
+
+  <h3>Exemplo do PDF, anotado</h3>
+<pre class="code">test('deve somar os itens da fatura para calcular o total', () =&gt; {
+  <span class="cm">// Arrange: Agora está claro!</span>
+  <span class="hn">const fatura = { itens: [{ valor: 50 }, { valor: 49.50 }] };</span>
+
+  <span class="cm">// Act</span>
+  <span class="hl">const resultado = processarFatura(fatura);</span>
+
+  <span class="cm">// Assert</span>
+  <span class="hd">expect(resultado.total).toBe(99.50);</span>
+});</pre>
+  <p class="note">Cores desta anotação: verde = Arrange · amarelo = Act · vermelho = Assert (só para destacar).</p>
+
+  <div class="lab"><h4>🧩 Laboratório 1 — classifique cada linha</h4><p class="note">Clique em A (Arrange), C (Act) ou V (Assert) em cada linha.</p><div id="aaaLab"></div></div>
+
+  <div class="co warn"><strong>Pegadinhas do AAA</strong><ul><li>Arrange: <b>sem lógica de teste</b> (nada de if/for ali).</li><li>Act: <b>uma única função</b> testada, idealmente uma linha.</li><li>Assert: valida o <b>resultado do Act</b>.</li></ul></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>AAA = Arrange (cenário), Act (ação), Assert (verificação).</li><li>Arrange: objetos, variáveis, mocks, sem lógica de teste. Act: um único método, idealmente uma linha. Assert: <code>expect()</code>/<code>assert()</code>.</li><li>Separe as fases com linhas em branco.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Onde se criam os mocks?</summary><div>No <b>Arrange</b>.</div></details>
+    <details class="qq"><summary>Quantas linhas, idealmente, tem o Act?</summary><div><b>Uma.</b></div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> Arrange prepara · Act executa 1 coisa · Assert confere · fases separadas por linhas em branco.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m4">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M5 ===================== -->
+<section class="blk mod" id="m5" data-nav="5 · Mystery Guest">
+  <header class="mh"><span class="mnum">5</span><div><h2>O Convidado Misterioso (Mystery Guest)</h2><p class="sub">Categoria: Dados e Configuração (Fixture)</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> o teste usa um dado que <b>você não consegue ver</b> (está num arquivo ou banco), então o resultado esperado parece mágica.</p></div>
+  <div class="co dead-co key"><strong>O problema (PDF)</strong><p>O teste depende de <b>dados externos</b> (arquivos, bancos de dados) cujo conteúdo <b>não está visível</b>, tornando o Assert um mistério.</p></div>
+
+  <div class="tabs" data-tabs>
+    <div class="tablist" role="tablist"><button role="tab" aria-selected="true" data-t="a1">❌ Exemplo ruim</button><button role="tab" aria-selected="false" data-t="a2">✅ Corrigido</button></div>
+    <div class="tabpanel" data-p="a1">
+<pre class="code">test('deve processar a fatura corretamente', () =&gt; {
+  <span class="hd">const dados = lerJson('fatura_complexa.json');</span> <span class="cm">// O que tem nesse arquivo?</span>
+  const resultado = processarFatura(dados);
+  <span class="hd">expect(resultado.total).toBe(99.50);</span> <span class="cm">// Mágico!</span>
+});</pre>
+      <p>Por que 99.50? Só abrindo o arquivo para descobrir.</p></div>
+    <div class="tabpanel" data-p="a2" hidden>
+<pre class="code">test('deve somar os itens da fatura para calcular o total', () =&gt; {
+  <span class="cm">// Arrange: Agora está claro!</span>
+  <span class="hn">const fatura = { itens: [{ valor: 50 }, { valor: 49.50 }] };</span>
+  <span class="cm">// Act</span>
+  const resultado = processarFatura(fatura);
+  <span class="cm">// Assert</span>
+  expect(resultado.total).toBe(99.50);
+});</pre>
+      <p>50 + 49.50 = 99.50: o leitor entende de onde vem o número.</p></div>
+  </div>
+  <div class="co key"><strong>Como corrigir</strong><p>Declare os <b>dados essenciais diretamente no teste</b>. O nome do teste também melhora: diz o que está sendo verificado (“somar os itens”).</p></div>
+  <div class="co why"><strong>Por quê?</strong><p>Um teste deve ser legível sozinho. Se o leitor precisa abrir outro arquivo para entender o Assert, ele perde a capacidade de saber se o teste está certo.</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Mystery Guest = dependência de dados externos invisíveis (arquivos, bancos).</li><li>Sintoma: Assert “mágico”.</li><li>Correção: declarar os dados essenciais no próprio teste (Arrange claro).</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>O que torna o Assert “um mistério”?</summary><div>Os dados vêm de fora (arquivo/banco) e ficam invisíveis no teste.</div></details>
+    <details class="qq"><summary>Qual a correção?</summary><div>Declarar os dados essenciais diretamente no teste.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> dados escondidos em arquivo/banco ➜ declare no teste.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m5">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M6 ===================== -->
+<section class="blk mod" id="m6" data-nav="6 · Fragile Test">
+  <header class="mh"><span class="mnum">6</span><div><h2>O Teste Frágil (Fragile Test)</h2><p class="sub">Categoria: Verificações (Asserts)</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> o teste quebra quando você só <b>reorganiza o código por dentro</b>, sem mudar o que ele faz. É como um alarme que dispara quando você troca a cor da parede.</p></div>
+  <div class="co key"><strong>O problema (PDF)</strong><p>O teste está <b>acoplado à implementação</b>, não ao <b>comportamento</b>. Ele quebra com refatorações que não alteram o resultado.</p></div>
+  <div class="tabs" data-tabs>
+    <div class="tablist" role="tablist"><button role="tab" aria-selected="true" data-t="b1">❌ Exemplo ruim</button><button role="tab" aria-selected="false" data-t="b2">✅ Corrigido</button></div>
+    <div class="tabpanel" data-p="b1">
+<pre class="code"><span class="cm">// Teste acoplado à estrutura exata do HTML</span>
+<span class="hd">expect(gerarRelatorio(dados))
+  .toBe('&lt;div&gt;&lt;h1&gt;Relatório&lt;/h1&gt;&lt;p&gt;Vendas OK&lt;/p&gt;&lt;/div&gt;');</span>
+<span class="cm">// Se um dev mudar &lt;div&gt; para &lt;section&gt;, o teste quebra inutilmente.</span></pre></div>
+    <div class="tabpanel" data-p="b2" hidden>
+<pre class="code"><span class="cm">// Testamos o que é importante: o conteúdo está lá?</span>
+const relatorio = gerarRelatorio(dados);
+<span class="hn">expect(relatorio).toContain('Relatório');
+expect(relatorio).toContain('Vendas OK');</span></pre></div>
+  </div>
+  <div class="co key"><strong>Como corrigir</strong><p>Teste o <b>comportamento essencial</b> (o conteúdo importante), não a estrutura exata.</p></div>
+
+  <div class="lab" id="labFrag"><h4>🔬 Laboratório 2 — um dev troca &lt;div&gt; por &lt;section&gt;</h4>
+    <div class="row"><b>Estrutura do relatório:</b>
+      <label class="chk"><input type="radio" name="fragT" value="div" checked> &lt;div&gt;</label>
+      <label class="chk"><input type="radio" name="fragT" value="section"> &lt;section&gt;</label></div>
+    <div class="tw"><table><thead><tr><th>Teste</th><th class="c">Resultado</th></tr></thead><tbody id="fragBody"></tbody></table></div>
+    <div id="fragMsg" class="verdict neutral"></div></div>
+
+  <div class="co warn"><strong>Pegadinha</strong><p>Fragile Test ≠ Buggy Test (flaky). O frágil quebra por <b>refatoração inofensiva</b>; o flaky falha <b>esporadicamente</b> por bug no próprio teste (módulo 11).</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Fragile = acoplado à implementação, não ao comportamento.</li><li>Quebra em refatorações que não mudam o resultado.</li><li>Correção: testar o comportamento essencial (ex.: <code>toContain</code>).</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Por que mudar <code>&lt;div&gt;</code> para <code>&lt;section&gt;</code> quebra o teste ruim?</summary><div>Ele compara a string HTML exata, ou seja, depende da implementação.</div></details>
+    <details class="qq"><summary>Em qual categoria do catálogo ele está?</summary><div>Verificações (Asserts).</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> teste o <i>o quê</i> (comportamento), não o <i>como</i> (implementação).</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m6">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M7 ===================== -->
+<section class="blk mod" id="m7" data-nav="7 · Lógica condicional">
+  <header class="mh"><span class="mnum">7</span><div><h2>Lógica condicional no teste (Conditional Logic)</h2><p class="sub">Categoria: Estrutura e Lógica</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> teste não deve “decidir” nada. Se há <code>if</code>/<code>for</code> dentro dele, pode acontecer de o <code>expect</code> nem rodar e o teste ficar verde mesmo assim.</p></div>
+  <div class="co key"><strong>O problema (PDF)</strong><p>O teste contém <code>if</code>, <code>switch</code>, <code>for</code> ou <code>while</code>. Testes devem ser <b>determinísticos e lineares</b>.</p></div>
+  <div class="tabs" data-tabs>
+    <div class="tablist" role="tablist"><button role="tab" aria-selected="true" data-t="c1">❌ Exemplo ruim</button><button role="tab" aria-selected="false" data-t="c2">✅ Corrigido</button></div>
+    <div class="tabpanel" data-p="c1">
+<pre class="code">test('deve processar itens', () =&gt; {
+  <span class="hd">for (let item of todosOsItens) {
+    if (item.tipo === 'URGENTE') {</span> <span class="cm">// Lógica dentro do teste!</span>
+      processar(item)
+      expect(item.processado).toBe(true);
+    }
+  }
+}); <span class="cm">// E se `todosOsItens` não tiver nenhum item 'URGENTE'?
+// O teste passa, mas não testa nada!</span></pre></div>
+    <div class="tabpanel" data-p="c2" hidden>
+<pre class="code"><span class="hn">test('deve processar itens do tipo URGENTE', () =&gt; {
+  const resultado = processar({ tipo: 'URGENTE' });
+  expect(resultado.processado).toBe(true);
+});</span></pre>
+      <p><b>Um cenário, um teste.</b></p></div>
+  </div>
+
+  <div class="lab" id="labCond"><h4>🔬 Laboratório 3 — o teste que passa sem testar nada</h4>
+    <p class="note">Escolha o conteúdo de <code>todosOsItens</code> e rode os dois testes.</p>
+    <div class="row"><button class="btn small" id="cdWith">Lista COM um item URGENTE</button><button class="btn small" id="cdWithout">Lista SEM item URGENTE</button></div>
+    <div id="cdList" class="note"></div>
+    <div class="tw"><table><thead><tr><th>Teste</th><th class="c">Status</th><th class="c">Asserções executadas</th></tr></thead><tbody id="cdBody"></tbody></table></div>
+    <div id="cdMsg" class="verdict neutral">Escolha uma lista.</div></div>
+
+  <div class="co why"><strong>Por quê isso é grave?</strong><p>O teste fica <b>verde</b> mesmo sem verificar nada, e dá falsa segurança. (Ligação com mutação, dica extra: mutantes nesse código sobreviveriam.)</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Conditional Logic = if/switch/for/while dentro do teste.</li><li>Teste deve ser determinístico e linear.</li><li>Risco: passa sem testar nada. Correção: um cenário, um teste.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>O que acontece se a lista não tiver item URGENTE?</summary><div>O teste passa, mas não testa nada.</div></details>
+    <details class="qq"><summary>Qual a regra de correção?</summary><div>Um cenário, um teste.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> sem if/for no teste · linear e determinístico · um cenário por teste.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m7">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M8 ===================== -->
+<section class="blk mod" id="m8" data-nav="8 · Giant e Sleeper">
+  <header class="mh"><span class="mnum">8</span><div><h2>O Gigante (The Giant) e o Dorminhoco (The Sleeper)</h2><p class="sub">Testes longos demais e testes que dormem</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> o PDF junta os dois no mesmo slide: um teste pode ser <b>enorme</b> (Giant) ou ter <b>esperas forçadas</b> (Sleeper), que o deixam lento.</p></div>
+  <div class="co key"><strong>O problema (PDF)</strong><p>O teste é <b>excessivamente longo</b> (centenas de linhas) <u>ou</u> usa <b>esperas forçadas</b> (<code>sleep</code>, <code>setTimeout</code>).</p></div>
+  <h3>Exemplo ruim (Sleeper)</h3>
+<pre class="code">test('deve salvar no banco e esperar a propagação', () =&gt; {
+  servico.salvar(dados);
+  <span class="hd">sleep(5000);</span> <span class="cm">// Por que 5 segundos? É arbitrário e deixa o teste lento.</span>
+  const resultado = servico.buscar(dados.id);
+  expect(resultado).toBeDefined();
+});</pre>
+  <div class="co key"><strong>Como corrigir</strong>
+    <ul><li><b>Testes lentos:</b> use <b>mocks</b> para simular operações demoradas (I/O, rede).</li><li><b>Testes assíncronos:</b> use <code>async/await</code> e <b>mecanismos de espera apropriados</b> do framework de teste.</li></ul></div>
+
+  <div class="lab"><h4>⏱️ Laboratório 4 — quanto custa um sleep?</h4>
+    <p class="note">Conta simples e ilustrativa (não vem do PDF): tempo total = segundos de sleep × número de testes com sleep.</p>
+    <div class="row">Sleep por teste: <input type="range" id="slS" min="0" max="10" value="5"> <b id="slSv">5 s</b></div>
+    <div class="row">Testes com sleep: <input type="range" id="slN" min="1" max="500" value="100"> <b id="slNv">100</b></div>
+    <div class="verdict neutral" id="slOut"></div></div>
+
+  <div class="co warn"><strong>Pegadinhas</strong><ul>
+    <li>Giant e Sleeper são <b>dois smells</b> no mesmo slide. No catálogo: Giant em <b>Estrutura e Lógica</b>; Sleeper em <b>Performance</b>.</li>
+    <li>A correção do Sleeper <b>não</b> é “aumentar o sleep”: é mock e async/await.</li>
+    <li>The Sleeper (código) ≠ Slow Tests (projeto, suíte inteira demora horas).</li></ul></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Giant: teste com centenas de linhas. Sleeper: esperas forçadas (<code>sleep</code>, <code>setTimeout</code>).</li><li>Sleep é arbitrário e lento.</li><li>Correção: mocks (I/O, rede) e async/await com esperas apropriadas.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Por que <code>sleep(5000)</code> é ruim?</summary><div>É arbitrário e deixa o teste lento.</div></details>
+    <details class="qq"><summary>Como simular operações demoradas?</summary><div>Com <b>mocks</b>.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> Giant = longo demais · Sleeper = esperas fixas · conserte com mocks e async/await.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m8">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M9 ===================== -->
+<section class="blk mod" id="m9" data-nav="9 · General Fixture">
+  <header class="mh"><span class="mnum">9</span><div><h2>O General (General Fixture)</h2><p class="sub">Categoria: Dados e Configuração (Fixture)</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> é o <b>“kit de ferramentas gigante”</b> montado antes de todo teste, mesmo que cada teste use só uma ou duas peças.</p></div>
+  <div class="co key"><strong>O problema (PDF)</strong><p>Um <code>beforeEach</code> ou setup cria <b>dezenas de objetos</b>, mesmo que cada teste só precise de um ou dois. Isso torna os testes <b>obscuros e acoplados</b>.</p></div>
+<pre class="code">let usuario, admin, produto, carrinho, cupom;
+<span class="hd">beforeEach(() =&gt; {
+  <span class="cm">// Cria tudo, para todos os testes!</span>
+  usuario = new Usuario();
+  admin = new Admin();
+  produto = new Produto();
+  carrinho = new Carrinho();
+  cupom = new Cupom();
+});</span>
+
+test('o usuário deve poder adicionar um produto ao carrinho', () =&gt; {
+  <span class="cm">// Este teste só precisava de 'usuario', 'produto' e 'carrinho'.
+  // 'admin' e 'cupom' são irrelevantes aqui.</span>
+})</pre>
+  <h3>Quem é necessário neste teste?</h3>
+  <div class="row"><span class="chip ok">usuario ✔</span><span class="chip ok">produto ✔</span><span class="chip ok">carrinho ✔</span><span class="chip dead">admin ✘ irrelevante</span><span class="chip dead">cupom ✘ irrelevante</span></div>
+  <div class="co key"><strong>Como corrigir</strong><p>Mova a criação dos objetos <b>para dentro dos testes</b>, ou crie <b>funções helper</b> (ex.: <code>criarUsuarioPadrao()</code>) chamadas <b>apenas quando necessário</b>.</p></div>
+  <details class="acc"><summary>Aprofundar: ilustração da correção (exemplo meu)</summary><div class="accb">
+<pre class="code">test('o usuário deve poder adicionar um produto ao carrinho', () =&gt; {
+  <span class="cm">// Arrange: só o necessário</span>
+  const usuario = criarUsuarioPadrao();
+  const produto = new Produto();
+  const carrinho = new Carrinho();
+  ...
+});</pre>
+    <p class="note">O slide dá a ideia (helpers chamados só quando necessário); o código acima é uma ilustração minha.</p></div></details>
+  <div class="co warn"><strong>Pegadinha</strong><p>General Fixture ≠ Mystery Guest. Ambos são de <b>Fixture</b>, mas Mystery Guest = dados <b>externos invisíveis</b>; General Fixture = setup <b>grande demais para o que o teste precisa</b>.</p></div>
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>General Fixture: beforeEach/setup cria dezenas de objetos desnecessários.</li><li>Efeito: testes obscuros e acoplados.</li><li>Correção: criar no teste ou usar helpers só quando necessário.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Quais objetos eram irrelevantes no exemplo?</summary><div><code>admin</code> e <code>cupom</code>.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> setup gigante ➜ crie só o necessário, dentro do teste ou via helper.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m9">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M10 ===================== -->
+<section class="blk mod" id="m10" data-nav="10 · Mais smells e catálogo">
+  <header class="mh"><span class="mnum">10</span><div><h2>Mais smells de código e catálogo resumido</h2><p class="sub">Assertion Roulette, Eager Test, Redundant Assertion</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> três cheiros comuns ligados a <b>quantas coisas</b> o teste verifica e <b>o quão úteis</b> são essas verificações.</p></div>
+  <div class="grid">
+    <div class="card dead"><h4>🎰 Roleta de Asserções<br><span class="note">Assertion Roulette</span></h4><p>Teste com <b>muitas asserções sem descrição</b>. Se falhar, você <b>não sabe qual comportamento quebrou</b>.</p></div>
+    <div class="card alive"><h4>⚡ Teste Ansioso<br><span class="note">Eager Test</span></h4><p>Um único teste que verifica <b>vários métodos ou comportamentos diferentes</b>.</p></div>
+    <div class="card eq"><h4>♻️ Asserção Redundante<br><span class="note">Redundant Assertion</span></h4><p>Testar algo <b>óbvio</b> ou já garantido por outro teste. Ex.: <code>expect(true).toBe(true)</code>.</p></div>
+  </div>
+  <div class="co warn"><strong>Não confunda</strong><ul>
+    <li><b>Roulette:</b> muitas asserções, <u>sem descrição</u> (problema: achar o que falhou).</li>
+    <li><b>Eager:</b> um teste cobrindo <u>vários comportamentos/métodos</u>.</li>
+    <li><b>Giant:</b> teste <u>longo demais</u> (centenas de linhas).</li>
+    <li><b>Redundant:</b> asserção <u>inútil</u> (óbvia ou já garantida).</li></ul></div>
+  <div class="co extra"><strong>Dica extra: como lembrar</strong><p>Roulette = “qual das bolas caiu?” (qual asserção falhou?). Eager = “ansioso demais, quer testar tudo de uma vez”. Redundant = “já sabemos disso”.</p></div>
+
+  <h3>Catálogo resumido: smells de código</h3>
+  <div class="tw"><table><thead><tr><th>Categoria</th><th>Smells</th></tr></thead><tbody>
+    <tr><td><b>Dados e Configuração (Fixture)</b></td><td>Mystery Guest, General Fixture</td></tr>
+    <tr><td><b>Estrutura e Lógica</b></td><td>The Giant, Conditional Logic, Eager Test</td></tr>
+    <tr><td><b>Verificações (Asserts)</b></td><td>Assertion Roulette, Redundant Assertion, Fragile Test</td></tr>
+    <tr><td><b>Performance</b></td><td>The Sleeper (Testes Lentos)</td></tr></tbody></table></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Roulette: muitas asserções sem descrição.</li><li>Eager: um teste, vários comportamentos.</li><li>Redundant: asserção óbvia/já garantida (<code>expect(true).toBe(true)</code>).</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Em que categoria estão Roulette e Redundant?</summary><div>Verificações (Asserts).</div></details>
+    <details class="qq"><summary>Em que categoria está o Eager Test?</summary><div>Estrutura e Lógica.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> Roulette (sem descrição) · Eager (vários comportamentos) · Redundant (óbvia/duplicada).</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m10">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M11 ===================== -->
+<section class="blk mod" id="m11" data-nav="11 · Smells de projeto">
+  <header class="mh"><span class="mnum">11</span><div><h2>Smells de projeto</h2><p class="sub">Problemas mais amplos, não ligados a um único teste</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> aqui o problema não está numa linha de um teste, e sim no <b>conjunto</b>: na suíte, na equipe, na aplicação.</p></div>
+  <div class="grid">
+    <div class="card dead"><h4>🐛 Buggy Tests</h4><p>Testes com <b>bugs neles mesmos</b> que falham <b>esporadicamente</b> (<b>flaky tests</b>).</p></div>
+    <div class="card alive"><h4>🙈 Developers Not Writing Tests</h4><p>A <b>cultura da equipe</b> não valoriza os testes.</p></div>
+    <div class="card eq"><h4>🐢 Slow Tests</h4><p>A <b>suíte completa</b> demora <b>horas</b>, desestimulando seu uso.</p></div>
+    <div class="card brand"><h4>🧷 Production Code for Testing</h4><p>Adicionar código (<code>if (isTest)</code>) na <b>aplicação principal</b> apenas para facilitar os testes.</p></div>
+  </div>
+<pre class="code">function enviarEmail(msg) {
+  <span class="hd">if (isTest) { return; }</span> <span class="cm">// exemplo meu: código de produção só para facilitar testes</span>
+  ...
+}</pre>
+  <div class="vs">
+    <div><h4>The Sleeper (código)</h4><p>Um teste lento por esperas forçadas.</p></div>
+    <div><h4>Slow Tests (projeto)</h4><p>A <b>suíte completa</b> leva horas.</p></div>
+    <div class="tip">Truque: Sleeper = problema <b>dentro de um teste</b>; Slow Tests = problema da <b>suíte inteira</b>.</div>
+  </div>
+  <div class="co warn"><strong>Pegadinhas</strong><ul><li>Buggy = falha <b>esporadicamente</b> (flaky), não “falha sempre”.</li><li>Production Code for Testing: o código extra fica na <b>aplicação</b>, não no teste.</li><li>Developers Not Writing Tests é de <b>cultura</b>, não de sintaxe.</li></ul></div>
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>4 smells de projeto: Buggy Tests (flaky), Developers Not Writing Tests, Slow Tests, Production Code for Testing.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>O que é um flaky test?</summary><div>Teste com bug nele mesmo que falha esporadicamente (Buggy Tests).</div></details>
+    <details class="qq"><summary>Qual smell usa <code>if (isTest)</code>?</summary><div>Production Code for Testing.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> Buggy (flaky) · Não escrever testes (cultura) · Slow Tests (horas) · Production Code for Testing (<code>if (isTest)</code>).</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m11">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M12 ===================== -->
+<section class="blk mod" id="m12" data-nav="12 · Principais lições">
+  <header class="mh"><span class="mnum">12</span><div><h2>Principais lições</h2><p class="sub">O que levar da aula</p></div></header>
+  <div class="grid">
+    <div class="card brand"><h4>1 · Testes são código de primeira classe</h4><p>Devem ser escritos com o mesmo cuidado.</p></div>
+    <div class="card brand"><h4>2 · AAA é seu guia</h4><p>Para testes limpos e eficazes.</p></div>
+    <div class="card brand"><h4>3 · Corrigir smells compensa</h4><p>Melhora a manutenibilidade <b>e</b> aumenta a capacidade de encontrar bugs (e matar mutantes!).</p></div>
+    <div class="card brand"><h4>4 · Suíte de qualidade = confiança</h4><p>Permite refatorar e entregar valor com mais velocidade e segurança.</p></div>
+  </div>
+  <div class="co key"><strong>O fio condutor</strong><p>Mutantes sobrevivem ➜ testes fracos ➜ smells explicam o porquê ➜ AAA e correções fortalecem a suíte ➜ mais mutantes mortos.</p></div>
+  <div class="need"><h3>Eu preciso saber isso</h3><ul><li>As 4 lições acima.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Além de manutenibilidade, o que melhora ao corrigir smells?</summary><div>A capacidade de <b>encontrar bugs</b> (e matar mutantes).</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> testes são código de 1ª classe · AAA · smells corrigidos = manutenção + eficácia · confiança.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m12">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== M13 ===================== -->
+<section class="blk mod" id="m13" data-nav="13 · Caça aos Smells">
+  <header class="mh"><span class="mnum">13</span><div><h2>Atividade prática: Caça aos Smells</h2><p class="sub">Identifique o smell em cada trecho</p></div></header>
+  <div class="co extra"><strong>Sobre esta atividade</strong><p>O PDF só <b>anuncia</b> a “Atividade Prática: Caça aos Smells”, sem trazer o enunciado. Os trechos abaixo são <b>exemplos meus</b>, baseados nos smells do PDF, para você treinar.</p></div>
+  <div class="scorebox"><span id="hScore">Acertos: 0 / 0</span><button class="btn small" id="hReset">Refazer</button></div>
+  <div id="hunt"></div>
+  <div class="need"><h3>Eu preciso saber isso</h3><ul><li>Reconhecer cada smell pelo sintoma: dado invisível, string exata, if/for, sleep, setup gigante, asserções sem descrição, vários comportamentos, <code>expect(true)</code>.</li></ul></div>
+  <div class="recap"><strong>Revisão curta:</strong> procure o sintoma ➜ nomeie o smell ➜ aplique a correção.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m13">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== REVISÃO GERAL ===================== -->
+<section class="blk" id="geral" data-nav="Revisão geral" data-group="Revise e treine">
+  <header class="mh"><span class="mnum">★</span><div><h2>Revisão geral</h2><p class="sub">Tudo conectado em uma tela</p></div></header>
+  <div class="trail"><span class="t">Mutantes sobrevivem</span><span class="a">➜</span><span class="t">Test Smells (causa)</span><span class="a">➜</span><span class="t">Padrão AAA</span><span class="a">➜</span><span class="t">Correções</span><span class="a">➜</span><span class="t">Suíte confiável</span></div>
+  <div class="sheet">
+    <div class="card"><h4>Ponte</h4><p>Cobertura alta ≠ testes eficazes. Do “O quê?” ao “Por quê?”.</p></div>
+    <div class="card"><h4>Test Smell</h4><p>Sintoma que sugere problema de design, manutenibilidade ou eficácia. Não é bug.</p></div>
+    <div class="card"><h4>Código × Projeto</h4><p>Escrita do teste × gestão/execução/integração.</p></div>
+    <div class="card"><h4>AAA</h4><p>Arrange (cenário, sem lógica) · Act (1 linha) · Assert (expect/assert).</p></div>
+    <div class="card"><h4>Mystery Guest</h4><p>Dados externos invisíveis ➜ declare no teste.</p></div>
+    <div class="card"><h4>Fragile Test</h4><p>Acoplado à implementação ➜ teste o comportamento.</p></div>
+    <div class="card"><h4>Conditional Logic</h4><p>if/for no teste ➜ um cenário, um teste.</p></div>
+    <div class="card"><h4>Giant / Sleeper</h4><p>Longo / esperas forçadas ➜ mocks e async/await.</p></div>
+    <div class="card"><h4>General Fixture</h4><p>Setup gigante ➜ crie só o necessário (helpers).</p></div>
+    <div class="card"><h4>Roulette · Eager · Redundant</h4><p>Sem descrição · vários comportamentos · óbvia/duplicada.</p></div>
+    <div class="card"><h4>Projeto</h4><p>Buggy (flaky) · Não escrever testes · Slow Tests · Production Code for Testing.</p></div>
+    <div class="card"><h4>Lições</h4><p>1ª classe · AAA · manutenção + eficácia · confiança.</p></div>
+  </div>
+</section>
+
+<section class="blk" id="decore" data-nav="Decore isto">
+  <header class="mh"><span class="mnum">📌</span><div><h2>Decore isto</h2><p class="sub">Cartões: clique para virar</p></div></header>
+  <div class="flash" id="flash"></div>
+</section>
+
+<section class="blk" id="confundir" data-nav="Não posso confundir">
+  <header class="mh"><span class="mnum">≠</span><div><h2>Conceitos que não posso confundir</h2><p class="sub">Lado a lado, com o truque</p></div></header>
+  <div class="vs"><div><h4>Test smell</h4><p>Sintoma; o teste pode passar.</p></div><div><h4>Bug</h4><p>Defeito que faz falhar.</p></div><div class="tip">Truque: smell = “verificar motor”; bug = “motor quebrou”.</div></div>
+  <div class="vs"><div><h4>Smell de código</h4><p>Como o teste foi escrito.</p></div><div><h4>Smell de projeto</h4><p>Como os testes são gerenciados, executados, integrados.</p></div><div class="tip">Truque: dentro do teste × amplo, não de um teste só.</div></div>
+  <div class="vs"><div><h4>The Sleeper</h4><p>Teste lento por <code>sleep</code>/<code>setTimeout</code> (código; Performance).</p></div><div><h4>Slow Tests</h4><p>Suíte completa leva horas (projeto).</p></div><div class="tip">Truque: um teste × a suíte inteira.</div></div>
+  <div class="vs"><div><h4>The Giant</h4><p>Teste longo (centenas de linhas).</p></div><div><h4>Eager Test</h4><p>Um teste, vários métodos/comportamentos.</p></div><div class="tip">Truque: Giant = tamanho; Eager = quantidade de comportamentos.</div></div>
+  <div class="vs"><div><h4>Assertion Roulette</h4><p>Muitas asserções sem descrição.</p></div><div><h4>Redundant Assertion</h4><p>Asserção óbvia ou já garantida.</p></div><div class="tip">Truque: Roulette = não sei qual falhou; Redundant = não serve para nada.</div></div>
+  <div class="vs"><div><h4>Mystery Guest</h4><p>Dados externos invisíveis.</p></div><div><h4>General Fixture</h4><p>Setup cria objetos demais.</p></div><div class="tip">Truque: ambos são Fixture; um esconde dados, o outro exagera no setup.</div></div>
+  <div class="vs"><div><h4>Fragile Test</h4><p>Quebra com refatoração inofensiva.</p></div><div><h4>Buggy Test (flaky)</h4><p>Falha esporadicamente por bug no teste.</p></div><div class="tip">Truque: frágil = acoplado; flaky = instável.</div></div>
+  <div class="vs"><div><h4>Arrange</h4><p>Prepara o cenário (sem lógica).</p></div><div><h4>Act × Assert</h4><p>Act executa 1 método; Assert verifica o resultado.</p></div><div class="tip">Truque: monta, faz, confere.</div></div>
+  <div class="vs"><div><h4>Mock num teste</h4><p>Boa prática para simular I/O, rede.</p></div><div><h4>Production Code for Testing</h4><p><code>if (isTest)</code> na aplicação.</p></div><div class="tip">Truque: simular fora do código de produção × alterar o código de produção.</div></div>
+</section>
+
+<section class="blk" id="pegadinhas" data-nav="Pegadinhas">
+  <header class="mh"><span class="mnum">⚠</span><div><h2>Possíveis pegadinhas de prova</h2><p class="sub">Clique para ver a armadilha</p></div></header>
+  <div id="trapList"></div>
+</section>
+
+<section class="blk" id="questoes" data-nav="Bateria de questões">
+  <header class="mh"><span class="mnum">✍</span><div><h2>Bateria de questões prováveis</h2><p class="sub">Responda, veja o gabarito e a explicação</p></div></header>
+  <div class="scorebox"><span id="qScore">Acertos: 0 / 0</span><button class="btn small" id="qReset">Refazer</button></div>
+  <div id="quizAll"></div>
+</section>
+
+<section class="blk" id="rapida" data-nav="Revisão rápida (pré-prova)">
+  <header class="mh"><span class="mnum">⚡</span><div><h2>Revisão rápida para antes da prova</h2><p class="sub">Leia em 3 minutos</p></div></header>
+  <div class="sheet">
+    <div class="card brand"><h4>Test Smell</h4><p>Sintoma no código do teste (design, manutenibilidade, eficácia). Não é bug. “Luz de verificar motor”.</p></div>
+    <div class="card brand"><h4>Ponte</h4><p>Cobertura alta ≠ eficácia. Mutantes vivos (“O quê?”) ➜ smells (“Por quê?”).</p></div>
+    <div class="card brand"><h4>AAA</h4><p>Arrange: cenário, mocks, sem lógica · Act: 1 método (1 linha) · Assert: expect/assert.</p></div>
+    <div class="card eq"><h4>Fixture</h4><p>Mystery Guest (dados invisíveis) · General Fixture (setup gigante).</p></div>
+    <div class="card alive"><h4>Estrutura e Lógica</h4><p>The Giant · Conditional Logic · Eager Test.</p></div>
+    <div class="card dead"><h4>Verificações</h4><p>Assertion Roulette · Redundant Assertion · Fragile Test.</p></div>
+    <div class="card ok"><h4>Performance</h4><p>The Sleeper (sleep/setTimeout) ➜ mocks, async/await.</p></div>
+    <div class="card brand"><h4>Projeto</h4><p>Buggy Tests (flaky) · Developers Not Writing Tests · Slow Tests · Production Code for Testing.</p></div>
+    <div class="card brand"><h4>Correções</h4><p>Mystery: dados no teste · Fragile: testar comportamento · Conditional: um cenário, um teste · Fixture: criar só o necessário.</p></div>
+    <div class="card brand"><h4>Lições</h4><p>Testes = código de 1ª classe · AAA · corrigir smells ↑ manutenção e ↑ bugs/mutantes mortos · confiança.</p></div>
+  </div>
+  <h3>Autoverificação final</h3>
+  <div class="card">
+    <label class="chk"><input type="checkbox"> Sei definir test smell e explicar que não é bug.</label>
+    <label class="chk"><input type="checkbox"> Sei diferenciar smells de código e de projeto.</label>
+    <label class="chk"><input type="checkbox"> Sei explicar Arrange, Act e Assert.</label>
+    <label class="chk"><input type="checkbox"> Sei reconhecer os 8 smells de código e dar a correção.</label>
+    <label class="chk"><input type="checkbox"> Sei listar os 4 smells de projeto.</label>
+    <label class="chk"><input type="checkbox"> Sei ligar smells ao teste de mutação.</label>
+  </div>
+</section>
+
+<section class="blk" id="conferencia" data-nav="Conferência com o PDF">
+  <header class="mh"><span class="mnum">✔</span><div><h2>Conferência com o PDF</h2><p class="sub">Cada slide e onde está aqui</p></div></header>
+  <div class="tw"><table><thead><tr><th>Slide(s)</th><th>Assunto</th><th>Módulo</th></tr></thead><tbody>
+    <tr><td>2</td><td>Objetivos da aula</td><td>Início</td></tr>
+    <tr><td>3</td><td>A ponte: do diagnóstico à ação</td><td>1</td></tr>
+    <tr><td>4</td><td>O que é um Test Smell (+ por que se importar)</td><td>2</td></tr>
+    <tr><td>5</td><td>Catálogos: código × projeto</td><td>3</td></tr>
+    <tr><td>6</td><td>Padrão AAA</td><td>4</td></tr>
+    <tr><td>7–8</td><td>Mystery Guest</td><td>5</td></tr>
+    <tr><td>9–10</td><td>Fragile Test</td><td>6</td></tr>
+    <tr><td>11–12</td><td>Lógica condicional</td><td>7</td></tr>
+    <tr><td>13–14</td><td>The Giant / The Sleeper</td><td>8</td></tr>
+    <tr><td>15–16</td><td>General Fixture</td><td>9</td></tr>
+    <tr><td>17</td><td>Roulette, Eager, Redundant</td><td>10</td></tr>
+    <tr><td>18</td><td>Catálogo resumido: smells de código</td><td>3 e 10</td></tr>
+    <tr><td>19</td><td>Catálogo resumido: smells de projeto</td><td>3 e 11</td></tr>
+    <tr><td>20</td><td>Principais lições</td><td>12</td></tr>
+    <tr><td>21</td><td>Referências</td><td>Abaixo</td></tr>
+    <tr><td>22–23</td><td>Perguntas / agradecimento</td><td>(sem conteúdo)</td></tr>
+    <tr><td>(objetivo)</td><td>Atividade prática: Caça aos Smells (sem enunciado no PDF)</td><td>13 (versão minha)</td></tr></tbody></table></div>
+  <div class="co key"><strong>Referências do PDF</strong><p class="note">Meszaros, <i>xUnit Test Patterns: Refactoring Test Code</i> (2007) · van Deursen et al., “Refactoring Test Code” (2001) · Fowler, “Test Smells” (2011) · Robert C. Martin, <i>Código Limpo</i> · Marco Tulio Valente, <i>Engenharia de Software Moderna</i> (engsoftmoderna.info).</p></div>
+  <p class="note">Conferência feita: todos os assuntos do PDF foram incluídos. Trechos marcados como “dica extra” ou “exemplo meu” não vêm dos slides.</p>
+</section>
+
+</div>
+</main>
+</div>
+<script>
+
+(function(){
+  /* ---------- helpers ---------- */
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+  /* ---------- theme ---------- */
+  var root=document.documentElement;
+  var savedTheme=safeGet('ts-theme');
+  if(savedTheme){root.setAttribute('data-theme',savedTheme)}
+  $('#themeBtn').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);safeSet('ts-theme',next);
+  });
+
+  /* ---------- nav ---------- */
+  var secs=$$('section[data-nav]');
+  var nav=$('#nav');
+  var html='';
+  secs.forEach(function(s){
+    if(s.dataset.group){html+='<div class="navgroup">'+s.dataset.group+'</div>'}
+    html+='<a href="#'+s.id+'" data-id="'+s.id+'"><span>'+s.dataset.nav+'</span><span class="tick"></span></a>';
+  });
+  nav.innerHTML=html;
+  var side=$('#side'),scrim=$('#scrim');
+  function closeMenu(){side.classList.remove('open');scrim.classList.remove('on')}
+  $('#menuBtn').addEventListener('click',function(){side.classList.toggle('open');scrim.classList.toggle('on')});
+  scrim.addEventListener('click',closeMenu);
+  $$('a',nav).forEach(function(a){a.addEventListener('click',closeMenu)});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          $$('a',nav).forEach(function(a){a.classList.toggle('on',a.dataset.id===e.target.id)});
+        }
+      });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+
+  /* ---------- progress ---------- */
+  var mods=$$('section.mod').map(function(s){return s.id});
+  var done={};
+  try{done=JSON.parse(safeGet('ts-done')||'{}')}catch(e){done={}}
+  function paintProgress(){
+    var n=0;
+    mods.forEach(function(id){
+      var a=$('a[data-id="'+id+'"]',nav);if(a)a.classList.toggle('done',!!done[id]);
+      var b=$('.donebtn[data-m="'+id+'"]');
+      if(b){b.textContent=done[id]?'✔ Concluído (clique para desfazer)':'Marcar módulo como concluído';b.classList.toggle('primary',!!done[id])}
+      if(done[id])n++;
+    });
+    var pct=Math.round(n/mods.length*100);
+    $('#pbar').style.width=pct+'%';$('#pbar2').style.width=pct+'%';
+    $('#ptxt').textContent=n+' de '+mods.length+' módulos concluídos';
+    $('#ptxt2').textContent=pct+'%';
+  }
+  $$('.donebtn').forEach(function(b){b.addEventListener('click',function(){
+    var id=b.dataset.m;done[id]=!done[id];safeSet('ts-done',JSON.stringify(done));paintProgress();
+  })});
+  $('#resetBtn').addEventListener('click',function(){done={};safeSet('ts-done','{}');paintProgress()});
+  paintProgress();
+
+  /* ---------- expand / collapse ---------- */
+  $('#expandAll').addEventListener('click',function(){$$('details.acc').forEach(function(d){d.open=true})});
+  $('#collapseAll').addEventListener('click',function(){$$('details.acc,details.qq').forEach(function(d){d.open=false})});
+
+  /* ---------- tabs ---------- */
+  $$('[data-tabs]').forEach(function(t){
+    var btns=$$('[role=tab]',t),panels=$$('.tabpanel',t);
+    btns.forEach(function(b){b.addEventListener('click',function(){
+      btns.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+      panels.forEach(function(p){p.hidden=p.dataset.p!==b.dataset.t});
+    })});
+  });
+
+  /* ---------- Quiz engine ---------- */
+  function renderQuiz(box,qs,onScore){
+    var answered=0,right=0;
+    box.innerHTML='';
+    qs.forEach(function(q,qi){
+      var c=document.createElement('div');c.className='qcard';
+      c.innerHTML=(q.tag?'<div class="tg">'+q.tag+'</div>':'')+'<div class="qt">'+(qi+1)+'. '+q.q+'</div><div class="opts"></div><div class="why2" hidden></div>';
+      var o=$('.opts',c),w=$('.why2',c);
+      q.o.forEach(function(t,i){
+        var b=document.createElement('button');b.type='button';b.innerHTML=t;
+        b.addEventListener('click',function(){
+          $$('button',o).forEach(function(x,xi){x.disabled=true;if(xi===q.a)x.classList.add('right')});
+          if(i!==q.a)b.classList.add('wrong');
+          answered++;if(i===q.a)right++;
+          w.hidden=false;w.innerHTML=(i===q.a?'✅ <b>Correto.</b> ':'❌ <b>Não foi dessa vez.</b> ')+q.e;
+          if(onScore)onScore(right,answered,qs.length);
+        });
+        o.appendChild(b);
+      });
+      box.appendChild(c);
+    });
+    if(onScore)onScore(0,0,qs.length);
+  }
+
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function code(lines){return '<pre class="code">'+esc(lines.join('\n'))+'</pre>'}
+
+  /* ---------- Lab 1: AAA ---------- */
+  var aaaEx=[
+    {t:'Exemplo do PDF (Mystery Guest corrigido)',l:[
+      ['const fatura = { itens: [{ valor: 50 }, { valor: 49.50 }] };',0],
+      ['const resultado = processarFatura(fatura);',1],
+      ['expect(resultado.total).toBe(99.50);',2]]},
+    {t:'Exemplo meu (carrinho)',l:[
+      ['const usuario = new Usuario();',0],
+      ['const produto = new Produto();',0],
+      ['const carrinho = new Carrinho();',0],
+      ['carrinho.adicionar(usuario, produto);',1],
+      ['expect(carrinho.itens).toHaveLength(1);',2]]}
+  ];
+  var aaaNames=['Arrange','Act','Assert'];
+  (function(){
+    var box=$('#aaaLab');if(!box)return;
+    box.innerHTML=aaaEx.map(function(ex,ei){
+      return '<div class="card" style="margin:10px 0"><h4>'+ex.t+'</h4>'+ex.l.map(function(L,li){
+        return '<div class="row" data-e="'+ei+'" data-l="'+li+'"><code style="flex:1 1 260px">'+esc(L[0])+'</code>'+
+          ['A','C','V'].map(function(k,ki){return '<button class="btn small" data-k="'+ki+'" title="'+aaaNames[ki]+'">'+k+'</button>'}).join('')+'<span class="note"></span></div>';
+      }).join('')+'</div>';
+    }).join('');
+    $$('#aaaLab .row').forEach(function(r){
+      $$('button',r).forEach(function(b){b.addEventListener('click',function(){
+        var L=aaaEx[+r.dataset.e].l[+r.dataset.l],k=+b.dataset.k,ok=L[1]===k;
+        $$('button',r).forEach(function(x){x.classList.remove('primary')});
+        b.classList.add('primary');
+        var n=$('.note',r);n.innerHTML=ok?'✅ '+aaaNames[k]:'❌ não é '+aaaNames[k];n.style.color=ok?'var(--ok)':'var(--dead)';
+      })});
+    });
+  })();
+
+  /* ---------- Lab 2: Fragile ---------- */
+  function gerarRelatorio(tag){return '<'+tag+'><h1>Relatório</h1><p>Vendas OK</p></'+tag+'>'}
+  function fragRun(){
+    var tag=($('input[name=fragT]:checked')||{value:'div'}).value,r=gerarRelatorio(tag);
+    var bad=r==='<div><h1>Relatório</h1><p>Vendas OK</p></div>';
+    var good=r.indexOf('Relatório')>-1&&r.indexOf('Vendas OK')>-1;
+    $('#fragBody').innerHTML='<tr><td>Ruim: <code>toBe(&lt;div&gt;…)</code></td><td class="c '+(bad?'pass':'fail')+'">'+(bad?'✔ passa':'✘ quebra')+'</td></tr>'+
+      '<tr><td>Corrigido: <code>toContain(…)</code></td><td class="c '+(good?'pass':'fail')+'">'+(good?'✔ passa':'✘ quebra')+'</td></tr>';
+    var m=$('#fragMsg');
+    if(tag==='div'){m.className='verdict neutral';m.textContent='Com <div> os dois passam. Agora troque para <section>.'}
+    else{m.className='verdict alive';m.textContent='O comportamento não mudou (o conteúdo continua lá), mas o teste frágil quebrou à toa.'}
+  }
+  $$('input[name=fragT]').forEach(function(r){r.addEventListener('change',fragRun)});fragRun();
+
+  /* ---------- Lab 3: Conditional ---------- */
+  var cdItems=null;
+  function cdRun(){
+    var body=$('#cdBody'),m=$('#cdMsg');
+    if(!cdItems)return;
+    $('#cdList').innerHTML='todosOsItens = ['+cdItems.map(function(i){return '{ tipo: \''+i+'\' }'}).join(', ')+']';
+    var asserts=0,pass=true;
+    cdItems.forEach(function(t){if(t==='URGENTE'){asserts++}});
+    body.innerHTML='<tr><td>Ruim (for + if)</td><td class="c pass">✔ passa</td><td class="c '+(asserts?'':'fail')+'">'+asserts+'</td></tr>'+
+      '<tr><td>Corrigido (um cenário)</td><td class="c pass">✔ passa</td><td class="c">1</td></tr>';
+    if(asserts===0){m.className='verdict dead';m.textContent='⚠ O teste ruim passou com 0 asserções: não testou nada! Verde enganoso.'}
+    else{m.className='verdict ok';m.textContent='Aqui o teste ruim executou '+asserts+' asserção, mas só por sorte de a lista ter um URGENTE. O corrigido sempre executa a sua.'}
+  }
+  $('#cdWith').addEventListener('click',function(){cdItems=['NORMAL','URGENTE','NORMAL'];cdRun()});
+  $('#cdWithout').addEventListener('click',function(){cdItems=['NORMAL','NORMAL','NORMAL'];cdRun()});
+
+  /* ---------- Lab 4: Sleeper ---------- */
+  function slRun(){
+    var s=+$('#slS').value,n=+$('#slN').value;
+    $('#slSv').textContent=s+' s';$('#slNv').textContent=n;
+    var tot=s*n,min=Math.round(tot/60*10)/10;
+    $('#slOut').innerHTML=s+' s × '+n+' testes = <b>'+tot+' s</b> (≈ '+min+' min) só de espera.';
+    $('#slOut').className='verdict '+(tot>=600?'dead':(tot>0?'alive':'ok'));
+  }
+  $('#slS').addEventListener('input',slRun);$('#slN').addEventListener('input',slRun);slRun();
+
+  /* ---------- mini-quiz categorias ---------- */
+  var catOpts=['Dados e Configuração (Fixture)','Estrutura e Lógica','Verificações (Asserts)','Performance'];
+  var catQs=[
+    {q:'Mystery Guest pertence a:',o:catOpts,a:0,e:'Mystery Guest e General Fixture: Dados e Configuração (Fixture).'},
+    {q:'Eager Test pertence a:',o:catOpts,a:1,e:'The Giant, Conditional Logic e Eager Test: Estrutura e Lógica.'},
+    {q:'Fragile Test pertence a:',o:catOpts,a:2,e:'No catálogo do PDF, Fragile Test fica em Verificações (Asserts).'},
+    {q:'The Sleeper pertence a:',o:catOpts,a:3,e:'The Sleeper (Testes Lentos): Performance.'}
+  ];
+  renderQuiz($('#quizCat'),catQs,null);
+
+  /* ---------- Caça aos smells ---------- */
+  var S={mg:'Mystery Guest',fr:'Fragile Test',cl:'Conditional Logic',sl:'The Sleeper',gf:'General Fixture',ar:'Assertion Roulette',et:'Eager Test',ra:'Redundant Assertion',no:'Nenhum smell (teste limpo)',gi:'The Giant'};
+  var hunt=[
+    {q:'Qual smell?'+code(["test('deve calcular desconto', () => {","  const pedido = lerArquivo('pedido_grande.json');","  expect(calcular(pedido)).toBe(87.3);","});"]),o:[S.mg,S.fr,S.gf,S.ra],a:0,e:'Dados vêm de um arquivo invisível e o 87.3 parece mágico: <b>Mystery Guest</b>. Correção: declarar os dados essenciais no teste.'},
+    {q:'Qual smell?'+code(["test('relatório', () => {","  expect(gerar(dados)).toBe('<ul><li>A</li><li>B</li></ul>');","});"]),o:[S.cl,S.fr,S.mg,S.et],a:1,e:'Compara a estrutura HTML exata: acoplado à implementação, <b>Fragile Test</b>. Correção: testar o comportamento essencial (<code>toContain</code>).'},
+    {q:'Qual smell?'+code(["test('envia pedidos', () => {","  for (const p of pedidos) {","    if (p.pago) { expect(enviar(p).ok).toBe(true); }","  }","});"]),o:[S.cl,S.ar,S.gi,S.sl],a:0,e:'for + if dentro do teste: <b>Conditional Logic</b>. Se nenhum pedido estiver pago, passa sem testar nada. Correção: um cenário, um teste.'},
+    {q:'Qual smell?'+code(["test('salva e busca', () => {","  repo.salvar(usuario);","  sleep(3000);","  expect(repo.buscar(usuario.id)).toBeDefined();","});"]),o:[S.sl,S.gf,S.mg,S.ra],a:0,e:'Espera forçada (<code>sleep</code>): <b>The Sleeper</b>. Correção: mocks e async/await com mecanismos de espera apropriados.'},
+    {q:'Qual smell?'+code(["let usuario, admin, produto, carrinho, cupom, frete;","beforeEach(() => {","  usuario = new Usuario(); admin = new Admin();","  produto = new Produto(); carrinho = new Carrinho();","  cupom = new Cupom(); frete = new Frete();","});","// o teste a seguir só usa 'cupom'"]),o:[S.gf,S.mg,S.et,S.fr],a:0,e:'Setup cria tudo para todos os testes: <b>General Fixture</b>. Correção: criar só o necessário dentro do teste ou via helpers.'},
+    {q:'Qual smell?'+code(["test('calcula pedido', () => {","  const r = calcularPedido(pedido);","  expect(r.subtotal).toBe(100);","  expect(r.frete).toBe(10);","  expect(r.desconto).toBe(5);","  expect(r.total).toBe(105);","  expect(r.itens).toHaveLength(3);","});"]),o:[S.ar,S.cl,S.sl,S.mg],a:0,e:'Muitas asserções sem descrição: se uma falhar, não fica claro qual comportamento quebrou. <b>Assertion Roulette</b>.'},
+    {q:'Qual smell?'+code(["test('lista', () => {","  const l = listar();","  expect(true).toBe(true);","});"]),o:[S.ra,S.ar,S.fr,S.cl],a:0,e:'Asserção óbvia que nunca falha: <b>Redundant Assertion</b>.'},
+    {q:'Qual smell?'+code(["test('ciclo do usuário', () => {","  u.cadastrar(dados);","  expect(u.existe(dados.id)).toBe(true);","  u.alterarSenha(dados.id, 'x');","  expect(u.login(dados.id, 'x')).toBe(true);","  u.remover(dados.id);","  expect(u.existe(dados.id)).toBe(false);","});"]),o:[S.et,S.sl,S.mg,S.ra],a:0,e:'Um único teste verifica vários métodos/comportamentos (cadastrar, alterar senha, remover): <b>Eager Test</b>.'},
+    {q:'Qual smell?'+code(["test('soma os itens da fatura', () => {","  // Arrange","  const fatura = { itens: [{ valor: 50 }, { valor: 49.50 }] };","","  // Act","  const resultado = processarFatura(fatura);","","  // Assert","  expect(resultado.total).toBe(99.50);","});"]),o:[S.no,S.mg,S.ar,S.fr],a:0,e:'Dados visíveis, uma ação, uma verificação, fases separadas: segue o AAA. <b>Nenhum smell.</b>'}
+  ];
+  function startHunt(){renderQuiz($('#hunt'),hunt,function(r,a,t){$('#hScore').textContent='Acertos: '+r+' / '+a+' (de '+t+')'})}
+  startHunt();$('#hReset').addEventListener('click',startHunt);
+
+  /* ---------- banco de questões ---------- */
+  var bank=[
+    {tag:'Ponte',q:'Segundo a aula de mutação, alta cobertura de código:',o:['Garante testes eficazes','NÃO garante testes eficazes','Elimina todos os mutantes','Substitui o AAA'],a:1,e:'Mutantes sobrevivendo a uma suíte com boa cobertura mostram que cobertura alta não garante eficácia.'},
+    {tag:'Ponte',q:'A aula de Test Smells passa do “O quê?” para o:',o:['“Quando?”','“Quanto?”','“Por quê?”','“Quem?”'],a:2,e:'De testes fracos (O quê?) para a causa (Por quê? = Test Smells).'},
+    {tag:'Definição',q:'Um Test Smell é:',o:['Um bug que faz o teste falhar','Um sintoma no código do teste que sugere problema de design, manutenibilidade ou eficácia','Um erro de compilação','Um tipo de mutante'],a:1,e:'Definição do PDF.'},
+    {tag:'Definição',q:'“Um teste com test smell pode estar passando.”',o:['Verdadeiro','Falso'],a:0,e:'Verdadeiro: não é bug; é um sinal de alerta, a “luz de verificar motor”.'},
+    {tag:'Definição',q:'Ignorar test smells leva a uma suíte:',o:['Rápida e confiável','Frágil, lenta e em que ninguém confia','Com 100% de mutation score','Sem necessidade de manutenção'],a:1,e:'Slide 4.'},
+    {tag:'Catálogo',q:'A principal divisão dos catálogos de test smells é entre:',o:['Smells de unidade e de integração','Smells de Código e smells de Projeto','Smells de entrada e de saída','Smells de teste e de produção'],a:1,e:'Código = como o teste foi escrito. Projeto = como são gerenciados, executados ou integrados.'},
+    {tag:'Catálogo',q:'Qual característica define os smells de projeto?',o:['Ligados a um único teste','Problemas mais amplos, não ligados a um único teste','Só ocorrem em testes assíncronos','Só ocorrem em C'],a:1,e:'Slide 19.'},
+    {tag:'AAA',q:'AAA significa:',o:['Assert, Act, Arrange','Arrange, Act, Assert','Analyze, Act, Assert','Arrange, Assert, Act'],a:1,e:'Arrange (organizar), Act (agir), Assert (verificar), nessa ordem.'},
+    {tag:'AAA',q:'O que NÃO deve haver na fase Arrange?',o:['Mocks','Variáveis','Lógica de teste','Objetos'],a:2,e:'Arrange cria objetos, variáveis e mocks; nenhuma lógica de teste.'},
+    {tag:'AAA',q:'Idealmente, a fase Act tem:',o:['Dezenas de linhas','Uma única linha executando a função testada','Um laço','Várias funções'],a:1,e:'Act executa a única função/método testado, idealmente em uma linha.'},
+    {tag:'Mystery Guest',q:'Um teste lê <code>fatura_complexa.json</code> e espera <code>99.50</code>, sem mostrar o conteúdo. Qual smell?',o:['Fragile Test','Mystery Guest','General Fixture','Eager Test'],a:1,e:'Dados externos invisíveis tornam o Assert um mistério.'},
+    {tag:'Mystery Guest',q:'Como corrigir o Mystery Guest?',o:['Aumentando o timeout','Declarando os dados essenciais diretamente no teste','Usando mais asserções','Movendo o dado para o beforeEach global'],a:1,e:'Slide 8.'},
+    {tag:'Fragile',q:'Um teste que quebra quando o dev troca <code>&lt;div&gt;</code> por <code>&lt;section&gt;</code> (sem mudar o comportamento) é:',o:['Fragile Test','Mystery Guest','The Sleeper','Redundant Assertion'],a:0,e:'Está acoplado à implementação, não ao comportamento.'},
+    {tag:'Fragile',q:'A correção indicada no PDF para o Fragile Test é:',o:['Comparar a string HTML exata','Testar o comportamento essencial (ex.: <code>toContain</code>)','Adicionar um sleep','Remover o teste'],a:1,e:'Verifique se o conteúdo importante está lá.'},
+    {tag:'Conditional',q:'Qual o principal risco de um <code>for</code> + <code>if</code> dentro do teste?',o:['Deixar o código mais curto','O teste pode passar sem executar nenhuma asserção','Aumentar a cobertura','Gerar mais mutantes mortos'],a:1,e:'Se nenhum item satisfaz o if, o teste passa mas não testa nada.'},
+    {tag:'Conditional',q:'A correção para lógica condicional no teste é:',o:['Um cenário, um teste','Mais laços','Mais sleeps','Ignorar o if'],a:0,e:'Slide 12.'},
+    {tag:'Sleeper',q:'<code>sleep(5000)</code> num teste é problema porque:',o:['É arbitrário e deixa o teste lento','Aumenta o AAA','Remove o Arrange','Cria um mock'],a:0,e:'Correção: mocks para I/O e rede; async/await com mecanismos de espera apropriados.'},
+    {tag:'Giant',q:'The Giant é um teste:',o:['Com muitas asserções sem descrição','Excessivamente longo (centenas de linhas)','Que depende de arquivo externo','Que testa HTML exato'],a:1,e:'O PDF define como excessivamente longo (ou com esperas forçadas, no caso do Sleeper).'},
+    {tag:'General Fixture',q:'Um <code>beforeEach</code> cria 5 objetos, mas cada teste usa 1 ou 2. Qual smell?',o:['General Fixture','Mystery Guest','Eager Test','Fragile Test'],a:0,e:'Setup desnecessariamente grande: testes obscuros e acoplados.'},
+    {tag:'General Fixture',q:'Como corrigir o General Fixture?',o:['Criar ainda mais objetos','Mover a criação para dentro dos testes ou usar helpers só quando necessário','Adicionar sleep','Usar condicionais'],a:1,e:'Ex.: <code>criarUsuarioPadrao()</code> chamado apenas quando preciso.'},
+    {tag:'Mais smells',q:'Um teste com muitas asserções sem descrição, em que não se sabe qual comportamento quebrou:',o:['Assertion Roulette','Eager Test','Mystery Guest','Redundant Assertion'],a:0,e:'Roleta de Asserções.'},
+    {tag:'Mais smells',q:'Um único teste que verifica vários métodos/comportamentos diferentes:',o:['Eager Test','Assertion Roulette','General Fixture','Fragile Test'],a:0,e:'Teste Ansioso.'},
+    {tag:'Mais smells',q:'<code>expect(true).toBe(true)</code> é exemplo de:',o:['Redundant Assertion','Fragile Test','Mystery Guest','Eager Test'],a:0,e:'Asserção redundante: algo óbvio ou já garantido.'},
+    {tag:'Catálogo',q:'Em qual categoria do catálogo está o Fragile Test?',o:['Dados e Configuração','Estrutura e Lógica','Verificações (Asserts)','Performance'],a:2,e:'Verificações (Asserts), junto com Assertion Roulette e Redundant Assertion.'},
+    {tag:'Catálogo',q:'Quais smells compõem “Dados e Configuração (Fixture)”?',o:['Mystery Guest e General Fixture','The Giant e Eager Test','Fragile Test e The Sleeper','Buggy Tests e Slow Tests'],a:0,e:'Slide 18.'},
+    {tag:'Catálogo',q:'Qual smell está na categoria Performance?',o:['The Sleeper','The Giant','Eager Test','Mystery Guest'],a:0,e:'The Sleeper (Testes Lentos).'},
+    {tag:'Projeto',q:'Buggy Tests (flaky tests) são testes que:',o:['Sempre falham','Têm bugs neles mesmos e falham esporadicamente','Demoram horas','Não existem'],a:1,e:'Slide 19.'},
+    {tag:'Projeto',q:'“A suíte completa demora horas para rodar, desestimulando seu uso.” Qual smell de projeto?',o:['Slow Tests','Buggy Tests','Developers Not Writing Tests','Production Code for Testing'],a:0,e:'Slow Tests (diferente de The Sleeper, que é de código).'},
+    {tag:'Projeto',q:'Adicionar <code>if (isTest)</code> na aplicação principal para facilitar testes é:',o:['Production Code for Testing','Buggy Tests','Mystery Guest','General Fixture'],a:0,e:'Código de produção alterado apenas para testes.'},
+    {tag:'Projeto',q:'“A cultura da equipe não valoriza os testes.” Qual smell?',o:['Developers Not Writing Tests','Slow Tests','Fragile Test','Eager Test'],a:0,e:'Smell de projeto, de cultura.'},
+    {tag:'Lições',q:'“Corrigir test smells também aumenta a capacidade dos testes de encontrar bugs e matar mutantes.”',o:['Verdadeiro','Falso'],a:0,e:'Lição do slide 20.'},
+    {tag:'Lições',q:'Segundo as principais lições, testes são:',o:['Código de segunda classe','Código de primeira classe, escritos com o mesmo cuidado','Opcionais','Só documentação'],a:1,e:'Slide 20.'}
+  ];
+  function startBank(){renderQuiz($('#quizAll'),bank,function(r,a,t){$('#qScore').textContent='Acertos: '+r+' / '+a+' (de '+t+' questões)'})}
+  startBank();$('#qReset').addEventListener('click',startBank);
+
+  /* ---------- pegadinhas ---------- */
+  var traps=[
+    ['“Se o teste passa, não há smell”','Errado. Smell não é bug; o teste pode estar passando.'],
+    ['Confundir The Sleeper com Slow Tests','Sleeper = smell de <b>código</b> (esperas forçadas, categoria Performance). Slow Tests = smell de <b>projeto</b> (suíte completa leva horas).'],
+    ['Fragile Test em “Estrutura e Lógica”','No catálogo do PDF ele está em <b>Verificações (Asserts)</b>.'],
+    ['Teste com for/if “passou, então testou”','Pode ter passado com <b>0 asserções</b> se nenhum item satisfez o if.'],
+    ['Corrigir o Sleeper aumentando o tempo','A correção é <b>mocks</b> (I/O, rede) e <b>async/await</b> com esperas apropriadas.'],
+    ['Giant e Sleeper são o mesmo smell','O slide os agrupa, mas são dois: um por <b>tamanho</b>, outro por <b>esperas forçadas</b>.'],
+    ['Mystery Guest = “nunca usar arquivos”','O problema é o conteúdo <b>invisível</b> que esconde o porquê do Assert. A correção: declarar os dados essenciais no teste.'],
+    ['General Fixture = “não usar beforeEach”','O problema é criar objetos <b>demais</b> para todos os testes. A correção: criar só o necessário, no teste ou por helpers.'],
+    ['Roulette × Eager × Giant','Roulette: muitas asserções <b>sem descrição</b>. Eager: vários <b>comportamentos/métodos</b>. Giant: <b>muito longo</b>.'],
+    ['Redundant Assertion só é <code>expect(true)</code>','É também testar algo <b>já garantido por outro teste</b>.'],
+    ['Buggy Tests “sempre falham”','Falham <b>esporadicamente</b> (flaky), por bug no próprio teste.'],
+    ['Production Code for Testing fica no teste','Fica na <b>aplicação principal</b> (<code>if (isTest)</code>).'],
+    ['Arrange pode ter lógica','<b>Não</b>: nenhuma lógica de teste. Act: idealmente uma linha.'],
+    ['Cobertura alta resolve','Não garante testes eficazes; mutantes sobrevivem.'],
+    ['Smells de projeto são de um teste só','São problemas <b>mais amplos</b>, não ligados a um único teste.']
+  ];
+  $('#trapList').innerHTML=traps.map(function(t,i){return '<details class="acc"><summary>⚠ '+(i+1)+'. '+t[0]+'</summary><div class="accb">'+t[1]+'</div></details>'}).join('');
+
+  /* ---------- flashcards ---------- */
+  var cards=[
+    ['O que é um Test Smell?','Sintoma no código do teste que sugere problema mais profundo de design, manutenibilidade ou eficácia. Não é bug.'],
+    ['“Luz de verificar motor”','O teste pode estar passando, mas é um sinal de alerta.'],
+    ['Consequência de ignorar smells','Suíte frágil, lenta e em que ninguém confia.'],
+    ['Código × Projeto','Código: como o teste foi escrito. Projeto: como os testes são gerenciados, executados, integrados.'],
+    ['AAA','Arrange (cenário), Act (ação), Assert (verificação).'],
+    ['Arrange','Prepara o cenário: objetos, variáveis, mocks. Sem lógica de teste.'],
+    ['Act','Executa a única função/método testado. Idealmente uma linha.'],
+    ['Assert','Verifica o resultado do Act com expect() ou assert().'],
+    ['Mystery Guest','Dados externos invisíveis (arquivo/banco). Correção: dados essenciais no teste.'],
+    ['Fragile Test','Acoplado à implementação. Quebra com refatoração inofensiva. Correção: testar comportamento.'],
+    ['Conditional Logic','if/switch/for/while no teste. Pode passar sem testar nada. Um cenário, um teste.'],
+    ['The Giant','Teste excessivamente longo (centenas de linhas).'],
+    ['The Sleeper','Esperas forçadas (sleep, setTimeout). Correção: mocks e async/await.'],
+    ['General Fixture','Setup cria dezenas de objetos desnecessários. Correção: criar só o necessário/helpers.'],
+    ['Assertion Roulette','Muitas asserções sem descrição: não se sabe qual falhou.'],
+    ['Eager Test','Um teste verifica vários métodos/comportamentos.'],
+    ['Redundant Assertion','Asserção óbvia ou já garantida. Ex.: expect(true).toBe(true).'],
+    ['Buggy Tests','Testes com bugs que falham esporadicamente (flaky).'],
+    ['Developers Not Writing Tests','Cultura da equipe não valoriza os testes.'],
+    ['Slow Tests','Suíte completa demora horas, desestimulando o uso.'],
+    ['Production Code for Testing','Código como if (isTest) na aplicação só para facilitar testes.'],
+    ['4 categorias de smells de código','Dados e Configuração · Estrutura e Lógica · Verificações · Performance.'],
+    ['A ponte','Mutantes vivos (O quê?) ➜ Test Smells (Por quê?).'],
+    ['Principais lições','Testes são código de 1ª classe · AAA · corrigir smells melhora manutenção e eficácia · suíte confiável = mais velocidade e segurança.']
+  ];
+  $('#flash').innerHTML=cards.map(function(c){return '<button type="button" class="fc" aria-pressed="false"><span class="in"><span class="f">'+c[0]+'</span><span class="b">'+c[1]+'</span></span></button>'}).join('');
+  $$('.fc').forEach(function(b){b.addEventListener('click',function(){var f=b.classList.toggle('flip');b.setAttribute('aria-pressed',f?'true':'false')})});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introdução a Teste de Software — Guia de Estudo</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --ink:#1E2A36;
+  --ink-soft:#4B5A68;
+  --line:#DED7C6;
+  --teal:#2E6F6B;
+  --teal-deep:#1E4F4C;
+  --teal-tint:#E4F1EF;
+  --rust:#B85C2A;
+  --rust-tint:#FBEADC;
+  --gold:#9C7A1F;
+  --gold-tint:#FBF2D9;
+  --green:#3E7D50;
+  --green-tint:#E7F3EA;
+  --wine:#8C3B4A;
+  --wine-tint:#F7E7EA;
+  --navy:#141C29;
+  --radius:10px;
+  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+  line-height:1.55; font-size:16px;
+}
+h1,h2,h3,h4{font-family:var(--serif); color:var(--navy); line-height:1.25; font-weight:700;}
+p{max-width:74ch;}
+a{color:var(--teal-deep);}
+
+/* ---------- LAYOUT ---------- */
+.app{display:grid; grid-template-columns:280px 1fr; min-height:100vh;}
+@media (max-width:900px){ .app{grid-template-columns:1fr;} }
+
+.sidebar{
+  background:var(--navy); color:#E7E9EC; padding:22px 16px 40px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+@media (max-width:900px){
+  .sidebar{position:relative; height:auto; max-height:70vh;}
+}
+.sidebar h1{
+  color:#fff; font-size:1.25rem; margin:0 0 4px; letter-spacing:.2px;
+}
+.sidebar .subtitle{color:#9FB0BE; font-size:.85rem; margin-bottom:18px;}
+.progress-wrap{margin-bottom:22px;}
+.progress-label{display:flex; justify-content:space-between; font-size:.75rem; color:#9FB0BE; margin-bottom:6px;}
+.progress-bar{height:8px; border-radius:5px; background:#26344768; overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--teal),#5FA8A3); transition:width .4s ease;}
+
+.nav-group{margin-bottom:6px;}
+.nav-group > summary{
+  cursor:pointer; font-family:var(--serif); font-size:.95rem; color:#fff;
+  padding:9px 8px; border-radius:7px; list-style:none; display:flex; align-items:center; gap:8px;
+}
+.nav-group > summary::-webkit-details-marker{display:none;}
+.nav-group > summary::before{content:"▸"; font-size:.7rem; transition:transform .2s;}
+.nav-group[open] > summary::before{transform:rotate(90deg);}
+.nav-group:hover > summary{background:#1E2A3B;}
+.nav-links{padding-left:22px; display:flex; flex-direction:column; gap:2px; margin-top:2px;}
+.nav-links a{
+  color:#B7C3CC; text-decoration:none; font-size:.83rem; padding:6px 8px; border-radius:6px;
+  display:flex; align-items:center; gap:7px;
+}
+.nav-links a:hover{background:#1E2A3B; color:#fff;}
+.nav-links a .dot{width:6px; height:6px; border-radius:50%; background:#3A4A5C; flex:none;}
+.nav-links a.done .dot{background:var(--teal);}
+
+.main{padding:0; max-width:920px; margin:0 auto; width:100%;}
+.hero{
+  padding:56px 32px 40px; border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(circle at 85% 20%, var(--teal-tint) 0%, transparent 55%),
+    var(--paper);
+}
+.hero .eyebrow{color:var(--rust); font-family:var(--serif); font-style:italic; font-size:1rem; margin-bottom:6px;}
+.hero h1{font-size:2.3rem; margin:0 0 12px;}
+.hero p{color:var(--ink-soft); font-size:1.05rem;}
+.hero .howto{
+  margin-top:22px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; font-size:.92rem; color:var(--ink-soft);
+}
+.hero .howto b{color:var(--ink);}
+
+.content{padding:10px 32px 90px;}
+@media (max-width:640px){ .content{padding:10px 16px 70px;} .hero{padding:40px 18px 30px;} }
+
+.part-header{
+  margin:64px 0 6px; padding-top:20px; border-top:3px solid var(--teal);
+}
+.part-header .tag{
+  display:inline-block; background:var(--teal); color:#fff; font-size:.75rem;
+  padding:3px 10px; border-radius:20px; margin-bottom:10px; font-family:var(--sans); font-weight:600;
+}
+.part-header h2{font-size:1.9rem; margin:0 0 6px;}
+.part-header .desc{color:var(--ink-soft); margin-bottom:8px;}
+
+section.block{
+  margin:44px 0; scroll-margin-top:18px;
+}
+.block-head{display:flex; align-items:baseline; gap:10px; margin-bottom:6px;}
+.block-num{
+  font-family:var(--serif); font-style:italic; color:var(--rust); font-size:1.1rem;
+}
+.block h3{font-size:1.4rem; margin:0;}
+.block > .lead{color:var(--ink-soft); margin-top:4px; margin-bottom:18px; font-size:1rem;}
+
+.card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px 20px; margin-bottom:16px;
+}
+.card h4{font-size:1rem; margin:0 0 8px; font-family:var(--sans); color:var(--teal-deep);}
+.card p{margin:0 0 8px; font-size:.96rem;}
+.card ul{margin:6px 0 0; padding-left:20px; font-size:.96rem;}
+.card li{margin-bottom:4px;}
+
+.simple-box{
+  border-left:4px solid var(--teal); background:var(--teal-tint); border-radius:0 8px 8px 0;
+  padding:14px 18px; margin:14px 0; font-size:.98rem;
+}
+.simple-box b{color:var(--teal-deep);}
+
+.grid-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:14px 0;}
+.mini-card{
+  background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:13px 15px;
+}
+.mini-card .k{font-family:var(--serif); font-weight:700; color:var(--navy); font-size:.98rem; margin-bottom:4px; display:block;}
+.mini-card .v{font-size:.87rem; color:var(--ink-soft);}
+
+table.info{width:100%; border-collapse:collapse; margin:14px 0; font-size:.9rem;}
+table.info th{
+  text-align:left; background:var(--navy); color:#fff; padding:9px 12px; font-family:var(--sans);
+  font-weight:600; font-size:.83rem;
+}
+table.info td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+table.info tr:nth-child(even) td{background:#FBFAF6;}
+
+.flow{display:flex; flex-wrap:wrap; gap:0; align-items:stretch; margin:18px 0;}
+.flow-step{
+  background:var(--paper); border:1.5px solid var(--teal); border-radius:8px; padding:10px 14px;
+  font-size:.87rem; text-align:center; flex:1; min-width:120px; display:flex; align-items:center; justify-content:center;
+  color:var(--teal-deep); font-weight:600;
+}
+.flow-arrow{
+  display:flex; align-items:center; justify-content:center; color:var(--rust); font-size:1.3rem; padding:0 6px;
+}
+@media (max-width:640px){ .flow{flex-direction:column;} .flow-arrow{transform:rotate(90deg); padding:2px 0;} }
+
+.pyramid{display:flex; flex-direction:column; gap:4px; margin:16px 0; align-items:center;}
+.pyramid-layer{
+  background:var(--teal-tint); border:1px solid var(--teal); border-radius:6px; padding:9px 0;
+  text-align:center; font-size:.88rem; color:var(--teal-deep); font-weight:600;
+}
+.pyramid-layer:nth-child(1){width:40%;}
+.pyramid-layer:nth-child(2){width:58%;}
+.pyramid-layer:nth-child(3){width:76%;}
+.pyramid-layer:nth-child(4){width:96%; background:var(--navy); color:#fff; border-color:var(--navy);}
+
+details.reveal{
+  border:1px dashed var(--line); border-radius:8px; margin:12px 0; background:#FCFBF8;
+}
+details.reveal > summary{
+  cursor:pointer; padding:11px 16px; font-weight:600; color:var(--teal-deep); font-size:.92rem;
+  list-style:none; display:flex; justify-content:space-between; align-items:center;
+}
+details.reveal > summary::-webkit-details-marker{display:none;}
+details.reveal > summary::after{content:"clique para aprofundar ＋"; font-weight:400; font-size:.78rem; color:#9AA6AE;}
+details.reveal[open] > summary::after{content:"recolher －"; }
+details.reveal .reveal-body{padding:0 16px 16px;}
+
+.box{border-radius:9px; padding:16px 18px; margin:16px 0; font-size:.94rem;}
+.box h5{margin:0 0 8px; font-family:var(--sans); font-size:.85rem; text-transform:uppercase; letter-spacing:.4px; display:flex; align-items:center; gap:6px;}
+.box.memorize{background:var(--gold-tint); border:1px solid #E1C878;}
+.box.memorize h5{color:var(--gold);}
+.box.confuse{background:var(--wine-tint); border:1px solid #DDAFB8;}
+.box.confuse h5{color:var(--wine);}
+.box.trap{background:var(--rust-tint); border:1px solid #E9BE99;}
+.box.trap h5{color:var(--rust);}
+.box ul{margin:4px 0 0; padding-left:20px;}
+.box li{margin-bottom:5px;}
+
+.checkpoint{
+  background:var(--navy); color:#E7E9EC; border-radius:var(--radius); padding:18px 22px; margin:22px 0 8px;
+}
+.checkpoint h4{color:#fff; font-family:var(--sans); font-size:.95rem; text-transform:uppercase; letter-spacing:.5px; margin:0 0 10px; display:flex; align-items:center; gap:8px;}
+.checkpoint ul{margin:0; padding-left:20px; font-size:.9rem; color:#CBD5DB;}
+.checkpoint li{margin-bottom:5px;}
+.checkpoint .cp-mark{accent-color:var(--teal); margin-right:6px;}
+.checkpoint label{display:flex; align-items:flex-start; gap:6px; cursor:pointer;}
+
+.quick-q{margin-top:14px;}
+.quick-q .q-item{
+  background:#1E2A3B; border-radius:8px; padding:10px 14px; margin-bottom:8px; font-size:.88rem;
+}
+.quick-q .q-item summary{cursor:pointer; color:#fff; list-style:none;}
+.quick-q .q-item summary::-webkit-details-marker{display:none;}
+.quick-q .q-item summary::before{content:"❓ "; }
+.quick-q .q-item .ans{margin-top:8px; padding-top:8px; border-top:1px solid #33445A; color:var(--teal-tint);}
+.quick-q .q-item .ans::before{content:"✅ "; }
+
+.recap{
+  background:var(--teal-deep); color:#fff; border-radius:var(--radius); padding:20px 24px; margin:26px 0 50px;
+}
+.recap h4{color:#fff; font-family:var(--sans); font-size:.9rem; text-transform:uppercase; letter-spacing:.5px; margin:0 0 10px;}
+.recap p{color:#DCEDEB; font-size:.94rem; margin:0;}
+
+.techbox{border:1px solid var(--line); border-radius:8px; padding:14px 16px; background:var(--paper);}
+.techbox b{color:var(--teal-deep);}
+
+code, .codebox{font-family:var(--mono);}
+.codebox{
+  background:#101724; color:#CDE7E3; padding:14px 16px; border-radius:8px; font-size:.83rem;
+  overflow-x:auto; margin:10px 0;
+}
+
+.tabs{display:flex; gap:6px; margin:10px 0 16px; flex-wrap:wrap;}
+.tab-btn{
+  border:1px solid var(--line); background:var(--paper); padding:7px 14px; border-radius:20px; cursor:pointer;
+  font-size:.85rem; font-family:var(--sans); color:var(--ink-soft);
+}
+.tab-btn.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Quiz */
+.quiz-card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:16px;
+}
+.quiz-card .qtext{font-weight:600; margin-bottom:10px; font-size:.98rem;}
+.quiz-card .opts{display:flex; flex-direction:column; gap:7px;}
+.quiz-card .opt{
+  border:1px solid var(--line); border-radius:7px; padding:9px 12px; cursor:pointer; font-size:.9rem;
+  background:#FCFBF8; transition:background .15s;
+}
+.quiz-card .opt:hover{background:#F1EFE7;}
+.quiz-card .opt.correct{background:var(--green-tint); border-color:var(--green); font-weight:600;}
+.quiz-card .opt.wrong{background:var(--wine-tint); border-color:var(--wine);}
+.quiz-card .expl{margin-top:10px; font-size:.88rem; color:var(--ink-soft); display:none; border-top:1px dashed var(--line); padding-top:10px;}
+.quiz-card .expl.show{display:block;}
+
+.scorebar{
+  position:sticky; bottom:0; background:var(--navy); color:#fff; padding:10px 20px; border-radius:10px 10px 0 0;
+  display:flex; justify-content:space-between; align-items:center; margin-top:20px; font-size:.9rem;
+}
+
+.final-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:700px){ .final-grid{grid-template-columns:1fr;} }
+
+footer.done{text-align:center; padding:40px 20px 60px; color:var(--ink-soft); font-size:.85rem;}
+
+.badge{display:inline-block; font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:20px; margin-left:6px; vertical-align:middle;}
+.badge.dev{background:var(--teal-tint); color:var(--teal-deep);}
+.badge.rel{background:var(--rust-tint); color:var(--rust);}
+.badge.user{background:var(--gold-tint); color:var(--gold);}
+
+.toc-hint{font-size:.8rem; color:#8E9AA3; padding:10px 8px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ========================= SIDEBAR ========================= -->
+<nav class="sidebar">
+  <h1>Teste de Software</h1>
+  <div class="subtitle">Guia de estudo — Aula 2 · Introdução a Testes</div>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Seu progresso</span><span id="progressPct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+
+
+  <details class="nav-group" open>
+    <summary>Aula 2 · Introdução a Testes</summary>
+    <div class="nav-links">
+      <a href="#a2-1" data-track><span class="dot"></span>1. VV&T</a>
+      <a href="#a2-2" data-track><span class="dot"></span>2. Estático × Dinâmico</a>
+      <a href="#a2-3" data-track><span class="dot"></span>3. Defeito, Erro, Falha</a>
+      <a href="#a2-4" data-track><span class="dot"></span>4. Teste × Debugging</a>
+      <a href="#a2-5" data-track><span class="dot"></span>5. Categorização geral</a>
+      <a href="#a2-6" data-track><span class="dot"></span>6. Técnicas (caixas)</a>
+      <a href="#a2-7" data-track><span class="dot"></span>7. Níveis no desenvolvimento</a>
+      <a href="#a2-8" data-track><span class="dot"></span>8. Teste de Regressão</a>
+      <a href="#a2-9" data-track><span class="dot"></span>9. Teste de Release</a>
+      <a href="#a2-10" data-track><span class="dot"></span>10. Teste de Usuário</a>
+    </div>
+  </details>
+
+  <details class="nav-group">
+    <summary>Revisão Geral</summary>
+    <div class="nav-links">
+      <a href="#rev-mapa" data-track><span class="dot"></span>Mapa geral</a>
+      <a href="#rev-decore" data-track><span class="dot"></span>Decore isto</a>
+      <a href="#rev-confundir" data-track><span class="dot"></span>Não posso confundir</a>
+      <a href="#rev-pegadinhas" data-track><span class="dot"></span>Pegadinhas de prova</a>
+      <a href="#rev-quiz" data-track><span class="dot"></span>Banco de questões</a>
+      <a href="#rev-relampago" data-track><span class="dot"></span>Revisão relâmpago</a>
+    </div>
+  </details>
+  <p class="toc-hint">Marque as caixas dentro de cada bloco ("eu preciso saber isso") para acompanhar seu progresso.</p>
+</nav>
+
+<!-- ========================= MAIN ========================= -->
+<div class="main">
+
+<div class="hero">
+  <div class="eyebrow">do zero até a prova</div>
+  <h1>Teste de Software, explicado devagar</h1>
+  <p>Este material transforma a aula de <b>Introdução a Teste de Software</b> em blocos pequenos, com exemplos, tabelas e diagramas. Nada aqui foge do conteúdo dos slides originais; a ideia é apenas mastigar cada conceito antes de te mostrar a versão "de prova".</p>
+  <div class="howto">
+    <b>Como estudar com este material:</b> siga a ordem do menu à esquerda. Cada bloco tem uma explicação simples, depois aprofunda. As caixas cinzas tracejadas ("clique para aprofundar") escondem detalhes extras — abra quando já tiver entendido o básico. No fim de cada bloco há um <b>"Eu preciso saber isso"</b> com perguntas rápidas, e no fim de cada aula, uma <b>revisão curta</b>. A <b>Revisão Geral</b>, ao final, tem o banco de questões.
+  </div>
+</div>
+
+<div class="content">
+
+<!-- =================================================================== -->
+<!-- ============================ AULA 2 ============================== -->
+<!-- =================================================================== -->
+<div class="part-header" id="aula2">
+  <span class="tag">AULA 2</span>
+  <h2>Introdução a Teste de Software e sua Terminologia</h2>
+  <p class="desc">Agora entramos no vocabulário técnico do teste propriamente dito: VV&T, jargão (defeito/erro/falha), técnicas de teste e níveis de teste.</p>
+</div>
+
+<!-- ---------- 2.1 VVT ---------- -->
+<section class="block" id="a2-1">
+  <div class="block-head"><span class="block-num">1</span><h3>VV&T: Verificação, Validação e Teste</h3></div>
+  <p class="lead">Verificação e Validação parecem sinônimos, mas respondem a perguntas diferentes.</p>
+
+  <div class="grid-cards">
+    <div class="mini-card">
+      <span class="k">Verificação</span>
+      <span class="v">"Estamos construindo o produto <b>da maneira certa</b>?" Verifica se o software atende os requisitos funcionais e não funcionais.</span>
+    </div>
+    <div class="mini-card">
+      <span class="k">Validação</span>
+      <span class="v">"Estamos construindo o produto <b>certo</b>?" Valida se o software atende às expectativas do cliente. É mais geral, pois vai além do que foi especificado.</span>
+    </div>
+  </div>
+
+  <div class="simple-box">
+    <b>Analogia:</b> imagine que pediram para construir uma escada com 10 degraus de 20cm cada. <b>Verificação</b> = a escada tem 10 degraus de 20cm, exatamente como o desenho pedia? <b>Validação</b> = essa escada realmente resolve o problema da pessoa (ela consegue subir com conforto até o objetivo dela)? Você pode "acertar a especificação" e mesmo assim entregar algo que não resolve o problema real — por isso validação é mais ampla.
+  </div>
+
+  <div class="card">
+    <h4>Definições formais</h4>
+    <table class="info">
+      <tr><th>Termo</th><th>Definição formal</th></tr>
+      <tr><td><b>Verificação</b></td><td>Processo de avaliar um artefato de software (código, documento, modelo ou até o executável) para determinar se ele atende às especificações impostas.</td></tr>
+      <tr><td><b>Validação</b></td><td>Processo de avaliar um sistema ou componente durante ou no final do desenvolvimento, para determinar se ele atende às necessidades do usuário e das partes interessadas.</td></tr>
+    </table>
+    <p style="font-size:.85rem; color:var(--ink-soft); margin-top:6px;">Normas internacionais associadas: <b>IEEE 1012</b>, <b>ISO/IEC 12207</b> e <b>ISO/IEC 29119</b>.</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Verificação = maneira certa (atende requisitos). Validação = produto certo (atende necessidades/expectativas).</li>
+      <li>Validação é mais geral: vai além do que foi especificado.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>"O sistema atende exatamente ao documento de requisitos entregue" descreve verificação ou validação?</summary>
+        <div class="ans">Verificação — está checando se atende à especificação formal (requisitos).</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.2 Estático x dinâmico ---------- -->
+<section class="block" id="a2-2">
+  <div class="block-head"><span class="block-num">2</span><h3>VV&T Dinâmicas e Estáticas</h3></div>
+  <p class="lead">Além de "verificação × validação", existe outro eixo: a avaliação precisa executar o software ou não?</p>
+
+  <table class="info">
+    <tr><th>Tipo</th><th>Característica</th></tr>
+    <tr><td><b>Estáticas</b></td><td>Não requerem a existência de um programa ou modelo executável. Não requerem a execução do código.</td></tr>
+    <tr><td><b>Dinâmicas</b></td><td>Se baseiam na execução de um programa.</td></tr>
+  </table>
+
+  <div class="box memorize">
+    <h5>🏅 Regra de ouro (decore exatamente assim)</h5>
+    <ul>
+      <li><b>Verificação</b>: pode ser estática (revisões, análise estática) <b>ou</b> dinâmica (execução para verificar requisitos funcionais/não funcionais).</li>
+      <li><b>Validação</b>: é predominantemente dinâmica, mas <b>não obrigatoriamente</b> só isso — ex.: validar um protótipo em papel já é uma validação estática.</li>
+      <li><b>Teste</b>: é <b>sempre</b> dinâmico (executar o sistema em busca de erros/falhas). <b>Teste de Software é uma atividade dinâmica.</b></li>
+    </ul>
+  </div>
+
+  <div class="box trap">
+    <h5>⚠️ Pegadinha clássica</h5>
+    <p>Uma questão pode afirmar "Teste pode ser estático ou dinâmico" — isso é <b>falso</b>. Teste é sempre dinâmico. Quem pode ser estático ou dinâmico é a <b>Verificação</b>. Já a Validação é quase sempre dinâmica, com raras exceções estáticas (como o protótipo em papel).</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Estática = sem executar o código. Dinâmica = executando.</li>
+      <li>Teste = sempre dinâmico. Verificação = pode ser as duas. Validação = quase sempre dinâmica.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Uma revisão de código feita sem rodar o programa é uma atividade estática ou dinâmica?</summary>
+        <div class="ans">Estática — não requer execução do código. É um exemplo de verificação estática.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.3 Defeito erro falha ---------- -->
+<section class="block" id="a2-3">
+  <div class="block-head"><span class="block-num">3</span><h3>Defeito, Erro e Falha</h3></div>
+  <p class="lead">Três palavras que no dia a dia usamos como sinônimos de "bug" — mas que na disciplina têm significados técnicos distintos e sequenciais.</p>
+
+  <div class="simple-box">
+    <b>Em linguagem simples:</b> existe uma cadeia de causa e efeito. Primeiro alguém <b>comete um defeito</b> no código (a causa, escondida). Quando esse trecho é executado, o sistema entra num <b>estado de erro</b> (o problema já aconteceu "por dentro", mas talvez ninguém tenha percebido ainda). Se esse erro chega a se manifestar de forma visível para quem usa o sistema, temos uma <b>falha</b>.
+  </div>
+
+  <div class="flow">
+    <div class="flow-step">Defeito<br><span style="font-weight:400; font-size:.78rem;">(fault / bug)</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Erro<br><span style="font-weight:400; font-size:.78rem;">(error)</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Falha<br><span style="font-weight:400; font-size:.78rem;">(failure)</span></div>
+  </div>
+
+  <table class="info">
+    <tr><th>Termo</th><th>Definição</th></tr>
+    <tr><td><b>Defeito (fault)</b></td><td>Deficiência algorítmica, de definição de dados ou de processo que, se ativada, pode levar a uma falha. É o "bug" propriamente dito.</td></tr>
+    <tr><td><b>Erro (error)</b></td><td>Estado de execução inconsistente ou inesperado.</td></tr>
+    <tr><td><b>Falha (failure)</b></td><td>Evento notável em que o sistema viola suas especificações.</td></tr>
+  </table>
+
+  <div class="box confuse">
+    <h5>🔀 Não confunda</h5>
+    <p>Essas definições <b>não são unanimidade</b> na Engenharia de Software e <b>não são seguidas consistentemente</b> o tempo todo (isso está explícito no slide). Ainda assim, para fins de prova nesta disciplina, use a sequência <b>Defeito → Erro → Falha</b>.</p>
+  </div>
+
+  <h4 style="margin-top:26px;">Exemplo 1 — cálculo de média</h4>
+  <div class="card">
+    <p><b>Defeito:</b> o programador divide a soma por um número fixo (4) em vez de usar o tamanho real da lista.</p>
+    <div class="codebox">// Defeito: soma dividida pelo número fixo 4, em vez de<br>// usar o tamanho da lista<br>double media = (nota1 + nota2 + nota3) / 4;</div>
+    <p><b>Erro:</b> na execução, o sistema processa as notas 8, 7 e 9. A soma é 24. O sistema calcula 24 / 4 = 6. O valor 6 é um estado incorreto em memória (erro).</p>
+    <p><b>Falha:</b> o programa exibe ao usuário "Sua média é: 6.0", quando deveria ser 8.0. O comportamento visível viola a especificação — isso é a falha.</p>
+  </div>
+
+  <h4 style="margin-top:20px;">Exemplo 2 — sistema bancário</h4>
+  <div class="card">
+    <p><b>Defeito:</b> fórmula de cálculo de juros implementada com sinal errado (<code>valor * -taxa</code>).</p>
+    <p><b>Erro:</b> durante a execução, o saldo de um cliente fica negativo quando deveria estar positivo.</p>
+    <p><b>Falha:</b> o cliente vê no extrato que seu saldo foi reduzido incorretamente e reclama.</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Ordem: Defeito (causa, no código) → Erro (estado incorreto em execução/memória) → Falha (visível, viola especificação).</li>
+      <li>Defeito = "Bug!" (é o próprio slide que faz essa equivalência).</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>No exemplo da média, o valor "6" guardado incorretamente na memória é defeito, erro ou falha?</summary>
+        <div class="ans">Erro — é o estado de execução inconsistente/inesperado, antes de se tornar visível ao usuário.</div>
+      </details>
+      <details class="q-item">
+        <summary>O código-fonte com a divisão por "4" fixo é defeito, erro ou falha?</summary>
+        <div class="ans">Defeito — é a deficiência no código-fonte (a causa raiz), presente mesmo antes de qualquer execução.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.4 Teste x debugging ---------- -->
+<section class="block" id="a2-4">
+  <div class="block-head"><span class="block-num">4</span><h3>Teste × Debugging</h3></div>
+  <p class="lead">Testar e depurar (debugar) não são a mesma atividade — uma revela o problema, a outra o resolve.</p>
+
+  <div class="grid-cards">
+    <div class="mini-card">
+      <span class="k">Teste de Software</span>
+      <span class="v"><b>Objetivo:</b> revelar a presença de defeitos no software. Se falhar nesse objetivo, ao menos busca aumentar a confiança sobre o software.</span>
+    </div>
+    <div class="mini-card">
+      <span class="k">Debugging (depuração)</span>
+      <span class="v">É uma <b>consequência não previsível</b> do teste. Depois de revelada a presença do defeito, ele deve ser <b>encontrado e corrigido</b>.</span>
+    </div>
+  </div>
+
+  <div class="simple-box">
+    <b>Analogia:</b> teste é como um detector de fumaça — ele avisa "há fogo em algum lugar". Debugging é o bombeiro indo até lá, achando a origem do incêndio e apagando. São etapas diferentes, feitas às vezes por pessoas diferentes.
+  </div>
+
+  <div class="box memorize">
+    <h5>🏅 Citação clássica (Edsger Dijkstra)</h5>
+    <p>"Os testes podem mostrar apenas a presença de erros, e não sua ausência."</p>
+    <p style="font-size:.87rem; color:var(--ink-soft); margin-top:4px;">Isto é: mesmo passando em todos os testes, você nunca tem 100% de certeza de que não há defeitos — apenas ganha mais <b>confiança</b>.</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Objetivo do teste = revelar defeitos (não corrigi-los).</li>
+      <li>Debugging = encontrar e corrigir o defeito já revelado.</li>
+      <li>Frase de Dijkstra: testes só mostram presença de erros, nunca ausência.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Corrigir o código depois de encontrar um bug é teste ou debugging?</summary>
+        <div class="ans">Debugging — o teste apenas revela o defeito; corrigi-lo é depuração.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.5 Categorização geral ---------- -->
+<section class="block" id="a2-5">
+  <div class="block-head"><span class="block-num">5</span><h3>Categorização Geral dos Testes</h3></div>
+  <p class="lead">Antes de detalhar cada eixo, veja o "mapa" completo: existem três dimensões diferentes para classificar um teste.</p>
+
+  <div class="card">
+    <h4>Três eixos independentes</h4>
+    <table class="info">
+      <tr><th>Eixo</th><th>Exemplos citados no material</th></tr>
+      <tr><td><b>Tipos de teste</b></td><td>Teste de Funcionalidade, Teste de Usabilidade, Teste de Performance, Teste de Segurança</td></tr>
+      <tr><td><b>Técnicas de Teste</b></td><td>Teste Funcional (Black-Box), Teste Estrutural (White-Box)</td></tr>
+      <tr><td><b>Níveis de Teste</b></td><td>Teste de Unidade, Teste de Integração, Teste de Sistema, Teste de Aceitação (Visão de Cliente)</td></tr>
+    </table>
+  </div>
+
+  <div class="simple-box">
+    <b>Por que isso importa:</b> um mesmo teste concreto pode ser descrito nos três eixos ao mesmo tempo. Por exemplo: "um teste de segurança (tipo), feito de caixa preta (técnica), no nível de sistema (nível)". Os próximos blocos aprofundam <b>Técnicas</b> e <b>Níveis</b> — os "Tipos de teste" já foram detalhados na Aula 1 (bloco 8, ligado às características de qualidade).
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Três eixos de classificação: Tipos, Técnicas, Níveis — são independentes entre si.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>"Caixa preta" é um Tipo, uma Técnica ou um Nível de teste?</summary>
+        <div class="ans">Técnica de teste.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.6 Técnicas ---------- -->
+<section class="block" id="a2-6">
+  <div class="block-head"><span class="block-num">6</span><h3>Técnicas de Teste: Caixa Branca, Preta e Cinza</h3></div>
+  <p class="lead">A técnica define <b>o que o testador enxerga</b> do software antes de testar: o código por dentro ou só as entradas e saídas.</p>
+
+  <table class="info">
+    <tr><th>Técnica</th><th>Também chamada de</th><th>O testador conhece a estrutura interna?</th><th>Como testa</th></tr>
+    <tr><td><b>Caixa Branca</b></td><td>Técnica Estrutural</td><td>Sim</td><td>Testa fluxos da estrutura e a lógica interna do software</td></tr>
+    <tr><td><b>Caixa Preta</b></td><td>Técnica Funcional</td><td>Não</td><td>É orientado a entrada e saída de dados do software</td></tr>
+    <tr><td><b>Caixa Cinza</b></td><td>—</td><td>Parcialmente</td><td>Combina elementos de caixa branca para otimizar a geração de casos de teste de caixa preta</td></tr>
+  </table>
+
+  <div class="card">
+    <h4>Outra forma de ver (perspectiva de quem testa)</h4>
+    <div class="grid-cards">
+      <div class="mini-card"><span class="k">Caixa Preta</span><span class="v">Testa-se <b>como usuário</b>. Estrutura interna não é conhecida.</span></div>
+      <div class="mini-card"><span class="k">Caixa Branca</span><span class="v">Testa-se <b>como programador</b>. Estrutura interna é conhecida.</span></div>
+      <div class="mini-card"><span class="k">Caixa Cinza</span><span class="v">Testa-se <b>como usuário que conhece a implementação</b>. Estrutura interna é conhecida apenas no que é relevante ao teste.</span></div>
+    </div>
+  </div>
+
+  <div class="box confuse">
+    <h5>🔀 Não confunda</h5>
+    <p>Caixa <b>preta</b> = orientado a <b>entrada/saída</b> (o que entra, o que sai — não importa como). Caixa <b>branca</b> = orientado a <b>fluxos/lógica interna</b> (como o código chega naquele resultado). Um jeito de lembrar: "branco" deixa ver através (estrutura visível); "preto" não deixa ver nada por dentro (estrutura oculta).</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Caixa Branca = Estrutural = conhece o interior = testa fluxos/lógica.</li>
+      <li>Caixa Preta = Funcional = não conhece o interior = testa entrada/saída.</li>
+      <li>Caixa Cinza = combinação, para otimizar casos de teste de caixa preta.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Um testador que só sabe que, ao digitar um CPF válido, o sistema deve aceitar o cadastro (sem saber como o código valida isso) está usando qual técnica?</summary>
+        <div class="ans">Caixa Preta (Funcional) — orientado a entrada/saída, sem conhecer a estrutura interna.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.7 Níveis desenvolvimento ---------- -->
+<section class="block" id="a2-7">
+  <div class="block-head"><span class="block-num">7</span><h3>Níveis de Teste: a linha do tempo do desenvolvimento</h3></div>
+  <p class="lead">Os níveis de teste seguem a ordem em que o software é construído: primeiro peças pequenas, depois peças cada vez maiores, até chegar ao usuário final.</p>
+
+  <div class="card">
+    <h4>Sete níveis de teste (lista completa)</h4>
+    <ol style="padding-left:20px; font-size:.96rem;">
+      <li>Teste Unitário</li>
+      <li>Teste de Componente (Teste de Integração)</li>
+      <li>Teste de Sistema</li>
+      <li>Teste de Requisitos</li>
+      <li>Teste de Cenário</li>
+      <li>Teste de Desempenho</li>
+      <li>Teste de Usuário</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step" style="border-color:var(--teal);">DESENVOLVIMENTO<br><span style="font-weight:400; font-size:.78rem;">Unitário → Componente/Integração → Sistema</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="border-color:var(--rust); color:var(--rust);">RELEASE<br><span style="font-weight:400; font-size:.78rem;">Requisitos → Cenário → Desempenho</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="border-color:var(--gold); color:var(--gold);">USUÁRIO<br><span style="font-weight:400; font-size:.78rem;">Alfa → Beta → Aceitação</span></div>
+  </div>
+  <p style="font-size:.85rem; color:var(--ink-soft);">(O bloco "Teste de Usuário" é detalhado à parte no próximo tópico.)</p>
+
+  <div class="card">
+    <h4>Teste no Desenvolvimento <span class="badge dev">geralmente caixa branca</span></h4>
+    <p>Geralmente é de caixa branca e visa <b>encontrar bugs</b>.</p>
+    <table class="info">
+      <tr><th>Nível</th><th>O que é testado</th></tr>
+      <tr><td><b>Teste Unitário</b></td><td>Unidade é a menor parte do software (ex.: uma função). Testa-se independentemente cada unidade.</td></tr>
+      <tr><td><b>Teste de Componente (Integração)</b></td><td>Componentes são compostos por diversos objetos que interagem e fornecem uma interface padrão. Testa-se a interface padrão dos componentes.</td></tr>
+      <tr><td><b>Teste de Sistema</b></td><td>O sistema é testado com os componentes integrados. Testa-se a compatibilidade na interação entre os componentes.</td></tr>
+    </table>
+  </div>
+
+  <div class="box memorize">
+    <h5>🏅 Decore a progressão</h5>
+    <p>Unidade (uma função sozinha) → Componente/Integração (interface entre objetos que interagem) → Sistema (tudo integrado, compatibilidade entre componentes). É um "zoom out" progressivo.</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>7 níveis, divididos em Desenvolvimento / Release / Usuário.</li>
+      <li>Teste no desenvolvimento é geralmente caixa branca e busca encontrar bugs.</li>
+      <li>Unidade = menor parte (função); Componente = interface entre objetos; Sistema = compatibilidade entre componentes integrados.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Testar uma única função isoladamente é qual nível de teste?</summary>
+        <div class="ans">Teste Unitário.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.8 Regressão ---------- -->
+<section class="block" id="a2-8">
+  <div class="block-head"><span class="block-num">8</span><h3>Teste de Regressão</h3></div>
+  <p class="lead">Um tipo de teste especial: só existe depois que o software já foi entregue e sofre manutenção.</p>
+
+  <div class="card">
+    <h4>Definição</h4>
+    <p>Consiste em executar um conjunto de casos de teste <b>após uma manutenção</b> do software, para testar se uma alteração adicionou novos defeitos.</p>
+    <p style="color:var(--rust); font-weight:600;">Não é realizado durante o processo "normal" de desenvolvimento — apenas nas manutenções.</p>
+  </div>
+
+  <div class="card">
+    <h4>Quando se faz uma manutenção, é preciso garantir 2 coisas</h4>
+    <ul>
+      <li>As <b>novas</b> funcionalidades funcionam como esperado</li>
+      <li>As funcionalidades <b>que já estavam implementadas</b> continuam funcionando como esperado</li>
+    </ul>
+  </div>
+
+  <div class="box trap">
+    <h5>⚠️ Pegadinha</h5>
+    <p>Muita gente pensa que "regressão" testa só o que é <b>novo</b>. Errado: o foco do teste de regressão é justamente garantir que o que <b>já funcionava continua funcionando</b> depois da mudança — daí o nome "regressão" (não "regredir" em qualidade).</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Regressão = executado após manutenção, não durante desenvolvimento normal.</li>
+      <li>Objetivo: garantir que mudança não quebrou o que já existia (além de validar o novo).</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Uma equipe testa todo o sistema logo após corrigir um bug em produção, para garantir que nada mais quebrou. Que tipo de teste é esse?</summary>
+        <div class="ans">Teste de Regressão.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.9 Release ---------- -->
+<section class="block" id="a2-9">
+  <div class="block-head"><span class="block-num">9</span><h3>Teste de Release</h3></div>
+  <p class="lead">Depois que o desenvolvimento termina, chega a hora de validar se o software está pronto para o mundo real.</p>
+
+  <div class="card">
+    <h4>Teste de Release <span class="badge rel">geralmente caixa preta</span></h4>
+    <p>Geralmente é de caixa preta. O foco é validar que o software atende o desejado — se o software é <b>bom o suficiente para uso externo</b>.</p>
+    <table class="info">
+      <tr><th>Nível</th><th>O que é testado</th></tr>
+      <tr><td><b>Teste de Requisitos</b></td><td>Casos de teste derivados dos requisitos. Mostrar que cada requisito está como esperado.</td></tr>
+      <tr><td><b>Teste de Cenário</b></td><td>Testa-se o software percorrendo um cenário de uso. Testam-se vários requisitos em um mesmo cenário — ou seja, combinações de requisitos.</td></tr>
+      <tr><td><b>Teste de Desempenho</b></td><td>Citado como parte do teste de release.</td></tr>
+    </table>
+  </div>
+
+  <div class="box confuse">
+    <h5>🔀 Não confunda: Teste de Requisitos × Teste de Cenário</h5>
+    <p><b>Requisitos:</b> verifica requisitos um a um (isoladamente). <b>Cenário:</b> percorre um fluxo real de uso, testando <b>vários requisitos juntos</b>, na combinação em que aconteceriam na prática.</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Teste de Release = geralmente caixa preta, foco em "está bom para uso externo?".</li>
+      <li>Requisitos = um a um; Cenário = combinação de vários requisitos num fluxo de uso.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Simular um usuário fazendo login, adicionando um produto ao carrinho e finalizando a compra testa qual nível?</summary>
+        <div class="ans">Teste de Cenário — combina vários requisitos em um fluxo de uso real.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 2.10 Usuario ---------- -->
+<section class="block" id="a2-10">
+  <div class="block-head"><span class="block-num">10</span><h3>Teste de Usuário: Alfa, Beta e Aceitação</h3></div>
+  <p class="lead">A última etapa antes (ou já durante) da entrega envolve pessoas reais fora da equipe de desenvolvimento.</p>
+
+  <table class="info">
+    <tr><th>Tipo</th><th>Quem testa e onde</th></tr>
+    <tr><td><b>Teste Alfa</b></td><td>Usuários trabalham <b>com a equipe de desenvolvimento</b> para testar o software <b>no local do desenvolvedor</b>.</td></tr>
+    <tr><td><b>Teste Beta</b></td><td>Uma release do software é disponibilizada aos usuários para que eles usem e levantem problemas que identificaram (no ambiente <b>deles</b>, sem a equipe por perto).</td></tr>
+    <tr><td><b>Teste de Aceitação</b></td><td>Clientes testam o sistema para decidir se ele está pronto para ser <b>aceito e implantado</b> no ambiente do cliente.</td></tr>
+  </table>
+
+  <div class="flow">
+    <div class="flow-step">Alfa<br><span style="font-weight:400; font-size:.78rem;">no local do desenvolvedor, com a equipe</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Beta<br><span style="font-weight:400; font-size:.78rem;">no ambiente do usuário, sem a equipe</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Aceitação<br><span style="font-weight:400; font-size:.78rem;">decisão de implantar no cliente</span></div>
+  </div>
+
+  <div class="box confuse">
+    <h5>🔀 Não confunda: Alfa × Beta</h5>
+    <p>A diferença chave é <b>onde</b> e <b>com quem</b>: Alfa acontece <b>no local do desenvolvedor</b>, com a equipe apoiando o usuário. Beta acontece <b>fora</b>, com o usuário sozinho no ambiente dele, relatando problemas depois.</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Alfa = no local do desenvolvedor, com a equipe.</li>
+      <li>Beta = release liberada para o usuário usar e relatar problemas.</li>
+      <li>Aceitação = cliente decide se aceita e implanta no ambiente dele.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Uma empresa libera uma versão do app para um grupo de usuários externos testarem em casa e reportarem bugs pelo app. Isso é teste Alfa ou Beta?</summary>
+        <div class="ans">Beta — os usuários testam fora, no próprio ambiente, sem a equipe de desenvolvimento ao lado.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="recap" id="recap-a2">
+  <h4>🔁 Revisão rápida da Aula 2</h4>
+  <p>Verificação pergunta "maneira certa?" (atende requisitos, pode ser estática ou dinâmica); Validação pergunta "produto certo?" (atende expectativas, quase sempre dinâmica); Teste é sempre dinâmico. A cadeia Defeito→Erro→Falha descreve como um bug no código vira um problema visível. Testar revela defeitos; debugar corrige. As técnicas de teste (caixa branca/preta/cinza) definem o quanto o testador enxerga da estrutura interna. Os níveis seguem a linha do tempo: Unitário → Componente → Sistema (desenvolvimento, caixa branca) → Requisitos → Cenário → Desempenho (release, caixa preta) → Alfa → Beta → Aceitação (usuário). Regressão é o teste feito após manutenção, para garantir que nada quebrou.</p>
+</div>
+
+<!-- =================================================================== -->
+<!-- ========================= REVISÃO GERAL =========================== -->
+<!-- =================================================================== -->
+<div class="part-header" id="revisao">
+  <span class="tag">REVISÃO GERAL</span>
+  <h2>Antes da prova</h2>
+  <p class="desc">Aqui está tudo condensado: o mapa geral, o que decorar, o que não confundir, as pegadinhas mais prováveis e um banco de questões com gabarito comentado.</p>
+</div>
+
+<section class="block" id="rev-mapa">
+  <div class="block-head"><h3>🗺️ Mapa Geral do Conteúdo</h3></div>
+  <div class="card">
+    <table class="info">
+      <tr><th>Bloco temático</th><th>Ideia central</th></tr>
+      <tr><td>VV&T</td><td>Verificação (maneira certa) × Validação (produto certo) × Teste (sempre dinâmico)</td></tr>
+      <tr><td>Jargão</td><td>Defeito (código) → Erro (execução) → Falha (visível ao usuário)</td></tr>
+      <tr><td>Teste × Debugging</td><td>Teste revela; Debugging corrige</td></tr>
+      <tr><td>Técnicas</td><td>Caixa Branca (interior conhecido) × Caixa Preta (entrada/saída) × Caixa Cinza (mista)</td></tr>
+      <tr><td>Níveis</td><td>Unitário → Componente → Sistema → Requisitos → Cenário → Desempenho → Alfa → Beta → Aceitação</td></tr>
+      <tr><td>Regressão</td><td>Só após manutenção; garante que nada quebrou</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="rev-decore">
+  <div class="block-head"><h3>🏅 Decore Isto</h3></div>
+  <div class="final-grid">
+    <div class="box memorize">
+      <h5>Frases-chave literais</h5>
+      <ul>
+        <li>"Estamos construindo o produto <b>da maneira certa</b>?" = Verificação</li>
+        <li>"Estamos construindo o produto <b>certo</b>?" = Validação</li>
+        <li>"Os testes podem mostrar apenas a presença de erros, e não sua ausência" — Dijkstra</li>
+        <li>Defeito = "Bug!"</li>
+      </ul>
+    </div>
+    <div class="box memorize">
+      <h5>Números para decorar</h5>
+      <ul>
+        <li>Níveis de teste de desenvolvimento → <b>7</b> no total</li>
+      </ul>
+    </div>
+    <div class="box memorize">
+      <h5>Sequências obrigatórias</h5>
+      <ul>
+        <li>Defeito → Erro → Falha</li>
+        <li>Unitário → Componente/Integração → Sistema</li>
+        <li>Alfa → Beta → Aceitação</li>
+      </ul>
+    </div>
+    <div class="box memorize">
+      <h5>Regra "sempre × pode ser"</h5>
+      <ul>
+        <li>Teste → <b>sempre</b> dinâmico</li>
+        <li>Verificação → <b>pode ser</b> estática ou dinâmica</li>
+        <li>Validação → <b>predominantemente</b> dinâmica (exceção: protótipo em papel)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="rev-confundir">
+  <div class="block-head"><h3>🔀 Conceitos que Não Posso Confundir</h3></div>
+  <table class="info">
+    <tr><th>Conceito A</th><th>Conceito B</th><th>Diferença essencial</th></tr>
+    <tr><td>Verificação</td><td>Validação</td><td>Verificação = atende especificação; Validação = atende necessidade real (mais ampla)</td></tr>
+    <tr><td>Defeito</td><td>Erro</td><td>Defeito está no código (causa); Erro é o estado incorreto durante a execução</td></tr>
+    <tr><td>Erro</td><td>Falha</td><td>Erro é interno (memória); Falha é visível e viola a especificação</td></tr>
+    <tr><td>Teste</td><td>Debugging</td><td>Teste revela defeito; Debugging encontra e corrige</td></tr>
+    <tr><td>Caixa Branca</td><td>Caixa Preta</td><td>Branca = conhece estrutura interna; Preta = só entrada/saída</td></tr>
+    <tr><td>Teste de Requisitos</td><td>Teste de Cenário</td><td>Requisitos = um a um; Cenário = combinação de vários num fluxo de uso</td></tr>
+    <tr><td>Teste Alfa</td><td>Teste Beta</td><td>Alfa = no local do desenvolvedor, com equipe; Beta = no ambiente do usuário, sozinho</td></tr>
+  </table>
+</section>
+
+<section class="block" id="rev-pegadinhas">
+  <div class="block-head"><h3>⚠️ Pegadinhas Mais Prováveis</h3></div>
+  <div class="box trap">
+    <h5>Fique de olho</h5>
+    <ul>
+      <li>Achar que "teste pode ser estático" → <b>Falso</b>. Teste é sempre dinâmico.</li>
+      <li>Achar que regressão testa só o que é novo → <b>Falso</b>. O foco é garantir que o que já existia continua funcionando.</li>
+      <li>Trocar a ordem Defeito/Erro/Falha, ou achar que "erro" é o que o usuário vê → <b>Falso</b>. O que o usuário vê é a falha.</li>
+      <li>Trocar caixa branca com caixa preta (lembrar: branco = "vejo através"; preto = "não vejo nada dentro").</li>
+      <li>Achar que Alfa é feito no ambiente do cliente → <b>Falso</b>. Alfa é no local do desenvolvedor; quem vai até o ambiente do cliente/usuário é o Beta.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="rev-quiz">
+  <div class="block-head"><h3>📝 Banco de Questões</h3></div>
+  <p class="lead">Clique em uma alternativa para ver se acertou e ler a explicação. Sua pontuação aparece no rodapé desta seção.</p>
+
+  <div id="quizContainer"></div>
+  <div class="scorebar">
+    <span>Pontuação</span>
+    <span id="scoreDisplay">0 / 0</span>
+  </div>
+</section>
+
+<section class="block" id="rev-relampago">
+  <div class="block-head"><h3>⚡ Revisão Relâmpago (últimos minutos antes da prova)</h3></div>
+  <div class="card">
+    <ul>
+      <li><b>Verificação</b>: maneira certa, requisitos, pode ser estática ou dinâmica.</li>
+      <li><b>Validação</b>: produto certo, necessidades do cliente, quase sempre dinâmica.</li>
+      <li><b>Teste</b>: sempre dinâmico. Objetivo: revelar defeitos.</li>
+      <li><b>Defeito → Erro → Falha</b> (código → execução → visível ao usuário).</li>
+      <li><b>Debugging</b> ≠ Teste: debugging corrige o que o teste revelou.</li>
+      <li><b>Caixa Branca</b> = estrutura conhecida (fluxos/lógica). <b>Caixa Preta</b> = estrutura desconhecida (entrada/saída). <b>Caixa Cinza</b> = mistura.</li>
+      <li><b>Níveis de desenvolvimento</b> (caixa branca): Unitário → Componente/Integração → Sistema.</li>
+      <li><b>Níveis de release</b> (caixa preta): Requisitos → Cenário → Desempenho.</li>
+      <li><b>Teste de Regressão</b>: só após manutenção; garante que nada quebrou.</li>
+      <li><b>Teste de Usuário</b>: Alfa (no dev, com equipe) → Beta (no usuário, sem equipe) → Aceitação (decisão do cliente).</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="done">
+  Material baseado fielmente nos slides "Introdução a Teste de Software" — Prof. Cleiton Tavares, PUC Minas.<br>
+  Bons estudos! 📚
+</footer>
+
+</div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ---------- Progress tracking ----------
+const links = document.querySelectorAll('.nav-links a[data-track]');
+const total = links.length;
+let doneSet = new Set();
+
+function updateProgress(){
+  const pct = Math.round((doneSet.size/total)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'%';
+}
+
+// mark section visited when its checkpoint checkbox area is scrolled into view AND at least one checkbox checked,
+// simpler: mark as visited when the user clicks the corresponding nav link
+links.forEach(a=>{
+  a.addEventListener('click', ()=>{
+    const id = a.getAttribute('href').substring(1);
+    doneSet.add(id);
+    a.classList.add('done');
+    updateProgress();
+  });
+});
+
+// Also allow marking via checkpoint checkboxes (each checkpoint box has data-section)
+document.querySelectorAll('.checkpoint').forEach(cp=>{
+  const section = cp.closest('section.block');
+  if(!section) return;
+  const id = section.id;
+  const label = document.createElement('label');
+  label.style.marginTop = '10px';
+  label.style.display = 'flex';
+  label.innerHTML = '<input type="checkbox" class="cp-mark"> <span>Marcar este bloco como estudado</span>';
+  cp.appendChild(label);
+  const checkbox = label.querySelector('input');
+  checkbox.addEventListener('change', ()=>{
+    const navLink = document.querySelector('.nav-links a[href="#'+id+'"]');
+    if(checkbox.checked){
+      doneSet.add(id);
+      if(navLink) navLink.classList.add('done');
+    } else {
+      doneSet.delete(id);
+      if(navLink) navLink.classList.remove('done');
+    }
+    updateProgress();
+  });
+});
+
+updateProgress();
+
+// ---------- Tabs (características x testes) ----------
+document.querySelectorAll('#charTabs .tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#charTabs .tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelector('.tab-panel[data-panel="'+tab+'"]').classList.add('active');
+  });
+});
+
+// ---------- Quiz ----------
+const quizData = [
+  {
+    q: "Qual pergunta melhor define o processo de Verificação?",
+    opts: [
+      "Estamos construindo o produto da maneira certa?",
+      "Estamos construindo o produto certo?",
+      "O sistema é rápido o suficiente?",
+      "O usuário gostou do sistema?"
+    ],
+    correct: 0,
+    expl: "Verificação responde 'estamos construindo o produto da maneira certa?' — ou seja, se o software atende aos requisitos especificados. Validação é quem responde 'produto certo?'."
+  },
+  {
+    q: "Teste de Software, segundo o material, é uma atividade:",
+    opts: ["Sempre estática", "Sempre dinâmica", "Estática ou dinâmica, dependendo do caso", "Nem estática nem dinâmica"],
+    correct: 1,
+    expl: "Teste é sempre dinâmico — se baseia na execução do sistema. Quem pode ser estática ou dinâmica é a Verificação."
+  },
+  {
+    q: "No exemplo do cálculo de média, dividir a soma das notas por um número fixo (4) em vez do tamanho real da lista representa:",
+    opts: ["Um erro", "Uma falha", "Um defeito", "Um requisito"],
+    correct: 2,
+    expl: "É um defeito (fault) — a deficiência está no próprio código-fonte, antes mesmo de o programa rodar."
+  },
+  {
+    q: "Qual das alternativas mostra a ordem correta da cadeia causal usada no material?",
+    opts: ["Falha → Erro → Defeito", "Erro → Defeito → Falha", "Defeito → Erro → Falha", "Defeito → Falha → Erro"],
+    correct: 2,
+    expl: "A cadeia é Defeito (no código) → Erro (estado incorreto na execução) → Falha (violação visível da especificação)."
+  },
+  {
+    q: "'Os testes podem mostrar apenas a presença de erros, e não sua ausência' é uma citação de:",
+    opts: ["Ian Sommerville", "Roger Pressman", "Edsger Dijkstra", "IEEE"],
+    correct: 2,
+    expl: "A frase é atribuída a Edsger Dijkstra, citada no slide sobre Teste e Debugging."
+  },
+  {
+    q: "Depurar (debugging) é:",
+    opts: [
+      "O mesmo que testar",
+      "Uma consequência não previsível do teste, para encontrar e corrigir o defeito revelado",
+      "Uma atividade que ocorre antes do teste",
+      "Uma técnica de caixa preta"
+    ],
+    correct: 1,
+    expl: "Debugging é a etapa que vem depois de o teste revelar um defeito: encontrar e corrigir esse defeito."
+  },
+  {
+    q: "Um testador que não conhece a estrutura interna do software e trabalha orientado por entradas e saídas está usando qual técnica?",
+    opts: ["Caixa Branca", "Caixa Preta", "Caixa Cinza", "Teste de Regressão"],
+    correct: 1,
+    expl: "Caixa Preta (técnica funcional): o testador não conhece a estrutura interna, é orientado a entrada e saída de dados."
+  },
+  {
+    q: "Assinale a sequência correta dos níveis de teste no desenvolvimento (caixa branca), do menor para o maior escopo:",
+    opts: [
+      "Sistema → Componente → Unitário",
+      "Unitário → Componente (Integração) → Sistema",
+      "Componente → Unitário → Sistema",
+      "Unitário → Sistema → Componente"
+    ],
+    correct: 1,
+    expl: "A progressão é Unitário (menor parte, ex.: função) → Componente/Integração (interface entre objetos) → Sistema (componentes integrados)."
+  },
+  {
+    q: "O Teste de Regressão é realizado:",
+    opts: [
+      "Durante o processo normal de desenvolvimento",
+      "Apenas quando o software é lançado pela primeira vez",
+      "Após uma manutenção do software",
+      "Somente pelo cliente final"
+    ],
+    correct: 2,
+    expl: "Regressão é executada após uma manutenção, para verificar se a alteração não introduziu novos defeitos e se o que já funcionava continua funcionando."
+  },
+  {
+    q: "No Teste de Usuário, qual opção ocorre no local do desenvolvedor, com a equipe de desenvolvimento presente?",
+    opts: ["Teste Beta", "Teste de Aceitação", "Teste Alfa", "Teste de Regressão"],
+    correct: 2,
+    expl: "Teste Alfa: usuários trabalham com a equipe de desenvolvimento, testando no local do desenvolvedor."
+  },
+  {
+    q: "O Teste de Cenário se diferencia do Teste de Requisitos porque:",
+    opts: [
+      "Testa apenas um requisito isolado por vez",
+      "Testa vários requisitos combinados, percorrendo um fluxo real de uso",
+      "É feito apenas pelo programador",
+      "Não pode ser usado em testes de release"
+    ],
+    correct: 1,
+    expl: "Teste de Cenário percorre um cenário de uso, testando a combinação de vários requisitos ao mesmo tempo — diferente do Teste de Requisitos, que verifica requisito por requisito."
+  }
+];
+
+const quizContainer = document.getElementById('quizContainer');
+let score = 0;
+let answered = 0;
+
+quizData.forEach((item, idx)=>{
+  const card = document.createElement('div');
+  card.className = 'quiz-card';
+  const qId = 'q'+idx;
+  card.innerHTML = `
+    <div class="qtext">${idx+1}. ${item.q}</div>
+    <div class="opts" id="${qId}-opts"></div>
+    <div class="expl" id="${qId}-expl">${item.expl}</div>
+  `;
+  quizContainer.appendChild(card);
+  const optsWrap = card.querySelector('#'+qId+'-opts');
+  item.opts.forEach((optText, oi)=>{
+    const opt = document.createElement('div');
+    opt.className = 'opt';
+    opt.textContent = optText;
+    opt.addEventListener('click', ()=>{
+      if(opt.dataset.locked) return;
+      const allOpts = optsWrap.querySelectorAll('.opt');
+      allOpts.forEach(o=>o.dataset.locked = "1");
+      if(oi === item.correct){
+        opt.classList.add('correct');
+        score++;
+      } else {
+        opt.classList.add('wrong');
+        allOpts[item.correct].classList.add('correct');
+      }
+      answered++;
+      card.querySelector('.expl').classList.add('show');
+      document.getElementById('scoreDisplay').textContent = score+' / '+answered;
+    });
+    optsWrap.appendChild(opt);
+  });
+});
+</script>
+</body>
+</html>

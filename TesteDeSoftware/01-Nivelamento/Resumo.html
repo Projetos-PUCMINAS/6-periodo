@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nivelamento — Guia de Estudo</title>
+<style>
+:root{
+  --bg:#F6F4EF;
+  --paper:#FFFFFF;
+  --ink:#1E2A36;
+  --ink-soft:#4B5A68;
+  --line:#DED7C6;
+  --teal:#2E6F6B;
+  --teal-deep:#1E4F4C;
+  --teal-tint:#E4F1EF;
+  --rust:#B85C2A;
+  --rust-tint:#FBEADC;
+  --gold:#9C7A1F;
+  --gold-tint:#FBF2D9;
+  --green:#3E7D50;
+  --green-tint:#E7F3EA;
+  --wine:#8C3B4A;
+  --wine-tint:#F7E7EA;
+  --navy:#141C29;
+  --radius:10px;
+  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+  line-height:1.55; font-size:16px;
+}
+h1,h2,h3,h4{font-family:var(--serif); color:var(--navy); line-height:1.25; font-weight:700;}
+p{max-width:74ch;}
+a{color:var(--teal-deep);}
+
+/* ---------- LAYOUT ---------- */
+.app{display:grid; grid-template-columns:280px 1fr; min-height:100vh;}
+@media (max-width:900px){ .app{grid-template-columns:1fr;} }
+
+.sidebar{
+  background:var(--navy); color:#E7E9EC; padding:22px 16px 40px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+@media (max-width:900px){
+  .sidebar{position:relative; height:auto; max-height:70vh;}
+}
+.sidebar h1{
+  color:#fff; font-size:1.25rem; margin:0 0 4px; letter-spacing:.2px;
+}
+.sidebar .subtitle{color:#9FB0BE; font-size:.85rem; margin-bottom:18px;}
+.progress-wrap{margin-bottom:22px;}
+.progress-label{display:flex; justify-content:space-between; font-size:.75rem; color:#9FB0BE; margin-bottom:6px;}
+.progress-bar{height:8px; border-radius:5px; background:#26344768; overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--teal),#5FA8A3); transition:width .4s ease;}
+
+.nav-group{margin-bottom:6px;}
+.nav-group > summary{
+  cursor:pointer; font-family:var(--serif); font-size:.95rem; color:#fff;
+  padding:9px 8px; border-radius:7px; list-style:none; display:flex; align-items:center; gap:8px;
+}
+.nav-group > summary::-webkit-details-marker{display:none;}
+.nav-group > summary::before{content:"▸"; font-size:.7rem; transition:transform .2s;}
+.nav-group[open] > summary::before{transform:rotate(90deg);}
+.nav-group:hover > summary{background:#1E2A3B;}
+.nav-links{padding-left:22px; display:flex; flex-direction:column; gap:2px; margin-top:2px;}
+.nav-links a{
+  color:#B7C3CC; text-decoration:none; font-size:.83rem; padding:6px 8px; border-radius:6px;
+  display:flex; align-items:center; gap:7px;
+}
+.nav-links a:hover{background:#1E2A3B; color:#fff;}
+.nav-links a .dot{width:6px; height:6px; border-radius:50%; background:#3A4A5C; flex:none;}
+.nav-links a.done .dot{background:var(--teal);}
+
+.main{padding:0; max-width:920px; margin:0 auto; width:100%;}
+.hero{
+  padding:56px 32px 40px; border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(circle at 85% 20%, var(--teal-tint) 0%, transparent 55%),
+    var(--paper);
+}
+.hero .eyebrow{color:var(--rust); font-family:var(--serif); font-style:italic; font-size:1rem; margin-bottom:6px;}
+.hero h1{font-size:2.3rem; margin:0 0 12px;}
+.hero p{color:var(--ink-soft); font-size:1.05rem;}
+.hero .howto{
+  margin-top:22px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; font-size:.92rem; color:var(--ink-soft);
+}
+.hero .howto b{color:var(--ink);}
+
+.content{padding:10px 32px 90px;}
+@media (max-width:640px){ .content{padding:10px 16px 70px;} .hero{padding:40px 18px 30px;} }
+
+.part-header{
+  margin:64px 0 6px; padding-top:20px; border-top:3px solid var(--teal);
+}
+.part-header .tag{
+  display:inline-block; background:var(--teal); color:#fff; font-size:.75rem;
+  padding:3px 10px; border-radius:20px; margin-bottom:10px; font-family:var(--sans); font-weight:600;
+}
+.part-header h2{font-size:1.9rem; margin:0 0 6px;}
+.part-header .desc{color:var(--ink-soft); margin-bottom:8px;}
+
+section.block{
+  margin:44px 0; scroll-margin-top:18px;
+}
+.block-head{display:flex; align-items:baseline; gap:10px; margin-bottom:6px;}
+.block-num{
+  font-family:var(--serif); font-style:italic; color:var(--rust); font-size:1.1rem;
+}
+.block h3{font-size:1.4rem; margin:0;}
+.block > .lead{color:var(--ink-soft); margin-top:4px; margin-bottom:18px; font-size:1rem;}
+
+.card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px 20px; margin-bottom:16px;
+}
+.card h4{font-size:1rem; margin:0 0 8px; font-family:var(--sans); color:var(--teal-deep);}
+.card p{margin:0 0 8px; font-size:.96rem;}
+.card ul{margin:6px 0 0; padding-left:20px; font-size:.96rem;}
+.card li{margin-bottom:4px;}
+
+.simple-box{
+  border-left:4px solid var(--teal); background:var(--teal-tint); border-radius:0 8px 8px 0;
+  padding:14px 18px; margin:14px 0; font-size:.98rem;
+}
+.simple-box b{color:var(--teal-deep);}
+
+.grid-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:14px 0;}
+.mini-card{
+  background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:13px 15px;
+}
+.mini-card .k{font-family:var(--serif); font-weight:700; color:var(--navy); font-size:.98rem; margin-bottom:4px; display:block;}
+.mini-card .v{font-size:.87rem; color:var(--ink-soft);}
+
+table.info{width:100%; border-collapse:collapse; margin:14px 0; font-size:.9rem;}
+table.info th{
+  text-align:left; background:var(--navy); color:#fff; padding:9px 12px; font-family:var(--sans);
+  font-weight:600; font-size:.83rem;
+}
+table.info td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+table.info tr:nth-child(even) td{background:#FBFAF6;}
+
+.flow{display:flex; flex-wrap:wrap; gap:0; align-items:stretch; margin:18px 0;}
+.flow-step{
+  background:var(--paper); border:1.5px solid var(--teal); border-radius:8px; padding:10px 14px;
+  font-size:.87rem; text-align:center; flex:1; min-width:120px; display:flex; align-items:center; justify-content:center;
+  color:var(--teal-deep); font-weight:600;
+}
+.flow-arrow{
+  display:flex; align-items:center; justify-content:center; color:var(--rust); font-size:1.3rem; padding:0 6px;
+}
+@media (max-width:640px){ .flow{flex-direction:column;} .flow-arrow{transform:rotate(90deg); padding:2px 0;} }
+
+.pyramid{display:flex; flex-direction:column; gap:4px; margin:16px 0; align-items:center;}
+.pyramid-layer{
+  background:var(--teal-tint); border:1px solid var(--teal); border-radius:6px; padding:9px 0;
+  text-align:center; font-size:.88rem; color:var(--teal-deep); font-weight:600;
+}
+.pyramid-layer:nth-child(1){width:40%;}
+.pyramid-layer:nth-child(2){width:58%;}
+.pyramid-layer:nth-child(3){width:76%;}
+.pyramid-layer:nth-child(4){width:96%; background:var(--navy); color:#fff; border-color:var(--navy);}
+
+details.reveal{
+  border:1px dashed var(--line); border-radius:8px; margin:12px 0; background:#FCFBF8;
+}
+details.reveal > summary{
+  cursor:pointer; padding:11px 16px; font-weight:600; color:var(--teal-deep); font-size:.92rem;
+  list-style:none; display:flex; justify-content:space-between; align-items:center;
+}
+details.reveal > summary::-webkit-details-marker{display:none;}
+details.reveal > summary::after{content:"clique para aprofundar ＋"; font-weight:400; font-size:.78rem; color:#9AA6AE;}
+details.reveal[open] > summary::after{content:"recolher －"; }
+details.reveal .reveal-body{padding:0 16px 16px;}
+
+.box{border-radius:9px; padding:16px 18px; margin:16px 0; font-size:.94rem;}
+.box h5{margin:0 0 8px; font-family:var(--sans); font-size:.85rem; text-transform:uppercase; letter-spacing:.4px; display:flex; align-items:center; gap:6px;}
+.box.memorize{background:var(--gold-tint); border:1px solid #E1C878;}
+.box.memorize h5{color:var(--gold);}
+.box.confuse{background:var(--wine-tint); border:1px solid #DDAFB8;}
+.box.confuse h5{color:var(--wine);}
+.box.trap{background:var(--rust-tint); border:1px solid #E9BE99;}
+.box.trap h5{color:var(--rust);}
+.box ul{margin:4px 0 0; padding-left:20px;}
+.box li{margin-bottom:5px;}
+
+.checkpoint{
+  background:var(--navy); color:#E7E9EC; border-radius:var(--radius); padding:18px 22px; margin:22px 0 8px;
+}
+.checkpoint h4{color:#fff; font-family:var(--sans); font-size:.95rem; text-transform:uppercase; letter-spacing:.5px; margin:0 0 10px; display:flex; align-items:center; gap:8px;}
+.checkpoint ul{margin:0; padding-left:20px; font-size:.9rem; color:#CBD5DB;}
+.checkpoint li{margin-bottom:5px;}
+.checkpoint .cp-mark{accent-color:var(--teal); margin-right:6px;}
+.checkpoint label{display:flex; align-items:flex-start; gap:6px; cursor:pointer;}
+
+.quick-q{margin-top:14px;}
+.quick-q .q-item{
+  background:#1E2A3B; border-radius:8px; padding:10px 14px; margin-bottom:8px; font-size:.88rem;
+}
+.quick-q .q-item summary{cursor:pointer; color:#fff; list-style:none;}
+.quick-q .q-item summary::-webkit-details-marker{display:none;}
+.quick-q .q-item summary::before{content:"❓ "; }
+.quick-q .q-item .ans{margin-top:8px; padding-top:8px; border-top:1px solid #33445A; color:var(--teal-tint);}
+.quick-q .q-item .ans::before{content:"✅ "; }
+
+.recap{
+  background:var(--teal-deep); color:#fff; border-radius:var(--radius); padding:20px 24px; margin:26px 0 50px;
+}
+.recap h4{color:#fff; font-family:var(--sans); font-size:.9rem; text-transform:uppercase; letter-spacing:.5px; margin:0 0 10px;}
+.recap p{color:#DCEDEB; font-size:.94rem; margin:0;}
+
+.techbox{border:1px solid var(--line); border-radius:8px; padding:14px 16px; background:var(--paper);}
+.techbox b{color:var(--teal-deep);}
+
+code, .codebox{font-family:var(--mono);}
+.codebox{
+  background:#101724; color:#CDE7E3; padding:14px 16px; border-radius:8px; font-size:.83rem;
+  overflow-x:auto; margin:10px 0;
+}
+
+.tabs{display:flex; gap:6px; margin:10px 0 16px; flex-wrap:wrap;}
+.tab-btn{
+  border:1px solid var(--line); background:var(--paper); padding:7px 14px; border-radius:20px; cursor:pointer;
+  font-size:.85rem; font-family:var(--sans); color:var(--ink-soft);
+}
+.tab-btn.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Quiz */
+.quiz-card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:16px;
+}
+.quiz-card .qtext{font-weight:600; margin-bottom:10px; font-size:.98rem;}
+.quiz-card .opts{display:flex; flex-direction:column; gap:7px;}
+.quiz-card .opt{
+  border:1px solid var(--line); border-radius:7px; padding:9px 12px; cursor:pointer; font-size:.9rem;
+  background:#FCFBF8; transition:background .15s;
+}
+.quiz-card .opt:hover{background:#F1EFE7;}
+.quiz-card .opt.correct{background:var(--green-tint); border-color:var(--green); font-weight:600;}
+.quiz-card .opt.wrong{background:var(--wine-tint); border-color:var(--wine);}
+.quiz-card .expl{margin-top:10px; font-size:.88rem; color:var(--ink-soft); display:none; border-top:1px dashed var(--line); padding-top:10px;}
+.quiz-card .expl.show{display:block;}
+
+.scorebar{
+  position:sticky; bottom:0; background:var(--navy); color:#fff; padding:10px 20px; border-radius:10px 10px 0 0;
+  display:flex; justify-content:space-between; align-items:center; margin-top:20px; font-size:.9rem;
+}
+
+.final-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:700px){ .final-grid{grid-template-columns:1fr;} }
+
+footer.done{text-align:center; padding:40px 20px 60px; color:var(--ink-soft); font-size:.85rem;}
+
+.badge{display:inline-block; font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:20px; margin-left:6px; vertical-align:middle;}
+.badge.dev{background:var(--teal-tint); color:var(--teal-deep);}
+.badge.rel{background:var(--rust-tint); color:var(--rust);}
+.badge.user{background:var(--gold-tint); color:var(--gold);}
+
+.toc-hint{font-size:.8rem; color:#8E9AA3; padding:10px 8px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ========================= SIDEBAR ========================= -->
+<nav class="sidebar">
+  <h1>Teste de Software</h1>
+  <div class="subtitle">Guia de estudo — Aula 1 · Nivelamento</div>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Seu progresso</span><span id="progressPct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+
+
+  <details class="nav-group" open>
+    <summary>Aula 1 · Nivelamento</summary>
+    <div class="nav-links">
+      <a href="#a1-1" data-track><span class="dot"></span>1. O que é software?</a>
+      <a href="#a1-2" data-track><span class="dot"></span>2. Produtos e tipos</a>
+      <a href="#a1-3" data-track><span class="dot"></span>3. Algoritmos e estruturas</a>
+      <a href="#a1-4" data-track><span class="dot"></span>4. Processo de desenvolvimento</a>
+      <a href="#a1-5" data-track><span class="dot"></span>5. Engenharia de Software</a>
+      <a href="#a1-6" data-track><span class="dot"></span>6. ISO/IEC 9126</a>
+      <a href="#a1-7" data-track><span class="dot"></span>7. ISO/IEC 25010 (SQuaRE)</a>
+      <a href="#a1-8" data-track><span class="dot"></span>8. Características × Testes</a>
+      <a href="#a1-9" data-track><span class="dot"></span>9. Garantia × Controle</a>
+      <a href="#a1-10" data-track><span class="dot"></span>10. Motivação e desafios</a>
+    </div>
+  </details>
+
+  <details class="nav-group">
+    <summary>Revisão Geral</summary>
+    <div class="nav-links">
+      <a href="#rev-mapa" data-track><span class="dot"></span>Mapa geral</a>
+      <a href="#rev-decore" data-track><span class="dot"></span>Decore isto</a>
+      <a href="#rev-confundir" data-track><span class="dot"></span>Não posso confundir</a>
+      <a href="#rev-pegadinhas" data-track><span class="dot"></span>Pegadinhas de prova</a>
+      <a href="#rev-quiz" data-track><span class="dot"></span>Banco de questões</a>
+      <a href="#rev-relampago" data-track><span class="dot"></span>Revisão relâmpago</a>
+    </div>
+  </details>
+  <p class="toc-hint">Marque as caixas dentro de cada bloco ("eu preciso saber isso") para acompanhar seu progresso.</p>
+</nav>
+
+<!-- ========================= MAIN ========================= -->
+<div class="main">
+
+<div class="hero">
+  <div class="eyebrow">do zero até a prova</div>
+  <h1>Teste de Software, explicado devagar</h1>
+  <p>Este material transforma a aula de <b>Nivelamento</b> em blocos pequenos, com exemplos, tabelas e diagramas. Nada aqui foge do conteúdo dos slides originais; a ideia é apenas mastigar cada conceito antes de te mostrar a versão "de prova".</p>
+  <div class="howto">
+    <b>Como estudar com este material:</b> siga a ordem do menu à esquerda. Cada bloco tem uma explicação simples, depois aprofunda. As caixas cinzas tracejadas ("clique para aprofundar") escondem detalhes extras — abra quando já tiver entendido o básico. No fim de cada bloco há um <b>"Eu preciso saber isso"</b> com perguntas rápidas, e no fim de cada aula, uma <b>revisão curta</b>. A <b>Revisão Geral</b>, ao final, tem o banco de questões.
+  </div>
+</div>
+
+<div class="content">
+
+<!-- =================================================================== -->
+<!-- ============================ AULA 1 ============================== -->
+<!-- =================================================================== -->
+<div class="part-header" id="aula1">
+  <span class="tag">AULA 1</span>
+  <h2>Nivelamento</h2>
+  <p class="desc">Antes de falar de "teste", precisamos alinhar o vocabulário: o que é software, o que é qualidade, e por que a Engenharia de Software existe. É o alicerce de tudo que vem depois.</p>
+</div>
+
+<!-- ---------- 1.1 O que é software ---------- -->
+<section class="block" id="a1-1">
+  <div class="block-head"><span class="block-num">1</span><h3>O que é Software?</h3></div>
+  <p class="lead">Software não é só "o código". A definição da disciplina é mais ampla do que o senso comum.</p>
+
+  <div class="simple-box">
+    <b>Em linguagem simples:</b> pense num aplicativo de celular. O software não é apenas os comandos que fazem o app funcionar — é também os dados que ele organiza (sua lista de contatos, por exemplo) e o manual/ajuda que explica como usá-lo.
+  </div>
+
+  <div class="card">
+    <h4>Definição formal — Software é composto por 4 elementos</h4>
+    <ul>
+      <li>São elementos do sistema <b>lógico</b>, não do sistema físico (ao contrário do hardware).</li>
+      <li>São <b>instruções</b> (programas de computador) que, executadas, fornecem características, funções e desempenho desejados.</li>
+      <li>Incluem <b>estruturas de dados</b> que permitem aos programas manipular informações adequadamente.</li>
+      <li>Incluem <b>informações descritivas</b> sobre a operação e uso dos programas (documentação).</li>
+    </ul>
+  </div>
+
+  <details class="reveal">
+    <summary>Por que isso importa para provas?</summary>
+    <div class="reveal-body">
+      <p>Uma pegadinha clássica é achar que "software = código-fonte". Pela definição da disciplina, software também engloba os dados que ele manipula e a documentação que o acompanha. Se uma questão perguntar "o que compõe um software", lembre dos <b>3 pilares</b>: instruções + estruturas de dados + informações descritivas.</p>
+    </div>
+  </details>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Software é lógico, não físico.</li>
+      <li>Software = instruções + estruturas de dados + documentação.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Software é só o código-fonte?</summary>
+        <div class="ans">Não. A definição formal inclui também as estruturas de dados manipuladas e a documentação sobre uso e operação.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.2 Produtos e tipos ---------- -->
+<section class="block" id="a1-2">
+  <div class="block-head"><span class="block-num">2</span><h3>Produtos e Tipos de Software</h3></div>
+  <p class="lead">Software pode nascer de encomendas específicas ou ser vendido "pronto" para qualquer um usar — e existem várias categorias técnicas de software.</p>
+
+  <div class="grid-cards">
+    <div class="mini-card">
+      <span class="k">Sob encomenda (personalizado)</span>
+      <span class="v">Feito para atender a necessidade de um cliente específico. Ex.: sites, controles de processos de uma organização.</span>
+    </div>
+    <div class="mini-card">
+      <span class="k">Genérico (de prateleira / stand-alone)</span>
+      <span class="v">Feito para um mercado amplo. Ex.: editores de texto, pacotes gráficos, ferramentas de gerenciamento de projetos, jogos.</span>
+    </div>
+  </div>
+
+  <div class="simple-box">
+    <b>Analogia:</b> um site sob encomenda é como uma roupa feita sob medida por um alfaiate; um software genérico é como uma roupa comprada pronta em uma loja — serve para muita gente, mas não foi feita pensando só em você.
+  </div>
+
+  <div class="card">
+    <h4>O tipo do software determina...</h4>
+    <ul>
+      <li>Interfaces para usuários e a proximidade com o cliente</li>
+      <li>Funcionalidades, eficiência e custo da implementação</li>
+    </ul>
+    <p style="margin-top:10px;"><b>Alguns tipos de software:</b></p>
+    <ul>
+      <li>Software de sistema e de aplicação</li>
+      <li>Software de engenharia ou científico</li>
+      <li>Software embutido (ou embarcado)</li>
+      <li>Software de linhas de produto</li>
+      <li>Aplicações para Web</li>
+      <li>Software de inteligência artificial</li>
+    </ul>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Sob encomenda = personalizado; genérico = prateleira/stand-alone.</li>
+      <li>O tipo de software afeta interface, funcionalidades, eficiência e custo.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Um jogo comercial vendido em loja é sob encomenda ou genérico?</summary>
+        <div class="ans">Genérico (de prateleira / stand-alone) — é feito para um mercado amplo, não para um cliente específico.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.3 Algoritmos e estruturas ---------- -->
+<section class="block" id="a1-3">
+  <div class="block-head"><span class="block-num">3</span><h3>Algoritmos e Estruturas de Dados</h3></div>
+  <p class="lead">Todo software é feito de instruções organizadas (algoritmos) que manipulam dados organizados (estruturas de dados).</p>
+
+  <div class="simple-box">
+    <b>Em linguagem simples:</b> um algoritmo é como uma receita de bolo — uma sequência de passos que, seguida à risca, leva a um resultado. Uma estrutura de dados é como a forma de guardar os ingredientes: em potes separados, em uma caixa organizadora, etc. A forma como você guarda pode tornar tudo mais rápido ou mais lento.
+  </div>
+
+  <div class="card">
+    <h4>Três definições de algoritmo (todas usadas na disciplina)</h4>
+    <table class="info">
+      <tr><th>Autor</th><th>Definição</th></tr>
+      <tr><td>Farrer et al. (1999)</td><td>"Descrição de um conjunto de comandos que, obedecidos, resultam numa sucessão finita de ações"</td></tr>
+      <tr><td>Cormen et al. (2002)</td><td>"Sequência de passos computacionais que transformam uma entrada em uma saída"</td></tr>
+      <tr><td>Szwarcfiter et al. (2010)</td><td>"Um processo sistemático para a resolução de um problema"</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h4>Estrutura de dados</h4>
+    <p>É a forma de armazenamento e organização de dados usada para resolver o problema. A estrutura pode afetar a <b>eficiência</b> da solução.</p>
+    <table class="info">
+      <tr><th>Tipo</th><th>Definição</th></tr>
+      <tr><td>Estáticas</td><td>Compostas por um número <b>fixo (finito)</b> de elementos</td></tr>
+      <tr><td>Dinâmicas</td><td>Podem ter um número <b>indefinido</b> de elementos</td></tr>
+    </table>
+  </div>
+
+  <details class="reveal">
+    <summary>Exemplos de softwares grandes que dependem disso</summary>
+    <div class="reveal-body">
+      <ul>
+        <li><b>Google</b> (máquina de busca) — algoritmos como PageRank e Map-Reduce</li>
+        <li><b>Meta</b> (rede social) — algoritmos de processamento de grafo</li>
+        <li><b>BitTorrent</b> (Peer-to-Peer) — algoritmos baseados em reputação, como "olho por olho, dente por dente" (tit-for-tat)</li>
+      </ul>
+      <p>A ideia aqui é mostrar que algoritmo e estrutura de dados não são só "matéria de faculdade" — sustentam sistemas do mundo real em larga escala.</p>
+    </div>
+  </details>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Algoritmo = sequência finita de passos que resolve um problema.</li>
+      <li>Estrutura de dados estática = número fixo; dinâmica = número indefinido de elementos.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Uma estrutura que pode crescer indefinidamente (como uma lista encadeada) é estática ou dinâmica?</summary>
+        <div class="ans">Dinâmica — porque pode ter um número indefinido de elementos.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.4 Processo de desenvolvimento ---------- -->
+<section class="block" id="a1-4">
+  <div class="block-head"><span class="block-num">4</span><h3>Processo de Desenvolvimento de Software</h3></div>
+  <p class="lead">Desenvolver software é transformar uma necessidade em um produto — e isso segue um processo organizado, com papéis, atividades e artefatos.</p>
+
+  <div class="simple-box">
+    <b>Desenvolver um software significa:</b> transformar a necessidade de um usuário ou mercado em um produto de software; elaborar e implementar um sistema computacional. Esse processo é chamado de <b>Processo de Desenvolvimento</b> ou simplesmente <b>Processo de Software</b>.
+  </div>
+
+  <div class="card">
+    <h4>Definição de Processo de Software</h4>
+    <p>Consiste em um conjunto de <b>atividades</b> realizadas por <b>pessoas</b>, cujo objetivo é o desenvolvimento ou evolução de um <b>artefato</b>: o software e sua documentação.</p>
+  </div>
+
+  <div class="card">
+    <h4>Três conceitos que se encaixam</h4>
+    <table class="info">
+      <tr><th>Conceito</th><th>O que é</th></tr>
+      <tr><td><b>Papel</b></td><td>Função desempenhada por um membro da equipe de desenvolvimento</td></tr>
+      <tr><td><b>Atividade</b></td><td>Tarefa realizada por uma pessoa em um determinado papel a fim de gerar um artefato. Consome e produz artefatos; sujeita a pré-condições e pós-condições.</td></tr>
+      <tr><td><b>Artefato</b></td><td>Produto de uma atividade — um modelo, documento ou código</td></tr>
+    </table>
+  </div>
+
+  <div class="simple-box">
+    <b>Como se encaixam:</b> uma <b>pessoa</b> em um <b>papel</b> (ex.: "analista de requisitos") executa uma <b>atividade</b> (ex.: "levantar requisitos"), que consome um artefato de entrada e produz outro <b>artefato</b> (ex.: "documento de requisitos") como saída.
+  </div>
+
+  <div class="card">
+    <h4>Atividades genéricas — dois autores, duas nomenclaturas</h4>
+    <table class="info">
+      <tr><th>Pressman (2011)</th><th>Sommerville (2011)</th></tr>
+      <tr><td>Comunicação</td><td>Especificação</td></tr>
+      <tr><td>Planejamento</td><td>Projeto e implementação</td></tr>
+      <tr><td>Modelagem</td><td>Validação</td></tr>
+      <tr><td>Construção</td><td>Evolução</td></tr>
+      <tr><td>Emprego</td><td> </td></tr>
+    </table>
+    <p style="margin-top:6px; font-size:.87rem; color:var(--ink-soft);">No modelo de Sommerville, essas 4 atividades formam um ciclo: Especificação → Projeto e Implementação → Validação → Evolução → (retorna à Especificação).</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Processo de Software = atividades + pessoas + artefato (software e documentação).</li>
+      <li>Papel → Atividade → Artefato: memorize essa cadeia.</li>
+      <li>Pressman tem 5 atividades; Sommerville tem 4, em ciclo.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Um "documento de requisitos" é um papel, uma atividade ou um artefato?</summary>
+        <div class="ans">Artefato — é o produto (documento) gerado por uma atividade.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.5 Engenharia de Software ---------- -->
+<section class="block" id="a1-5">
+  <div class="block-head"><span class="block-num">5</span><h3>Engenharia de Software e o Foco em Qualidade</h3></div>
+  <p class="lead">A Engenharia de Software é a disciplina que dá "método" ao desenvolvimento de software — e sua base é o compromisso com a qualidade.</p>
+
+  <div class="card">
+    <h4>Definição (IEEE, 1993)</h4>
+    <p>Engenharia de Software é: <b>1)</b> a aplicação de uma abordagem sistemática, disciplinada e quantificável no desenvolvimento, na operação e na manutenção de software; <b>2)</b> o estudo e a abordagem do descrito em (1).</p>
+    <p style="font-size:.85rem; color:var(--ink-soft);">IEEE = Institute of Electrical and Electronics Engineers (Instituto de Engenheiros Eletricistas e Eletrônicos)</p>
+  </div>
+
+  <p><b>A "pirâmide" da Engenharia de Software</b> mostra que tudo se apoia numa base: o foco na qualidade.</p>
+
+  <div class="pyramid">
+    <div class="pyramid-layer">Ferramentas <span style="font-weight:400;">— suporte (semi)automatizado</span></div>
+    <div class="pyramid-layer">Métodos <span style="font-weight:400;">— princípios básicos</span></div>
+    <div class="pyramid-layer">Processo <span style="font-weight:400;">— desenvolvimento racional e dentro do prazo</span></div>
+    <div class="pyramid-layer">Foco na Qualidade</div>
+  </div>
+
+  <div class="simple-box">
+    <b>A pedra fundamental que sustenta a engenharia de software é o foco na qualidade.</b> Qualquer abordagem de Engenharia de Software deve estar fundada em um comprometimento com a qualidade — sem essa base, ferramentas, métodos e processo não sustentam nada.
+  </div>
+
+  <div class="card">
+    <h4>Qualidade de quê, exatamente?</h4>
+    <ul>
+      <li><b>Qualidade do produto de software</b> → "Este software tem qualidade?"</li>
+      <li><b>Qualidade do processo de desenvolvimento</b> → "Este processo permite produzir um software de qualidade?"</li>
+    </ul>
+    <p>E como saber se algo tem qualidade ou não? Usando <b>indicadores, características ou atributos de qualidade</b> — é exatamente disso que tratam as normas ISO/IEC que vêm a seguir.</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>A base da pirâmide da ES é o <b>foco na qualidade</b> — não ferramentas nem métodos.</li>
+      <li>Existe qualidade de <b>produto</b> e qualidade de <b>processo</b> — são coisas diferentes.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>"Este processo permite produzir um software de qualidade?" é uma pergunta sobre qualidade de produto ou de processo?</summary>
+        <div class="ans">Qualidade do processo de desenvolvimento.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.6 ISO 9126 ---------- -->
+<section class="block" id="a1-6">
+  <div class="block-head"><span class="block-num">6</span><h3>Qualidade pela Norma ISO/IEC 9126</h3></div>
+  <p class="lead">A ISO/IEC 9126 organiza a "qualidade" em 6 grandes características, cada uma com subcaracterísticas — como uma árvore.</p>
+
+  <div class="simple-box">
+    <b>Em linguagem simples:</b> "qualidade" é vago demais para medir. A norma quebra esse conceito em 6 pedaços concretos (Funcionalidade, Confiabilidade, Usabilidade, Eficiência, Manutenibilidade, Portabilidade), e cada pedaço em sub-itens ainda mais específicos — assim dá para criar métricas de avaliação.
+  </div>
+
+  <div class="card">
+    <h4>As 6 características de qualidade do produto (ISO/IEC 9126)</h4>
+    <table class="info">
+      <tr><th>Característica</th><th>Subcaracterísticas</th></tr>
+      <tr><td><b>Funcionalidade</b></td><td>Adequação, Acurácia, Interoperabilidade, Segurança de acesso, Conformidade</td></tr>
+      <tr><td><b>Confiabilidade</b></td><td>Maturidade, Tolerância a falhas, Recuperabilidade, Conformidade</td></tr>
+      <tr><td><b>Usabilidade</b></td><td>Inteligibilidade, Apreensibilidade, Operacionalidade, Atratividade, Conformidade</td></tr>
+      <tr><td><b>Eficiência</b></td><td>Comportamento em relação ao tempo, Utilização de recursos, Conformidade</td></tr>
+      <tr><td><b>Manutenibilidade</b></td><td>Analisabilidade, Modificabilidade, Estabilidade, Testabilidade, Conformidade</td></tr>
+      <tr><td><b>Portabilidade</b></td><td>Adaptabilidade, Capacidade para ser instalado, Coexistência, Capacidade para substituir, Conformidade</td></tr>
+    </table>
+    <p style="font-size:.85rem; color:var(--ink-soft); margin-top:6px;">Repare: "Conformidade" aparece em todas — é a subcaracterística que verifica se a característica segue normas, convenções ou legislações aplicáveis.</p>
+  </div>
+
+  <div class="box memorize">
+    <h5>🏅 Decore</h5>
+    <p>As 6 características formam a raiz "Qualidade interna e externa" numa árvore. É a mesma árvore nos slides "Qualidade pela Norma ISO/IEC 9126" e "Qualidade Externa e Interna" — não são duas coisas diferentes, é a mesma classificação vista de dois ângulos (como propriedade a verificar no produto / como estrutura hierárquica de qualidade).</p>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>6 características: Funcionalidade, Confiabilidade, Usabilidade, Eficiência, Manutenibilidade, Portabilidade.</li>
+      <li>Cada característica tem subcaracterísticas — e "Conformidade" está em todas.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>"Testabilidade" é subcaracterística de qual característica na ISO 9126?</summary>
+        <div class="ans">Manutenibilidade.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.7 ISO 25010 ---------- -->
+<section class="block" id="a1-7">
+  <div class="block-head"><span class="block-num">7</span><h3>De ISO/IEC 9126 para ISO/IEC 25010 (SQuaRE)</h3></div>
+  <p class="lead">A 9126 evoluiu. A nova família de normas se chama SQuaRE, e a 25010 é o "coração" dela.</p>
+
+  <div class="card">
+    <h4>SQuaRE = System and Software Quality Requirements and Evaluation</h4>
+    <ul>
+      <li>A 25010 tem ênfase em <b>software</b>, enquanto a 9126 era de propósito mais geral.</li>
+      <li>A 25010 <b>inclui</b> os atributos de <b>Compatibilidade</b> e <b>Segurança</b> (que não existiam como características próprias na 9126).</li>
+      <li>A 25010 é atualizada/detalhada pela <b>25002</b>.</li>
+    </ul>
+    <table class="info">
+      <tr><th>Norma</th><th>O que define</th></tr>
+      <tr><td>ISO/IEC 25010:2011</td><td>Define o modelo de qualidade</td></tr>
+      <tr><td>ISO/IEC 25002:2024</td><td>Define como medir as características do modelo</td></tr>
+    </table>
+  </div>
+
+  <div class="box trap">
+    <h5>⚠️ Cuidado, pegadinha</h5>
+    <p>A 9126 tinha <b>6</b> características. A 25010 tem <b>8</b> — as duas novas são <b>Compatibilidade</b> e <b>Segurança</b>. Se a prova pedir "quais características são exclusivas da 25010", a resposta é essas duas.</p>
+  </div>
+
+  <details class="reveal">
+    <summary>A família completa de normas ISO/IEC 250xx</summary>
+    <div class="reveal-body">
+      <table class="info">
+        <tr><th>Norma</th><th>Assunto</th></tr>
+        <tr><td>ISO/IEC 25010:2011</td><td>Modelo de qualidade do produto e qualidade em uso</td></tr>
+        <tr><td>ISO/IEC 25012:2008</td><td>Modelo de qualidade de dados</td></tr>
+        <tr><td>ISO/IEC 25020:2019</td><td>Modelo de referência para medição da qualidade</td></tr>
+        <tr><td>ISO/IEC 25022:2016</td><td>Medição da qualidade em uso</td></tr>
+        <tr><td>ISO/IEC 25023:2016</td><td>Medição da qualidade do produto</td></tr>
+        <tr><td>ISO/IEC 25024:2015</td><td>Medição da qualidade de dados</td></tr>
+        <tr><td>ISO/IEC 25029:2019</td><td>Diretrizes para aplicação de métricas</td></tr>
+        <tr><td>ISO/IEC 25030:2019</td><td>Especificação de requisitos de qualidade</td></tr>
+        <tr><td>ISO/IEC 25040:2011</td><td>Processo de avaliação da qualidade</td></tr>
+        <tr><td>ISO/IEC 25041:2012</td><td>Requisitos para avaliadores</td></tr>
+        <tr><td>ISO/IEC 25042:2014</td><td>Módulos de avaliação</td></tr>
+        <tr><td>ISO/IEC 25045:2010</td><td>Avaliação de produtos COTS</td></tr>
+      </table>
+      <p style="font-size:.85rem; color:var(--ink-soft);">Não precisa decorar todos os números — o importante é entender que existe uma <b>família</b> de normas SQuaRE, cada uma cobrindo um aspecto (modelo, medição, requisitos, avaliação).</p>
+    </div>
+  </details>
+
+  <div class="card">
+    <h4>As 8 características da ISO/IEC 25010</h4>
+    <table class="info">
+      <tr><th>Característica (EN)</th><th>Subcaracterísticas</th></tr>
+      <tr><td><b>Functional Suitability</b></td><td>Functional completeness, Functional correctness, Functional appropriateness</td></tr>
+      <tr><td><b>Performance Efficiency</b></td><td>Time-behavior, Resource utilisation, Capacity</td></tr>
+      <tr><td><b>Compatibility</b> <span class="badge dev">nova vs. 9126</span></td><td>Co-existence, Interoperability</td></tr>
+      <tr><td><b>Usability</b></td><td>Appropriateness recognizability, Learnability, Operability, User error protection, User interface aesthetics, Accessibility</td></tr>
+      <tr><td><b>Reliability</b></td><td>Maturity, Availability, Fault tolerance, Recoverability</td></tr>
+      <tr><td><b>Security</b> <span class="badge dev">nova vs. 9126</span></td><td>Confidentiality, Integrity, Non-repudiation, Accountability, Authenticity</td></tr>
+      <tr><td><b>Maintainability</b></td><td>Modularity, Reusability, Analyzability, Modifiability, Testability</td></tr>
+      <tr><td><b>Portability</b></td><td>Adaptability, Installability, Replaceability</td></tr>
+    </table>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>SQuaRE = "System and Software Quality Requirements and Evaluation".</li>
+      <li>25010 tem 8 características (9126 tinha 6); as novas são Compatibilidade e Segurança.</li>
+      <li>25010 define o modelo; 25002 define como medir.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Quais duas características a 25010 acrescentou em relação à 9126?</summary>
+        <div class="ans">Compatibilidade (Compatibility) e Segurança (Security).</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.8 Características x testes ---------- -->
+<section class="block" id="a1-8">
+  <div class="block-head"><span class="block-num">8</span><h3>De cada característica de qualidade nascem tipos de teste</h3></div>
+  <p class="lead">Esta é a ponte entre "qualidade" e "teste": para cada característica da 25010, existe um conjunto de testes que a verifica.</p>
+
+  <div class="simple-box">
+    <b>A lógica é simples:</b> se "Segurança" é uma característica de qualidade, então preciso de <b>testes de segurança</b> para saber se o software tem essa qualidade. O mesmo vale para todas as outras características. Esta seção conecta teoria (normas) com prática (o que se testa de fato).
+  </div>
+
+  <div class="tabs" id="charTabs">
+    <button class="tab-btn active" data-tab="func">Funcionalidade</button>
+    <button class="tab-btn" data-tab="conf">Confiabilidade</button>
+    <button class="tab-btn" data-tab="usab">Usabilidade</button>
+    <button class="tab-btn" data-tab="efic">Eficiência</button>
+    <button class="tab-btn" data-tab="seg">Segurança</button>
+    <button class="tab-btn" data-tab="comp">Compatibilidade</button>
+    <button class="tab-btn" data-tab="manu">Manutenibilidade</button>
+    <button class="tab-btn" data-tab="port">Portabilidade</button>
+  </div>
+
+  <div class="tab-panel active" data-panel="func">
+    <div class="techbox">
+      <b>Funcionalidade</b> — capacidade do software de fornecer funções que atendam às necessidades especificadas, sob condições específicas.
+      <ul>
+        <li><b>Testes funcionais</b> — verificar se cada requisito é atendido</li>
+        <li><b>TDD</b> (Test-Driven Development)</li>
+        <li><b>BDD</b> (Behavior-Driven Development) — validar comportamento esperado com linguagem de negócio</li>
+        <li>Testes baseados em casos de uso</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="conf">
+    <div class="techbox">
+      <b>Confiabilidade</b> — capacidade do software de manter o desempenho esperado sob condições específicas durante um período definido.
+      <ul>
+        <li><b>Testes de regressão</b> — garantir que mudanças não causem falhas</li>
+        <li><b>Testes de estresse</b> — avaliar comportamento sob carga extrema</li>
+        <li><b>Testes de recuperação</b> — verificar capacidade de retomar operação após falha</li>
+        <li><b>Testes de disponibilidade</b> — simular indisponibilidades e medir tempo de resposta</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="usab">
+    <div class="techbox">
+      <b>Usabilidade</b> — facilidade de uso do software para usuários específicos, incluindo aprendizagem, operação e atratividade.
+      <ul>
+        <li>Testes de usabilidade com usuários reais</li>
+        <li>Avaliação heurística (ex.: Nielsen)</li>
+        <li>Testes A/B para comparar versões de interface</li>
+        <li>Eye-tracking e métricas de interação (tempo de tarefa, erros cometidos)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="efic">
+    <div class="techbox">
+      <b>Eficiência de Desempenho</b> — capacidade do software de fornecer desempenho apropriado, relativo à quantidade de recursos usados.
+      <ul>
+        <li>Testes de carga (ex.: JMeter, Locust)</li>
+        <li>Testes de desempenho para tempo de resposta</li>
+        <li>Perfis de uso de CPU, memória e rede</li>
+        <li>Testes de escalabilidade — validar desempenho com aumento de usuários</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="seg">
+    <div class="techbox">
+      <b>Segurança</b> — capacidade de proteger informações e dados, garantindo que apenas pessoas autorizadas tenham acesso.
+      <ul>
+        <li>Testes de penetração (pentest)</li>
+        <li><b>SAST</b> (Static Application Security Testing) — análise estática de código</li>
+        <li><b>DAST</b> (Dynamic Application Security Testing) — análise dinâmica</li>
+        <li>Verificação de conformidade com o OWASP Top 10</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="comp">
+    <div class="techbox">
+      <b>Compatibilidade</b> — capacidade do software de funcionar em conjunto com outros sistemas, produtos ou ambientes.
+      <ul>
+        <li>Testes cross-browser (Chrome, Firefox, Safari, Edge)</li>
+        <li>Testes multi-dispositivo (Android, iOS, tablets)</li>
+        <li>Testes de interoperabilidade com APIs e serviços externos</li>
+        <li>Testes de integração entre módulos/sistemas</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="manu">
+    <div class="techbox">
+      <b>Manutenibilidade</b> — facilidade de modificar o software para corrigir defeitos, melhorar desempenho ou adaptar-se a mudanças.
+      <ul>
+        <li>Análise estática de código (SonarQube, PMD, ESLint)</li>
+        <li>Cobertura de testes unitários (JaCoCo, Istanbul)</li>
+        <li>Testes de regressão automatizados</li>
+        <li>Revisões de código (code reviews)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tab-panel" data-panel="port">
+    <div class="techbox">
+      <b>Portabilidade</b> — capacidade do software de ser transferido de um ambiente para outro.
+      <ul>
+        <li>Testes em múltiplos SO (Windows, Linux, macOS)</li>
+        <li>Testes em diferentes versões de dependências</li>
+        <li>Testes em nuvem e on-premises</li>
+        <li>Validação em arquiteturas diferentes (x86, ARM)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box confuse">
+    <h5>🔀 Não confunda</h5>
+    <ul>
+      <li><b>SAST</b> analisa o código sem executar (estático); <b>DAST</b> analisa o sistema em execução (dinâmico) — mesma lógica de "estático × dinâmico" que reaparece na Aula 2.</li>
+      <li>Testes de regressão aparecem em <b>dois</b> lugares nesta lista: como teste de Confiabilidade e como técnica de Manutenibilidade. Isso não é contraditório — regressão serve para garantir que mudanças não quebrem nada, o que sustenta as duas características.</li>
+    </ul>
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Cada característica de qualidade tem um "kit de testes" próprio associado.</li>
+      <li>Ferramentas citadas: JMeter/Locust (desempenho), OWASP ZAP/SAST/DAST (segurança), SonarQube/PMD/ESLint (manutenibilidade).</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Testes A/B e eye-tracking pertencem a qual característica de qualidade?</summary>
+        <div class="ans">Usabilidade.</div>
+      </details>
+      <details class="q-item">
+        <summary>Qual a diferença entre SAST e DAST?</summary>
+        <div class="ans">SAST é análise estática (sem executar o código); DAST é análise dinâmica (com o sistema em execução). Ambos servem para testar Segurança.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.9 Garantia x controle ---------- -->
+<section class="block" id="a1-9">
+  <div class="block-head"><span class="block-num">9</span><h3>Garantia de Qualidade × Controle de Qualidade</h3></div>
+  <p class="lead">Dois termos parecidos, com papéis diferentes dentro da busca por qualidade.</p>
+
+  <div class="grid-cards">
+    <div class="mini-card">
+      <span class="k">Garantia de Qualidade</span>
+      <span class="v">Estabelecer <b>procedimentos e padrões organizacionais</b> que conduzam a um software de qualidade. É o nível "estratégico" — as regras do jogo.</span>
+    </div>
+    <div class="mini-card">
+      <span class="k">Controle de Qualidade</span>
+      <span class="v">Uma série de <b>inspeções, revisões e testes</b> usados ao longo do processo de software para garantir que cada produto de trabalho tenha qualidade. É o nível "operacional" — a execução no dia a dia.</span>
+    </div>
+  </div>
+
+  <div class="simple-box">
+    <b>Analogia:</b> a Garantia de Qualidade é como o manual de boas práticas de uma cozinha industrial (regras de higiene, padrões de receita). O Controle de Qualidade é o cozinheiro provando o prato antes de servir — a verificação concreta de cada item.
+  </div>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Garantia = procedimentos/padrões (organizacional).</li>
+      <li>Controle = inspeções/revisões/testes (execução).</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Testes de software fazem parte da Garantia ou do Controle de Qualidade?</summary>
+        <div class="ans">Controle de Qualidade — teste é uma das atividades de inspeção/revisão que garante que cada produto de trabalho tenha qualidade.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- 1.10 Motivação e desafios ---------- -->
+<section class="block" id="a1-10">
+  <div class="block-head"><span class="block-num">10</span><h3>Teste de Software: definição, motivação e desafios</h3></div>
+  <p class="lead">Agora que entendemos qualidade, chegamos à definição de Teste de Software e por que ele é tão importante (e difícil).</p>
+
+  <div class="card">
+    <h4>Definição de Teste de Software</h4>
+    <p>Consiste em um conjunto de <b>atividades</b> que:</p>
+    <ul>
+      <li>Buscam a qualidade de software</li>
+      <li>Podem ser planejadas antecipadamente e conduzidas sistematicamente</li>
+    </ul>
+    <p>As atividades de teste permitem:</p>
+    <ul>
+      <li>Mostrar que um software faz o que é proposto</li>
+      <li>Descobrir defeitos antes do uso</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4>Motivação para testar</h4>
+    <ul>
+      <li>Reduzir o retrabalho em razão da correção de defeitos após a entrega do software</li>
+      <li>Reduzir o custo de suporte</li>
+      <li>Evitar o desgaste na imagem do produto e da empresa</li>
+    </ul>
+  </div>
+
+  <div class="box memorize">
+    <h5>🏅 Decore — o custo de um defeito cresce quanto mais tarde ele é encontrado</h5>
+    <p>Gráfico de custo por fase (valores aproximados dos slides):</p>
+    <div class="flow">
+      <div class="flow-step">Requisitos<br>$139</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Projeto<br>$455</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Codificação<br>$977</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Testes<br>$7.136</div><div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:var(--rust); color:#fff; border-color:var(--rust);">Manutenção<br>$14.102</div>
+    </div>
+    <p style="margin-top:8px;">Quanto mais tarde um defeito é corrigido, mais caro ele fica — este é provavelmente o gráfico mais citado em prova sobre "motivação para testar".</p>
+  </div>
+
+  <div class="card">
+    <h4>Testar software é um desafio porque...</h4>
+    <ul>
+      <li>Softwares são cada vez mais complexos (mais componentes conversando entre si, mais diversidade de plataformas)</li>
+      <li>Há constante redução do ciclo de vida do software</li>
+      <li>Há constantes atualizações no software</li>
+    </ul>
+  </div>
+
+  <div class="box trap">
+    <h5>⚠️ Problemas típicos (cai bastante em prova)</h5>
+    <ul>
+      <li><b>Programador testa o código que ele produz</b> → vício no código (ele já sabe "o que deveria funcionar" e tende a não achar seus próprios erros)</li>
+      <li><b>Somente o usuário testa</b> → alto custo (defeito só aparece depois de entregue)</li>
+      <li><b>Teste como atividade "informal", sem método definido</b> → baixa cobertura</li>
+      <li><b>Pouca automação no processo de teste</b> → alto custo de reexecução dos testes</li>
+      <li><b>Poucos testes</b> → muitos erros e defeitos não são identificados e corrigidos</li>
+    </ul>
+  </div>
+
+  <details class="reveal">
+    <summary>Outros desafios e o cenário atual de ferramentas</summary>
+    <div class="reveal-body">
+      <p><b>Desafios levantados:</b></p>
+      <ul>
+        <li>Como garantir que todos os fluxos do software estão sendo testados?</li>
+        <li>Como testar softwares concorrentes?</li>
+        <li>Como garantir que, para cada mudança indesejada, um caso de teste acusará a mudança?</li>
+      </ul>
+      <p><b>Competições da área:</b> Competition on Software Testing (Test-Comp), IEEE International Contest on Software Testing, IEEE International Software Testing Contest.</p>
+      <p><b>Testes no cenário atual (ferramentas):</b></p>
+      <ul>
+        <li>Automação: Selenium, Cypress, Playwright</li>
+        <li>Testes de API: Postman, Newman, Pact</li>
+        <li>Integração com CI/CD: GitHub Actions, GitLab CI, Jenkins</li>
+        <li>Testes de segurança: OWASP ZAP, SAST, DAST</li>
+        <li>Testes em IA e ML: validação e viés</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="checkpoint">
+    <h4>✅ Eu preciso saber isso</h4>
+    <ul>
+      <li>Motivação: reduzir retrabalho, reduzir custo de suporte, evitar desgaste de imagem.</li>
+      <li>Quanto mais tarde o defeito é achado, mais caro (Testes < Manutenção).</li>
+      <li>5 problemas típicos: vício no código, só usuário testa, teste informal, pouca automação, poucos testes.</li>
+    </ul>
+    <div class="quick-q">
+      <details class="q-item">
+        <summary>Segundo o gráfico de custos, é mais barato corrigir um defeito na fase de Testes ou na fase de Manutenção?</summary>
+        <div class="ans">Na fase de Testes ($7.136) — é bem mais barato do que na Manutenção ($14.102).</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="recap" id="recap-a1">
+  <h4>🔁 Revisão rápida da Aula 1</h4>
+  <p>Software = instruções + estruturas de dados + documentação. Ele pode ser sob encomenda ou genérico, e existe em vários tipos. Um algoritmo resolve problemas em passos; estruturas de dados organizam a informação (estáticas ou dinâmicas). O desenvolvimento segue um Processo de Software (papéis → atividades → artefatos). A Engenharia de Software se apoia na base "foco na qualidade", medida pela ISO/IEC 9126 (6 características) e, hoje, pela ISO/IEC 25010/SQuaRE (8 características — soma Compatibilidade e Segurança). Cada característica gera um conjunto de testes específicos. Garantia de Qualidade define regras; Controle de Qualidade executa inspeções/testes. E testar é essencial porque corrigir defeitos fica cada vez mais caro quanto mais tarde forem encontrados.</p>
+</div>
+
+<!-- =================================================================== -->
+<!-- ========================= REVISÃO GERAL =========================== -->
+<!-- =================================================================== -->
+<div class="part-header" id="revisao">
+  <span class="tag">REVISÃO GERAL</span>
+  <h2>Antes da prova</h2>
+  <p class="desc">Aqui está tudo condensado: o mapa geral, o que decorar, o que não confundir, as pegadinhas mais prováveis e um banco de questões com gabarito comentado.</p>
+</div>
+
+<section class="block" id="rev-mapa">
+  <div class="block-head"><h3>🗺️ Mapa Geral do Conteúdo</h3></div>
+  <div class="card">
+    <table class="info">
+      <tr><th>Bloco temático</th><th>Ideia central</th></tr>
+      <tr><td>Software</td><td>Instruções + estruturas de dados + documentação (é lógico, não físico)</td></tr>
+      <tr><td>Processo de Software</td><td>Atividades + pessoas + artefato (papel → atividade → artefato)</td></tr>
+      <tr><td>Engenharia de Software</td><td>Abordagem sistemática, disciplinada e quantificável; base = foco na qualidade</td></tr>
+      <tr><td>ISO/IEC 9126</td><td>6 características de qualidade do produto</td></tr>
+      <tr><td>ISO/IEC 25010 (SQuaRE)</td><td>8 características (9126 + Compatibilidade + Segurança)</td></tr>
+      <tr><td>Garantia × Controle</td><td>Garantia = padrões organizacionais; Controle = inspeções/revisões/testes</td></tr>
+      <tr><td>Teste de Software</td><td>Atividade que busca qualidade e revela defeitos antes do uso</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="rev-decore">
+  <div class="block-head"><h3>🏅 Decore Isto</h3></div>
+  <div class="final-grid">
+    <div class="box memorize">
+      <h5>Números para decorar</h5>
+      <ul>
+        <li>ISO 9126 → <b>6</b> características</li>
+        <li>ISO 25010 → <b>8</b> características</li>
+        <li>Diferença = Compatibilidade + Segurança</li>
+      </ul>
+    </div>
+    <div class="box memorize">
+      <h5>Sequências obrigatórias</h5>
+      <ul>
+        <li>Papel → Atividade → Artefato</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="rev-confundir">
+  <div class="block-head"><h3>🔀 Conceitos que Não Posso Confundir</h3></div>
+  <table class="info">
+    <tr><th>Conceito A</th><th>Conceito B</th><th>Diferença essencial</th></tr>
+    <tr><td>Garantia de Qualidade</td><td>Controle de Qualidade</td><td>Garantia = padrões/procedimentos; Controle = inspeções/revisões/testes concretos</td></tr>
+    <tr><td>ISO/IEC 9126</td><td>ISO/IEC 25010</td><td>9126 = 6 características, propósito geral; 25010 = 8 características, ênfase em software (família SQuaRE)</td></tr>
+    <tr><td>SAST</td><td>DAST</td><td>SAST = estático (sem executar); DAST = dinâmico (executando o sistema)</td></tr>
+  </table>
+</section>
+
+<section class="block" id="rev-pegadinhas">
+  <div class="block-head"><h3>⚠️ Pegadinhas Mais Prováveis</h3></div>
+  <div class="box trap">
+    <h5>Fique de olho</h5>
+    <ul>
+      <li>Achar que software é só código → <b>Falso</b>. Inclui estruturas de dados e documentação.</li>
+      <li>Achar que 9126 e 25010 têm o mesmo número de características → <b>Falso</b>. 9126 tem 6; 25010 tem 8.</li>
+      <li>Confundir Garantia de Qualidade (procedimentos/padrões) com Controle de Qualidade (inspeções/testes concretos).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="rev-quiz">
+  <div class="block-head"><h3>📝 Banco de Questões</h3></div>
+  <p class="lead">Clique em uma alternativa para ver se acertou e ler a explicação. Sua pontuação aparece no rodapé desta seção.</p>
+
+  <div id="quizContainer"></div>
+  <div class="scorebar">
+    <span>Pontuação</span>
+    <span id="scoreDisplay">0 / 0</span>
+  </div>
+</section>
+
+<section class="block" id="rev-relampago">
+  <div class="block-head"><h3>⚡ Revisão Relâmpago (últimos minutos antes da prova)</h3></div>
+  <div class="card">
+    <ul>
+      <li><b>Software</b> = instruções + estruturas de dados + documentação.</li>
+      <li><b>Processo de Software</b>: papel → atividade → artefato.</li>
+      <li><b>Base da Engenharia de Software</b> = foco na qualidade.</li>
+      <li><b>ISO 9126</b> = 6 características. <b>ISO 25010</b> = 8 (soma Compatibilidade e Segurança).</li>
+      <li><b>Garantia</b> = padrões. <b>Controle</b> = inspeções/testes.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="done">
+  Material baseado fielmente nos slides "Nivelamento" — Prof. Cleiton Tavares, PUC Minas.<br>
+  Bons estudos! 📚
+</footer>
+
+</div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ---------- Progress tracking ----------
+const links = document.querySelectorAll('.nav-links a[data-track]');
+const total = links.length;
+let doneSet = new Set();
+
+function updateProgress(){
+  const pct = Math.round((doneSet.size/total)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'%';
+}
+
+// mark section visited when its checkpoint checkbox area is scrolled into view AND at least one checkbox checked,
+// simpler: mark as visited when the user clicks the corresponding nav link
+links.forEach(a=>{
+  a.addEventListener('click', ()=>{
+    const id = a.getAttribute('href').substring(1);
+    doneSet.add(id);
+    a.classList.add('done');
+    updateProgress();
+  });
+});
+
+// Also allow marking via checkpoint checkboxes (each checkpoint box has data-section)
+document.querySelectorAll('.checkpoint').forEach(cp=>{
+  const section = cp.closest('section.block');
+  if(!section) return;
+  const id = section.id;
+  const label = document.createElement('label');
+  label.style.marginTop = '10px';
+  label.style.display = 'flex';
+  label.innerHTML = '<input type="checkbox" class="cp-mark"> <span>Marcar este bloco como estudado</span>';
+  cp.appendChild(label);
+  const checkbox = label.querySelector('input');
+  checkbox.addEventListener('change', ()=>{
+    const navLink = document.querySelector('.nav-links a[href="#'+id+'"]');
+    if(checkbox.checked){
+      doneSet.add(id);
+      if(navLink) navLink.classList.add('done');
+    } else {
+      doneSet.delete(id);
+      if(navLink) navLink.classList.remove('done');
+    }
+    updateProgress();
+  });
+});
+
+updateProgress();
+
+// ---------- Tabs (características x testes) ----------
+document.querySelectorAll('#charTabs .tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#charTabs .tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelector('.tab-panel[data-panel="'+tab+'"]').classList.add('active');
+  });
+});
+
+// ---------- Quiz ----------
+const quizData = [
+  {
+    q: "Qual conjunto de características é EXCLUSIVO da ISO/IEC 25010 em relação à ISO/IEC 9126?",
+    opts: [
+      "Usabilidade e Portabilidade",
+      "Compatibilidade e Segurança",
+      "Confiabilidade e Eficiência",
+      "Funcionalidade e Manutenibilidade"
+    ],
+    correct: 1,
+    expl: "A 25010 inclui os atributos de Compatibilidade e Segurança, que não existiam como características próprias na 9126."
+  },
+  {
+    q: "Qual a diferença central entre Garantia de Qualidade e Controle de Qualidade?",
+    opts: [
+      "Não há diferença, são sinônimos",
+      "Garantia são os testes; Controle são os padrões organizacionais",
+      "Garantia são procedimentos/padrões organizacionais; Controle são inspeções, revisões e testes",
+      "Garantia é feita pelo cliente; Controle, pelo desenvolvedor"
+    ],
+    correct: 2,
+    expl: "Garantia de Qualidade estabelece procedimentos e padrões organizacionais; Controle de Qualidade é a série de inspeções, revisões e testes ao longo do processo."
+  },
+  {
+    q: "Segundo o gráfico de motivação para testar, em qual fase corrigir um defeito costuma ser mais caro?",
+    opts: ["Requisitos", "Projeto", "Testes", "Manutenção"],
+    correct: 3,
+    expl: "O custo cresce ao longo das fases (Requisitos < Projeto < Codificação < Testes < Manutenção); Manutenção é a fase mais cara ($14.102 no gráfico)."
+  },
+  {
+    q: "SAST e DAST são técnicas associadas a qual característica de qualidade da ISO/IEC 25010?",
+    opts: ["Usabilidade", "Portabilidade", "Segurança", "Manutenibilidade"],
+    correct: 2,
+    expl: "SAST (análise estática) e DAST (análise dinâmica) são usados para testar Segurança, junto com pentest e verificação do OWASP Top 10."
+  }
+];
+
+const quizContainer = document.getElementById('quizContainer');
+let score = 0;
+let answered = 0;
+
+quizData.forEach((item, idx)=>{
+  const card = document.createElement('div');
+  card.className = 'quiz-card';
+  const qId = 'q'+idx;
+  card.innerHTML = `
+    <div class="qtext">${idx+1}. ${item.q}</div>
+    <div class="opts" id="${qId}-opts"></div>
+    <div class="expl" id="${qId}-expl">${item.expl}</div>
+  `;
+  quizContainer.appendChild(card);
+  const optsWrap = card.querySelector('#'+qId+'-opts');
+  item.opts.forEach((optText, oi)=>{
+    const opt = document.createElement('div');
+    opt.className = 'opt';
+    opt.textContent = optText;
+    opt.addEventListener('click', ()=>{
+      if(opt.dataset.locked) return;
+      const allOpts = optsWrap.querySelectorAll('.opt');
+      allOpts.forEach(o=>o.dataset.locked = "1");
+      if(oi === item.correct){
+        opt.classList.add('correct');
+        score++;
+      } else {
+        opt.classList.add('wrong');
+        allOpts[item.correct].classList.add('correct');
+      }
+      answered++;
+      card.querySelector('.expl').classList.add('show');
+      document.getElementById('scoreDisplay').textContent = score+' / '+answered;
+    });
+    optsWrap.appendChild(opt);
+  });
+});
+</script>
+</body>
+</html>

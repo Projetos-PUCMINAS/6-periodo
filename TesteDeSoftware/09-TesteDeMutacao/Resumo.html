@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teste de Mutação — do zero à prova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F1F5F7; --surface:#FFFFFF; --surface2:#E8EEF2; --ink:#12222D; --muted:#4A5C6A; --line:#CFD9E0;
+  --brand:#0B6B52; --brand-soft:#DAF0E6; --brand-ink:#FFFFFF;
+  --dead:#B3302A; --dead-soft:#FBE2E0;
+  --alive:#8A5A00; --alive-soft:#FFEFC4;
+  --equiv:#2556A0; --equiv-soft:#DFEAFA;
+  --ok:#17794D; --ok-soft:#DBF2E5;
+  --code-bg:#EAF0F4; --focus:#1B5FD1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A21; --surface:#16252F; --surface2:#1E3140; --ink:#E5EEF3; --muted:#9FB2BF; --line:#2B3E4B;
+    --brand:#4FCFA4; --brand-soft:#143A2F; --brand-ink:#06251C;
+    --dead:#FF8F86; --dead-soft:#40201F;
+    --alive:#F3C455; --alive-soft:#3B3013;
+    --equiv:#86B6F5; --equiv-soft:#18304D;
+    --ok:#62D69C; --ok-soft:#133A2B;
+    --code-bg:#0F1D26; --focus:#8DB8FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A21; --surface:#16252F; --surface2:#1E3140; --ink:#E5EEF3; --muted:#9FB2BF; --line:#2B3E4B;
+  --brand:#4FCFA4; --brand-soft:#143A2F; --brand-ink:#06251C;
+  --dead:#FF8F86; --dead-soft:#40201F;
+  --alive:#F3C455; --alive-soft:#3B3013;
+  --equiv:#86B6F5; --equiv-soft:#18304D;
+  --ok:#62D69C; --ok-soft:#133A2B;
+  --code-bg:#0F1D26; --focus:#8DB8FF;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.2;margin:0 0 .5em;letter-spacing:-.01em}
+h2{font-size:1.9rem;font-weight:800}
+h3{font-size:1.2rem;font-weight:700}
+h4{font-size:1.02rem;font-weight:700}
+p{margin:0 0 .9em}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--code-bg);padding:.1em .35em;border-radius:5px;font-size:.88em}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* layout */
+.app{display:flex;min-height:100vh}
+.side{width:280px;flex:0 0 280px;position:sticky;top:env(safe-area-inset-top,0px);align-self:flex-start;height:calc(100vh - env(safe-area-inset-top,0px));overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);padding:18px 14px 24px}
+.side .brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.15rem;display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.progress i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.ptxt{font-size:.82rem;color:var(--muted);margin-bottom:12px}
+.navgroup{font-size:.82rem;color:var(--muted);font-weight:700;margin:14px 6px 4px}
+.side nav a{display:flex;justify-content:space-between;gap:8px;align-items:center;text-decoration:none;color:var(--ink);padding:7px 10px;border-radius:9px;font-size:.93rem;line-height:1.3}
+.side nav a:hover{background:var(--surface2)}
+.side nav a.on{background:var(--brand-soft);font-weight:700}
+.side nav a .tick{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:0 0 16px}
+.side nav a.done .tick{background:var(--ok);border-color:var(--ok)}
+.tools{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:10px;font-size:.92rem}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.topbar{display:none}
+main{flex:1;min-width:0;padding:32px clamp(16px,4vw,48px) 90px}
+.wrap{max-width:860px;margin:0 auto}
+
+@media (max-width:900px){
+  .app{display:block}
+  .topbar{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:30;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 14px}
+  .topbar .bar{flex:1}
+  .side{position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(86vw,320px);height:auto;padding-top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-102%);transition:transform .25s}
+  .side.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35;display:none}
+  .scrim.on{display:block}
+  h2{font-size:1.6rem}
+  body{font-size:16.5px}
+}
+
+/* hero */
+.hero{padding:6px 0 26px}
+.hero h1{font-size:clamp(2.1rem,6vw,3.3rem);font-weight:800;margin-bottom:.3em}
+.hero p.big{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.strip{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:22px 0}
+.strip .st{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.strip .st .em{font-size:2rem;display:block}
+.strip .arr{align-self:center;color:var(--muted);font-size:1.5rem}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.strip .arr{transform:rotate(90deg);justify-self:center}}
+
+/* sections */
+section.blk{margin:0 0 64px}
+.mh{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--line)}
+.mnum{flex:0 0 46px;height:46px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.3rem}
+.mh .sub{margin:0;color:var(--muted)}
+.mh h2{margin:0 0 .15em}
+
+.lead{background:var(--brand-soft);border-radius:14px;padding:16px 18px;margin:0 0 18px}
+.lead p:last-child{margin:0}
+.co{border-left:5px solid var(--line);background:var(--surface);border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.co>strong:first-child{display:block;margin-bottom:3px}
+.co p:last-child,.co ul:last-child{margin-bottom:0}
+.co.key{border-left-color:var(--brand);background:var(--brand-soft)}
+.co.warn{border-left-color:var(--alive);background:var(--alive-soft)}
+.co.why{border-left-color:var(--equiv);background:var(--equiv-soft)}
+.co.extra{border-left-color:var(--muted);border-style:dashed;border-left-style:solid}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h4{margin-bottom:.3em}
+.card p:last-child{margin-bottom:0}
+.card.dead{border-top:5px solid var(--dead)}
+.card.alive{border-top:5px solid var(--alive)}
+.card.eq{border-top:5px solid var(--equiv)}
+.card.ok{border-top:5px solid var(--ok)}
+.card.brand{border-top:5px solid var(--brand)}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 11px;font-size:.88rem;font-weight:700;white-space:nowrap}
+.chip.dead{background:var(--dead-soft);color:var(--dead)}
+.chip.alive{background:var(--alive-soft);color:var(--alive)}
+.chip.eq{background:var(--equiv-soft);color:var(--equiv)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+ul,ol{margin:0 0 .9em;padding-left:1.3em}
+li{margin:.2em 0}
+
+details.acc{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:12px 0}
+details.acc>summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--brand);font-weight:800}
+details.acc[open]>summary::after{content:"–"}
+details.acc[open]>summary{border-bottom:1px solid var(--line)}
+.accb{padding:14px 16px}
+.accb>*:last-child{margin-bottom:0}
+
+.need{background:var(--surface);border:2px solid var(--brand);border-radius:16px;padding:16px 18px;margin:24px 0 12px}
+.need h3{color:var(--brand);margin-bottom:.4em}
+.qqt{font-weight:700;margin:14px 0 6px}
+details.qq{border:1px solid var(--line);border-radius:10px;margin:7px 0;background:var(--bg)}
+details.qq>summary{cursor:pointer;padding:9px 13px;font-weight:700;list-style:none}
+details.qq>summary::-webkit-details-marker{display:none}
+details.qq>summary::before{content:"❓ "}
+details.qq[open]>summary::before{content:"💡 "}
+details.qq>div{padding:2px 14px 12px}
+.recap{background:var(--surface2);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.recap strong{color:var(--brand)}
+.donebar{display:flex;justify-content:flex-end;margin-top:8px}
+
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:.88rem;line-height:1.5;margin:10px 0}
+pre.code .hl{background:var(--alive-soft);color:var(--alive);display:inline-block;width:100%;font-weight:600}
+pre.code .hd{background:var(--dead-soft);color:var(--dead);display:inline-block;width:100%;font-weight:600}
+pre.code .hn{background:var(--ok-soft);color:var(--ok);display:inline-block;width:100%;font-weight:600}
+pre.code .cm{color:var(--muted);font-style:italic}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.pair h4{margin:0 0 4px}
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface2);font-weight:700}
+td.c,th.c{text-align:center}
+.pass{color:var(--ok);font-weight:700}
+.fail{color:var(--dead);font-weight:700;background:var(--dead-soft)}
+td.dead{background:var(--dead-soft)}td.alive{background:var(--alive-soft)}td.eq{background:var(--equiv-soft)}
+
+.tabs{margin:14px 0}
+.tablist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tablist button{border:1px solid var(--line);background:var(--surface);padding:7px 13px;border-radius:99px;font-size:.92rem}
+.tablist button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.tabpanel[hidden]{display:none}
+
+.lab{background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.lab>h4{margin-bottom:.6em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+input[type=number]{font:inherit;width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{accent-color:var(--brand);width:min(260px,100%)}
+.verdict{border-radius:12px;padding:12px 16px;font-weight:700;margin-top:10px}
+.verdict.dead{background:var(--dead-soft);color:var(--dead)}
+.verdict.alive{background:var(--alive-soft);color:var(--alive)}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.verdict.neutral{background:var(--surface2);color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px}
+.chk:hover{background:var(--surface2)}
+.chk input{margin-top:5px;accent-color:var(--brand)}
+
+svg.dg{width:100%;height:auto;display:block}
+svg.dg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);font-size:14px}
+svg.dg .nd rect,svg.dg .nd polygon{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;transition:fill .2s}
+svg.dg .nd.act rect,svg.dg .nd.act polygon{fill:var(--alive-soft);stroke:var(--alive);stroke-width:3}
+svg.dg .nd.end rect{fill:var(--brand-soft)}
+svg.dg .nd.bad rect{fill:var(--dead-soft)}
+svg.dg .ln{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg.dg .lb{font-size:13px;font-weight:700;fill:var(--muted)}
+svg.dg .soft rect{fill:var(--surface2);stroke:var(--muted)}
+
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.mapgrid a{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mapgrid a:hover{border-color:var(--brand);background:var(--brand-soft)}
+.mapgrid a b{display:block;font-family:"Bricolage Grotesque",sans-serif}
+.mapgrid a span{font-size:.88rem;color:var(--muted)}
+.trail{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.trail .t{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700}
+.trail .a{color:var(--muted)}
+
+.flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fc{display:block;width:100%;perspective:900px;min-height:170px;border:none;background:none;padding:0;text-align:left}
+.fc .in{display:block;position:relative;width:100%;height:100%;min-height:170px;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px 16px;border:1px solid var(--line);overflow:auto;font-size:.95rem}
+.fc .f{background:var(--surface);display:flex;align-items:center;font-weight:700;font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem;border-top:5px solid var(--brand)}
+.fc .b{background:var(--brand-soft);transform:rotateY(180deg)}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0;background:var(--surface)}
+.vs>div{padding:12px 14px}
+.vs>div:first-child{border-right:1px solid var(--line)}
+.vs h4{margin-bottom:.2em}
+.vs .tip{grid-column:1/-1;background:var(--surface2);border-top:1px solid var(--line);padding:8px 14px;font-size:.93rem}
+@media (max-width:640px){.vs{grid-template-columns:1fr}.vs>div:first-child{border-right:none;border-bottom:1px solid var(--line)}}
+
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.qcard .qt{font-weight:700;margin-bottom:8px}
+.qcard .tg{font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.opts{display:grid;gap:7px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
+.opts button:hover:not(:disabled){border-color:var(--brand);background:var(--brand-soft)}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--dead-soft);border-color:var(--dead);color:var(--dead)}
+.opts button:disabled{cursor:default}
+.why2{margin-top:9px;padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:.95rem}
+.scorebox{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;background:var(--surface);border:2px solid var(--brand);border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+@media (max-width:900px){.scorebox{top:calc(env(safe-area-inset-top,0px) + 62px)}}
+
+.sheet{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.sheet .card h4{color:var(--brand)}
+.formula{font-family:"JetBrains Mono",monospace;font-size:1.15rem;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 18px;text-align:center;margin:12px 0;font-weight:600}
+.big{font-size:1.1rem}
+.bigscore{font-family:"Bricolage Grotesque",sans-serif;font-size:2.6rem;font-weight:800;line-height:1}
+.note{font-size:.88rem;color:var(--muted)}
+.hide-print{}
+@media print{
+  .side,.topbar,.tools,.donebar,.hide-print{display:none!important}
+  details>*{display:block!important}
+  body{background:#fff;color:#000}
+  .app{display:block}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="btn small" id="menuBtn" aria-label="Abrir menu de navegação">☰ Menu</button>
+  <div class="bar"><div class="progress"><i id="pbar2"></i></div></div>
+  <span class="note" id="ptxt2">0%</span>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+<aside class="side" id="side" aria-label="Navegação">
+  <div class="brand"><span aria-hidden="true">💀</span> Teste de Mutação</div>
+  <div class="progress"><i id="pbar"></i></div>
+  <div class="ptxt" id="ptxt">0 de 11 módulos concluídos</div>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button class="btn" id="expandAll">Abrir todos os blocos</button>
+    <button class="btn" id="collapseAll">Fechar todos os blocos</button>
+    <button class="btn" id="themeBtn">Alternar claro / escuro</button>
+    <button class="btn" id="resetBtn">Zerar progresso</button>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+
+<!-- ===================== INÍCIO ===================== -->
+<section class="blk hero" id="inicio" data-nav="Comece aqui" data-group="Aprenda">
+  <h1>Teste de Mutação: do zero até resolver a prova</h1>
+  <p class="big">Material de estudo feito a partir dos dois PDFs da aula do Prof. Cleiton Tavares (PUC Minas): <em>Teste de Mutação</em> e <em>Complemento: Teste de Mutação</em>. Nada aqui foi inventado; quando eu acrescento uma explicação minha, ela vem marcada como <b>dica extra</b>.</p>
+
+  <div class="strip" aria-label="Ideia em três passos">
+    <div class="st"><span class="em">💉</span><b>1. Plante um bug</b><br><span class="note">pequeno, de propósito</span></div>
+    <div class="arr">➜</div>
+    <div class="st"><span class="em">▶️</span><b>2. Rode os testes</b><br><span class="note">sobre o código alterado</span></div>
+    <div class="arr">➜</div>
+    <div class="st"><span class="em">💀 / 🧟</span><b>3. Algum teste reclamou?</b><br><span class="note">sim = morto · não = vivo</span></div>
+  </div>
+
+  <div class="co key"><strong>A ideia inteira em uma frase</strong>
+    <p>Teste de mutação <b>não testa o programa: ele testa os seus testes</b>. Se você planta um defeito e nenhum teste percebe, sua suíte de testes tem um buraco.</p>
+  </div>
+
+  <h3>Como estudar (leva o seu ritmo)</h3>
+  <div class="grid">
+    <div class="card brand"><h4>Um bloco de cada vez</h4><p>Cada módulo começa simples. Os blocos <b>“Aprofundar”</b> ficam fechados: abra só quando quiser mais detalhe.</p></div>
+    <div class="card brand"><h4>Teste-se sempre</h4><p>No fim de cada módulo há “Eu preciso saber isso” com perguntas rápidas e uma revisão de 1 minuto.</p></div>
+    <div class="card brand"><h4>Brinque com os simuladores</h4><p>Há laboratórios para matar mutantes, calcular o score e ver mutantes de ordem superior.</p></div>
+  </div>
+
+  <h3>Mapa do conteúdo</h3>
+  <div class="trail" aria-label="Contexto">
+    <span class="t">Teste de software</span><span class="a">➜</span>
+    <span class="t">Técnica baseada em erros</span><span class="a">➜</span>
+    <span class="t">Teste de mutação</span>
+  </div>
+  <div class="mapgrid">
+    <a href="#m1"><b>1 · Ideia central</b><span>mutante morto, técnica baseada em erros</span></a>
+    <a href="#m2"><b>2 · Mutantes</b><span>definição, exemplo max()</span></a>
+    <a href="#m3"><b>3 · Teste de mutação</b><span>objetivo e 2 hipóteses</span></a>
+    <a href="#m4"><b>4 · As 4 etapas</b><span>fluxograma completo</span></a>
+    <a href="#m5"><b>5 · Operadores</b><span>AOR, ROR, LCR, SBR e categorias</span></a>
+    <a href="#m6"><b>6 · Morto, vivo, equivalente</b><span>quem é quem</span></a>
+    <a href="#m7"><b>7 · Equivalentes e score</b><span>6 estratégias + fórmula</span></a>
+    <a href="#m8"><b>8 · Avaliação e custo</b><span>por que é caro</span></a>
+    <a href="#m9"><b>9 · Modelo de criação</b><span>diagrama da ferramenta</span></a>
+    <a href="#m10"><b>10 · Exemplo: fatorial</b><span>laboratório com Java</span></a>
+    <a href="#m11"><b>11 · High-order mutants</b><span>FOM, HOM, mascaramento</span></a>
+  </div>
+</section>
+
+<!-- ===================== MÓDULO 1 ===================== -->
+<section class="blk mod" id="m1" data-nav="1 · A ideia central">
+  <header class="mh"><span class="mnum">1</span><div><h2>A ideia central</h2><p class="sub">Conceito geral e técnica baseada em erros</p></div></header>
+
+  <div class="lead"><p><strong>Em linguagem simples:</strong> imagine que você instalou um detector de fumaça. Como saber se ele funciona? Você solta um pouco de fumaça perto dele e vê se apita. No teste de mutação, o “fogo de mentira” é um <b>bug plantado no código</b> e o “detector” são <b>os seus testes</b>.</p>
+  <p class="note">(A analogia do detector é minha, para facilitar. A definição oficial vem logo abaixo.)</p></div>
+
+  <h3>O que o PDF diz (Conceito Geral)</h3>
+  <div class="grid">
+    <div class="card"><h4>① Inserir bugs</h4><p>Bugs, ou <b>mutantes</b>, são inseridos no código.</p></div>
+    <div class="card"><h4>② Executar testes</h4><p>Os testes rodam em cima do <b>código mutado</b>.</p></div>
+    <div class="card dead"><h4>③ Pelo menos 1 quebrou?</h4><p>Se pelo menos 1 teste <b>quebrar ou der timeout</b>, o mutante é <span class="chip dead">💀 morto</span> e o trecho alterado é considerado <b>coberto pelos testes</b>.</p></div>
+  </div>
+
+  <div class="co key"><strong>Memorize</strong>
+    <p>Morto = <b>pelo menos 1 teste</b> quebra <u>ou</u> estoura o <b>timeout</b>. Timeout também conta como matar!</p></div>
+
+  <details class="acc"><summary>Aprofundar: por que “morto” é uma coisa boa?</summary><div class="accb">
+    <p>O mutante é um defeito de mentira. Se algum teste fica vermelho, significa que <b>seus testes seriam capazes de pegar aquele tipo de erro</b> numa situação real. Por isso morto = bom para a suíte, e o trecho alterado é visto como coberto.</p>
+    <p>Já o mutante que <b>sobrevive</b> (todos os testes continuam passando) mostra um ponto onde um bug poderia entrar sem ninguém notar. (Vivos são detalhados nos módulos 6 e 7.)</p>
+  </div></details>
+
+  <h3>Técnica de teste baseada em erros</h3>
+  <p>O teste de mutação nasce dessa família de técnicas. Em três ideias do PDF:</p>
+  <div class="grid">
+    <div class="card eq"><h4>Erros comuns existem</h4><p>Há um conjunto de erros <b>frequentemente cometidos</b> no desenvolvimento de software.</p></div>
+    <div class="card eq"><h4>Viram informação</h4><p>Os erros mais comuns podem ser usados como <b>informação para testar</b> o software.</p></div>
+    <div class="card eq"><h4>Viram testes</h4><p>Os casos de teste são <b>baseados em erros frequentes</b>.</p></div>
+  </div>
+  <div class="co why"><strong>Por quê?</strong><p>Se os erros reais seguem padrões (trocar <code>&lt;</code> por <code>&lt;=</code>, esquecer um comando…), faz sentido <b>simular esses padrões</b> e ver se os testes os pegam.</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Mutantes = bugs inseridos no código; testes rodam no código mutado.</li>
+      <li>Morto: ≥ 1 teste quebra <b>ou</b> timeout → trecho coberto pelos testes.</li>
+      <li>Teste de mutação pertence às técnicas <b>baseadas em erros</b> (erros frequentes guiam os testes).</li>
+    </ul>
+    <p class="qqt">Teste-se (clique para ver a resposta)</p>
+    <details class="qq"><summary>O que acontece se um mutante causar timeout?</summary><div>Ele é considerado <b>morto</b>, igual a quando um teste quebra.</div></details>
+    <details class="qq"><summary>Em que situação o trecho alterado é “considerado coberto”?</summary><div>Quando o mutante é <b>morto</b> (pelo menos um teste detecta a alteração).</div></details>
+    <details class="qq"><summary>Em que se baseia a técnica “baseada em erros”?</summary><div>Em erros <b>frequentemente cometidos</b> no desenvolvimento.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> planta bug → roda testes → se algum falha (ou timeout) o mutante morre 💀 e o trecho está coberto.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m1">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 2 ===================== -->
+<section class="blk mod" id="m2" data-nav="2 · Mutantes">
+  <header class="mh"><span class="mnum">2</span><div><h2>Mutantes</h2><p class="sub">O que são, quantos defeitos têm e um exemplo prático</p></div></header>
+
+  <div class="lead"><p><strong>Em linguagem simples:</strong> um <b>mutante</b> é uma cópia do seu programa com <b>um</b> errinho plantado. Se o programa certo pode ter várias versões erradas, cada versão errada é um mutante.</p></div>
+
+  <div class="grid">
+    <div class="card"><h4>Versões incorretas</h4><p>Um código correto pode ter diversas versões incorretas. <b>Cada versão é um mutante.</b></p></div>
+    <div class="card"><h4>Um defeito só</h4><p>Cada mutante contém <b>apenas um defeito</b>.</p></div>
+    <div class="card"><h4>Mutação = mudança simples</h4><p>Uma mutação é uma <b>simples mudança sintática</b>.</p></div>
+  </div>
+
+  <div class="co key"><strong>Para que servem os testes aqui?</strong>
+    <p>Os casos de teste são aplicados ao <b>programa original</b> e ao <b>mutante</b>. A meta é <b>fazer o mutante falhar</b>, o que demonstra a <b>eficácia do caso de teste</b>.</p></div>
+
+  <h3>Exemplo do PDF: a função <code>max</code></h3>
+  <div class="pair">
+    <div><h4>Principal (original)</h4>
+<pre class="code">int max(int x, int y)
+{
+  int mx = x;
+  <span class="hn">if (x &gt; y)</span>
+    mx = x;
+  else
+    mx = y;
+  return mx;
+}</pre></div>
+    <div><h4>Mutante</h4>
+<pre class="code">int max(int x, int y)
+{
+  int mx = x;
+  <span class="hd">if (x &lt; y)</span>
+    mx = x;
+  else
+    mx = y;
+  return mx;
+}</pre></div>
+  </div>
+  <p>A única diferença é <code>&gt;</code> virar <code>&lt;</code>. Repare: o mutante virou uma função de <b>mínimo</b> (<i>dica extra: deduzido do código</i>). Agora veja na prática quais testes “matam” esse mutante:</p>
+
+  <div class="lab" id="labMax">
+    <h4>🔬 Laboratório 1 — mate o mutante de <code>max</code></h4>
+    <p class="note">Monte uma suíte de testes. O resultado “esperado” é o do programa original. Tente matar o mutante e depois tente <b>não</b> matar (por exemplo, só com x = y).</p>
+    <div class="row">
+      x = <input type="number" id="mxX" value="3"> y = <input type="number" id="mxY" value="5">
+      <button class="btn primary small" id="mxAdd">Adicionar teste</button>
+      <button class="btn small" id="mxClear">Limpar suíte</button>
+    </div>
+    <div class="row"><span class="note">Atalhos:</span>
+      <button class="btn small" data-x="3" data-y="5">(3, 5)</button>
+      <button class="btn small" data-x="5" data-y="3">(5, 3)</button>
+      <button class="btn small" data-x="4" data-y="4">(4, 4)</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>Teste</th><th class="c">Original</th><th class="c">Mutante</th><th class="c">Resultado</th></tr></thead><tbody id="mxBody"></tbody></table></div>
+    <div id="mxVerdict" class="verdict neutral">Adicione um teste para começar.</div>
+  </div>
+
+  <details class="acc"><summary>Aprofundar: por que (4, 4) nunca mata esse mutante?</summary><div class="accb">
+    <p>Quando <code>x == y</code>, tanto <code>x &gt; y</code> quanto <code>x &lt; y</code> são falsos, então os dois programas caem no <code>else</code> e devolvem <code>y</code>. O comportamento é idêntico <b>para esses dados de entrada</b>. A lição: um mutante sobrevive quando <b>nenhum teste distingue</b> original e mutante.</p>
+    <p class="note">Atenção: isso não torna o mutante “equivalente”. Equivalente significa igual para <u>qualquer</u> entrada. Aqui, (3,5) distingue os dois, então ele é <b>não-equivalente</b>.</p>
+  </div></details>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Mutante = versão incorreta do original, com <b>um único defeito</b>.</li>
+      <li>Mutação = <b>simples mudança sintática</b>.</li>
+      <li>Testes rodam no original <b>e</b> no mutante; objetivo: fazer o mutante falhar.</li>
+      <li>Exemplo clássico: <code>if (x &gt; y)</code> → <code>if (x &lt; y)</code> na função <code>max</code>.</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Quantos defeitos tem um mutante (de primeira ordem)?</summary><div>Exatamente <b>um</b>. (Mutantes com mais de um defeito são os de ordem superior, módulo 11.)</div></details>
+    <details class="qq"><summary>Fazer o mutante falhar demonstra o quê?</summary><div>A <b>eficácia do caso de teste</b>.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> mutante = original + 1 mudança sintática simples. Teste bom = faz o mutante se comportar diferente do original.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m2">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 3 ===================== -->
+<section class="blk mod" id="m3" data-nav="3 · Teste de mutação e hipóteses">
+  <header class="mh"><span class="mnum">3</span><div><h2>Teste de mutação e suas 2 hipóteses</h2><p class="sub">Para que serve e por que a ideia funciona</p></div></header>
+
+  <div class="lead"><p><strong>Em linguagem simples:</strong> existem técnicas que <b>criam</b> casos de teste. O teste de mutação não cria: ele <b>dá a nota</b> da sua suíte. É um “corretor” de testes.</p></div>
+
+  <div class="vs">
+    <div><h4>Estratégias de derivação de casos de teste</h4><p>Ajudam a <b>criar</b> os casos de teste.</p></div>
+    <div><h4>Teste de mutação</h4><p>Mede <b>quão apropriado</b> é o conjunto de casos de teste.</p></div>
+    <div class="tip">📌 O PDF diz que o teste de mutação <b>deve ser usado em conjunto</b> com as estratégias de derivação, não no lugar delas.</div>
+  </div>
+
+  <h3>As duas hipóteses</h3>
+  <div class="tabs" data-tabs>
+    <div class="tablist" role="tablist">
+      <button role="tab" aria-selected="true" data-t="h1">Programador competente</button>
+      <button role="tab" aria-selected="false" data-t="h2">Efeito de acoplamento</button>
+    </div>
+    <div class="tabpanel" data-p="h1">
+      <div class="card brand">
+        <h4>Hipótese do programador competente</h4>
+        <ul><li>Programadores experientes escrevem programas <b>corretos</b>,</li><li>ou escrevem programas que, <b>com poucas alterações</b>, se tornam corretos.</li></ul>
+        <p><b>Consequência:</b> os erros reais são pequenos, parecidos com o programa certo. Faz sentido simulá-los com pequenas mudanças sintáticas.</p>
+      </div>
+    </div>
+    <div class="tabpanel" data-p="h2" hidden>
+      <div class="card brand">
+        <h4>Hipótese do efeito de acoplamento</h4>
+        <ul><li>Defeitos <b>complexos</b> estão relacionados a defeitos <b>simples</b>.</li><li>Se cada defeito simples for consertado, pode-se assumir que os complexos também serão.</li></ul>
+        <p><b>Consequência:</b> basta gerar mutantes simples (um defeito cada). Uma suíte que pega os simples tende a pegar os complexos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="co why"><strong>Por quê as hipóteses importam?</strong>
+    <p>Elas justificam a técnica inteira: gerar <b>mutantes simples</b> é suficiente porque programadores competentes cometem erros pequenos <i>e</i> erros complexos “vêm de” simples.</p></div>
+
+  <div class="co warn"><strong>Confusão comum</strong>
+    <p>“Competente” <b>não</b> quer dizer “nunca erra”. O PDF inclui a segunda parte: ou o programa está certo, <b>ou está a poucas alterações de ficar certo</b>.</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Teste de mutação = técnica para <b>medir quão apropriado é um conjunto de casos de teste</b>.</li>
+      <li>Deve ser usado <b>junto</b> com estratégias de derivação de casos de teste.</li>
+      <li>Hipóteses: <b>Programador competente</b> e <b>Efeito de acoplamento</b>.</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>“Defeitos complexos estão relacionados a defeitos simples”: qual hipótese?</summary><div><b>Efeito de acoplamento.</b></div></details>
+    <details class="qq"><summary>“Programas escritos estão corretos ou a poucas alterações de estarem”: qual hipótese?</summary><div><b>Programador competente.</b></div></details>
+    <details class="qq"><summary>O teste de mutação gera os casos de teste?</summary><div>Não. Ele <b>avalia</b> o conjunto de casos de teste; os casos vêm de outras estratégias.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> mutação avalia testes · usar junto com derivação · hipóteses: competente (erros pequenos) + acoplamento (simples revelam complexos).</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m3">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 4 ===================== -->
+<section class="blk mod" id="m4" data-nav="4 · As 4 etapas">
+  <header class="mh"><span class="mnum">4</span><div><h2>As 4 etapas do teste de mutação</h2><p class="sub">Do processo ao fluxograma “Em resumo”</p></div></header>
+
+  <div class="lead"><p><strong>Em linguagem simples:</strong> (1) fabrique os mutantes, (2) rode seus testes no programa normal, (3) rode seus testes nos mutantes, (4) olhe quem sobreviveu e melhore os testes.</p></div>
+
+  <div class="grid">
+    <div class="card brand"><h4>1 · Geração de mutantes</h4><p>Modelar os <b>desvios sintáticos mais comuns</b>: aplicar <b>operadores de mutação</b> ao programa P, gerando programas similares P1, P2 … Pn (os mutantes).</p></div>
+    <div class="card brand"><h4>2 · Execução do programa</h4><p>Executar o programa com os <b>casos de teste</b>.</p></div>
+    <div class="card brand"><h4>3 · Execução dos mutantes</h4><p>Executar os mutantes com os casos de teste e <b>analisar os tipos detectados</b>: mortos e vivos.</p></div>
+    <div class="card brand"><h4>4 · Análise dos mutantes vivos</h4><p>Separar <b>não-equivalentes</b> (criar novo teste) de <b>equivalentes</b> (não podem ser mortos).</p></div>
+  </div>
+
+  <div class="co key"><strong>Decore a ordem</strong><p><b>G</b>erar → <b>E</b>xecutar o programa → <b>E</b>xecutar os mutantes → <b>A</b>nalisar os vivos. <span class="note">(Mnemônico meu: “Gato Esperto Escapa Armadilhas”.)</span></p></div>
+
+  <h3>Fluxograma “Em resumo” — passe por ele</h3>
+  <p>Escolha um cenário e clique em <b>Próximo passo</b>. O bloco destacado mostra onde você está.</p>
+  <div class="lab">
+    <div class="row">
+      <button class="btn small" id="scA">Cenário A: P passa, há mutantes vivos</button>
+      <button class="btn small" id="scB">Cenário B: P falha com T</button>
+      <button class="btn primary small" id="stNext">Próximo passo</button>
+      <button class="btn small" id="stReset">Recomeçar</button>
+    </div>
+    <svg class="dg" viewBox="0 0 800 390" role="img" aria-label="Fluxograma do teste de mutação">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+      <g class="nd" id="n-gen"><rect x="20" y="10" width="180" height="46" rx="6"/><text x="110" y="38" text-anchor="middle">Gerar mutantes</text></g>
+      <g class="nd" id="n-run"><rect x="20" y="92" width="180" height="46" rx="6"/><text x="110" y="120" text-anchor="middle">Executar P com T</text></g>
+      <g class="nd" id="n-fail"><polygon points="110,164 180,200 110,236 40,200"/><text x="110" y="205" text-anchor="middle">Falha?</text></g>
+      <g class="nd bad" id="n-end1"><rect x="20" y="296" width="180" height="62" rx="6"/><text x="110" y="322" text-anchor="middle">Teste termina</text><text x="110" y="342" text-anchor="middle">com defeito revelado</text></g>
+      <g class="nd" id="n-mut"><rect x="235" y="177" width="175" height="46" rx="6"/><text x="322" y="205" text-anchor="middle">Executar mutantes com T</text></g>
+      <g class="nd" id="n-an"><rect x="450" y="177" width="170" height="46" rx="6"/><text x="535" y="205" text-anchor="middle">Analisar mutantes vivos</text></g>
+      <g class="nd" id="n-score"><polygon points="535,50 610,90 535,130 460,90"/><text x="535" y="95" text-anchor="middle">Escore = 1.0?</text></g>
+      <g class="nd end" id="n-end2"><rect x="645" y="62" width="145" height="56" rx="6"/><text x="717" y="86" text-anchor="middle">Teste termina</text><text x="717" y="104" text-anchor="middle">sem defeito revelado</text></g>
+      <g class="nd" id="n-add"><rect x="245" y="64" width="170" height="52" rx="6"/><text x="330" y="86" text-anchor="middle">Incluir mais</text><text x="330" y="104" text-anchor="middle">casos de teste</text></g>
+      <path class="ln" d="M110 56 V92" marker-end="url(#ar)"/>
+      <path class="ln" d="M110 138 V164" marker-end="url(#ar)"/>
+      <path class="ln" d="M110 236 V296" marker-end="url(#ar)"/><text class="lb" x="120" y="270">Sim</text>
+      <path class="ln" d="M180 200 H235" marker-end="url(#ar)"/><text class="lb" x="195" y="192">Não</text>
+      <path class="ln" d="M410 200 H450" marker-end="url(#ar)"/>
+      <path class="ln" d="M535 177 V130" marker-end="url(#ar)"/>
+      <path class="ln" d="M610 90 H645" marker-end="url(#ar)"/><text class="lb" x="618" y="82">Sim</text>
+      <path class="ln" d="M460 90 H415" marker-end="url(#ar)"/><text class="lb" x="428" y="82">Não</text>
+      <path class="ln" d="M245 90 H222 V115 H200" marker-end="url(#ar)"/>
+    </svg>
+    <div id="stText" class="verdict neutral">Escolha um cenário e clique em “Próximo passo”.</div>
+  </div>
+
+  <details class="acc"><summary>Aprofundar: como ler o fluxograma (e a pegadinha do “Falha?”)</summary><div class="accb">
+    <ul>
+      <li><b>“Falha?” refere-se ao programa original P</b> rodando com os testes T. Se P já falha, você achou um defeito real e o processo termina com <b>defeito revelado</b>.</li>
+      <li>Se P não falha, passa para os mutantes. Analisam-se os vivos e confere-se o escore.</li>
+      <li><b>Escore = 1.0</b> (100%) → termina <b>sem defeito revelado</b>. Senão → <b>incluir mais casos de teste</b> e voltar a executar P com T. É um <b>ciclo</b>.</li>
+    </ul>
+  </div></details>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>As 4 etapas, na ordem: geração · execução do programa · execução dos mutantes · análise dos vivos.</li>
+      <li>Etapa 1 aplica <b>operadores de mutação</b> a P gerando P1…Pn.</li>
+      <li>No fluxo: P falha → fim com defeito revelado; escore 1.0 → fim sem defeito; senão incluir testes e repetir.</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Em qual etapa se classificam os mutantes em mortos e vivos?</summary><div>Na <b>3 · Execução dos mutantes</b> (a análise dos vivos em detalhe é a etapa 4).</div></details>
+    <details class="qq"><summary>O que fazer se o escore não for 1.0?</summary><div><b>Incluir mais casos de teste</b> e executar P com T novamente.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> gerar → rodar P → rodar mutantes → analisar vivos → (escore ≠ 1.0?) incluir testes e repetir.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m4">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 5 ===================== -->
+<section class="blk mod" id="m5" data-nav="5 · Operadores de mutação">
+  <header class="mh"><span class="mnum">5</span><div><h2>Operadores de mutação</h2><p class="sub">As “regras de sabotagem” que geram os mutantes</p></div></header>
+
+  <div class="lead"><p><strong>Em linguagem simples:</strong> um <b>operador de mutação</b> é uma regra que diz <i>como</i> alterar o código (por exemplo: “troque <code>+</code> por <code>-</code>”). Aplique a regra em cada lugar possível e você ganha vários mutantes.</p></div>
+
+  <h3>3 categorias (slides do Teste de Mutação)</h3>
+  <div class="tabs" data-tabs>
+    <div class="tablist" role="tablist">
+      <button role="tab" aria-selected="true" data-t="c1">Mudança de operando</button>
+      <button role="tab" aria-selected="false" data-t="c2">Modificação de expressão</button>
+      <button role="tab" aria-selected="false" data-t="c3">Modificação de comando</button>
+    </div>
+    <div class="tabpanel" data-p="c1"><div class="card brand"><h4>Operador de mudança de operando</h4>
+      <p>Troca <b>o que está sendo comparado/usado</b> (os operandos).</p>
+      <pre class="code">if(5 &lt; y)  ➜  if(y &lt; 5)  ➜  if(y &lt; x)</pre></div></div>
+    <div class="tabpanel" data-p="c2" hidden><div class="card brand"><h4>Operador de modificação de expressão</h4>
+      <p>Troca <b>o operador</b> da expressão.</p>
+      <pre class="code">if(x == y)  ➜  if(x &gt;= y)  ➜  if(x &lt; y)</pre></div></div>
+    <div class="tabpanel" data-p="c3" hidden><div class="card brand"><h4>Operador de modificação de comando</h4>
+      <ul><li>Deletar o <code>else</code> (parte do if-else)</li><li>Deletar o <b>if-else inteiro</b></li><li>Inclusão de um <code>return</code></li></ul></div></div>
+  </div>
+  <div class="co warn"><strong>Detalhe cobrável</strong><p>O PDF diz que isso <b>depende muito da linguagem de programação</b>.</p></div>
+
+  <h3>Operadores em C (lista do PDF)</h3>
+  <div class="grid">
+    <div class="card"><h4>Eliminação de comandos</h4></div>
+    <div class="card"><h4>Troca de operador relacional</h4></div>
+    <div class="card"><h4>Armadilha em condição de comando if</h4></div>
+    <div class="card"><h4>Troca de variáveis escalares</h4></div>
+  </div>
+  <p class="note">O slide só lista os nomes, sem detalhar. Para a prova, saiba reconhecer os 4 nomes.</p>
+
+  <h3>Tabela de operadores (Complemento)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Sigla</th><th>Nome</th><th>Original</th><th>Mutantes</th></tr></thead>
+    <tbody>
+      <tr><td><b>AOR</b></td><td><b>A</b>rithmetic <b>O</b>perator <b>R</b>eplacement</td><td><code>a + b</code></td><td><code>a - b</code> · <code>a * b</code> · <code>a / b</code> · <code>a % b</code></td></tr>
+      <tr><td><b>ROR</b></td><td><b>R</b>elational <b>O</b>perator <b>R</b>eplacement</td><td><code>a &lt; b</code></td><td><code>a &gt; b</code> · <code>a &lt;= b</code> · <code>a &gt;= b</code> · <code>a == b</code> · <code>a != b</code></td></tr>
+      <tr><td><b>LCR</b></td><td><b>L</b>ogical <b>C</b>onnector <b>R</b>eplacement</td><td><code>a || b</code></td><td><code>a &amp;&amp; b</code></td></tr>
+      <tr><td><b>SBR</b></td><td><b>S</b>tatement <b>B</b>lock <b>R</b>emoval</td><td><code>a = b+1;</code> ou um bloco <code>if (…){ … }</code></td><td>Ø (o comando/bloco é removido)</td></tr>
+    </tbody></table></div>
+  <div class="co key"><strong>Memorize</strong><p>AOR = <b>aritmético</b> (+ − * / %) · ROR = <b>relacional</b> (&lt; &gt; &lt;= &gt;= == !=) · LCR = <b>lógico</b> (|| &amp;&amp;) · SBR = <b>remoção</b> de comando/bloco (Ø).</p></div>
+
+  <div class="lab">
+    <h4>🎯 Mini-treino: qual operador foi aplicado?</h4>
+    <div id="quizOp"></div>
+  </div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Operadores de mutação geram os mutantes (programa P ➜ P1…Pn).</li>
+      <li>3 categorias: <b>operando</b>, <b>expressão</b>, <b>comando</b>; dependem da linguagem.</li>
+      <li>Em C: eliminação de comandos, troca de operador relacional, armadilha em condição de if, troca de variáveis escalares.</li>
+      <li>Tabela: AOR, ROR, LCR, SBR, com exemplos.</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary><code>if(x==y)</code> ➜ <code>if(x&gt;=y)</code>: qual categoria?</summary><div><b>Modificação de expressão</b> (trocou o operador).</div></details>
+    <details class="qq"><summary><code>if(5&lt;y)</code> ➜ <code>if(y&lt;5)</code>: qual categoria?</summary><div><b>Mudança de operando.</b></div></details>
+    <details class="qq"><summary>O que significa o símbolo Ø na tabela do SBR?</summary><div>O comando ou bloco foi <b>removido</b>.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> operador = regra de alteração · categorias operando / expressão / comando · siglas AOR ROR LCR SBR.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m5">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 6 ===================== -->
+<section class="blk mod" id="m6" data-nav="6 · Morto, vivo, equivalente">
+  <header class="mh"><span class="mnum">6</span><div><h2>Mortos, vivos e equivalentes</h2><p class="sub">Os três destinos de um mutante</p></div></header>
+
+  <div class="lead"><p><strong>Em linguagem simples:</strong> depois de rodar os testes no mutante, só existem dois resultados: ou <b>algum teste percebeu</b> (morto) ou <b>ninguém percebeu</b> (vivo). Entre os vivos, alguns são <b>“gêmeos idênticos”</b> do original (equivalentes) e nunca poderiam ser percebidos.</p></div>
+
+  <div class="grid">
+    <div class="card dead"><h4>💀 Mutante morto</h4>
+      <ul><li>A anomalia é <b>observada</b></li><li>Os testes <b>não passam</b></li><li>Gera <b>saída diferente</b> do original</li><li>≥ 1 teste quebra ou timeout</li></ul></div>
+    <div class="card alive"><h4>🧟 Mutante vivo</h4>
+      <ul><li>A anomalia <b>não é observada</b></li><li>Os testes <b>passam</b></li><li>Gera <b>saída igual</b> à do original</li></ul></div>
+    <div class="card eq"><h4>👯 Mutante equivalente</h4>
+      <ul><li>Mutante e original são <b>iguais</b> (mesmo comportamento)</li><li><b>Não pode ser morto</b></li><li>Exemplo: <code>x = a + b</code> ≡ <code>x = a - (-b)</code></li></ul></div>
+  </div>
+
+  <h3>Árvore de decisão para um mutante vivo</h3>
+  <div class="grid">
+    <div class="card alive"><h4>Mutante vivo 🧟</h4><p>Pergunta: ele é <b>equivalente</b> ao original?</p></div>
+    <div class="card eq"><h4>Sim → equivalente</h4><p>Não pode ser morto. Não há teste a criar.</p></div>
+    <div class="card ok"><h4>Não → não-equivalente</h4><p>Os casos de teste foram <b>insuficientes</b>. Deve-se <b>criar um novo caso de teste</b> para matá-lo.</p></div>
+  </div>
+
+  <div class="co warn"><strong>Confusão comum</strong>
+    <p><b>Vivo ≠ equivalente.</b> Todo equivalente é vivo (porque não pode ser morto), mas nem todo vivo é equivalente. Um vivo não-equivalente é um <b>problema da sua suíte</b>; um equivalente <b>não é</b>.</p></div>
+
+  <details class="acc"><summary>Aprofundar: duas formas de definir “morto” (e por que são a mesma coisa)</summary><div class="accb">
+    <p>Os PDFs usam vocabulários diferentes:</p>
+    <ul>
+      <li>“<b>Pelo menos 1 teste quebra ou tem timeout</b>” (visão da suíte de testes);</li>
+      <li>“<b>Gera saída diferente do programa original</b>” (visão do comportamento);</li>
+      <li>“<b>A anomalia é observada / testes não passam</b>” (Complemento).</li>
+    </ul>
+    <p>Como os testes comparam o resultado com o esperado do original, “saída diferente” é o que faz o teste quebrar. Na prova, qualquer uma dessas formulações indica <b>morto</b>.</p>
+  </div></details>
+
+  <div class="co extra"><strong>Dica extra (não está no PDF)</strong><p>Resumo de bolso: <b>morto</b> = sua suíte venceu · <b>vivo não-equivalente</b> = sua suíte tem um buraco · <b>equivalente</b> = o “mutante” nem é um bug de verdade.</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Morto: anomalia observada, testes não passam, saída diferente.</li>
+      <li>Vivo: anomalia não observada, testes passam, saída igual.</li>
+      <li>Equivalente: igual ao original, <b>não pode ser morto</b>. Ex.: <code>a + b</code> vs <code>a - (-b)</code>.</li>
+      <li>Vivo não-equivalente ➜ criar novo caso de teste.</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Mutante vivo e não-equivalente. O que fazer?</summary><div>Criar um <b>novo caso de teste</b> capaz de matá-lo.</div></details>
+    <details class="qq"><summary>Dá para escrever um teste que mate um mutante equivalente?</summary><div><b>Não.</b> Ele se comporta como o original.</div></details>
+    <details class="qq"><summary>Testes passam no mutante. Ele está vivo ou morto?</summary><div><b>Vivo.</b></div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> morto = testes pegaram · vivo = testes passaram · equivalente = idêntico, impossível de matar.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m6">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 7 ===================== -->
+<section class="blk mod" id="m7" data-nav="7 · Equivalentes e mutation score">
+  <header class="mh"><span class="mnum">7</span><div><h2>Detectar equivalentes e calcular o Mutation Score</h2><p class="sub">Como limpar o terreno e como dar a nota da suíte</p></div></header>
+
+  <h3>7.1 Detecção de mutantes equivalentes</h3>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> mutantes equivalentes atrapalham, pois ficam vivos sem que você possa fazer nada. Por isso existem formas automáticas de <b>identificá-los e tirá-los da conta</b>.</p></div>
+  <p>O PDF diz que as estratégias são <b>baseadas em otimização de compiladores e análise de fluxo de dados</b> e lista seis:</p>
+  <div class="grid">
+    <div class="card eq"><h4>1 · Código não alcançável</h4></div>
+    <div class="card eq"><h4>2 · Propagação de constantes</h4></div>
+    <div class="card eq"><h4>3 · Propagação de invariantes</h4></div>
+    <div class="card eq"><h4>4 · Detecção de expressões comuns</h4></div>
+    <div class="card eq"><h4>5 · Detecção de invariantes de repetição</h4></div>
+    <div class="card eq"><h4>6 · Hoisting e sinking</h4></div>
+  </div>
+  <details class="acc"><summary>Aprofundar: intuição para cada uma (dica extra, fora do PDF)</summary><div class="accb">
+    <p class="note">O slide só cita os nomes. As intuições abaixo são explicações gerais de compiladores, para você não decorar “no escuro”.</p>
+    <ul>
+      <li><b>Código não alcançável:</b> se o trecho mutado nunca executa, nenhum teste enxerga a diferença.</li>
+      <li><b>Propagação de constantes:</b> quando um valor é sempre o mesmo, certas trocas não mudam o resultado.</li>
+      <li><b>Propagação de invariantes:</b> idem, para valores que não mudam em determinado ponto.</li>
+      <li><b>Expressões comuns:</b> a mesma expressão repetida; alterá-la de forma equivalente não muda nada.</li>
+      <li><b>Invariantes de repetição:</b> algo que não muda dentro de um laço.</li>
+      <li><b>Hoisting e sinking:</b> mover código para antes (hoisting) ou depois (sinking) sem mudar o comportamento.</li>
+    </ul>
+  </div></details>
+  <div class="co key"><strong>Memorize</strong><p>6 estratégias · base teórica: <b>otimização de compiladores + análise de fluxo de dados</b>.</p></div>
+
+  <h3>7.2 Mutation Score</h3>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> é a “nota” da suíte: de todos os mutantes que <b>dava</b> para matar, que porcentagem foi morta?</p></div>
+  <div class="formula">Mutation Score = 100 × D / (N − E)</div>
+  <div class="grid">
+    <div class="card dead"><h4>D</h4><p>mutantes <b>mortos</b></p></div>
+    <div class="card"><h4>N</h4><p><b>número total</b> de mutantes</p></div>
+    <div class="card eq"><h4>E</h4><p>mutantes <b>equivalentes</b></p></div>
+  </div>
+  <p>O PDF define: percentual de <b>mutantes não-equivalentes</b> que foram mortos. Um conjunto de casos de teste <b>adequado</b> tem score de <b>100%</b>.</p>
+  <div class="co why"><strong>Por quê N − E?</strong><p>Equivalentes <b>não podem ser mortos</b>. Contá-los no denominador puniria a suíte por algo impossível.</p></div>
+
+  <div class="lab">
+    <h4>🧮 Laboratório 2 — calculadora de score</h4>
+    <div class="row">N (total): <input type="range" id="sN" min="0" max="50" value="20"> <b id="vN">20</b></div>
+    <div class="row">E (equivalentes): <input type="range" id="sE" min="0" max="50" value="4"> <b id="vE">4</b></div>
+    <div class="row">D (mortos): <input type="range" id="sD" min="0" max="50" value="12"> <b id="vD">12</b></div>
+    <div class="row"><span class="bigscore" id="scOut">75%</span><span id="scMsg" class="note"></span></div>
+    <div class="verdict neutral" id="scVerdict"></div>
+  </div>
+
+  <div class="co warn"><strong>Pegadinha</strong><p>Quando todos os mutantes <b>não-equivalentes</b> morrem, o denominador N − E é igual a D e o score é <b>100%</b>, mesmo havendo equivalentes vivos.</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Detecção de equivalentes: 6 estratégias (código não alcançável, propagação de constantes, propagação de invariantes, expressões comuns, invariantes de repetição, hoisting e sinking).</li>
+      <li><b>Score = 100·D/(N−E)</b>; suíte adequada = 100%.</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>N = 30, E = 6, D = 18. Qual o score?</summary><div>100 × 18 / (30 − 6) = 100 × 18/24 = <b>75%</b>.</div></details>
+    <details class="qq"><summary>N = 10, E = 2, D = 8. A suíte é adequada?</summary><div>100 × 8/8 = <b>100%</b>. Sim, adequada.</div></details>
+    <details class="qq"><summary>Por que E sai do denominador?</summary><div>Porque equivalentes não podem ser mortos.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> equivalentes: 6 estratégias de compilador/fluxo de dados · score = 100·D/(N−E) · adequado = 100%.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m7">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 8 ===================== -->
+<section class="blk mod" id="m8" data-nav="8 · Avaliação e custo">
+  <header class="mh"><span class="mnum">8</span><div><h2>Avaliação do teste de mutação</h2><p class="sub">Vale a pena? Quanto custa?</p></div></header>
+  <div class="grid">
+    <div class="card ok"><h4>✅ É efetivo</h4><p><b>Estudos empíricos</b> mostram que é uma forma efetiva de avaliar um conjunto de casos de teste.</p></div>
+    <div class="card dead"><h4>💸 É custoso</h4><p><b>Gerar todos os mutantes</b> e executar <b>cada caso de teste em todos os mutantes</b> custa caro.</p></div>
+    <div class="card eq"><h4>🌐 Depende da linguagem</h4><p>A <b>suíte de teste</b> pode variar muito conforme a linguagem de programação.</p></div>
+  </div>
+  <div class="co extra"><strong>Dica extra (conta de padaria, não está no PDF)</strong><p>Se você tem <b>M</b> mutantes e <b>T</b> testes, o pior caso é rodar cerca de <b>M × T</b> execuções. Por isso o custo cresce rápido (e cresce ainda mais com mutantes de ordem superior, módulo 11).</p></div>
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Efetivo (estudos empíricos) · Custoso (todos os mutantes × todos os testes) · Varia com a linguagem.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Por que o teste de mutação é custoso?</summary><div>Porque exige gerar todos os mutantes e executar cada caso de teste em todos eles.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> efetivo, mas caro; depende da linguagem.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m8">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 9 ===================== -->
+<section class="blk mod" id="m9" data-nav="9 · Modelo de criação">
+  <header class="mh"><span class="mnum">9</span><div><h2>Modelo para criação de mutantes</h2><p class="sub">Como uma ferramenta automatiza o processo (Complemento, slide 4)</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> o programa original e uma lista de operadores entram numa ferramenta, que cospe vários mutantes (M1, M2, M3…). Esses mutantes são rodados contra os testes unitários, e no fim você recebe o placar: quantos foram criados, quantos vivos, quantos mortos.</p></div>
+
+  <svg class="dg" viewBox="0 0 800 430" role="img" aria-label="Modelo para criação de mutantes">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+    <g class="nd"><rect x="40" y="10" width="170" height="50" rx="6"/><text x="125" y="40" text-anchor="middle">Programa original</text></g>
+    <g class="nd"><rect x="560" y="10" width="200" height="50" rx="6"/><text x="660" y="40" text-anchor="middle">Operadores de mutação</text></g>
+    <g class="nd"><rect x="40" y="120" width="170" height="50" rx="6"/><text x="125" y="141" text-anchor="middle">Assertivas</text><text x="125" y="159" text-anchor="middle">executáveis</text></g>
+    <g class="nd"><rect x="520" y="120" width="240" height="60" rx="6"/><text x="640" y="144" text-anchor="middle">Ferramenta de teste</text><text x="640" y="163" text-anchor="middle">de análise de mutantes</text></g>
+    <g class="nd"><rect x="520" y="235" width="80" height="50" rx="6"/><text x="560" y="266" text-anchor="middle">M1</text></g>
+    <g class="nd"><rect x="615" y="235" width="70" height="50" rx="6"/><text x="650" y="266" text-anchor="middle">M2</text></g>
+    <g class="nd"><rect x="700" y="235" width="70" height="50" rx="6"/><text x="735" y="266" text-anchor="middle">M3</text></g>
+    <text x="645" y="310" text-anchor="middle" class="lb">Conjunto de mutantes</text>
+    <g class="nd"><polygon points="125,235 215,275 125,315 35,275"/><text x="125" y="272" text-anchor="middle">Testes</text><text x="125" y="290" text-anchor="middle">unitários</text></g>
+    <g class="nd end"><rect x="30" y="350" width="260" height="70" rx="10"/><text x="160" y="375" text-anchor="middle">Total:</text><text x="160" y="394" text-anchor="middle">mutantes criados · vivos · mortos</text></g>
+    <path class="ln" d="M125 60 V120" marker-end="url(#ar2)"/><text class="lb" x="135" y="95">Entrada</text>
+    <path class="ln" d="M125 35 H330 V100 H640 V120" marker-end="url(#ar2)"/>
+    <path class="ln" d="M660 60 V120" marker-end="url(#ar2)"/><text class="lb" x="672" y="95">Entradas</text>
+    <path class="ln" d="M125 170 V235" marker-end="url(#ar2)"/><text class="lb" x="135" y="205">Entrada</text>
+    <path class="ln" d="M640 180 V235" marker-end="url(#ar2)"/><text class="lb" x="650" y="212">Saída</text>
+    <path class="ln" d="M520 275 H215" marker-end="url(#ar2)"/><text class="lb" x="340" y="268">Entrada</text>
+    <path class="ln" d="M125 315 V350" marker-end="url(#ar2)"/><text class="lb" x="135" y="338">Saída</text>
+  </svg>
+  <div class="co key"><strong>Leitura em 4 frases</strong>
+    <ol><li>Programa original + operadores de mutação ➜ <b>ferramenta</b>.</li><li>A ferramenta gera o <b>conjunto de mutantes</b> (M1, M2, M3…).</li><li>Programa original ➜ <b>assertivas executáveis</b> ➜ <b>testes unitários</b>.</li><li>Testes unitários rodam sobre os mutantes ➜ saída: <b>criados, vivos, mortos</b>.</li></ol></div>
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul><li>Entradas da ferramenta: programa original + operadores. Saída: conjunto de mutantes.</li><li>Testes unitários (com assertivas) recebem os mutantes.</li><li>Resultado: totais de mutantes criados, vivos e mortos.</li></ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Qual é a saída final do modelo?</summary><div>O total de mutantes <b>criados, vivos e mortos</b>.</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> original + operadores ➜ ferramenta ➜ mutantes ➜ testes unitários ➜ placar (criados/vivos/mortos).</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m9">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 10 ===================== -->
+<section class="blk mod" id="m10" data-nav="10 · Exemplo: fatorial">
+  <header class="mh"><span class="mnum">10</span><div><h2>Exemplo completo: o fatorial em Java</h2><p class="sub">Programa, testes, mutante equivalente, vivo e morto</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> o PDF pega um programa de fatorial, escreve 3 testes e depois cria 3 mutantes: um que nunca será pego (equivalente), um que escapa (vivo) e um que é pego com bons testes (morto). Explore cada peça nas abas.</p></div>
+
+  <div class="tabs" data-tabs>
+    <div class="tablist" role="tablist">
+      <button role="tab" aria-selected="true" data-t="f0">Programa</button>
+      <button role="tab" aria-selected="false" data-t="f1">Testes iniciais</button>
+      <button role="tab" aria-selected="false" data-t="f2">👯 Equivalente</button>
+      <button role="tab" aria-selected="false" data-t="f3">🧟 Vivo</button>
+      <button role="tab" aria-selected="false" data-t="f4">💀 Morto</button>
+      <button role="tab" aria-selected="false" data-t="f5">Testes extras</button>
+      <button role="tab" aria-selected="false" data-t="f6">Versão corrigida</button>
+    </div>
+    <div class="tabpanel" data-p="f0">
+<pre class="code">public class Matematica {
+  public static int fatorial(int n) {
+    if (n &lt; 0) {
+      throw new IllegalArgumentException("Número negativo não permitido");
+    }
+    int resultado = 1;
+    for (int i = 2; i &lt;= n; i++) {
+      resultado *= i;
+    }
+    return resultado;
+  }
+}</pre>
+      <p>Lança exceção para negativos e multiplica de 2 até n. Para n = 0 ou 1, o laço nem executa e o resultado é 1.</p>
+    </div>
+    <div class="tabpanel" data-p="f1" hidden>
+<pre class="code">public class MatematicaTest {
+  @Test void testFatorialZero() { assertEquals(1, Matematica.fatorial(0)); }
+  @Test void testFatorialUm()   { assertEquals(1, Matematica.fatorial(1)); }
+  @Test void testNumeroNegativo() {
+    assertThrows(IllegalArgumentException.class, () -&gt; Matematica.fatorial(-1));
+  }
+}</pre>
+      <p>Três testes: fatorial(0), fatorial(1) e entrada negativa.</p>
+    </div>
+    <div class="tabpanel" data-p="f2" hidden>
+<pre class="code">for (int i = 2; i &lt;= n; i++) {
+  <span class="hn">resultado = resultado * i;</span> <span class="cm">// mesma lógica, só escrita diferente</span>
+}</pre>
+      <p><span class="chip eq">👯 Equivalente</span> <code>resultado *= i</code> e <code>resultado = resultado * i</code> fazem exatamente a mesma coisa. <b>Nenhum teste</b> consegue matá-lo.</p>
+    </div>
+    <div class="tabpanel" data-p="f3" hidden>
+<pre class="code">for (int i = 2; <span class="hl">i &lt; n</span>; i++) { <span class="cm">// erro: deveria ser &lt;= n</span>
+  resultado *= i;
+}</pre>
+      <p><span class="chip alive">🧟 Não-equivalente, vivo</span> Passa em fatorial(0)=1 e fatorial(1)=1, mas <b>sobrevive se não testarmos fatorial(5)=120</b>.</p>
+    </div>
+    <div class="tabpanel" data-p="f4" hidden>
+<pre class="code">for (int i = 2; i &lt;= n; i++) {
+  <span class="hd">resultado += i;</span> <span class="cm">// erro: soma ao invés de multiplicar</span>
+}</pre>
+      <p><span class="chip dead">💀 Não-equivalente, morto (com bons testes)</span> fatorial(3) devia dar 6 e retorna 1+2+3 = 6 (<b>coincidência</b>). Mas fatorial(4) devia dar 24 e retorna 10.</p>
+    </div>
+    <div class="tabpanel" data-p="f5" hidden>
+<pre class="code">@Test void testFatorialCinco() {
+  // mata mutante com "&lt; n"
+  assertEquals(120, Matematica.fatorial(5));
+}
+@Test void testFatorialQuatro() {
+  // mata mutante com "soma"
+  assertEquals(24, Matematica.fatorial(4));
+}</pre>
+      <p>Testes adicionados para matar os dois mutantes não-equivalentes.</p>
+    </div>
+    <div class="tabpanel" data-p="f6" hidden>
+<pre class="code">public class Matematica {
+  public static int fatorial(int n) {
+    if (n &lt; 0) throw new IllegalArgumentException("Número negativo não permitido");
+    return (n == 0) ? 1 : n * fatorial(n - 1);
+  }
+}</pre>
+      <p>O slide final apresenta esta <b>versão recursiva</b> sob o título “Versão corrigida”.</p>
+    </div>
+  </div>
+
+  <div class="co warn"><strong>Pegadinha importante</strong>
+    <p>Com apenas os 3 testes iniciais, <b>os dois mutantes não-equivalentes ficam vivos</b>: para n = 0 e n = 1 o laço nunca roda, então <code>i &lt; n</code> e <code>+=</code> se comportam igual ao original. Quem “mata” o mutante da soma é um teste com n maior, como fatorial(4).</p></div>
+
+  <div class="lab" id="labFat">
+    <h4>🔬 Laboratório 3 — monte a suíte e veja o placar</h4>
+    <p class="note">Marque/desmarque testes. Cada coluna é um teste; cada linha é um mutante. <span class="fail">✘</span> = o teste falhou no mutante (matou).</p>
+    <div id="fatTests"></div>
+    <div class="row">Teste personalizado: n = <input type="number" id="fatN" value="3" min="-3" max="12"> <button class="btn small" id="fatAdd">Adicionar fatorial(n)</button> <span class="note">(n de −3 a 12)</span></div>
+    <div class="tw"><table id="fatTable"></table></div>
+    <div id="fatSummary" class="verdict neutral"></div>
+  </div>
+
+  <details class="acc"><summary>Aprofundar: o que o laboratório revela (conferido por cálculo)</summary><div class="accb">
+    <ul>
+      <li><b>fatorial(3)</b> não mata o mutante da soma (6 = 6), mas mata o <code>i &lt; n</code> (devolve 2).</li>
+      <li><b>fatorial(4)</b> e <b>fatorial(5)</b> matam <u>ambos</u> os mutantes não-equivalentes. Os comentários do slide (“mata &lt; n” / “mata soma”) indicam a intenção de cada teste, mas na prática cada um mata os dois.</li>
+      <li>O teste de número negativo não mata nenhum mutante, porque todos mantêm a verificação <code>n &lt; 0</code>.</li>
+      <li>Com N = 3 mutantes e E = 1 equivalente, o score máximo possível é 2/(3−1) = 100%.</li>
+    </ul>
+  </div></details>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li><b>Equivalente:</b> <code>resultado = resultado * i</code> (igual a <code>*=</code>).</li>
+      <li><b>Vivo:</b> <code>i &lt; n</code> (devia ser <code>&lt;= n</code>); só é morto com teste que execute o último passo do laço, ex. fatorial(5)=120.</li>
+      <li><b>Morto:</b> <code>+=</code> em vez de <code>*=</code>; fatorial(4) = 24 vs 10; cuidado com a coincidência em fatorial(3).</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Por que fatorial(3) não detecta o mutante <code>+=</code>?</summary><div>Coincidência: 1+2+3 = 6 e 3! = 6.</div></details>
+    <details class="qq"><summary>Dá para matar o mutante <code>resultado = resultado * i</code>?</summary><div>Não. É <b>equivalente</b>.</div></details>
+    <details class="qq"><summary>Os 3 testes iniciais matam algum mutante?</summary><div>Nenhum dos três mutantes. Os não-equivalentes só morrem com n ≥ 2 (laço realmente executado, ver laboratório).</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> *= ≡ “= resultado * i” (equivalente) · “&lt; n” vivo sem fatorial(5) · “+=” morto por fatorial(4), mas fatorial(3) é coincidência.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m10">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== MÓDULO 11 ===================== -->
+<section class="blk mod" id="m11" data-nav="11 · High-order mutants">
+  <header class="mh"><span class="mnum">11</span><div><h2>High-Order Mutants (mutantes de ordem superior)</h2><p class="sub">Quando um mutante tem mais de um defeito</p></div></header>
+  <div class="lead"><p><strong>Em linguagem simples:</strong> até aqui cada mutante tinha <b>1</b> defeito. Se você juntar 2 ou mais defeitos num mesmo mutante, tem um mutante de ordem superior.</p></div>
+
+  <div class="grid">
+    <div class="card brand"><h4>FOM</h4><p><b>F</b>irst-<b>O</b>rder <b>M</b>utant: <b>1</b> inserção de falha.</p></div>
+    <div class="card brand"><h4>HOM</h4><p><b>H</b>igher-<b>O</b>rder <b>M</b>utant: <b>mais de 1</b> FOM combinados.</p></div>
+    <div class="card brand"><h4>2OM</h4><p>Mutante de 2ª ordem: <b>2 FOMs</b>.</p></div>
+    <div class="card dead"><h4>Quantidade</h4><p><b>n FOMs ~ 2ⁿ HOMs</b> (crescimento <b>exponencial</b>).</p></div>
+  </div>
+
+  <h3>Características dos HOMs (slide)</h3>
+  <div class="grid">
+    <div class="card ok"><h4>Maioria é mais fácil de matar</h4><p>A maioria tem mais probabilidade de ser morta do que os FOMs.</p></div>
+    <div class="card dead"><h4>Poucos são mais difíceis</h4><p>Mas alguns poucos são <b>mais difíceis</b> de matar.</p></div>
+    <div class="card eq"><h4>Mais representativos</h4><p>São mais representativos.</p></div>
+    <div class="card eq"><h4>Mais sutis</h4><p>São mais sutis.</p></div>
+    <div class="card alive"><h4>Mascaramento</h4><p><b>FOMs mascaram um ao outro</b> quando combinados.</p></div>
+  </div>
+
+  <h3>O exemplo do slide, passo a passo</h3>
+  <div class="grid">
+    <div><h4>Original</h4><pre class="code">bool f(int a, int b):
+  if (a == 1):
+    return a &lt; b
+  return a &gt; b</pre></div>
+    <div><h4>Mutação 1 (FOM)</h4><pre class="code">bool f(int a, int b):
+  <span class="hl">if (a != 1):</span>
+    return a &lt; b
+  return a &gt; b</pre></div>
+    <div><h4>Mutação 2 (FOM)</h4><pre class="code">bool f(int a, int b):
+  if (a == 1):
+    <span class="hl">return a &gt;= b</span>
+  return a &gt; b</pre></div>
+    <div><h4>Ambas (HOM)</h4><pre class="code">bool f(int a, int b):
+  <span class="hl">if (a != 1):</span>
+    <span class="hl">return a &gt;= b</span>
+  return a &gt; b</pre></div>
+  </div>
+
+  <div class="lab" id="labHom">
+    <h4>🔬 Laboratório 4 — qual teste mata qual mutante?</h4>
+    <p class="note">A tabela abaixo é a do slide (original passa em todos). Escolha uma suíte e veja quais mutantes morrem.</p>
+    <div class="tw"><table id="homTable"></table></div>
+    <div id="homTests"></div>
+    <div id="homSummary" class="verdict neutral"></div>
+  </div>
+
+  <div class="co why"><strong>O que isso ensina</strong>
+    <p>t2 mata só a Mutação 1; t3 mata só a Mutação 2; <b>t1 é o único que mata os dois FOMs e também o HOM</b>. Se sua suíte tiver só t2 e t3, ela mata os dois FOMs, mas o <b>HOM sobrevive</b>: os defeitos se <b>mascaram</b>. No diagrama de Venn do slide, t1 fica na interseção.</p></div>
+
+  <div class="co warn"><strong>Pegadinha</strong><p>“n FOMs ≈ 2ⁿ HOMs” é <b>exponencial</b>, não quadrático. Com 10 FOMs, a ordem de grandeza é 1024 HOMs.</p></div>
+
+  <div class="need"><h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>FOM = 1 falha · HOM = &gt; 1 FOM · 2OM = 2 FOMs · n FOMs ~ 2ⁿ HOMs.</li>
+      <li>HOMs: maioria mais fácil de matar, poucos mais difíceis; mais representativos e sutis; FOMs mascaram um ao outro.</li>
+    </ul>
+    <p class="qqt">Teste-se</p>
+    <details class="qq"><summary>Um mutante com 2 FOMs combinados é chamado de…?</summary><div><b>2OM</b> (mutante de 2ª ordem), um tipo de HOM.</div></details>
+    <details class="qq"><summary>No slide, qual teste mata o HOM “Both”?</summary><div><b>t1</b>: <code>assert f(1, 2)</code>.</div></details>
+    <details class="qq"><summary>Aproximadamente quantos HOMs vêm de 4 FOMs?</summary><div>2⁴ = <b>16</b> (relação do slide: ~2ⁿ).</div></details>
+  </div>
+  <div class="recap"><strong>Revisão curta:</strong> FOM 1 falha · HOM &gt; 1 · exponencial · mais sutis, mascaramento · só t1 mata o HOM do exemplo.</div>
+  <div class="donebar"><button class="btn small donebtn" data-m="m11">Marcar módulo como concluído</button></div>
+</section>
+
+<!-- ===================== REVISÃO GERAL ===================== -->
+<section class="blk" id="geral" data-nav="Revisão geral" data-group="Revise e treine">
+  <header class="mh"><span class="mnum">★</span><div><h2>Revisão geral de todo o conteúdo</h2><p class="sub">Uma visão de cima: tudo conectado</p></div></header>
+  <div class="trail">
+    <span class="t">Operadores de mutação</span><span class="a">➜</span>
+    <span class="t">Mutantes (P1…Pn)</span><span class="a">➜</span>
+    <span class="t">Testes rodam nos mutantes</span><span class="a">➜</span>
+    <span class="t">Mortos 💀 / Vivos 🧟</span><span class="a">➜</span>
+    <span class="t">Vivos: equivalentes 👯 ou não-equivalentes</span><span class="a">➜</span>
+    <span class="t">Mutation Score</span><span class="a">➜</span>
+    <span class="t">Novos testes até 100%</span>
+  </div>
+  <div class="sheet">
+    <div class="card"><h4>Ideia central</h4><p>Inserir bugs (mutantes), rodar testes; ≥ 1 falha ou timeout = morto = trecho coberto.</p></div>
+    <div class="card"><h4>Técnica baseada em erros</h4><p>Erros frequentes guiam o teste.</p></div>
+    <div class="card"><h4>Mutante</h4><p>Versão incorreta, 1 defeito, mudança sintática simples.</p></div>
+    <div class="card"><h4>Teste de mutação</h4><p>Mede quão apropriada é a suíte; usar junto com derivação de casos.</p></div>
+    <div class="card"><h4>Hipóteses</h4><p>Programador competente · Efeito de acoplamento.</p></div>
+    <div class="card"><h4>4 etapas</h4><p>Geração · execução do programa · execução dos mutantes · análise dos vivos.</p></div>
+    <div class="card"><h4>Operadores</h4><p>Operando, expressão, comando; C: 4 tipos; AOR, ROR, LCR, SBR.</p></div>
+    <div class="card"><h4>Morto/vivo/equivalente</h4><p>Saída diferente / igual / indistinguível (impossível matar).</p></div>
+    <div class="card"><h4>Equivalentes</h4><p>6 estratégias de compilador e fluxo de dados.</p></div>
+    <div class="card"><h4>Score</h4><p>100·D/(N−E); adequado = 100%.</p></div>
+    <div class="card"><h4>Avaliação</h4><p>Efetivo, custoso, varia com a linguagem.</p></div>
+    <div class="card"><h4>Modelo da ferramenta</h4><p>Original + operadores ➜ mutantes ➜ testes unitários ➜ totais.</p></div>
+    <div class="card"><h4>Fatorial</h4><p>Equivalente (*= vs = *), vivo (&lt; n), morto (+=).</p></div>
+    <div class="card"><h4>HOM</h4><p>&gt; 1 FOM; 2ⁿ; mais sutis; mascaramento.</p></div>
+  </div>
+</section>
+
+<!-- ===================== DECORE ISTO ===================== -->
+<section class="blk" id="decore" data-nav="Decore isto">
+  <header class="mh"><span class="mnum">📌</span><div><h2>Decore isto</h2><p class="sub">Cartões de memorização: clique para virar</p></div></header>
+  <div class="flash" id="flash"></div>
+</section>
+
+<!-- ===================== NÃO CONFUNDIR ===================== -->
+<section class="blk" id="confundir" data-nav="Não posso confundir">
+  <header class="mh"><span class="mnum">≠</span><div><h2>Conceitos que não posso confundir</h2><p class="sub">Lado a lado, com o truque para diferenciar</p></div></header>
+
+  <div class="vs"><div><h4>💀 Morto</h4><p>Testes quebram (ou timeout); saída diferente.</p></div><div><h4>🧟 Vivo</h4><p>Testes passam; saída igual.</p></div><div class="tip">Truque: o mutante morre quando o teste <b>falha</b>.</div></div>
+  <div class="vs"><div><h4>Vivo não-equivalente</h4><p>Suíte insuficiente ➜ criar novo teste.</p></div><div><h4>Equivalente</h4><p>Igual ao original ➜ não pode ser morto.</p></div><div class="tip">Truque: vivo pode ser culpa da suíte; equivalente nunca é.</div></div>
+  <div class="vs"><div><h4>FOM</h4><p>1 falha inserida.</p></div><div><h4>HOM</h4><p>Mais de 1 FOM (2OM = 2 FOMs).</p></div><div class="tip">Truque: “First-order” = 1; “Higher-order” = mais de 1.</div></div>
+  <div class="vs"><div><h4>Mutação</h4><p>A simples mudança sintática.</p></div><div><h4>Mutante</h4><p>O programa resultante, com a mutação.</p></div><div class="tip">Truque: mutação é a <i>ação</i>; mutante é o <i>resultado</i>.</div></div>
+  <div class="vs"><div><h4>Operador de mutação</h4><p>A regra (ex.: AOR).</p></div><div><h4>Mutante</h4><p>O programa gerado ao aplicar a regra.</p></div><div class="tip">Truque: operadores entram, mutantes saem (P ➜ P1…Pn).</div></div>
+  <div class="vs"><div><h4>Programador competente</h4><p>Programas corretos ou a poucas alterações de estar.</p></div><div><h4>Efeito de acoplamento</h4><p>Defeitos complexos ligados a simples.</p></div><div class="tip">Truque: competente = <i>quem</i> programa; acoplamento = <i>relação entre defeitos</i>.</div></div>
+  <div class="vs"><div><h4>Mudança de operando</h4><p><code>if(5&lt;y)</code> ➜ <code>if(y&lt;5)</code></p></div><div><h4>Modificação de expressão</h4><p><code>if(x==y)</code> ➜ <code>if(x&gt;=y)</code></p></div><div class="tip">Truque: operando = os <b>dados</b>; expressão = o <b>operador</b>.</div></div>
+  <div class="vs"><div><h4>AOR / ROR</h4><p>Aritmético (+ − * / %) / Relacional (&lt; &gt; &lt;= &gt;= == !=).</p></div><div><h4>LCR / SBR</h4><p>Conector lógico (|| &amp;&amp;) / Remoção de bloco (Ø).</p></div><div class="tip">Truque: A=Arithmetic, R=Relational, L=Logical, S=Statement.</div></div>
+  <div class="vs"><div><h4>Etapa 2</h4><p>Executa o <b>programa</b> com os testes.</p></div><div><h4>Etapa 3</h4><p>Executa os <b>mutantes</b> com os testes.</p></div><div class="tip">Truque: se P já falha, o fluxograma termina na etapa 2.</div></div>
+  <div class="vs"><div><h4>Score = 100%</h4><p>Todos os não-equivalentes mortos: suíte adequada.</p></div><div><h4>“Sem defeito revelado”</h4><p>Fim do fluxograma quando escore = 1.0.</p></div><div class="tip">Truque: não é “programa sem bugs”, é “suíte adequada para esses mutantes”. (Interpretação minha; o slide diz “termina sem defeito revelado”.)</div></div>
+</section>
+
+<!-- ===================== PEGADINHAS ===================== -->
+<section class="blk" id="pegadinhas" data-nav="Pegadinhas">
+  <header class="mh"><span class="mnum">⚠</span><div><h2>Possíveis pegadinhas de prova</h2><p class="sub">Clique para ver a armadilha e a resposta certa</p></div></header>
+  <div id="trapList"></div>
+</section>
+
+<!-- ===================== QUESTÕES ===================== -->
+<section class="blk" id="questoes" data-nav="Bateria de questões">
+  <header class="mh"><span class="mnum">✍</span><div><h2>Bateria de questões prováveis</h2><p class="sub">Responda, veja o gabarito e leia a explicação</p></div></header>
+  <div class="scorebox"><span id="qScore">Acertos: 0 / 0</span><button class="btn small" id="qReset">Refazer</button></div>
+  <div id="quizAll"></div>
+</section>
+
+<!-- ===================== RÁPIDA ===================== -->
+<section class="blk" id="rapida" data-nav="Revisão rápida (pré-prova)">
+  <header class="mh"><span class="mnum">⚡</span><div><h2>Revisão rápida para antes da prova</h2><p class="sub">Leia em 3 minutos</p></div></header>
+  <div class="formula">Mutation Score = 100 × D / (N − E)</div>
+  <div class="sheet">
+    <div class="card brand"><h4>Definição</h4><p>Teste de mutação mede quão apropriado é um conjunto de casos de teste; usar com estratégias de derivação.</p></div>
+    <div class="card dead"><h4>💀 Morto</h4><p>≥ 1 teste quebra/timeout · saída diferente · anomalia observada.</p></div>
+    <div class="card alive"><h4>🧟 Vivo</h4><p>Testes passam · saída igual. Se não-equivalente: criar novo teste.</p></div>
+    <div class="card eq"><h4>👯 Equivalente</h4><p>Igual ao original; não pode ser morto. <code>a+b</code> ≡ <code>a-(-b)</code>.</p></div>
+    <div class="card brand"><h4>4 etapas</h4><p>Geração · Execução do programa · Execução dos mutantes · Análise dos vivos.</p></div>
+    <div class="card brand"><h4>Hipóteses</h4><p>Programador competente · Efeito de acoplamento.</p></div>
+    <div class="card brand"><h4>Categorias de operadores</h4><p>Operando · Expressão · Comando (dependem da linguagem).</p></div>
+    <div class="card brand"><h4>Em C</h4><p>Eliminação de comandos · Op. relacional · Armadilha em if · Variáveis escalares.</p></div>
+    <div class="card brand"><h4>Siglas</h4><p>AOR · ROR · LCR · SBR (Ø).</p></div>
+    <div class="card eq"><h4>Detectar equivalentes</h4><p>Código não alcançável · propag. constantes · propag. invariantes · expressões comuns · invariantes de repetição · hoisting/sinking.</p></div>
+    <div class="card ok"><h4>Fluxo</h4><p>P falha? Sim: fim c/ defeito. Não: mutantes ➜ vivos ➜ escore 1.0? Sim: fim · Não: + testes e repete.</p></div>
+    <div class="card dead"><h4>Custo</h4><p>Todos os mutantes × todos os testes = caro. Efetivo segundo estudos empíricos.</p></div>
+    <div class="card brand"><h4>Fatorial</h4><p>Equivalente: <code>= resultado * i</code> · Vivo: <code>i &lt; n</code> · Morto: <code>+=</code> (fat(4): 24 vs 10; fat(3) coincide).</p></div>
+    <div class="card brand"><h4>HOM</h4><p>FOM=1 falha · HOM &gt; 1 · 2OM=2 · n FOMs ~ 2ⁿ HOMs · sutis · mascaram.</p></div>
+    <div class="card brand"><h4>HOM no slide</h4><p>t1 mata M1, M2 e Both. t2 só M1. t3 só M2.</p></div>
+  </div>
+  <h3>Autoverificação final</h3>
+  <div class="card">
+    <label class="chk"><input type="checkbox"> Sei definir mutante, mutação e teste de mutação.</label>
+    <label class="chk"><input type="checkbox"> Sei dizer quando um mutante é morto e quando é vivo.</label>
+    <label class="chk"><input type="checkbox"> Sei diferenciar vivo não-equivalente de equivalente.</label>
+    <label class="chk"><input type="checkbox"> Sei calcular o mutation score.</label>
+    <label class="chk"><input type="checkbox"> Sei listar as 4 etapas e percorrer o fluxograma.</label>
+    <label class="chk"><input type="checkbox"> Sei reconhecer AOR, ROR, LCR e SBR.</label>
+    <label class="chk"><input type="checkbox"> Sei explicar o exemplo do fatorial (equivalente, vivo, morto).</label>
+    <label class="chk"><input type="checkbox"> Sei explicar FOM, HOM e mascaramento.</label>
+  </div>
+</section>
+
+<!-- ===================== CONFERÊNCIA ===================== -->
+<section class="blk" id="conferencia" data-nav="Conferência com o PDF">
+  <header class="mh"><span class="mnum">✔</span><div><h2>Conferência com os PDFs</h2><p class="sub">Todo slide relevante e onde ele aparece aqui</p></div></header>
+  <details class="acc" open><summary>PDF 1 — Teste de Mutação (23 slides)</summary><div class="accb"><div class="tw"><table>
+    <thead><tr><th>Slide(s)</th><th>Assunto</th><th>Módulo</th></tr></thead><tbody>
+    <tr><td>2</td><td>Objetivos da aula</td><td>Início</td></tr>
+    <tr><td>3</td><td>Conceito geral (mutante morto, timeout, coberto)</td><td>1</td></tr>
+    <tr><td>4</td><td>Técnica baseada em erros</td><td>1</td></tr>
+    <tr><td>5–6</td><td>Mutantes; exemplo <code>max</code></td><td>2</td></tr>
+    <tr><td>7</td><td>Teste de mutação: definição e uso conjunto</td><td>3</td></tr>
+    <tr><td>8</td><td>Hipóteses (competente, acoplamento)</td><td>3</td></tr>
+    <tr><td>9–10</td><td>Passos; geração dos mutantes</td><td>4</td></tr>
+    <tr><td>11–13</td><td>Categorias de operadores; operadores em C</td><td>5</td></tr>
+    <tr><td>14–15</td><td>Execução do programa e dos mutantes; mortos/vivos</td><td>4 e 6</td></tr>
+    <tr><td>16</td><td>Análise dos vivos (não-equivalentes/equivalentes)</td><td>6</td></tr>
+    <tr><td>17</td><td>Detecção de equivalentes (6 estratégias)</td><td>7</td></tr>
+    <tr><td>18</td><td>Mutation score</td><td>7</td></tr>
+    <tr><td>19</td><td>Avaliação (efetivo, custoso, linguagem)</td><td>8</td></tr>
+    <tr><td>20</td><td>Em resumo (fluxograma)</td><td>4</td></tr>
+    <tr><td>21</td><td>Referências (Nakagawa, SERG, Myers, Delamaro et al.)</td><td>Abaixo</td></tr>
+    <tr><td>22–23</td><td>Perguntas / agradecimento</td><td>(sem conteúdo)</td></tr>
+  </tbody></table></div></div></details>
+  <details class="acc" open><summary>PDF 2 — Complemento: Teste de Mutação (20 slides)</summary><div class="accb"><div class="tw"><table>
+    <thead><tr><th>Slide(s)</th><th>Assunto</th><th>Módulo</th></tr></thead><tbody>
+    <tr><td>2</td><td>Objetivo: reforçar conceitos</td><td>Início</td></tr>
+    <tr><td>3</td><td>Mutante, morto, vivo, equivalente</td><td>6</td></tr>
+    <tr><td>4</td><td>Modelo para criação de mutantes</td><td>9</td></tr>
+    <tr><td>5</td><td>Operadores AOR, ROR, LCR, SBR</td><td>5</td></tr>
+    <tr><td>6–7</td><td>Programa fatorial e testes JUnit</td><td>10</td></tr>
+    <tr><td>8</td><td>Mutante equivalente</td><td>10</td></tr>
+    <tr><td>9–10</td><td>Mutante não-equivalente vivo</td><td>10</td></tr>
+    <tr><td>11–12</td><td>Mutante não-equivalente morto</td><td>10</td></tr>
+    <tr><td>13</td><td>Testes extras (fat(5), fat(4))</td><td>10</td></tr>
+    <tr><td>14</td><td>Versão corrigida (recursiva)</td><td>10</td></tr>
+    <tr><td>15–16</td><td>High-order mutants (FOM, HOM, 2ⁿ, características)</td><td>11</td></tr>
+    <tr><td>17</td><td>Exemplo FOM × HOM com t1, t2, t3</td><td>11</td></tr>
+    <tr><td>18</td><td>Referências</td><td>Abaixo</td></tr>
+    <tr><td>19–20</td><td>Perguntas / agradecimento</td><td>(sem conteúdo)</td></tr>
+  </tbody></table></div></div></details>
+  <div class="co key"><strong>Referências citadas nos PDFs</strong>
+    <p class="note">Nakagawa (2015), Teste de Software Parte 2 (USP) · SERG, Topics in Mutation Testing and Program Perturbation · Myers et al. (2004), <i>The Art of Software Testing</i>, 2ª ed. · Delamaro, Maldonado, Jino (2016), <i>Introdução ao teste de software</i>, cap. 5 · ICMC-USP (RT ND_69) · Labsoft (João Paulo Diniz; Fischer Ferreira). Slides adaptados do material do Prof. Lesandro Ponciano.</p></div>
+  <p class="note">Conferência feita: todos os assuntos dos dois PDFs foram incluídos. As partes marcadas como “dica extra” são explicações minhas e não vêm dos slides.</p>
+</section>
+
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+  /* ---------- helpers ---------- */
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+  /* ---------- theme ---------- */
+  var root=document.documentElement;
+  var savedTheme=safeGet('tm-theme');
+  if(savedTheme){root.setAttribute('data-theme',savedTheme)}
+  $('#themeBtn').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);safeSet('tm-theme',next);
+  });
+
+  /* ---------- nav ---------- */
+  var secs=$$('section[data-nav]');
+  var nav=$('#nav');
+  var html='';
+  secs.forEach(function(s){
+    if(s.dataset.group){html+='<div class="navgroup">'+s.dataset.group+'</div>'}
+    html+='<a href="#'+s.id+'" data-id="'+s.id+'"><span>'+s.dataset.nav+'</span><span class="tick"></span></a>';
+  });
+  nav.innerHTML=html;
+  var side=$('#side'),scrim=$('#scrim');
+  function closeMenu(){side.classList.remove('open');scrim.classList.remove('on')}
+  $('#menuBtn').addEventListener('click',function(){side.classList.toggle('open');scrim.classList.toggle('on')});
+  scrim.addEventListener('click',closeMenu);
+  $$('a',nav).forEach(function(a){a.addEventListener('click',closeMenu)});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          $$('a',nav).forEach(function(a){a.classList.toggle('on',a.dataset.id===e.target.id)});
+        }
+      });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+
+  /* ---------- progress ---------- */
+  var mods=$$('section.mod').map(function(s){return s.id});
+  var done={};
+  try{done=JSON.parse(safeGet('tm-done')||'{}')}catch(e){done={}}
+  function paintProgress(){
+    var n=0;
+    mods.forEach(function(id){
+      var a=$('a[data-id="'+id+'"]',nav);if(a)a.classList.toggle('done',!!done[id]);
+      var b=$('.donebtn[data-m="'+id+'"]');
+      if(b){b.textContent=done[id]?'✔ Concluído (clique para desfazer)':'Marcar módulo como concluído';b.classList.toggle('primary',!!done[id])}
+      if(done[id])n++;
+    });
+    var pct=Math.round(n/mods.length*100);
+    $('#pbar').style.width=pct+'%';$('#pbar2').style.width=pct+'%';
+    $('#ptxt').textContent=n+' de '+mods.length+' módulos concluídos';
+    $('#ptxt2').textContent=pct+'%';
+  }
+  $$('.donebtn').forEach(function(b){b.addEventListener('click',function(){
+    var id=b.dataset.m;done[id]=!done[id];safeSet('tm-done',JSON.stringify(done));paintProgress();
+  })});
+  $('#resetBtn').addEventListener('click',function(){done={};safeSet('tm-done','{}');paintProgress()});
+  paintProgress();
+
+  /* ---------- expand / collapse ---------- */
+  $('#expandAll').addEventListener('click',function(){$$('details.acc').forEach(function(d){d.open=true})});
+  $('#collapseAll').addEventListener('click',function(){$$('details.acc,details.qq').forEach(function(d){d.open=false})});
+
+  /* ---------- tabs ---------- */
+  $$('[data-tabs]').forEach(function(t){
+    var btns=$$('[role=tab]',t),panels=$$('.tabpanel',t);
+    btns.forEach(function(b){b.addEventListener('click',function(){
+      btns.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+      panels.forEach(function(p){p.hidden=p.dataset.p!==b.dataset.t});
+    })});
+  });
+
+  /* ---------- Lab 1: max ---------- */
+  function maxO(x,y){var mx=x;if(x>y)mx=x;else mx=y;return mx}
+  function maxM(x,y){var mx=x;if(x<y)mx=x;else mx=y;return mx}
+  var mxTests=[];
+  function mxRender(){
+    var body=$('#mxBody'),v=$('#mxVerdict');
+    if(!mxTests.length){body.innerHTML='<tr><td colspan="4" class="note">Nenhum teste ainda.</td></tr>';v.className='verdict neutral';v.textContent='Adicione um teste para começar.';return}
+    var killed=false;
+    body.innerHTML=mxTests.map(function(t){
+      var o=maxO(t[0],t[1]),m=maxM(t[0],t[1]),diff=o!==m;if(diff)killed=true;
+      return '<tr><td>max('+t[0]+', '+t[1]+') = '+o+'</td><td class="c">'+o+'</td><td class="c">'+m+'</td><td class="c '+(diff?'fail':'pass')+'">'+(diff?'✘ falha (detectou)':'✔ passa')+'</td></tr>';
+    }).join('');
+    if(killed){v.className='verdict dead';v.textContent='💀 Mutante MORTO: pelo menos um teste falhou no mutante.'}
+    else{v.className='verdict alive';v.textContent='🧟 Mutante VIVO: todos os testes passaram. A suíte não distingue original de mutante.'}
+  }
+  $('#mxAdd').addEventListener('click',function(){
+    var x=parseInt($('#mxX').value,10),y=parseInt($('#mxY').value,10);
+    if(isNaN(x)||isNaN(y))return;mxTests.push([x,y]);mxRender();
+  });
+  $('#mxClear').addEventListener('click',function(){mxTests=[];mxRender()});
+  $$('#labMax [data-x]').forEach(function(b){b.addEventListener('click',function(){mxTests.push([+b.dataset.x,+b.dataset.y]);mxRender()})});
+  mxRender();
+
+  /* ---------- Stepper (fluxograma) ---------- */
+  var scen={
+    A:[
+      ['n-gen','Geramos os mutantes aplicando operadores de mutação ao programa P.'],
+      ['n-run','Executamos P com os casos de teste T.'],
+      ['n-fail','Falha? <b>Não</b>: P passou em todos os testes. Seguimos para os mutantes.'],
+      ['n-mut','Executamos os mutantes com T.'],
+      ['n-an','Analisamos os mutantes vivos (equivalentes ou não).'],
+      ['n-score','Escore = 1.0? <b>Não</b>: sobraram vivos não-equivalentes.'],
+      ['n-add','Incluímos mais casos de teste para matá-los.'],
+      ['n-run','Voltamos: executar P com T (agora com mais testes).'],
+      ['n-fail','Falha? Não.'],
+      ['n-mut','Executamos os mutantes novamente.'],
+      ['n-an','Analisamos os vivos de novo.'],
+      ['n-score','Escore = 1.0? <b>Sim</b>.'],
+      ['n-end2','✅ Teste termina <b>sem defeito revelado</b>.']
+    ],
+    B:[
+      ['n-gen','Geramos os mutantes.'],
+      ['n-run','Executamos P com T.'],
+      ['n-fail','Falha? <b>Sim</b>: o programa original falhou em algum teste.'],
+      ['n-end1','🐞 Teste termina <b>com defeito revelado</b>: achamos um defeito no próprio programa.']
+    ]
+  };
+  var cur='A',idx=-1;
+  function stClear(){$$('svg.dg .nd').forEach(function(n){n.classList.remove('act')})}
+  function stShow(){
+    stClear();
+    var t=$('#stText');
+    if(idx<0){t.className='verdict neutral';t.textContent='Escolha um cenário e clique em “Próximo passo”.';return}
+    var s=scen[cur][idx];var n=document.getElementById(s[0]);if(n)n.classList.add('act');
+    t.className='verdict '+(idx===scen[cur].length-1?'ok':'neutral');
+    t.innerHTML='Passo '+(idx+1)+' de '+scen[cur].length+': '+s[1];
+  }
+  $('#scA').addEventListener('click',function(){cur='A';idx=-1;stShow()});
+  $('#scB').addEventListener('click',function(){cur='B';idx=-1;stShow()});
+  $('#stNext').addEventListener('click',function(){if(idx<scen[cur].length-1){idx++}stShow()});
+  $('#stReset').addEventListener('click',function(){idx=-1;stShow()});
+
+  /* ---------- Lab 2: score ---------- */
+  function scoreCalc(){
+    var N=+$('#sN').value,E=+$('#sE').value,D=+$('#sD').value;
+    $('#vN').textContent=N;$('#vE').textContent=E;$('#vD').textContent=D;
+    var out=$('#scOut'),v=$('#scVerdict'),msg=$('#scMsg');
+    if(E>N||D>N||D>N-E){
+      out.textContent='—';msg.textContent='';
+      v.className='verdict alive';
+      v.textContent=E>N?'Valores impossíveis: E não pode ser maior que N.':(D>N?'Valores impossíveis: D não pode ser maior que N.':'Atenção: D não pode passar de N − E (equivalentes não são mortos).');
+      return;
+    }
+    if(N-E===0){out.textContent='—';msg.textContent='Sem mutantes não-equivalentes: score indefinido.';v.className='verdict neutral';v.textContent='N − E = 0, não dá para dividir.';return}
+    var sc=100*D/(N-E);
+    out.textContent=(Math.round(sc*10)/10)+'%';msg.textContent='= 100 × '+D+' / ('+N+' − '+E+') = 100 × '+D+' / '+(N-E);
+    if(sc>=100){v.className='verdict ok';v.textContent='✅ Score 100%: conjunto de casos de teste adequado.'}
+    else{v.className='verdict alive';v.textContent='Ainda faltam '+(N-E-D)+' mutante(s) não-equivalente(s) para matar. Inclua mais casos de teste.'}
+  }
+  ['sN','sE','sD'].forEach(function(id){$('#'+id).addEventListener('input',scoreCalc)});
+  scoreCalc();
+
+  /* ---------- Lab 3: fatorial ---------- */
+  function fat(n,v){
+    if(n<0)throw new Error('neg');
+    var r=1,i;
+    if(v==='lt'){for(i=2;i<n;i++)r*=i}
+    else if(v==='sum'){for(i=2;i<=n;i++)r+=i}
+    else if(v==='eq'){for(i=2;i<=n;i++)r=r*i}
+    else{for(i=2;i<=n;i++)r*=i}
+    return r;
+  }
+  var muts=[{id:'eq',nome:'M1 · resultado = resultado * i',tipo:'eq'},{id:'lt',nome:'M2 · i < n',tipo:'ne'},{id:'sum',nome:'M3 · resultado += i',tipo:'ne'}];
+  var fatTests=[
+    {n:0,tag:'inicial',on:true},{n:1,tag:'inicial',on:true},{n:-1,tag:'inicial',on:true},
+    {n:5,tag:'extra',on:false},{n:4,tag:'extra',on:false}
+  ];
+  function runFat(n,v){
+    var orig,res;
+    if(n<0){try{fat(n,'orig');orig='ok'}catch(e){orig='exc'}try{fat(n,v);res='ok'}catch(e){res='exc'}return res===orig}
+    return fat(n,v)===fat(n,'orig');
+  }
+  function fatLabel(t){return t.n<0?'fatorial('+t.n+') lança exceção':'fatorial('+t.n+') = '+fat(t.n,'orig')}
+  function fatRender(){
+    var list=$('#fatTests');
+    list.innerHTML=fatTests.map(function(t,i){
+      return '<label class="chk"><input type="checkbox" data-i="'+i+'" '+(t.on?'checked':'')+'><span>'+fatLabel(t)+' <span class="chip '+(t.tag==='inicial'?'eq':'ok')+'">'+t.tag+'</span></span></label>';
+    }).join('');
+    $$('input',list).forEach(function(c){c.addEventListener('change',function(){fatTests[+c.dataset.i].on=c.checked;fatTable()})});
+    fatTable();
+  }
+  function fatTable(){
+    var act=fatTests.filter(function(t){return t.on});
+    var th='<thead><tr><th>Mutante</th>'+act.map(function(t){return '<th class="c">'+(t.n<0?'fat('+t.n+')':'fat('+t.n+')')+'</th>'}).join('')+'<th>Situação</th></tr></thead>';
+    var D=0,N=muts.length,E=muts.filter(function(m){return m.tipo==='eq'}).length;
+    var rows=muts.map(function(m){
+      var dead=false;
+      var cells=act.map(function(t){var ok=runFat(t.n,m.id);if(!ok)dead=true;return '<td class="c '+(ok?'pass':'fail')+'">'+(ok?'✔':'✘')+'</td>'}).join('');
+      if(dead)D++;
+      var st=dead?'<span class="chip dead">💀 morto</span>':(m.tipo==='eq'?'<span class="chip eq">👯 vivo (equivalente)</span>':'<span class="chip alive">🧟 vivo</span>');
+      return '<tr><td><code>'+m.nome.replace(/</g,'&lt;')+'</code></td>'+cells+'<td>'+st+'</td></tr>';
+    }).join('');
+    $('#fatTable').innerHTML=th+'<tbody>'+rows+'</tbody>';
+    var sc=100*D/(N-E);var v=$('#fatSummary');
+    var txt='Mortos D = '+D+' · N = '+N+' · E = '+E+' → Score = 100 × '+D+' / ('+N+' − '+E+') = <b>'+(Math.round(sc*10)/10)+'%</b>. ';
+    if(!act.length){v.className='verdict neutral';v.innerHTML='Marque pelo menos um teste.';return}
+    if(sc>=100){v.className='verdict ok';v.innerHTML=txt+'✅ Suíte adequada para esses mutantes.'}
+    else if(D===0){v.className='verdict alive';v.innerHTML=txt+'Nenhum mutante morto: a suíte tem buracos.'}
+    else{v.className='verdict alive';v.innerHTML=txt+'Ainda sobrou mutante não-equivalente vivo.'}
+  }
+  $('#fatAdd').addEventListener('click',function(){
+    var n=parseInt($('#fatN').value,10);if(isNaN(n)||n<-3||n>12)return;
+    if(fatTests.some(function(t){return t.n===n}))return;
+    fatTests.push({n:n,tag:'extra',on:true});fatRender();
+  });
+  fatRender();
+
+  /* ---------- Lab 4: HOM ---------- */
+  function fO(a,b){if(a==1)return a<b;return a>b}
+  function f1(a,b){if(a!=1)return a<b;return a>b}
+  function f2(a,b){if(a==1)return a>=b;return a>b}
+  function fH(a,b){if(a!=1)return a>=b;return a>b}
+  var homT=[
+    {id:'t1',lab:'assert f(1, 2)',chk:function(f){return f(1,2)===true},on:true},
+    {id:'t2',lab:'assert !f(0, 3)',chk:function(f){return f(0,3)===false},on:false},
+    {id:'t3',lab:'assert !f(1, 1)',chk:function(f){return f(1,1)===false},on:false}
+  ];
+  var homF=[['Original',fO],['Mutação 1 (FOM)',f1],['Mutação 2 (FOM)',f2],['Both (HOM)',fH]];
+  function homRender(){
+    var th='<thead><tr><th>Teste</th>'+homF.map(function(x){return '<th class="c">'+x[0]+'</th>'}).join('')+'</tr></thead>';
+    var rows=homT.map(function(t){
+      return '<tr><td><code>'+t.lab+'</code> <b>'+t.id+'</b></td>'+homF.map(function(x){var ok=t.chk(x[1]);return '<td class="c '+(ok?'pass':'fail')+'">'+(ok?'Pass':'Fail')+'</td>'}).join('')+'</tr>';
+    }).join('');
+    $('#homTable').innerHTML=th+'<tbody>'+rows+'</tbody>';
+    $('#homTests').innerHTML='<p class="qqt">Escolha a suíte:</p>'+homT.map(function(t,i){
+      return '<label class="chk"><input type="checkbox" data-i="'+i+'" '+(t.on?'checked':'')+'><span><b>'+t.id+'</b> · <code>'+t.lab+'</code></span></label>';
+    }).join('');
+    $$('#homTests input').forEach(function(c){c.addEventListener('change',function(){homT[+c.dataset.i].on=c.checked;homSum()})});
+    homSum();
+  }
+  function homSum(){
+    var act=homT.filter(function(t){return t.on}),v=$('#homSummary');
+    if(!act.length){v.className='verdict neutral';v.textContent='Marque pelo menos um teste.';return}
+    var res=homF.slice(1).map(function(x){
+      var dead=act.some(function(t){return !t.chk(x[1])});
+      return x[0]+': '+(dead?'💀 morto':'🧟 vivo');
+    });
+    var allDead=homF.slice(1).every(function(x){return act.some(function(t){return !t.chk(x[1])})});
+    v.className='verdict '+(allDead?'ok':'alive');
+    v.innerHTML=res.join(' &nbsp;·&nbsp; ')+(allDead?' — todos mortos ✅':' — ainda há mutante vivo');
+  }
+  homRender();
+
+  /* ---------- Quiz engine ---------- */
+  function renderQuiz(box,qs,onScore){
+    var answered=0,right=0;
+    box.innerHTML='';
+    qs.forEach(function(q,qi){
+      var c=document.createElement('div');c.className='qcard';
+      c.innerHTML=(q.tag?'<div class="tg">'+q.tag+'</div>':'')+'<div class="qt">'+(qi+1)+'. '+q.q+'</div><div class="opts"></div><div class="why2" hidden></div>';
+      var o=$('.opts',c),w=$('.why2',c);
+      q.o.forEach(function(t,i){
+        var b=document.createElement('button');b.type='button';b.innerHTML=t;
+        b.addEventListener('click',function(){
+          $$('button',o).forEach(function(x,xi){x.disabled=true;if(xi===q.a)x.classList.add('right')});
+          if(i!==q.a)b.classList.add('wrong');
+          answered++;if(i===q.a)right++;
+          w.hidden=false;w.innerHTML=(i===q.a?'✅ <b>Correto.</b> ':'❌ <b>Não foi dessa vez.</b> ')+q.e;
+          if(onScore)onScore(right,answered,qs.length);
+        });
+        o.appendChild(b);
+      });
+      box.appendChild(c);
+    });
+    if(onScore)onScore(0,0,qs.length);
+  }
+
+  var opQs=[
+    {q:'<code>a + b</code> ➜ <code>a * b</code>',o:['AOR','ROR','LCR','SBR'],a:0,e:'Troca de operador <b>aritmético</b>: AOR.'},
+    {q:'<code>a &lt; b</code> ➜ <code>a &gt;= b</code>',o:['AOR','ROR','LCR','SBR'],a:1,e:'Troca de operador <b>relacional</b>: ROR.'},
+    {q:'<code>a || b</code> ➜ <code>a &amp;&amp; b</code>',o:['AOR','ROR','LCR','SBR'],a:2,e:'Troca de conector <b>lógico</b>: LCR.'},
+    {q:'<code>a = b+1;</code> ➜ (comando removido, Ø)',o:['AOR','ROR','LCR','SBR'],a:3,e:'Remoção de comando/bloco: SBR (Statement Block Removal).'}
+  ];
+  renderQuiz($('#quizOp'),opQs,null);
+
+  var bank=[
+    {tag:'Conceito',q:'Em teste de mutação, um mutante é considerado <b>morto</b> quando:',o:['Todos os testes passam nele','Pelo menos 1 teste quebra ou tem timeout','Ele não compila','Ele é equivalente ao original'],a:1,e:'Slide 3: se pelo menos 1 dos testes quebrar ou der timeout, o mutante é morto e o trecho alterado é considerado coberto.'},
+    {tag:'Conceito',q:'O principal objetivo do teste de mutação é:',o:['Gerar automaticamente casos de teste','Medir quão apropriado é um conjunto de casos de teste','Encontrar todos os defeitos do programa','Reduzir o tempo de execução dos testes'],a:1,e:'Ele avalia a suíte. Deve ser usado em conjunto com estratégias de derivação de casos de teste.'},
+    {tag:'Conceito',q:'Quantos defeitos contém cada mutante (primeira ordem)?',o:['Nenhum','Exatamente um','Dois','Vários, ao acaso'],a:1,e:'Cada mutante contém apenas um defeito; mutação é uma simples mudança sintática.'},
+    {tag:'Conceito',q:'A técnica de teste “baseada em erros” usa como base:',o:['A cobertura de comandos','Erros frequentemente cometidos no desenvolvimento','A estrutura de dados do programa','Apenas o requisito do cliente'],a:1,e:'Os erros mais comuns servem de informação para criar os casos de teste.'},
+    {tag:'Hipóteses',q:'“Defeitos complexos estão relacionados a defeitos simples.” Qual hipótese?',o:['Programador competente','Efeito de acoplamento','Hipótese do oráculo','Hipótese de cobertura'],a:1,e:'Efeito de acoplamento: consertados os simples, assume-se que os complexos também serão.'},
+    {tag:'Hipóteses',q:'“Programadores experientes escrevem programas corretos, ou quase corretos.” Qual hipótese?',o:['Efeito de acoplamento','Programador competente','Mutante equivalente','Ordem superior'],a:1,e:'Hipótese do programador competente: o programa está correto ou a poucas alterações de estar.'},
+    {tag:'Etapas',q:'A ordem correta das etapas é:',o:['Execução dos mutantes → Geração → Execução do programa → Análise dos vivos','Geração → Execução do programa → Execução dos mutantes → Análise dos vivos','Execução do programa → Análise dos vivos → Geração → Execução dos mutantes','Geração → Análise dos vivos → Execução dos mutantes → Execução do programa'],a:1,e:'1 Geração de mutantes; 2 Execução do programa; 3 Execução dos mutantes; 4 Análise dos mutantes vivos.'},
+    {tag:'Fluxograma',q:'No fluxograma “Em resumo”, se o programa P falha ao ser executado com T, então:',o:['Gera-se outro conjunto de mutantes','O teste termina com defeito revelado','Calcula-se o escore','Incluem-se mais casos de teste'],a:1,e:'“Falha? Sim” leva a “Teste termina com defeito revelado”.'},
+    {tag:'Fluxograma',q:'Se o escore for diferente de 1.0, o fluxograma manda:',o:['Terminar sem defeito revelado','Incluir mais casos de teste e executar P com T de novo','Excluir os mutantes mortos','Gerar mutantes de ordem superior'],a:1,e:'“Escore = 1.0? Não” leva a “Incluir mais casos de teste”, voltando para “Executar P com T”.'},
+    {tag:'Vivos',q:'Um mutante vivo, <b>não-equivalente</b>, indica que:',o:['O programa está correto','Os casos de teste foram insuficientes e é preciso criar um novo','Ele deve ser descartado','Ele é um mutante equivalente'],a:1,e:'Slide 16: não-equivalentes vivos mostram insuficiência da suíte; deve-se criar novo caso de teste.'},
+    {tag:'Vivos',q:'Sobre mutantes equivalentes, é correto afirmar que:',o:['Podem ser mortos com bons testes','Não podem ser mortos','São sempre mortos por timeout','Têm saída diferente do original'],a:1,e:'Equivalentes têm o mesmo comportamento do original e não podem ser mortos.'},
+    {tag:'Vivos',q:'Qual par é um exemplo de equivalência dado no Complemento?',o:['x = a + b e x = a * b','x = a + b e x = a - (-b)','x = a - b e x = b - a','x = a e x = a + 1'],a:1,e:'a − (−b) é igual a a + b: o mutante é equivalente ao original.'},
+    {tag:'Score',q:'N = 20 mutantes, E = 4 equivalentes, D = 12 mortos. Qual o mutation score?',o:['60%','75%','80%','100%'],a:1,e:'100 × 12 / (20 − 4) = 100 × 12/16 = 75%.'},
+    {tag:'Score',q:'N = 10, E = 2, D = 8. A suíte é adequada?',o:['Não, pois 8/10 = 80%','Sim, pois 100·8/(10−2) = 100%','Não, pois há equivalentes','Não é possível calcular'],a:1,e:'Todos os 8 não-equivalentes foram mortos: score 100%, suíte adequada.'},
+    {tag:'Score',q:'Por que os equivalentes saem do denominador do score (N − E)?',o:['Porque são difíceis de gerar','Porque não podem ser mortos','Porque são sempre mortos','Porque são de ordem superior'],a:1,e:'Contá-los puniria a suíte por algo impossível de atingir.'},
+    {tag:'Operadores',q:'<code>a || b</code> ➜ <code>a &amp;&amp; b</code> é um exemplo de:',o:['AOR','ROR','LCR','SBR'],a:2,e:'LCR: Logical Connector Replacement.'},
+    {tag:'Operadores',q:'<code>if(x==y)</code> ➜ <code>if(x&gt;=y)</code> é uma:',o:['Mudança de operando','Modificação de expressão','Modificação de comando','Eliminação de comando'],a:1,e:'Troca-se o operador da expressão.'},
+    {tag:'Operadores',q:'<code>if(5&lt;y)</code> ➜ <code>if(y&lt;5)</code> é uma:',o:['Mudança de operando','Modificação de expressão','Modificação de comando','Armadilha em if'],a:0,e:'Mudou-se a posição/identidade dos operandos.'},
+    {tag:'Operadores',q:'Qual item está entre os operadores de mutação em C citados no PDF?',o:['Troca de variáveis escalares','Inversão de herança','Troca de classe base','Remoção de pacotes'],a:0,e:'Lista: eliminação de comandos, troca de operador relacional, armadilha em condição de if, troca de variáveis escalares.'},
+    {tag:'Equivalentes',q:'Qual item <b>NÃO</b> é uma estratégia de detecção de equivalentes citada no PDF?',o:['Propagação de constantes','Detecção de código não alcançável','Hoisting e sinking','Geração aleatória de casos de teste'],a:3,e:'As seis: código não alcançável, propagação de constantes, propagação de invariantes, expressões comuns, invariantes de repetição, hoisting e sinking.'},
+    {tag:'Fatorial',q:'Com os testes fatorial(0), fatorial(1) e fatorial(−1), o mutante <code>i &lt; n</code> fica:',o:['Morto','Vivo','Equivalente','Impossível de executar'],a:1,e:'Para n = 0 e 1 o laço não executa em nenhum dos dois; no negativo ambos lançam exceção. Ninguém o distingue.'},
+    {tag:'Fatorial',q:'Por que fatorial(3) NÃO mata o mutante <code>resultado += i</code>?',o:['Porque o mutante é equivalente','Coincidência: 1+2+3 = 6 = 3!','Porque fatorial(3) lança exceção','Porque o laço não executa'],a:1,e:'Coincidência numérica. Já fatorial(4) devolve 10 em vez de 24 e mata o mutante.'},
+    {tag:'Fatorial',q:'<code>resultado = resultado * i</code> no lugar de <code>resultado *= i</code> é um mutante:',o:['Morto por fatorial(4)','Vivo por falta de teste','Equivalente','De ordem superior'],a:2,e:'É só outra forma de escrever a mesma lógica: nenhum teste consegue matá-lo.'},
+    {tag:'HOM',q:'Aproximadamente quantos HOMs correspondem a 4 FOMs, segundo a relação do slide?',o:['8','16','24','4'],a:1,e:'n FOMs ~ 2ⁿ HOMs: 2⁴ = 16.'},
+    {tag:'HOM',q:'Qual afirmação sobre HOMs está de acordo com o PDF?',o:['Nunca são mais sutis que os FOMs','FOMs podem mascarar um ao outro','Têm sempre apenas um defeito','Crescem de forma linear com os FOMs'],a:1,e:'O slide lista: mais representativos, mais sutis e “FOMs mascaram um ao outro”. O crescimento é exponencial.'},
+    {tag:'HOM',q:'No exemplo do slide 17, qual teste mata o mutante “Both (HOM)”?',o:['t1: assert f(1, 2)','t2: assert !f(0, 3)','t3: assert !f(1, 1)','Nenhum'],a:0,e:'Apenas t1 falha no HOM. t2 e t3 passam (os FOMs se mascaram).'},
+    {tag:'Custo',q:'Por que o teste de mutação é considerado custoso?',o:['Exige cobertura de 100% do código','Gerar todos os mutantes e rodar cada teste em todos eles custa caro','Só funciona em C','Depende de revisão manual do código'],a:1,e:'Slide 19: gerar todos os mutantes e executar cada caso de teste em todos é custoso.'},
+    {tag:'Verdadeiro/Falso',q:'“Todo mutante vivo indica que a suíte de testes é insuficiente.”',o:['Verdadeiro','Falso'],a:1,e:'Falso: o vivo pode ser equivalente, que não pode ser morto.'},
+    {tag:'Verdadeiro/Falso',q:'“Um mutante que causa timeout é considerado morto.”',o:['Verdadeiro','Falso'],a:0,e:'Verdadeiro: slide 3 diz “quebrar ou tiver timeout”.'},
+    {tag:'Verdadeiro/Falso',q:'“O teste de mutação substitui as estratégias de derivação de casos de teste.”',o:['Verdadeiro','Falso'],a:1,e:'Falso: deve ser usado em conjunto com elas.'}
+  ];
+  var qBox=$('#quizAll');
+  function startBank(){renderQuiz(qBox,bank,function(r,a,t){$('#qScore').textContent='Acertos: '+r+' / '+a+' (de '+t+' questões)'})}
+  startBank();
+  $('#qReset').addEventListener('click',startBank);
+
+  /* ---------- traps ---------- */
+  var traps=[
+    ['“Mutante vivo = suíte ruim”','Nem sempre. Se o vivo for <b>equivalente</b>, não existe teste que o mate.'],
+    ['Confundir morto com “teste passou”','Morto = teste <b>falhou/quebrou</b> (ou timeout). Teste passando no mutante = mutante <b>vivo</b>.'],
+    ['Timeout não conta','Conta. Timeout também mata o mutante.'],
+    ['Esquecer o “− E” no score','Fórmula: 100·D/(<b>N − E</b>). Usar só N está errado.'],
+    ['“Score 100% = programa sem bugs”','O PDF fala em conjunto de casos de teste <b>adequado</b>; o score avalia a suíte, não prova ausência de bugs. (Leitura minha, coerente com o objetivo da técnica.)'],
+    ['Achar que teste de mutação gera os testes','Ele <b>mede</b> a suíte; deve ser usado <b>junto</b> com estratégias de derivação.'],
+    ['Cada mutante tem vários defeitos','No caso geral (FOM), tem <b>um</b>. Vários = HOM.'],
+    ['“n FOMs ~ n² HOMs”','É <b>2ⁿ</b> (exponencial).'],
+    ['fatorial(3) mata o mutante da soma','<b>Não</b>: 1+2+3 = 6 = 3!. Use fatorial(4) (24 vs 10).'],
+    ['Os 3 testes iniciais já matam algo','Nenhum mutante do exemplo é morto só com fatorial(0), (1) e (−1).'],
+    ['Confundir “Falha?” do fluxograma','Refere-se a <b>P</b> (programa original) com T, não aos mutantes.'],
+    ['Troca da ordem das etapas','Geração ➜ Execução do programa ➜ Execução dos mutantes ➜ Análise dos vivos.'],
+    ['Confundir categorias de operadores','Operando = muda os <b>dados</b>; expressão = muda o <b>operador</b>; comando = remove/inclui <b>comandos</b>.'],
+    ['Achar que mutantes em C = só os do slide','O slide diz que os operadores <b>dependem muito da linguagem</b>; para C, 4 tipos são listados.'],
+    ['HOMs sempre mais fáceis de matar','A maioria é mais fácil, mas <b>alguns poucos são mais difíceis</b>; além disso FOMs podem se mascarar.'],
+    ['Esquecer que equivalentes são sempre vivos','Se não podem ser mortos, ficam vivos. Mas vivo ≠ equivalente.']
+  ];
+  $('#trapList').innerHTML=traps.map(function(t,i){
+    return '<details class="acc"><summary>⚠ '+(i+1)+'. '+t[0]+'</summary><div class="accb">'+t[1]+'</div></details>';
+  }).join('');
+
+  /* ---------- flashcards ---------- */
+  var cards=[
+    ['O que é teste de mutação?','Técnica que mede quão apropriado é um conjunto de casos de teste. Usar junto com estratégias de derivação de casos de teste.'],
+    ['Quando um mutante é morto?','Pelo menos 1 teste quebra ou dá timeout; saída diferente do original. Trecho alterado = coberto.'],
+    ['O que é mutante vivo?','Anomalia não observada: testes passam, saída igual à do original.'],
+    ['O que é mutante equivalente?','Igual ao original em comportamento; não pode ser morto. Ex.: x = a+b ≡ x = a-(-b).'],
+    ['Vivo e não-equivalente: o que fazer?','Casos de teste insuficientes: criar um novo caso de teste.'],
+    ['Fórmula do mutation score','100 × D / (N − E). D mortos · N total · E equivalentes. Adequado = 100%.'],
+    ['As 4 etapas','1 Geração de mutantes · 2 Execução do programa · 3 Execução dos mutantes · 4 Análise dos vivos.'],
+    ['Hipótese do programador competente','Programadores experientes escrevem programas corretos ou que, com poucas alterações, ficam corretos.'],
+    ['Efeito de acoplamento','Defeitos complexos estão relacionados a simples; corrigindo os simples, assume-se que os complexos também.'],
+    ['Definição de mutante','Versão incorreta do programa, com apenas um defeito (uma simples mudança sintática).'],
+    ['3 categorias de operadores','Mudança de operando · Modificação de expressão · Modificação de comando.'],
+    ['Operadores em C','Eliminação de comandos · Troca de operador relacional · Armadilha em condição de if · Troca de variáveis escalares.'],
+    ['AOR · ROR · LCR · SBR','Arithmetic · Relational · Logical Connector · Statement Block Removal (Ø).'],
+    ['6 estratégias p/ detectar equivalentes','Código não alcançável · Propag. de constantes · Propag. de invariantes · Expressões comuns · Invariantes de repetição · Hoisting e sinking.'],
+    ['Base das estratégias de equivalência','Otimização de compiladores e análise de fluxo de dados.'],
+    ['FOM · HOM · 2OM','FOM: 1 falha. HOM: &gt; 1 FOM. 2OM: 2 FOMs. n FOMs ~ 2ⁿ HOMs.'],
+    ['Características dos HOMs','Maioria mais fácil de matar; poucos mais difíceis; mais representativos; mais sutis; FOMs mascaram um ao outro.'],
+    ['Custo do teste de mutação','Gerar todos os mutantes e rodar cada teste em todos é custoso.'],
+    ['P falha com T?','Sim: fim com defeito revelado. Não: executa mutantes.'],
+    ['Escore = 1.0?','Sim: termina sem defeito revelado. Não: incluir mais casos de teste.'],
+    ['Fatorial: equivalente','resultado = resultado * i (mesma lógica de *=).'],
+    ['Fatorial: vivo','i &lt; n em vez de i &lt;= n. Sobrevive sem fatorial(5) = 120.'],
+    ['Fatorial: morto','resultado += i. fatorial(4): 24 vs 10 (fat(3) coincide: 6).'],
+    ['Saída do modelo de criação','Total de mutantes criados, vivos e mortos.']
+  ];
+  $('#flash').innerHTML=cards.map(function(c){
+    return '<button type="button" class="fc" aria-pressed="false"><span class="in"><span class="f">'+c[0]+'</span><span class="b">'+c[1]+'</span></span></button>';
+  }).join('');
+  $$('.fc').forEach(function(b){b.addEventListener('click',function(){
+    var f=b.classList.toggle('flip');b.setAttribute('aria-pressed',f?'true':'false');
+  })});
+})();
+</script>
+</body>
+</html>

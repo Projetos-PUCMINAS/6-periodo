@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Níveis de Teste — Guia de Estudo Visual</title>
+<style>
+
+:root{
+  --bg:#f5f7fb;--card:#fff;--ink:#1d2433;--muted:#5d6779;--line:#e2e7f0;--accent:#2f6fed;
+  --good:#12a36b;--goodbg:#e6f7ef;--bad:#d6453d;--badbg:#fdecea;--warn:#c77a00;--warnbg:#fff4de;--key:#2f6fed;--keybg:#e8f0ff;
+  --trap:#8a3ffc;--trapbg:#f1e8ff;--code:#0f1623;--codeink:#e6edf7;--shadow:0 2px 10px rgba(20,30,60,.07);
+}
+[data-theme=dark]{
+  --bg:#0f1420;--card:#171e2e;--ink:#e8edf7;--muted:#9aa6bd;--line:#26304a;--accent:#6c9bff;
+  --goodbg:#10322a;--badbg:#3a1b1b;--warnbg:#3a2d10;--keybg:#16264a;--trapbg:#2a1d48;--shadow:none;--code:#0a0e17;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top h1{font-size:1rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{width:160px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.ptxt{font-size:.8rem;color:var(--muted);white-space:nowrap}
+button,.btn{font:inherit;cursor:pointer}
+.ibtn{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:16px 10px 40px 16px;font-size:.88rem}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:2px}
+nav.side a:hover{background:var(--card)}
+nav.side a.on{background:var(--keybg);color:var(--accent);font-weight:600}
+nav.side .grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+main{padding:20px 20px 80px;min-width:0}
+#menuBtn{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;left:0;top:57px;width:260px;background:var(--card);z-index:60;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
+  nav.side.open{transform:none}
+  #menuBtn{display:inline-block}
+  .pbar{width:70px}
+}
+.hero{background:linear-gradient(135deg,#2f6fed,#7b4dff);color:#fff;border-radius:18px;padding:28px 26px;margin-bottom:22px}
+.hero h2{margin:0 0 6px;font-size:1.8rem}
+.hero p{margin:6px 0;opacity:.95}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.how div{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font-size:.9rem}
+section.module,section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin:0 0 26px;border-top:6px solid var(--c,var(--accent))}
+.mh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.num{background:var(--c,var(--accent));color:#fff;font-weight:700;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center}
+.mh h2{margin:0;font-size:1.5rem;flex:1}
+.slidetag{font-size:.75rem;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.done{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+h3{font-size:1.02rem;margin:22px 0 8px;color:var(--c,var(--accent))}
+h3 .n{display:inline-grid;place-items:center;background:var(--c,var(--accent));color:#fff;width:24px;height:24px;border-radius:50%;font-size:.8rem;margin-right:6px}
+p{margin:8px 0}
+.callout{border-left:5px solid;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.callout b.t{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.callout.key{background:var(--keybg);border-color:var(--key)}.callout.key b.t{color:var(--key)}
+.callout.warn{background:var(--warnbg);border-color:var(--warn)}.callout.warn b.t{color:var(--warn)}
+.callout.trap{background:var(--trapbg);border-color:var(--trap)}.callout.trap b.t{color:var(--trap)}
+.callout.good{background:var(--goodbg);border-color:var(--good)}.callout.good b.t{color:var(--good)}
+.callout.bad{background:var(--badbg);border-color:var(--bad)}.callout.bad b.t{color:var(--bad)}
+.dg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.node{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;max-width:260px}
+.node small{color:var(--muted)}
+.node.bad{border-color:var(--bad);background:var(--badbg)}
+.node.good{border-color:var(--good);background:var(--goodbg)}
+.node.key{border-color:var(--key);background:var(--keybg)}
+.arrow{font-weight:700;color:var(--c,var(--accent));text-align:center;font-size:.85rem;padding:0 4px}
+.arrow::after{content:" ➜";font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rcard h4{margin:0 0 4px;font-size:.98rem;color:var(--c,var(--accent))}
+.rcard p{margin:0;font-size:.92rem}
+.chip{display:inline-block;background:var(--keybg);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600;margin:2px 3px 2px 0}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card)}
+details.acc>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.acc>summary::before{content:"▸";color:var(--c,var(--accent));transition:transform .15s}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>div{padding:2px 16px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px 8px 0 0;padding:6px 12px;font-size:.85rem}
+.tabs button.on{background:var(--code);color:var(--codeink);border-color:var(--code)}
+pre.code{background:var(--code);color:var(--codeink);border-radius:0 10px 10px 10px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre}
+pre.code .cm{color:#7f8ea8;font-style:italic}pre.code .kw{color:#7fb2ff}
+.tabpane{display:none}.tabpane.on{display:block}
+.cap{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
+.must{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 16px;margin-top:18px}
+.must h3{margin:0 0 6px;color:var(--good)}
+.must ul{margin:6px 0 10px;padding-left:20px}
+.qa{border:1px solid var(--line);background:var(--card);border-radius:10px;margin:6px 0}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.93rem}
+.qa div{padding:0 12px 10px;font-size:.93rem}
+.review{background:var(--keybg);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.93rem}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0;display:block;overflow-x:auto}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--bg);position:sticky;top:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fc{perspective:800px;cursor:pointer;min-height:150px}
+.fc>div{border:2px solid var(--line);border-radius:14px;padding:14px;min-height:150px;background:var(--card);display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.9rem}
+.fc .front{font-weight:700;font-size:1.05rem}
+.fc .back{display:none;text-align:left;border-color:var(--accent);background:var(--keybg)}
+.fc.flip .front{display:none}.fc.flip .back{display:flex}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sm{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;font-size:.85rem;background:var(--bg);color:var(--muted)}
+.sm.cov{background:var(--keybg);color:var(--ink);font-weight:700;border-color:var(--accent);text-decoration:none;display:block}
+.sm.shot{border-style:dashed;border-color:var(--warn);color:var(--ink);font-weight:700;background:var(--warnbg)}
+.quiz .q{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.quiz .q p.qq{font-weight:600;margin:0 0 8px}
+.quiz pre{margin:6px 0 10px;border-radius:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:5px 0}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:var(--goodbg);border-color:var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.exp{display:none;margin-top:6px;font-size:.92rem}
+.q.answered .exp{display:block}
+.score{position:sticky;top:60px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.drill{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.drill select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.drill .r.ok select{border-color:var(--good);background:var(--goodbg)}
+.drill .r.no select{border-color:var(--bad);background:var(--badbg)}
+.diag button.sym{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:4px 4px 4px 0;text-align:left}
+.diag button.sym.on{border-color:var(--accent);background:var(--keybg)}
+#diagOut{margin-top:10px}
+.pri{display:inline-block;background:var(--bad);color:#fff;border-radius:6px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp,.drill{grid-template-columns:1fr}main{padding:14px 12px 80px}section.module,section.sec{padding:16px}}
+.quick li{margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+.svgbox{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:10px;margin:8px 0;overflow-x:auto}
+.svgbox svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.pl{fill:var(--card);stroke:var(--ink);stroke-width:2;cursor:pointer;transition:fill .15s}
+.pl:hover{fill:var(--keybg)}
+.pl.sel{fill:var(--keybg);stroke:var(--key);stroke-width:3}
+.gn{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.ge{stroke:var(--ink);stroke-width:1.6;fill:none}
+.hl{fill:none;stroke:#c92a2a;stroke-width:4}
+.sl{stroke:var(--accent);stroke-width:2;fill:none}
+.sfill{fill:var(--accent)}
+.pinfo{border:2px solid var(--key);background:var(--keybg);border-radius:14px;padding:12px 14px;margin:8px 0}
+.pinfo table{border-collapse:collapse;width:100%;margin-top:6px}
+.pinfo td{border-top:1px solid var(--line);padding:5px 8px;vertical-align:top}
+.pinfo td:first-child{font-weight:700;width:34%}
+.ds{display:grid;grid-template-columns:1fr minmax(160px,230px);gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--card)}
+.ds select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ds.ok{background:var(--goodbg);border-color:var(--good)}.ds.no{background:var(--badbg);border-color:var(--bad)}
+@media(max-width:640px){.ds{grid-template-columns:1fr}}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.cw{margin:8px 0}
+.exh{margin:14px 0 2px;font-size:1.02rem}
+.lvl{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700;color:#fff}
+.lu{background:#2b8a3e}.li{background:#e67700}.ls{background:#c2255c}
+table.t td.y{background:var(--keybg);text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ibtn" id="menuBtn" aria-label="Menu">☰</button>
+  <h1>🔺 Níveis de Teste — Guia de Estudo</h1>
+  <div class="pbar" title="Progresso"><i id="pfill"></i></div>
+  <span class="ptxt" id="ptxt">0/6</span>
+  <button class="ibtn" id="themeBtn" aria-label="Tema">🌓</button>
+</header>
+<div class="layout">
+<nav class="side" id="nav"></nav>
+<main id="main">
+
+<div class="hero" id="topo">
+  <h2>Níveis de Teste: Unidade, Integração e Sistema</h2>
+  <p>PUC Minas · Teste de Software · Engenharia de Software · Prof. Cleiton Tavares</p>
+  <p>Construído a partir do PDF <b>19_Niveis_de_Teste</b> (34 slides): a Pirâmide de Testes, os três níveis com exemplos em Jest e Playwright, Sistema × Aceitação e o quadro comparativo.</p>
+  <div class="how">
+    <div>🪜 <b>Blocos pequenos</b><br>Simples → imagem → aprofunde → "Eu preciso saber".</div>
+    <div>🔺 <b>Pirâmide clicável</b><br>Clique em cada nível e veja o perfil dele.</div>
+    <div>✅ <b>Marque "Entendi"</b><br>A barra do topo conta os módulos concluídos.</div>
+    <div>🏷️ <b>Legenda</b><br><span class="chip">PDF</span> = está nos slides · <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span> = ajuda minha, <u>não</u> está no PDF.</div>
+  </div>
+</div>
+
+<div id="modules"></div>
+
+<section class="sec" id="treino1" data-nav="Treino: qual nível?" data-grp="Ferramentas" style="--c:#2b8a3e">
+  <div class="mh"><h2>🎯 Treino: qual nível de teste é este?</h2></div>
+  <p>Para cada situação, escolha o nível. Os 3 primeiros são as perguntas dos slides; os demais são cenários meus <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span> para praticar.</p>
+  <div id="dsList"></div>
+  <div style="margin:8px 0"><button class="ibtn" id="dsBtn">Verificar</button> <span id="dsRes"></span></div>
+</section>
+
+<section class="sec" id="treino2" data-nav="Treino: quadro comparativo" data-grp="Ferramentas" style="--c:#7048e8">
+  <div class="mh"><h2>🧩 Treino: complete o quadro (slide 30)</h2></div>
+  <p>Escolha a qual nível pertence cada característica.</p>
+  <div id="ds2List"></div>
+  <div style="margin:8px 0"><button class="ibtn" id="ds2Btn">Verificar</button> <span id="ds2Res"></span></div>
+</section>
+
+<section class="sec" id="geral" data-nav="Revisão geral" data-grp="Fechamento" style="--c:#2f6fed">
+  <div class="mh"><h2>🧭 Revisão geral do PDF</h2></div>
+  <h3>Quadro comparativo (slide 30)</h3>
+  <div id="quadro"></div>
+  <h3>Sistema (E2E) × Aceitação (slides 27–29)</h3>
+  <div id="sa"></div>
+  <h3>Mapa do PDF</h3>
+  <div id="mapa"></div>
+</section>
+
+<section class="sec" id="decore" data-nav="Decore isto" data-grp="Fechamento" style="--c:#12a36b">
+  <div class="mh"><h2>🧠 Decore isto</h2></div>
+  <h3>Flashcards (clique para virar)</h3>
+  <div class="fgrid" id="fcards"></div>
+  <h3>A pirâmide em uma frase por nível</h3>
+  <ol class="quick" id="piramideQ"></ol>
+  <div class="callout good"><b class="t">Macete <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></b>Do topo para a base, <b>tudo "sobe"</b> no topo: lentidão, custo e fragilidade. E a <b>quantidade</b> sobe na base: <b>muitos</b> testes de unidade, <b>menos</b> de integração, <b>poucos</b> de sistema.</div>
+</section>
+
+<section class="sec" id="confusos" data-nav="Não confundir" data-grp="Fechamento" style="--c:#8a3ffc">
+  <div class="mh"><h2>⚖️ Conceitos que não posso confundir</h2></div>
+  <div id="confBox"></div>
+</section>
+
+<section class="sec" id="pegadinhas" data-nav="Pegadinhas" data-grp="Fechamento" style="--c:#d6453d">
+  <div class="mh"><h2>⚠️ Possíveis pegadinhas</h2></div>
+  <div id="trapBox"></div>
+</section>
+
+<section class="sec" id="prova" data-nav="Bateria de questões" data-grp="Prova" style="--c:#c77a00">
+  <div class="mh"><h2>📝 Bateria de questões prováveis</h2></div>
+  <p>Clique na alternativa. A explicação aparece depois.</p>
+  <div class="score"><b id="sc">0 acertos / 0 respondidas</b><span id="scTot"></span><button class="ibtn" id="resetQ">Reiniciar</button></div>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<section class="sec" id="rapida" data-nav="Revisão rápida (pré-prova)" data-grp="Prova" style="--c:#12a36b">
+  <div class="mh"><h2>⚡ Revisão rápida para antes da prova</h2></div>
+  <ol class="quick" id="quickList"></ol>
+</section>
+
+<section class="sec" id="cobertura" data-nav="Conferência com o PDF" data-grp="Prova" style="--c:#5d6779">
+  <div class="mh"><h2>🔎 Conferência: PDF × este material</h2></div>
+  <details class="acc"><summary>Ver slide a slide</summary><div>
+  <table class="t"><tr><th>Slides</th><th>Conteúdo</th><th>Onde está aqui</th></tr>
+  <tr><td>1</td><td>Título: Níveis de Teste: Unidade, Integração e Sistema</td><td>Topo</td></tr>
+  <tr><td>2</td><td>Objetivos da aula</td><td>Módulo 0</td></tr>
+  <tr><td>3–4</td><td>A Pirâmide de Testes (Mike Cohn); setas de granularidade, quantidade, velocidade e custo</td><td>Módulo 0 + pirâmide clicável</td></tr>
+  <tr><td>5</td><td>Diagrama: Teste Unitário, de Integração e de Sistema (círculos vermelhos)</td><td>Módulo 0</td></tr>
+  <tr><td>6</td><td>Teste de Unidade: definição (ISTQB e Fowler), pergunta, foco, velocidade, autor</td><td>Módulo 1</td></tr>
+  <tr><td>7–11</td><td>Exemplo Jest: formataPreco (SUT, 3 testes, "Perceba": 100% isolado)</td><td>Módulo 1</td></tr>
+  <tr><td>12</td><td>Teste de Integração: definição (ISTQB), pergunta, foco, estratégia (Test Doubles)</td><td>Módulo 2</td></tr>
+  <tr><td>13–19</td><td>Exemplo Jest + Mocks: UserService / UserRepository</td><td>Módulo 2</td></tr>
+  <tr><td>20</td><td>Teste de Sistema (E2E): definição, pergunta, foco, estratégia</td><td>Módulo 3</td></tr>
+  <tr><td>21–26</td><td>Exemplo Playwright: fluxo de login (válido e inválido)</td><td>Módulo 3</td></tr>
+  <tr><td>27–29</td><td>Sistema (E2E) × Aceitação</td><td>Módulo 4</td></tr>
+  <tr><td>30</td><td>Quadro comparativo: os trade-offs</td><td>Módulo 5 + treino</td></tr>
+  <tr><td>31</td><td>Considerações</td><td>Módulo 5</td></tr>
+  <tr><td>32</td><td>Referências</td><td>Abaixo</td></tr>
+  <tr><td>33–34</td><td>Perguntas / Obrigado (só imagem)</td><td>—</td></tr></table>
+  <p><b>Referências do PDF:</b> COHN, Mike. <i>Succeeding with Agile</i> (Addison-Wesley, 2009; capítulo sobre a Pirâmide de Testes). FOWLER, Martin. <i>The Practical Test Pyramid</i> (blog, 2012). ISTQB, Glossário de Termos de Teste, versão 4.0. MESZAROS, Gerard. <i>xUnit Test Patterns: Refactoring Test Code</i> (2007). Marco Tulio Valente, <i>Engenharia de Software Moderna</i> (2020).</p>
+  <p class="cap">Lacunas declaradas: o PDF não define "caixa-branca/cinza/preta" nem "Arrange-Act-Assert" (só usa os comentários no código), não explica o significado de "Test Doubles" além de citar Mocks e Stubs, e não discute outros níveis (aceitação aparece só em comparação com o E2E). As analogias e cenários marcados como Ilustrativo são meus.</p>
+  </div></details>
+</section>
+
+<footer>Material gerado a partir do PDF "Níveis de Teste: Unidade, Integração e Sistema" — PUC Minas.</footer>
+</main>
+</div>
+
+<script>
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hlc=s=>esc(s).replace(/(\/\/.*)/g,'<span class="cm">$1</span>');
+const N=(t,c='')=>`<div class="node ${c}">${t}</div>`;
+const AR=t=>`<div class="arrow">${t}</div>`;
+const DG=(...x)=>`<div class="dg">${x.join('')}</div>`;
+const IL=`<span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span>`;
+const LV={u:'<span class="lvl lu">Unidade</span>',i:'<span class="lvl li">Integração</span>',s:'<span class="lvl ls">Sistema</span>'};
+
+/* ---------- dados dos níveis (slides 4, 6, 12, 20, 30) ---------- */
+const PYR={
+ s:{n:'Teste de Sistema (System/E2E Test)',pergunta:'"O usuário consegue fazer login, adicionar um item ao carrinho e fechar a compra com sucesso?"',foco:'Fluxos de usuário (User Journeys), requisitos de negócio',escopo:'Sistema completo (ponta a ponta)',persp:'Geralmente caixa-preta',vel:'Lento',custo:'Alto',fb:'Lento (para o pipeline de CI)',acha:'Bugs de fluxo de negócio, regressões visuais',quem:'Desenvolvedor / QA (automação)',qtd:'Poucos'},
+ i:{n:'Teste de Integração (Integration Test)',pergunta:'"Meu UserService consegue buscar dados do UserRepository corretamente?"',foco:'Colaboração entre módulos, contratos de API, fluxo de dados',escopo:'2+ módulos colaborando',persp:'Geralmente caixa-cinza',vel:'Rápido',custo:'Médio',fb:'Rápido (para a equipe)',acha:'Bugs de comunicação, contratos',quem:'Desenvolvedor / QA',qtd:'Menos'},
+ u:{n:'Teste de Unidade (Unit Test)',pergunta:'"Essa função faz o cálculo correto?"',foco:'Lógica de negócio, algoritmos, cálculos, formatação',escopo:'1 função / 1 método (isolado)',persp:'Geralmente caixa-branca',vel:'Muito rápido',custo:'Baixo',fb:'Imediato (para o dev)',acha:'Bugs de lógica, algoritmos',quem:'Desenvolvedor',qtd:'Muitos'}
+};
+const pinfo=k=>{const p=PYR[k];return `<b>${p.n}</b><table>
+ <tr><td>Pergunta que responde</td><td>${p.pergunta}</td></tr><tr><td>Foco</td><td>${p.foco}</td></tr>
+ <tr><td>Escopo</td><td>${p.escopo}</td></tr><tr><td>Perspectiva</td><td>${p.persp}</td></tr>
+ <tr><td>Velocidade · Custo/fragilidade</td><td>${p.vel} · ${p.custo}</td></tr><tr><td>Feedback</td><td>${p.fb}</td></tr>
+ <tr><td>O que encontra</td><td>${p.acha}</td></tr><tr><td>Quem escreve</td><td>${p.quem}</td></tr><tr><td>Quantidade ideal</td><td>${p.qtd}</td></tr></table>`;};
+
+/* ---------- desenhos ---------- */
+function pyramidSVG(){
+  const tri='M200 10 L260 100 L140 100 Z',mid='M140 100 L260 100 L320 190 L80 190 Z',bas='M80 190 L320 190 L380 280 L20 280 Z';
+  return `<div class="svgbox"><svg viewBox="0 0 640 300" width="640" role="img" aria-label="Pirâmide de testes: unidade na base, integração no meio, sistema no topo">
+  <path class="pl" data-l="s" d="${tri}"/><path class="pl" data-l="i" d="${mid}"/><path class="pl" data-l="u" d="${bas}"/>
+  <text x="200" y="75" text-anchor="middle" style="pointer-events:none">Testes de</text><text x="200" y="91" text-anchor="middle" style="pointer-events:none">Sistema</text>
+  <text x="200" y="140" text-anchor="middle" style="pointer-events:none">Testes de</text><text x="200" y="156" text-anchor="middle" style="pointer-events:none">Integração</text>
+  <text x="200" y="240" text-anchor="middle" style="pointer-events:none">Testes de Unidade</text>
+  <line class="sl" x1="425" y1="285" x2="425" y2="15"/><polygon class="sfill" points="425,8 419,22 431,22"/><polygon class="sfill" points="425,292 419,278 431,278"/>
+  <text x="440" y="30" style="font-weight:700">Maior granularidade</text><text x="440" y="48">Menor quantidade</text><text x="440" y="66">Mais lentos</text><text x="440" y="84">Maior custo</text>
+  <text x="440" y="214" style="font-weight:700">Menor granularidade</text><text x="440" y="232">Maior quantidade</text><text x="440" y="250">Mais rápidos</text><text x="440" y="268">Menor custo</text>
+  </svg></div><p class="cap">Réplica do slide 4. <b>Clique em um nível</b> para ver o perfil dele.</p><div class="pinfo" id="pinfo"><b>Clique em um nível da pirâmide.</b></div>`;
+}
+const GN={a:[20,10],b:[180,10],c:[0,75],d:[100,62],e:[190,75],f:[30,130],g:[110,130],h:[190,130],db:[30,195]};
+const GE=[['a','d'],['b','d'],['d','e'],['d','f'],['d','g'],['c','f'],['e','h'],['f','db'],['g','db'],['h','db']];
+function graph(ox,hl,label){
+  let s=`<g transform="translate(${ox},34)">`;
+  GE.forEach(e=>{const A=GN[e[0]],B=GN[e[1]];s+=`<line class="ge" x1="${A[0]+17}" y1="${A[1]+34}" x2="${B[0]+17}" y2="${B[1]-2}" marker-end="url(#ah)"/>`;});
+  Object.keys(GN).forEach(k=>{const p=GN[k];s+=k==='db'?`<rect class="gn" x="${p[0]}" y="${p[1]}" width="34" height="34" rx="14"/><text x="${p[0]+17}" y="${p[1]+21}" text-anchor="middle" style="font-size:11px">BD</text>`:`<rect class="gn" x="${p[0]}" y="${p[1]}" width="34" height="34"/>`;});
+  s+=hl+`<text x="110" y="268" text-anchor="middle" style="font-weight:700">${label}</text></g>`;return s;
+}
+function graphsSVG(){
+  const h1=`<ellipse class="hl" cx="207" cy="92" rx="30" ry="30"/>`,h2=`<ellipse class="hl" cx="32" cy="140" rx="50" ry="98"/>`,h3=`<ellipse class="hl" cx="110" cy="116" rx="168" ry="142"/>`;
+  return `<div class="svgbox"><svg viewBox="0 0 870 320" width="870" role="img" aria-label="Escopo de cada nível sobre o grafo de componentes"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>${graph(0,h1,'Teste Unitário')}${graph(290,h2,'Teste de Integração')}${graph(580,h3,'Teste de Sistema')}</svg></div><p class="cap">Réplica do slide 5: caixas = componentes; cilindro/BD = banco de dados; círculo vermelho = o que o teste cobre.</p>`;
+}
+const AAA=`<div class="svgbox"><svg viewBox="0 0 560 90" width="560" role="img" aria-label="Arrange, Act, Assert"><rect class="gn" x="10" y="15" width="150" height="60" rx="10"/><text x="85" y="42" text-anchor="middle" style="font-weight:700">Arrange</text><text x="85" y="60" text-anchor="middle" style="font-size:11px">preparar o cenário</text>
+<line class="sl" x1="160" y1="45" x2="195" y2="45"/><polygon class="sfill" points="205,45 193,39 193,51"/>
+<rect class="gn" x="205" y="15" width="150" height="60" rx="10"/><text x="280" y="42" text-anchor="middle" style="font-weight:700">Act</text><text x="280" y="60" text-anchor="middle" style="font-size:11px">chamar o SUT</text>
+<line class="sl" x1="355" y1="45" x2="390" y2="45"/><polygon class="sfill" points="400,45 388,39 388,51"/>
+<rect class="gn" x="400" y="15" width="150" height="60" rx="10"/><text x="475" y="42" text-anchor="middle" style="font-weight:700">Assert</text><text x="475" y="60" text-anchor="middle" style="font-size:11px">verificar o resultado</text></svg></div>`;
+
+/* ---------- código dos slides ---------- */
+const CODE={
+ unit:[['Código-fonte (SUT) · slide 8',`// Uma função pura, sem dependências externas
+export function formataPreco(valor) {
+  if (valor === null || valor === undefined) {
+    return 'R$ 0,00';
+  }
+  // Garante que o valor seja um número e fixe 2 casas decimais
+  const valorNumerico = Number(valor);
+  return 'R$ ' + valorNumerico.toFixed(2).replace('.', ',');
+}`],['Testes · slides 9–10',`import { formataPreco } from './formatter';
+describe('formataPreco', () => {
+  it('deve formatar um número inteiro corretamente', () => {
+    // Arrange (Não necessário)
+    // Act
+    const resultado = formataPreco(100);
+    // Assert
+    expect(resultado).toBe('R$ 100,00');
+  });
+  it('deve formatar um número decimal corretamente', () => {
+    const resultado = formataPreco(19.99);
+    expect(resultado).toBe('R$ 19,99');
+  });
+  it('deve retornar R$ 0,00 para valores nulos', () => {
+    const resultado = formataPreco(null);
+    expect(resultado).toBe('R$ 0,00');
+  });
+});`]],
+ integ:[['Código-fonte (SUT) · slides 14–15',`export class UserService {
+  constructor(userRepository) {
+    this.userRepository = userRepository; //Dependência injetada
+  }
+  async findUserById(id) {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      // Lógica de negócio que queremos testar
+      throw new Error('Usuário não encontrado');
+    }
+    // Lógica de negócio (ex: anonimizar dados sensíveis)
+    return {
+      id: user.id,
+      nome: user.nome,
+    };
+  }
+}`],['Mock + teste (encontrado) · slides 16–18',`import { UserService } from './UserService';
+// 1. Criamos um "dublê" (Mock) do repositório
+const mockRepository = {
+  findById: jest.fn(), // Usamos jest.fn() para espionar a chamada
+};
+// 2. Instanciamos nosso SUT com a dependência "falsa"
+const userService = new UserService(mockRepository);
+describe('UserService.findUserById', () => {
+  it('deve retornar um usuário formatado quando encontrado', async () => {
+    // Arrange: Configuramos o Mock
+    const usuarioMock = { id: 1, nome: 'João Silva', senha: '123' };
+    mockRepository.findById.mockResolvedValue(usuarioMock);
+    // Act: Chamamos o SUT
+    const resultado = await userService.findUserById(1);
+    // Assert: Verificamos a lógica do *Serviço*
+    expect(resultado).toEqual({ id: 1, nome: 'João Silva' });
+    expect(resultado.senha).toBeUndefined(); // Provamos que a lógica de anonimização funcionou
+    // Verificamos se a *integração* ocorreu
+    expect(mockRepository.findById).toHaveBeenCalledWith(1);
+  });`],['Teste (não encontrado) · slide 19',`  it('deve lançar um erro se o usuário não for encontrado', async () => {
+    // Arrange: Configuramos o Mock para retornar null
+    mockRepository.findById.mockResolvedValue(null);
+    // Act & Assert: Verificamos a lógica de erro do *Serviço*
+    // Esperamos que a Promise seja rejeitada
+    await expect(userService.findUserById(99)).rejects.toThrow(
+      'Usuário não encontrado',
+    );
+  });
+});`]],
+ sys:[['Login válido · slides 22–24',`import { test, expect } from '@playwright/test';
+// O Playwright usa 'test.describe' e 'test' (similar ao describe/it)
+// Note o 'async ({ page })' - o Playwright injeta a 'página' do navegador
+test.describe('Fluxo de Login', () => {
+  test('deve permitir o login de um usuário válido e redirecionar para o dashboard', async ({
+    page,
+  }) => {
+    // Arrange: Visita a página de login
+    await page.goto('/login');
+    // Act: Interage com a UI como um usuário (note o 'await' em tudo)
+    // O 'locator' é a forma do Playwright de encontrar elementos
+    await page.locator('[data-cy="login-email-input"]').fill('usuario@teste.com');
+    await page.locator('[data-cy="login-senha-input"]').fill('senha123');
+    await page.locator('[data-cy="login-submit-button"]').click();
+    // Assert: Verifica o resultado do fluxo
+    // 1. A URL mudou? (Usamos a sintaxe 'expect' do Jest)
+    await expect(page).toHaveURL(/.*dashboard/);
+    // 2. A UI do dashboard foi carregada?
+    await expect(page.locator('h1')).toContainText(
+      'Bem-vindo ao seu Dashboard',
+    );
+  });`],['Credenciais inválidas · slides 25–26',`test('deve exibir uma mensagem de erro para credenciais inválidas', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/login');
+  // Act
+  await page.locator('[data-cy="login-email-input"]').fill('errado@teste.com');
+  await page.locator('[data-cy="login-senha-input"]').fill('senhaerrada');
+  await page.locator('[data-cy="login-submit-button"]').click();
+  // Assert
+  // 1. A URL NÃO mudou
+  await expect(page).toHaveURL(/.*login/);
+  // 2. A mensagem de erro apareceu
+  await expect(page.locator('[data-cy="login-error-message"]')).toContainText(
+    'E-mail ou senha inválidos',
+  );
+});
+});`]]
+};
+const codeTabs=k=>`<div class="cw"><div class="tabs">${CODE[k].map((c,i)=>`<button data-tab="${i}" class="${i?'':'on'}">${c[0]}</button>`).join('')}</div>${CODE[k].map((c,i)=>`<pre class="code tabpane ${i?'':'on'}">${hlc(c[1])}</pre>`).join('')}</div>`;
+
+const GLOS=`<table class="t"><tr><th>Termo no código</th><th>Para que serve (conforme os slides)</th></tr>
+<tr><td class="mono">SUT</td><td>System Under Test: o código que está sendo testado (slides 7 e 13).</td></tr>
+<tr><td class="mono">describe / it · expect</td><td>Estrutura do Jest: agrupa e define cada caso de teste; <b>expect</b> faz a verificação (assert).</td></tr>
+<tr><td class="mono">toBe · toEqual · toBeUndefined</td><td>Verificações do resultado: valor exato, objeto igual, e "senha não existe" (provou a anonimização).</td></tr>
+<tr><td class="mono">jest.fn()</td><td>Cria a função "dublê" para <b>espionar a chamada</b> (slide 16).</td></tr>
+<tr><td class="mono">mockResolvedValue(...)</td><td>Configura o que o mock devolve (é o <b>Arrange</b> do teste).</td></tr>
+<tr><td class="mono">toHaveBeenCalledWith(1)</td><td>Verifica se a <b>integração ocorreu</b> (o repositório foi chamado com o id 1).</td></tr>
+<tr><td class="mono">rejects.toThrow(...)</td><td>Espera que a Promise seja <b>rejeitada</b> com aquele erro.</td></tr>
+<tr><td class="mono">test.describe / test · { page }</td><td>No Playwright, equivalem a describe/it; <b>page</b> é a página do navegador injetada.</td></tr>
+<tr><td class="mono">locator(...) · fill · click</td><td><b>locator</b> encontra elementos; fill preenche; click clica; tudo com <b>await</b>.</td></tr>
+<tr><td class="mono">toHaveURL · toContainText</td><td>Verificam a URL (mudou ou não) e o texto exibido na tela.</td></tr></table>`;
+
+const M=[
+{id:'p',n:0,t:'Por que vários testes? A Pirâmide',c:'#2f6fed',slides:'slides 2–5',
+ one:'Não dá para testar só botões na tela nem só funções isoladas: precisamos de uma estratégia. A Pirâmide de Testes (popularizada por Mike Cohn) é a estratégia de automação mais adotada pela indústria.',
+ simple:`<p>Imagine testar um sistema complexo <b>só clicando nos botões</b>: é lento e frágil. Agora imagine testar <b>só funções matemáticas isoladas</b>: você não sabe se as peças se encaixam. O PDF diz que precisamos de uma <b>estratégia</b>, e ela é a <b>Pirâmide de Testes</b>.</p>
+ <ul><li><b>Base</b>: Teste de Unidade</li><li><b>Meio</b>: Teste de Integração</li><li><b>Topo</b>: Teste de Sistema (E2E)</li></ul>
+ <p>Quanto mais <b>alto</b> na pirâmide, menos testes, mais lentos e mais caros.</p>`,
+ analogy:`É como inspecionar um carro: testar cada peça na bancada (muitas, baratas e rápidas), depois testar conjuntos (motor + câmbio) e, por fim, rodar o carro na estrada (poucas vezes, caro e demorado). (Analogia minha.)`,
+ diagram:pyramidSVG()+graphsSVG(),
+ deep:`<table class="t"><tr><th>Eixo (slide 4)</th><th>Topo (Sistema)</th><th>Base (Unidade)</th></tr>
+ <tr><td>Granularidade</td><td>Maior</td><td>Menor</td></tr><tr><td>Quantidade</td><td>Menor</td><td>Maior</td></tr><tr><td>Velocidade</td><td>Mais lentos</td><td>Mais rápidos</td></tr><tr><td>Custo</td><td>Maior</td><td>Menor</td></tr></table>
+ <div class="callout key"><b class="t">Slide 5 em palavras</b>No <b>unitário</b> o círculo pega <b>um componente</b>; na <b>integração</b> pega um <b>trecho com vários componentes ligados</b> (aqui, até o banco); no <b>sistema</b> pega <b>tudo</b>.</div>
+ <div class="callout trap"><b class="t">Pegadinha de nome</b>No slide 4, <b>unidade = MENOR granularidade</b> e <b>sistema = MAIOR granularidade</b>. Não "inverta" pelo senso comum: memorize como está no slide.</div>
+ <div class="callout good"><b class="t">Fontes</b>A pirâmide é atribuída a <b>Mike Cohn</b> (livro de 2009 nas referências); Fowler tem o texto <i>The Practical Test Pyramid</i> (2012).</div>`,
+ must:['Pirâmide: <b>Unidade (base) → Integração (meio) → Sistema (topo)</b>.','Popularizada por <b>Mike Cohn</b>; é a estratégia de automação mais adotada.','Base: <b>maior quantidade, mais rápidos, menor custo</b>. Topo: <b>menor quantidade, mais lentos, maior custo</b>.','Escopo: unitário = 1 componente; integração = alguns componentes; sistema = tudo.'],
+ qs:[['Quem popularizou a Pirâmide de Testes?','Mike Cohn.'],['Qual nível tem maior quantidade e menor custo?','Teste de Unidade (a base).']],
+ rev:'Pirâmide: muitos testes de unidade (rápidos, baratos), menos de integração, poucos de sistema (lentos, caros).'},
+
+{id:'u',n:1,t:'A base: Teste de Unidade',c:'#2b8a3e',slides:'slides 6–11',
+ one:'Verifica o comportamento da menor peça testável (função, método ou classe) de forma totalmente isolada de suas dependências externas (banco de dados, APIs, sistema de arquivos).',
+ simple:`<p>Um <b>teste de unidade</b> pega <b>uma peça pequena</b> do código e confere se ela faz o que deveria, <b>sem depender de nada externo</b>: nada de banco, API ou arquivo.</p>
+ <ul><li><b>Pergunta</b>: "Essa função faz o cálculo correto?"</li><li><b>Foco</b>: lógica de negócio, algoritmos, cálculos, formatação</li><li><b>Velocidade</b>: extremamente rápido (milissegundos)</li><li><b>Autor</b>: o próprio desenvolvedor</li></ul>
+ <p>Definição baseada em <b>ISTQB e Fowler</b>.</p>`,
+ analogy:`Testar a calculadora de um caixa sem abrir a loja: você só digita contas e vê se o resultado está certo. (Analogia minha.)`,
+ diagram:DG(N('Entrada<br><small>formataPreco(100)</small>'),AR('função pura'),N('Saída<br><small>"R$ 100,00"</small>','good'))+AAA+`<p class="cap">${IL} O PDF só mostra os comentários Arrange / Act / Assert dentro do código; o desenho é meu.</p>`,
+ deep:`<p>Exemplo do PDF (Jest): testar a função pura <span class="mono">formataPreco</span>, que formata um valor monetário.</p>${codeTabs('unit')}
+ <div class="callout key"><b class="t">"Perceba" (slide 11)</b>O teste <b>não precisa de banco de dados, API ou navegador</b>. Ele é <b>100% isolado</b>.</div>
+ <div class="callout good"><b class="t">Três casos testados</b>Inteiro (100 → "R$ 100,00"), decimal (19.99 → "R$ 19,99") e nulo (null → "R$ 0,00"). O primeiro traz o comentário "Arrange (Não necessário)": a função pura não precisa de preparação.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>"Função pura, sem dependências externas" é o que torna o teste unitário simples. Se houvesse banco ou API, você teria que isolá-los.</div>
+ <details class="acc"><summary>Vocabulário do código (Jest e Playwright)</summary><div>${GLOS}</div></details>`,
+ must:['Unidade = <b>menor peça testável</b> (função, método ou classe), <b>isolada</b> das dependências externas.','Foco: <b>lógica de negócio, algoritmos, cálculos, formatação</b>.','<b>Extremamente rápido</b> (milissegundos); autor: <b>desenvolvedor</b>.','Exemplo: <b>formataPreco</b> com Jest; SUT = System Under Test.'],
+ qs:[['O que um teste de unidade verifica?','O comportamento da menor peça de software testável, isolada de dependências externas.'],['Que dependências ele evita?','Banco de dados, APIs e sistema de arquivos.'],['O que significa SUT?','System Under Test: o código que está sendo testado.']],
+ rev:'Unidade: peça pequena, isolada, em milissegundos; responde "essa função faz o cálculo correto?".'},
+
+{id:'i',n:2,t:'O meio: Teste de Integração',c:'#e67700',slides:'slides 12–19',
+ one:'Verifica a interação e a comunicação entre dois ou mais componentes do sistema; expõe defeitos nas interfaces e na colaboração entre módulos.',
+ simple:`<p>Cada peça pode funcionar sozinha e mesmo assim <b>não se entender com as outras</b>. O <b>teste de integração</b> verifica a <b>conversa entre componentes</b>.</p>
+ <ul><li><b>Pergunta</b>: "Meu UserService consegue buscar dados do UserRepository corretamente?"</li><li><b>Foco</b>: colaboração entre módulos, contratos de API, fluxo de dados</li><li><b>Estratégia</b>: geralmente usamos <b>Test Doubles (Mocks, Stubs)</b> para isolar o grupo de componentes testado do resto do mundo (ex.: mockar o banco real ou uma API de terceiro)</li></ul>`,
+ analogy:`Testar se duas engrenagens se encaixam: cada uma pode estar perfeita, mas é o encaixe que está em teste. (O PDF usa a ideia de "engrenagens" no slide 31.)`,
+ diagram:DG(N('UserService<br><small>(SUT)</small>','key'),AR('chama findById'),N('mockRepository<br><small>dublê (jest.fn)</small>'))+`<p class="cap">Slides 13–18: o serviço recebe o repositório por injeção; no teste, o repositório real é trocado por um mock.</p>`,
+ deep:`<p>Exemplo do PDF (Jest + Mocks): <b>UserService</b> depende de um <b>UserRepository</b> para buscar um usuário. Queremos testar a lógica de negócio do serviço (ex.: "o que acontece se o usuário não for encontrado?").</p>${codeTabs('integ')}
+ <div class="callout key"><b class="t">O que cada verificação prova</b><ul style="margin:4px 0;padding-left:18px"><li><b>toEqual</b> e <b>senha toBeUndefined</b>: a lógica do <b>serviço</b> (retornar só id e nome; anonimizar).</li><li><b>toHaveBeenCalledWith(1)</b>: a <b>integração</b> ocorreu (o repositório foi chamado com o id).</li><li><b>rejects.toThrow</b>: o serviço lança erro quando o mock devolve null.</li></ul></div>
+ <div class="callout good"><b class="t">Padrão nos dois testes</b>Arrange (configurar o mock) → Act (chamar o SUT) → Assert (verificar). A dependência é <b>injetada</b> no construtor, e é isso que permite trocar pelo mock.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>Neste exemplo o repositório é <b>falso (mock)</b>, e o slide diz que "geralmente" se usa Test Doubles. O PDF <u>não</u> discute integração com banco real. ${IL}</div>`,
+ must:['Integração = interação entre <b>2 ou mais componentes</b>; expõe defeitos nas <b>interfaces</b> e na colaboração.','Foco: <b>colaboração, contratos de API, fluxo de dados</b>.','Estratégia: <b>Test Doubles (Mocks, Stubs)</b> para isolar o resto do mundo.','Exemplo: <b>UserService + UserRepository</b> mockado com <b>jest.fn()</b>.'],
+ qs:[['O que o teste de integração expõe?','Defeitos nas interfaces e na colaboração entre módulos.'],['Para que serve o jest.fn() no exemplo?','Criar o dublê (mock) do repositório e espionar a chamada.'],['O que prova toHaveBeenCalledWith(1)?','Que a integração ocorreu: o repositório foi chamado com o id 1.']],
+ rev:'Integração: colaboração entre módulos/contratos; usa Test Doubles; exemplo UserService × UserRepository.'},
+
+{id:'s',n:3,t:'O topo: Teste de Sistema (E2E)',c:'#c2255c',slides:'slides 20–26',
+ one:'O Teste de Sistema (também End-to-End ou E2E) valida o sistema completo e integrado contra seus requisitos funcionais e não funcionais, simulando o usuário final e operando o software pela UI ou API como caixa-preta.',
+ simple:`<p>Aqui o teste <b>usa o sistema inteiro como um usuário</b>: clica, preenche formulários, vê o resultado. Ele <b>não sabe</b> nada sobre UserService ou formataPreco.</p>
+ <ul><li><b>Pergunta</b>: "O usuário consegue fazer login, adicionar um item ao carrinho e fechar a compra com sucesso?"</li><li><b>Foco</b>: fluxos de usuário (User Journeys) e requisitos de negócio</li><li><b>Estratégia</b>: operar o sistema exatamente como um usuário faria</li></ul>
+ <p>Definição baseada no <b>ISTQB</b>.</p>`,
+ analogy:`Um cliente-teste que entra na loja, escolhe, paga e sai: você só observa se a experiência funcionou, sem olhar os bastidores. (Analogia minha.)`,
+ diagram:DG(N('Abre /login','key'),AR('preenche e clica'),N('Redireciona para<br>/dashboard','good'))+`<p class="cap">Cenário do slide 21: usuário com credenciais válidas faz login e é redirecionado ao Dashboard. Ferramenta: <b>Playwright</b> (automação E2E da Microsoft).</p>`,
+ deep:`<p>Exemplo do PDF (Playwright): dois testes de login.</p>${codeTabs('sys')}
+ <div class="callout key"><b class="t">Dois cenários</b><ul style="margin:4px 0;padding-left:18px"><li><b>Válido</b>: a URL muda para dashboard e o h1 contém "Bem-vindo ao seu Dashboard".</li><li><b>Inválido</b>: a URL <b>não</b> muda (continua em login) e a mensagem "E-mail ou senha inválidos" aparece.</li></ul></div>
+ <div class="callout good"><b class="t">Comparado ao Jest</b>Estrutura parecida (test.describe / test ≈ describe / it), mas com <b>await em tudo</b>, <b>page</b> injetada e <b>locators</b> para achar elementos na tela.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>"Sistema", "End-to-End" e "E2E" são o <b>mesmo nível</b> no PDF. E o teste de sistema é <b>caixa-preta</b>: não conhece o código interno.</div>`,
+ must:['Sistema = <b>E2E</b>: valida o sistema <b>completo e integrado</b> contra requisitos <b>funcionais e não funcionais</b>.','<b>Caixa-preta</b>, pela UI ou API, simulando o usuário final.','Foco: <b>fluxos de usuário</b> e requisitos de negócio.','Exemplo: <b>login com Playwright</b> (válido e inválido).'],
+ qs:[['Que outros nomes tem o Teste de Sistema?','End-to-End ou E2E.'],['O que o teste de sistema sabe sobre UserService?','Nada: ele opera como o usuário, como caixa-preta.'],['Que ferramenta o PDF usa no exemplo E2E?','Playwright.']],
+ rev:'Sistema/E2E: sistema completo, caixa-preta, como usuário; exemplo de login com Playwright.'},
+
+{id:'sa',n:4,t:'Sistema (E2E) × Aceitação',c:'#7048e8',slides:'slides 27–29',
+ one:'Sistema e Aceitação são profundamente relacionados, mas não são a mesma coisa: a diferença está no propósito e na perspectiva.',
+ simple:`<p>Muita gente usa os dois termos como sinônimos, mas o PDF avisa: <b>não são a mesma coisa</b>. O que o teste <i>faz</i> pode ser igual; muda o <b>propósito</b> e a <b>perspectiva</b>.</p>`,
+ analogy:`Dois examinadores olhando a mesma prova: um confere se o motor ligou (técnica); o outro, se o carro é o que o cliente encomendou (negócio). (Analogia minha.)`,
+ diagram:`<div class="cmp"><div class="rcard"><h4>Teste de Sistema (E2E)</h4><ul style="margin:4px 0;padding-left:18px"><li>É uma <b>TÉCNICA</b> ou um <b>NÍVEL</b> de teste</li><li>Perspectiva: <b>técnica</b></li><li>Objetivo: ver se o sistema funciona de ponta a ponta (Frontend → Backend → Banco)</li><li>Quem: devs ou QAs de automação</li><li>Exemplo: o teste com Playwright; garantir que o software não quebrou (<b>regressão</b>)</li></ul></div>
+ <div class="rcard"><h4>Teste de Aceitação (UAT)</h4><ul style="margin:4px 0;padding-left:18px"><li>É uma <b>FASE</b> ou um <b>OBJETIVO</b> de teste</li><li>Perspectiva: <b>negócio</b></li><li>Objetivo: validar se atende aos requisitos e se o cliente (usuário final, Product Owner) "aceita" a entrega</li><li>Quem: originalmente o cliente (UAT)</li><li>Exemplo: o P.O. no ambiente de homologação segue o login e diz "Sim, isso está correto. Aceito."</li></ul></div></div>`,
+ deep:`<div class="callout key"><b class="t">Como se ligam (slide 29)</b>O E2E (com Playwright/Cypress) é a forma <b>moderna de automatizar um teste de aceitação</b>. Em vez de esperar o P.O. executar o login a cada deploy, escrevemos um script E2E que faz essa "aceitação" por ele. Logo, um E2E pode ser visto como um <b>Teste de Aceitação Funcional Automatizado</b>, que responde duas perguntas:<ul style="margin:6px 0;padding-left:18px"><li>(Sistema) <b>O fluxo quebrou?</b></li><li>(Aceitação) <b>O fluxo ainda atende ao requisito de negócio?</b></li></ul></div>
+ <div class="callout trap"><b class="t">Pegadinha</b>A diferença <u>não</u> está no que o teste faz, e sim no <b>propósito e perspectiva</b>. E UAT = <i>User Acceptance Test</i>, executado originalmente pelo cliente.</div>`,
+ must:['Sistema (E2E) <b>≠</b> Aceitação: mudam <b>propósito e perspectiva</b>.','E2E: <b>técnica/nível</b>, perspectiva <b>técnica</b>, feito por devs/QAs de automação.','Aceitação: <b>fase/objetivo</b>, perspectiva de <b>negócio</b>, originalmente pelo cliente (UAT).','E2E automatizado = <b>teste de aceitação funcional automatizado</b>: "o fluxo quebrou?" e "ainda atende ao requisito?".'],
+ qs:[['Sistema e Aceitação são a mesma coisa?','Não; são relacionados, mas diferem em propósito e perspectiva.'],['Que duas perguntas um E2E responde?','Sistema: o fluxo quebrou? Aceitação: o fluxo ainda atende ao requisito de negócio?']],
+ rev:'Sistema = técnico (não quebrou?); Aceitação = negócio (cliente aceita?); E2E automatiza a aceitação.'},
+
+{id:'q',n:5,t:'Quadro comparativo e considerações',c:'#0b7285',slides:'slides 30–31',
+ one:'Os três níveis não são concorrentes: são complementares. A saúde da estratégia depende do equilíbrio da Pirâmide de Testes.',
+ simple:`<p>Cada nível protege uma coisa diferente:</p>
+ <ul><li><b>Unidade</b>: velocidade e segurança na refatoração (protege a <b>lógica</b>)</li><li><b>Integração</b>: as "engrenagens" se encaixam (protege os <b>contratos</b>)</li><li><b>Sistema</b>: o produto final entrega valor ao usuário (protege o <b>negócio</b>)</li></ul>
+ <p>Em vez de "qual tipo de teste é melhor?", pergunte <b>"qual é o nível certo para testar esta funcionalidade?"</b></p>`,
+ analogy:`Num prédio, a fundação, a estrutura e o acabamento são vistoriados por especialistas diferentes: nenhum substitui o outro. (Analogia minha.)`,
+ diagram:`<div id="quadroMod"></div>`,
+ deep:`<div class="callout key"><b class="t">Leitura do quadro</b>Descendo da unidade ao sistema: o escopo cresce, a velocidade cai, o custo/fragilidade sobe, o feedback fica mais lento e a quantidade ideal diminui.</div>
+ <div class="callout trap"><b class="t">Pegadinhas do quadro</b><ul style="margin:4px 0;padding-left:18px"><li>Perspectiva <b>"geralmente"</b>: caixa-branca (unidade), caixa-cinza (integração), caixa-preta (sistema).</li><li>Velocidade: <b>muito rápido / rápido / lento</b>. Custo: <b>baixo / médio / alto</b>. Quantidade: <b>muitos / menos / poucos</b>.</li><li>Feedback: <b>imediato (dev) / rápido (equipe) / lento (pipeline de CI)</b>.</li><li>Quem escreve: <b>dev / dev ou QA / dev ou QA (automação)</b>.</li></ul></div>
+ <div class="callout good"><b class="t">Considerações finais</b>Os três níveis são <b>complementares</b>; uma estratégia de qualidade saudável depende do <b>equilíbrio da pirâmide</b>.</div>`,
+ must:['Níveis <b>complementares</b>, não concorrentes.','Unidade protege a <b>lógica</b>; integração, os <b>contratos</b>; sistema, o <b>negócio</b>.','Quadro: unidade = muito rápido, baixo, muitos; integração = rápido, médio, menos; sistema = lento, alto, poucos.','Pergunta certa: <b>"qual é o nível certo para testar esta funcionalidade?"</b>'],
+ qs:[['O que os testes de integração protegem?','Os contratos do sistema (as "engrenagens" se encaixam).'],['Qual a quantidade ideal de testes de sistema?','Poucos.']],
+ rev:'Níveis complementares; equilíbrio da pirâmide; escolha o nível certo, não o "melhor" tipo.'}
+];
+
+function renderModule(m){
+  return `<section class="module" id="m-${m.id}" data-nav="${m.n} · ${m.t}" data-grp="Módulos" style="--c:${m.c}">
+  <div class="mh"><div class="num">${m.n}</div><h2>${m.t}</h2><span class="slidetag">${m.slides}</span>
+  <label class="done"><input type="checkbox" data-done="${m.id}"> Entendi</label></div>
+  <div class="callout key"><b class="t">Resumo do PDF</b>${m.one}</div>
+  <h3><span class="n">1</span>Em palavras simples</h3>${m.simple}
+  <div class="callout good"><b class="t">Comparação</b>${m.analogy}</div>
+  <h3><span class="n">2</span>Em imagem</h3>${m.diagram}
+  <details class="acc" ${m.id==='p'||m.id==='u'?'open':''}><summary>3 · Aprofunde (clique para abrir)</summary><div>${m.deep}</div></details>
+  <div class="must"><h3>Eu preciso saber isso</h3><ul>${m.must.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${m.qs.map(q=>`<details class="qa"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div>
+  <div class="review"><b>🔁 Revisão curta:</b> ${m.rev}</div></section>`;
+}
+document.getElementById('modules').innerHTML=M.map(renderModule).join('');
+
+/* quadro comparativo (slide 30) */
+const QD=[['Escopo','escopo'],['Perspectiva','persp'],['Velocidade','vel'],['Custo / fragilidade','custo'],['Feedback','fb'],['O que encontra','acha'],['Quem escreve','quem'],['Quantidade ideal','qtd']];
+const quadroHTML=`<table class="t"><tr><th>Característica</th><th>Unidade</th><th>Integração</th><th>Sistema (E2E)</th></tr>${QD.map(r=>`<tr><td><b>${r[0]}</b></td><td>${PYR.u[r[1]]}</td><td>${PYR.i[r[1]]}</td><td>${PYR.s[r[1]]}</td></tr>`).join('')}</table><p class="cap">Slide 30 (reorganizado em frases curtas).</p>`;
+document.getElementById('quadroMod').innerHTML=quadroHTML;
+document.getElementById('quadro').innerHTML=quadroHTML;
+
+/* abas de código e pirâmide */
+document.getElementById('modules').addEventListener('click',e=>{
+  const b=e.target.closest('.tabs button');
+  if(b){const box=b.closest('.cw');const i=+b.dataset.tab;
+    box.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===i));
+    box.querySelectorAll('.tabpane').forEach((x,j)=>x.classList.toggle('on',j===i));return;}
+  const p=e.target.closest('.pl');
+  if(p){document.querySelectorAll('.pl').forEach(x=>x.classList.toggle('sel',x===p));document.getElementById('pinfo').innerHTML=pinfo(p.dataset.l);}
+});
+
+/* treino 1: qual nível */
+const LVN=['Teste de Unidade','Teste de Integração','Teste de Sistema (E2E)'];
+const DS=[['"Essa função faz o cálculo correto?"',0],['"Meu UserService consegue buscar dados do UserRepository corretamente?"',1],['"O usuário consegue fazer login, adicionar um item ao carrinho e fechar a compra com sucesso?"',2],
+['Checar se uma função que calcula desconto retorna o valor certo para vários números.',0],['Verificar se o módulo de pedidos e o módulo de estoque trocam dados corretamente, com o banco trocado por um dublê.',1],['Um script que abre o navegador, preenche o formulário de cadastro e confere a tela de confirmação.',2],['Testar um método que formata uma data, sem acessar nada externo.',0],['Conferir se a API chamada por um serviço devolve o contrato esperado (campos e formato).',1],['Rodar a jornada completa de compra pela interface, como um usuário faria.',2]];
+document.getElementById('dsList').innerHTML=DS.map((x,i)=>`<div class="ds" id="ds${i}"><div>${x[0]}${i>2?' '+IL:' <span class="chip">PDF</span>'}</div><select><option value="">— nível —</option>${LVN.map((c,j)=>`<option value="${j}">${c}</option>`).join('')}</select></div>`).join('');
+document.getElementById('dsBtn').onclick=()=>{let ok=0;DS.forEach((x,i)=>{const r=document.getElementById('ds'+i);const g=r.querySelector('select').value===String(x[1]);r.className='ds '+(g?'ok':'no');if(g)ok++});document.getElementById('dsRes').textContent=`${ok}/${DS.length} corretas`};
+
+/* treino 2: quadro */
+const D2=[['Escopo: 1 função / 1 método (isolado)',0],['Escopo: 2+ módulos colaborando',1],['Escopo: sistema completo (ponta a ponta)',2],['Perspectiva: geralmente caixa-branca',0],['Perspectiva: geralmente caixa-cinza',1],['Perspectiva: geralmente caixa-preta',2],['Velocidade: muito rápido',0],['Velocidade: lento',2],['Custo/fragilidade: médio',1],['Custo/fragilidade: alto',2],['Feedback: imediato (para o dev)',0],['Feedback: lento (para o pipeline de CI)',2],['Encontra: bugs de comunicação, contratos',1],['Encontra: bugs de lógica, algoritmos',0],['Encontra: bugs de fluxo de negócio, regressões visuais',2],['Quantidade ideal: menos',1],['Quantidade ideal: muitos',0],['Quantidade ideal: poucos',2]];
+document.getElementById('ds2List').innerHTML=D2.map((x,i)=>`<div class="ds" id="dt${i}"><div>${x[0]}</div><select><option value="">— nível —</option>${LVN.map((c,j)=>`<option value="${j}">${c}</option>`).join('')}</select></div>`).join('');
+document.getElementById('ds2Btn').onclick=()=>{let ok=0;D2.forEach((x,i)=>{const r=document.getElementById('dt'+i);const g=r.querySelector('select').value===String(x[1]);r.className='ds '+(g?'ok':'no');if(g)ok++});document.getElementById('ds2Res').textContent=`${ok}/${D2.length} corretas`};
+
+/* revisão geral */
+document.getElementById('sa').innerHTML=`<table class="t"><tr><th></th><th>Sistema (E2E)</th><th>Aceitação</th></tr>
+<tr><td>É...</td><td>Técnica ou nível</td><td>Fase ou objetivo</td></tr><tr><td>Perspectiva</td><td>Técnica</td><td>Negócio</td></tr>
+<tr><td>Objetivo</td><td>Sistema funciona de ponta a ponta (Frontend → Backend → BD)</td><td>Atende aos requisitos; o cliente (usuário final, P.O.) "aceita"</td></tr>
+<tr><td>Quem</td><td>Devs ou QAs de automação</td><td>Originalmente o cliente (UAT)</td></tr>
+<tr><td>Exemplo</td><td>Teste com Playwright (regressão)</td><td>P.O. no ambiente de homologação: "Aceito."</td></tr></table>`;
+document.getElementById('mapa').innerHTML=`<table class="t"><tr><th>Nível</th><th>Pergunta típica</th><th>Ferramenta do exemplo</th><th>Estratégia de isolamento</th></tr>
+<tr><td>${LV.u}</td><td>Essa função faz o cálculo correto?</td><td>Jest</td><td>Função pura, sem dependências externas</td></tr>
+<tr><td>${LV.i}</td><td>O serviço consegue buscar dados do repositório?</td><td>Jest + mocks (jest.fn)</td><td>Test Doubles (Mocks, Stubs)</td></tr>
+<tr><td>${LV.s}</td><td>O usuário consegue fazer login e comprar?</td><td>Playwright</td><td>Nenhum: opera como o usuário (caixa-preta)</td></tr></table>`;
+
+const FC=[['Pirâmide de Testes','Estratégia de automação mais adotada; popularizada por Mike Cohn. Base: unidade; meio: integração; topo: sistema.'],['Teste de Unidade','Menor peça testável, totalmente isolada de dependências externas. Muito rápido; autor: dev.'],['Teste de Integração','Interação entre 2+ componentes; expõe defeitos nas interfaces. Usa Test Doubles (Mocks, Stubs).'],['Teste de Sistema (E2E)','Sistema completo e integrado vs requisitos funcionais e não funcionais; caixa-preta, pela UI ou API.'],['SUT','System Under Test: o código testado.'],['Test Double / Mock','Dublê que substitui uma dependência; jest.fn() espiona a chamada.'],['Arrange · Act · Assert','Comentários dos exemplos: preparar, executar o SUT, verificar.'],['Playwright','Ferramenta moderna de automação E2E da Microsoft (usada no exemplo de login).'],['E2E × Aceitação','E2E: técnica/nível, perspectiva técnica. Aceitação: fase/objetivo, perspectiva de negócio (UAT).'],['E2E = aceitação automatizada','Teste de Aceitação Funcional Automatizado: "o fluxo quebrou?" e "ainda atende ao requisito?".'],['Quantidade ideal','Unidade: muitos. Integração: menos. Sistema: poucos.'],['Proteção de cada nível','Unidade: a lógica. Integração: os contratos. Sistema: o negócio.']];
+document.getElementById('fcards').innerHTML=FC.map(f=>`<div class="fc"><div class="front">${f[0]}<br><small style="font-weight:400;color:var(--muted)">clique para virar</small></div><div class="back">${f[1]}</div></div>`).join('');
+document.getElementById('fcards').addEventListener('click',e=>{const f=e.target.closest('.fc');if(f)f.classList.toggle('flip')});
+document.getElementById('piramideQ').innerHTML=[`<b>Topo — Sistema (E2E)</b>: poucos, lentos, caros; caixa-preta; fluxos de usuário.`,`<b>Meio — Integração</b>: menos testes; rápidos; custo médio; contratos e colaboração; Test Doubles.`,`<b>Base — Unidade</b>: muitos, muito rápidos, baratos; lógica isolada; feitos pelo dev.`].map(x=>`<li>${x}</li>`).join('');
+
+const CONF=[
+ ['Unidade × Integração','Unidade: uma peça isolada. Integração: a colaboração entre 2+ componentes (contratos, fluxo de dados). Os dois usam Jest nos exemplos.'],
+ ['Integração × Sistema','Integração isola um grupo de componentes com Test Doubles. Sistema opera o sistema completo como usuário, sem conhecer UserService ou formataPreco.'],
+ ['Sistema × Aceitação','Mesmo roteiro pode servir a ambos; muda o propósito (técnico × negócio) e a perspectiva.'],
+ ['Mock × Stub','O PDF cita os dois como Test Doubles e usa jest.fn() como "dublê (Mock)". Não define a diferença entre eles.'],
+ ['Granularidade × quantidade','No slide 4, base = menor granularidade e maior quantidade; topo = maior granularidade e menor quantidade.'],
+ ['Caixa-branca / cinza / preta','Quadro: unidade geralmente branca, integração geralmente cinza, sistema geralmente preta.'],
+ ['Feedback','Imediato (dev) na unidade; rápido (equipe) na integração; lento (pipeline de CI) no sistema.']];
+document.getElementById('confBox').innerHTML=CONF.map(c=>`<details class="acc"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join('');
+const TRAPS=[
+ ['Isolamento total','Teste de unidade = "totalmente isolada de suas dependências externas".'],
+ ['Granularidade','Unidade = MENOR; sistema = MAIOR (slide 4).'],
+ ['"Geralmente"','Perspectivas (branca/cinza/preta) e uso de Test Doubles são "geralmente", não regras absolutas.'],
+ ['Sistema = E2E','"Também conhecido como End-to-End ou E2E". Valida requisitos funcionais E não funcionais.'],
+ ['Sistema ≠ Aceitação','Não são a mesma coisa; diferem em propósito e perspectiva, embora sejam usados de forma intercambiável.'],
+ ['E2E é técnica/nível; Aceitação é fase/objetivo','Slide 28.'],
+ ['Autor','Unidade: o próprio desenvolvedor. Integração: dev/QA. Sistema: dev/QA (automação). Aceitação: originalmente o cliente.'],
+ ['Integração com mock','O exemplo usa mock do repositório; o foco é a lógica do serviço e a chamada ao repositório.'],
+ ['Pirâmide: autoria','Popularizada por Mike Cohn; Fowler escreveu "The Practical Test Pyramid" (2012).'],
+ ['Pergunta certa','Não "qual tipo é melhor?", e sim "qual é o nível certo para testar esta funcionalidade?".'],
+ ['Regressão no E2E','O exemplo Playwright tem como objetivo garantir que o software não quebrou (teste de regressão).']];
+document.getElementById('trapBox').innerHTML=TRAPS.map(t=>`<div class="callout trap"><b class="t">${t[0]}</b>${t[1]}</div>`).join('');
+document.getElementById('quickList').innerHTML=['<b>Pirâmide</b> (Mike Cohn): unidade (base) → integração (meio) → sistema (topo).','<b>Base</b>: maior quantidade, mais rápidos, menor custo. <b>Topo</b>: menor quantidade, mais lentos, maior custo.','<b>Unidade</b>: menor peça testável, isolada; foco em lógica, cálculos, formatação; ms; dev.','<b>Integração</b>: 2+ componentes; interfaces e contratos; Test Doubles (Mocks, Stubs).','<b>Sistema/E2E</b>: sistema completo; caixa-preta; fluxos de usuário; funcionais e não funcionais.','<b>Exemplos</b>: Jest (formataPreco), Jest + mocks (UserService), Playwright (login).','<b>Sistema ≠ Aceitação</b>: propósito e perspectiva; E2E = aceitação funcional automatizada.','<b>Quadro</b>: muito rápido/rápido/lento · baixo/médio/alto · muitos/menos/poucos.','<b>Complementares</b>: lógica, contratos, negócio. Pergunte pelo nível certo.'].map(x=>`<li>${x}</li>`).join('');
+
+/* quiz (correta no índice 0; embaralhada depois) */
+const Q=[
+ {q:'A Pirâmide de Testes foi popularizada por:',o:['Mike Cohn','Martin Fowler','Gerard Meszaros','Marco Tulio Valente'],e:'Slide 3.'},
+ {q:'Na Pirâmide de Testes, a base é formada por:',o:['Testes de unidade','Testes de integração','Testes de sistema','Testes de aceitação'],e:'Slide 4.'},
+ {q:'O topo da pirâmide corresponde a:',o:['Testes de sistema','Testes de unidade','Testes de integração','Testes de regressão'],e:'Slide 4.'},
+ {q:'Qual conjunto descreve a BASE da pirâmide (slide 4)?',o:['Menor granularidade, maior quantidade, mais rápidos, menor custo','Maior granularidade, menor quantidade, mais lentos, maior custo','Menor granularidade, menor quantidade, mais lentos, menor custo','Maior granularidade, maior quantidade, mais rápidos, maior custo'],e:'Slide 4.'},
+ {q:'Qual conjunto descreve o TOPO da pirâmide?',o:['Maior granularidade, menor quantidade, mais lentos, maior custo','Menor granularidade, maior quantidade, mais rápidos, menor custo','Maior granularidade, maior quantidade, mais rápidos, menor custo','Menor granularidade, menor quantidade, mais lentos, maior custo'],e:'Slide 4.'},
+ {q:'No slide 5, o círculo vermelho do teste unitário envolve:',o:['Um único componente','Todos os componentes','Uma cadeia de componentes até o banco','Somente o banco de dados'],e:'Slide 5.'},
+ {q:'Um teste de unidade verifica:',o:['A menor peça de software testável, isolada de dependências externas','A interação entre dois módulos','O sistema completo pela interface','Se o cliente aceita a entrega'],e:'Slide 6.'},
+ {q:'Que dependências o teste de unidade evita?',o:['Banco de dados, APIs e sistema de arquivos','Apenas variáveis globais','Apenas a internet','Nenhuma'],e:'Slide 6.'},
+ {q:'Qual pergunta o teste de unidade responde?',o:['"Essa função faz o cálculo correto?"','"O usuário consegue fechar a compra?"','"O UserService busca dados do UserRepository?"','"O P.O. aceita o fluxo?"'],e:'Slide 6.'},
+ {q:'O foco do teste de unidade é:',o:['Lógica de negócio, algoritmos, cálculos, formatação','Contratos de API e fluxo de dados','Fluxos de usuário (User Journeys)','Requisitos de aceitação do cliente'],e:'Slide 6.'},
+ {q:'Quem costuma escrever os testes de unidade?',o:['O próprio desenvolvedor','O cliente','O Product Owner','Apenas o QA de automação'],e:'Slide 6.'},
+ {q:'SUT significa:',o:['System Under Test','Software Unit Tool','Standard Unit Test','System Usage Table'],e:'Slide 7.'},
+ {q:'No exemplo do slide 8, formataPreco é descrita como:',o:['Uma função pura, sem dependências externas','Uma função que acessa o banco','Uma classe com injeção de dependência','Um fluxo de interface'],e:'Slide 8.'},
+ {q:'O que formataPreco(null) retorna no exemplo?',o:['"R$ 0,00"','null','Um erro','"R$ null"'],e:'Slides 8 e 10.'},
+ {q:'O que o slide 11 destaca ("Perceba")?',o:['O teste não precisa de banco, API ou navegador: é 100% isolado','O teste precisa de um banco real','O teste depende do navegador','O teste usa mocks de rede'],e:'Slide 11.'},
+ {q:'Um teste de integração verifica:',o:['A interação e a comunicação entre dois ou mais componentes','Apenas uma função isolada','O sistema como caixa-preta','A aceitação do cliente'],e:'Slide 12.'},
+ {q:'O teste de integração expõe defeitos principalmente:',o:['Nas interfaces e na colaboração entre módulos','Nos cálculos de uma função','No layout visual','Na documentação'],e:'Slide 12.'},
+ {q:'Qual o foco do teste de integração?',o:['Colaboração entre módulos, contratos de API, fluxo de dados','Lógica de algoritmos e formatação','Fluxos de usuário','Requisitos de negócio do cliente'],e:'Slide 12.'},
+ {q:'Que estratégia o slide 12 cita para isolar o grupo de componentes testado?',o:['Test Doubles (Mocks, Stubs)','Apenas testes manuais','Copiar o banco de produção','Desligar a rede'],e:'Slide 12.'},
+ {q:'No exemplo de integração, o UserService depende de:',o:['UserRepository','Playwright','formataPreco','Dashboard'],e:'Slide 13.'},
+ {q:'No UserService, a dependência é recebida:',o:['Pelo construtor (injetada)','Por variável global','Por herança','Por import dinâmico'],e:'Slide 14.'},
+ {q:'No exemplo, qual lógica de negócio do serviço se quer testar?',o:['O que acontece se o usuário não for encontrado','A formatação de preços','O redirecionamento para o dashboard','A velocidade do banco'],e:'Slide 13.'},
+ {q:'Para que serve jest.fn() no exemplo de integração?',o:['Criar o dublê (mock) e espionar a chamada','Executar o banco real','Abrir o navegador','Formatar o preço'],e:'Slide 16.'},
+ {q:'O que expect(resultado.senha).toBeUndefined() prova no exemplo?',o:['Que a lógica de anonimização funcionou','Que o banco está vazio','Que o login falhou','Que a API caiu'],e:'Slide 18.'},
+ {q:'O que expect(mockRepository.findById).toHaveBeenCalledWith(1) verifica?',o:['Que a integração ocorreu','Que a senha é 1','Que o teste é E2E','Que o mock foi apagado'],e:'Slide 18.'},
+ {q:'No teste de erro (slide 19), o mock é configurado para retornar:',o:['null','Um usuário válido','Um número','Uma string vazia'],e:'Slide 19.'},
+ {q:'O Teste de Sistema também é conhecido como:',o:['End-to-End (E2E)','Teste de unidade','Teste de contrato','Teste de mutação'],e:'Slide 20.'},
+ {q:'O teste de sistema valida o sistema contra requisitos:',o:['Funcionais e não funcionais','Somente funcionais','Somente de desempenho','Somente de segurança'],e:'Slide 20.'},
+ {q:'O teste de sistema opera o software como:',o:['Caixa-preta, pela UI ou API','Caixa-branca, pelo código','Caixa-cinza, por mocks','Análise estática'],e:'Slide 20.'},
+ {q:'O que o teste de sistema sabe sobre UserService ou formataPreco?',o:['Nada','Tudo','Apenas o UserService','Apenas formataPreco'],e:'Slide 20.'},
+ {q:'Que ferramenta o PDF usa no exemplo E2E?',o:['Playwright','Jest','JUnit','Selenium'],e:'Slide 21.'},
+ {q:'No exemplo Playwright, o que significa o "locator"?',o:['A forma do Playwright de encontrar elementos','Um mock do banco','Uma asserção de URL','Um arquivo de configuração'],e:'Slide 23.'},
+ {q:'No login com credenciais inválidas, o teste verifica que:',o:['A URL não mudou e a mensagem de erro apareceu','A URL mudou para dashboard','O banco foi atualizado','O h1 mostra "Bem-vindo"'],e:'Slide 26.'},
+ {q:'Sistema (E2E) e Aceitação são:',o:['Relacionados, mas não são a mesma coisa','A mesma coisa','Sempre feitos pelo mesmo autor','Opostos'],e:'Slide 27.'},
+ {q:'Segundo o PDF, a diferença entre Sistema e Aceitação está no:',o:['Propósito e na perspectiva','Tipo de linguagem usada','Número de testes','Tamanho do código'],e:'Slide 27.'},
+ {q:'O Teste de Aceitação é descrito como:',o:['Uma fase ou objetivo de teste, com perspectiva de negócio','Uma técnica de teste unitário','Um nível de teste caixa-branca','Um tipo de análise estática'],e:'Slide 28.'},
+ {q:'UAT significa:',o:['User Acceptance Test','Unit Automation Test','Unified API Test','User Access Token'],e:'Slide 28.'},
+ {q:'Um teste E2E pode ser visto como:',o:['Um Teste de Aceitação Funcional Automatizado','Um teste de unidade lento','Um teste de carga','Uma revisão de código'],e:'Slide 29.'},
+ {q:'Quais as duas perguntas que o E2E responde (slide 29)?',o:['O fluxo quebrou? / O fluxo ainda atende ao requisito de negócio?','A função está correta? / O mock foi chamado?','O código compila? / O build passou?','O banco responde? / A rede está estável?'],e:'Slide 29.'},
+ {q:'No quadro comparativo, a velocidade do teste de integração é:',o:['Rápido','Muito rápido','Lento','Instantâneo'],e:'Slide 30.'},
+ {q:'No quadro, o custo/fragilidade do teste de sistema é:',o:['Alto','Baixo','Médio','Nulo'],e:'Slide 30.'},
+ {q:'No quadro, o feedback do teste de sistema é:',o:['Lento (para o pipeline de CI)','Imediato (para o dev)','Rápido (para a equipe)','Inexistente'],e:'Slide 30.'},
+ {q:'No quadro, a perspectiva do teste de integração é geralmente:',o:['Caixa-cinza','Caixa-branca','Caixa-preta','Nenhuma'],e:'Slide 30.'},
+ {q:'No quadro, a quantidade ideal de testes de integração é:',o:['Menos','Muitos','Poucos','Nenhum'],e:'Slide 30.'},
+ {q:'Que tipo de bug o teste de sistema encontra (quadro)?',o:['Bugs de fluxo de negócio, regressões visuais','Bugs de lógica e algoritmos','Bugs de comunicação e contratos','Bugs de compilação'],e:'Slide 30.'},
+ {q:'Segundo as considerações, os três níveis são:',o:['Complementares','Concorrentes','Intercambiáveis','Opcionais'],e:'Slide 31.'},
+ {q:'Segundo o slide 31, os testes de unidade dão segurança em qual atividade?',o:['Refatoração','Implantação','Documentação','Contratação'],e:'Slide 31.'},
+ {q:'Qual a pergunta correta segundo o slide 31?',o:['"Qual é o nível certo para testar esta funcionalidade?"','"Qual tipo de teste é melhor?"','"Quantos testes bastam?"','"Quem escreve os testes?"'],e:'Slide 31.'}
+];
+Q.forEach(q=>{const ans=q.o[0];const arr=q.o.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}q.o=arr;q.a=arr.indexOf(ans)});
+let answered=0,right=0;
+function renderQuiz(){answered=0;right=0;
+  document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qq">${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div class="exp"><div class="callout good"><b class="t">Explicação</b>${q.e}</div></div></div>`).join('');upd();}
+function upd(){document.getElementById('sc').textContent=`${right} acertos / ${answered} respondidas`;document.getElementById('scTot').textContent=`(de ${Q.length})`;}
+document.getElementById('quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.q');if(box.classList.contains('answered'))return;const q=Q[+box.dataset.i];const j=+b.dataset.j;box.classList.add('answered');answered++;box.querySelectorAll('.opt')[q.a].classList.add('ok');if(j===q.a)right++;else b.classList.add('no');upd();});
+document.getElementById('resetQ').onclick=renderQuiz;
+renderQuiz();
+
+/* navegação e progresso */
+const secs=[...document.querySelectorAll('[data-nav]')];let navH='<a href="#topo">⬆ Início</a>',g='';
+secs.forEach(s=>{const gr=s.dataset.grp;if(gr!==g){g=gr;navH+=`<div class="grp">${gr}</div>`}navH+=`<a href="#${s.id}" data-t="${s.id}">${s.dataset.nav}</a>`});
+const nav=document.getElementById('nav');nav.innerHTML=navH;
+document.getElementById('menuBtn').onclick=()=>nav.classList.toggle('open');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A')nav.classList.remove('open')});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.t===en.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s));}
+const keys=M.map(m=>m.id);let st={};try{st=JSON.parse(localStorage.getItem('nt-done')||'{}')}catch(e){}
+function prog(){const n=keys.filter(k=>st[k]).length;document.getElementById('pfill').style.width=(n/keys.length*100)+'%';document.getElementById('ptxt').textContent=`${n}/${keys.length}`;}
+document.querySelectorAll('input[data-done]').forEach(c=>{c.checked=!!st[c.dataset.done];c.onchange=()=>{st[c.dataset.done]=c.checked;try{localStorage.setItem('nt-done',JSON.stringify(st))}catch(e){}prog()}});
+prog();
+document.getElementById('themeBtn').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark'};
+</script>
+</body>
+</html>

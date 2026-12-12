@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estratégias de Detecção de Bad Smells — Guia de Estudo Visual</title>
+<style>
+
+:root{
+  --bg:#f5f7fb;--card:#fff;--ink:#1d2433;--muted:#5d6779;--line:#e2e7f0;--accent:#2f6fed;
+  --good:#12a36b;--goodbg:#e6f7ef;--bad:#d6453d;--badbg:#fdecea;--warn:#c77a00;--warnbg:#fff4de;--key:#2f6fed;--keybg:#e8f0ff;
+  --trap:#8a3ffc;--trapbg:#f1e8ff;--code:#0f1623;--codeink:#e6edf7;--shadow:0 2px 10px rgba(20,30,60,.07);
+}
+[data-theme=dark]{
+  --bg:#0f1420;--card:#171e2e;--ink:#e8edf7;--muted:#9aa6bd;--line:#26304a;--accent:#6c9bff;
+  --goodbg:#10322a;--badbg:#3a1b1b;--warnbg:#3a2d10;--keybg:#16264a;--trapbg:#2a1d48;--shadow:none;--code:#0a0e17;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top h1{font-size:1rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{width:160px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.ptxt{font-size:.8rem;color:var(--muted);white-space:nowrap}
+button,.btn{font:inherit;cursor:pointer}
+.ibtn{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:16px 10px 40px 16px;font-size:.88rem}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:2px}
+nav.side a:hover{background:var(--card)}
+nav.side a.on{background:var(--keybg);color:var(--accent);font-weight:600}
+nav.side .grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+main{padding:20px 20px 80px;min-width:0}
+#menuBtn{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;left:0;top:57px;width:260px;background:var(--card);z-index:60;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
+  nav.side.open{transform:none}
+  #menuBtn{display:inline-block}
+  .pbar{width:70px}
+}
+.hero{background:linear-gradient(135deg,#2f6fed,#7b4dff);color:#fff;border-radius:18px;padding:28px 26px;margin-bottom:22px}
+.hero h2{margin:0 0 6px;font-size:1.8rem}
+.hero p{margin:6px 0;opacity:.95}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.how div{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font-size:.9rem}
+section.module,section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin:0 0 26px;border-top:6px solid var(--c,var(--accent))}
+.mh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.num{background:var(--c,var(--accent));color:#fff;font-weight:700;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center}
+.mh h2{margin:0;font-size:1.5rem;flex:1}
+.slidetag{font-size:.75rem;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.done{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+h3{font-size:1.02rem;margin:22px 0 8px;color:var(--c,var(--accent))}
+h3 .n{display:inline-grid;place-items:center;background:var(--c,var(--accent));color:#fff;width:24px;height:24px;border-radius:50%;font-size:.8rem;margin-right:6px}
+p{margin:8px 0}
+.callout{border-left:5px solid;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.callout b.t{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.callout.key{background:var(--keybg);border-color:var(--key)}.callout.key b.t{color:var(--key)}
+.callout.warn{background:var(--warnbg);border-color:var(--warn)}.callout.warn b.t{color:var(--warn)}
+.callout.trap{background:var(--trapbg);border-color:var(--trap)}.callout.trap b.t{color:var(--trap)}
+.callout.good{background:var(--goodbg);border-color:var(--good)}.callout.good b.t{color:var(--good)}
+.callout.bad{background:var(--badbg);border-color:var(--bad)}.callout.bad b.t{color:var(--bad)}
+.dg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.node{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;max-width:260px}
+.node small{color:var(--muted)}
+.node.bad{border-color:var(--bad);background:var(--badbg)}
+.node.good{border-color:var(--good);background:var(--goodbg)}
+.node.key{border-color:var(--key);background:var(--keybg)}
+.arrow{font-weight:700;color:var(--c,var(--accent));text-align:center;font-size:.85rem;padding:0 4px}
+.arrow::after{content:" ➜";font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rcard h4{margin:0 0 4px;font-size:.98rem;color:var(--c,var(--accent))}
+.rcard p{margin:0;font-size:.92rem}
+.chip{display:inline-block;background:var(--keybg);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600;margin:2px 3px 2px 0}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card)}
+details.acc>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.acc>summary::before{content:"▸";color:var(--c,var(--accent));transition:transform .15s}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>div{padding:2px 16px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px 8px 0 0;padding:6px 12px;font-size:.85rem}
+.tabs button.on{background:var(--code);color:var(--codeink);border-color:var(--code)}
+pre.code{background:var(--code);color:var(--codeink);border-radius:0 10px 10px 10px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre}
+pre.code .cm{color:#7f8ea8;font-style:italic}pre.code .kw{color:#7fb2ff}
+.tabpane{display:none}.tabpane.on{display:block}
+.cap{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
+.must{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 16px;margin-top:18px}
+.must h3{margin:0 0 6px;color:var(--good)}
+.must ul{margin:6px 0 10px;padding-left:20px}
+.qa{border:1px solid var(--line);background:var(--card);border-radius:10px;margin:6px 0}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.93rem}
+.qa div{padding:0 12px 10px;font-size:.93rem}
+.review{background:var(--keybg);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.93rem}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0;display:block;overflow-x:auto}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--bg);position:sticky;top:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fc{perspective:800px;cursor:pointer;min-height:150px}
+.fc>div{border:2px solid var(--line);border-radius:14px;padding:14px;min-height:150px;background:var(--card);display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.9rem}
+.fc .front{font-weight:700;font-size:1.05rem}
+.fc .back{display:none;text-align:left;border-color:var(--accent);background:var(--keybg)}
+.fc.flip .front{display:none}.fc.flip .back{display:flex}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sm{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;font-size:.85rem;background:var(--bg);color:var(--muted)}
+.sm.cov{background:var(--keybg);color:var(--ink);font-weight:700;border-color:var(--accent);text-decoration:none;display:block}
+.sm.shot{border-style:dashed;border-color:var(--warn);color:var(--ink);font-weight:700;background:var(--warnbg)}
+.quiz .q{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.quiz .q p.qq{font-weight:600;margin:0 0 8px}
+.quiz pre{margin:6px 0 10px;border-radius:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:5px 0}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:var(--goodbg);border-color:var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.exp{display:none;margin-top:6px;font-size:.92rem}
+.q.answered .exp{display:block}
+.score{position:sticky;top:60px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.drill{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.drill select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.drill .r.ok select{border-color:var(--good);background:var(--goodbg)}
+.drill .r.no select{border-color:var(--bad);background:var(--badbg)}
+.diag button.sym{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:4px 4px 4px 0;text-align:left}
+.diag button.sym.on{border-color:var(--accent);background:var(--keybg)}
+#diagOut{margin-top:10px}
+.pri{display:inline-block;background:var(--bad);color:#fff;border-radius:6px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp,.drill{grid-template-columns:1fr}main{padding:14px 12px 80px}section.module,section.sec{padding:16px}}
+.quick li{margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+.svgbox{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:10px;margin:10px 0;overflow-x:auto}
+.svgbox svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.sb{fill:var(--card);stroke:var(--muted);stroke-width:2}
+.sbk{fill:var(--keybg);stroke:var(--key);stroke-width:2}
+.sl{stroke:var(--accent);stroke-width:2;fill:none}
+.ds{display:grid;grid-template-columns:1fr minmax(140px,200px);gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--card)}
+.ds select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ds.ok{background:var(--goodbg);border-color:var(--good)}.ds.no{background:var(--badbg);border-color:var(--bad)}
+@media(max-width:640px){.ds{grid-template-columns:1fr}}
+.calc{border:2px solid var(--accent);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.calc table{border-collapse:collapse;margin:8px 0}
+.calc th,.calc td{border:1px solid var(--line);padding:6px 12px;text-align:center}
+.calc input[type=checkbox]{width:18px;height:18px}
+.calc .res{font-size:1.05rem;font-weight:700;margin-top:8px}
+.sim{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.sim label{display:block;padding:6px 8px;border-radius:8px;cursor:pointer}
+.sim label:hover{background:var(--bg)}
+.sim .out{margin-top:8px;font-weight:700;padding:8px 12px;border-radius:10px}
+.sim .out.on{background:var(--badbg);color:var(--bad)}
+.sim .out.off{background:var(--goodbg);color:var(--good)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+table.t td.y{background:var(--keybg);text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ibtn" id="menuBtn" aria-label="Menu">☰</button>
+  <h1>🔎 Estratégias de Detecção — Guia de Estudo</h1>
+  <div class="pbar" title="Progresso"><i id="pfill"></i></div>
+  <span class="ptxt" id="ptxt">0/6</span>
+  <button class="ibtn" id="themeBtn" aria-label="Tema">🌓</button>
+</header>
+<div class="layout">
+<nav class="side" id="nav"></nav>
+<main id="main">
+
+<div class="hero" id="topo">
+  <h2>Estratégias de Detecção de Bad Smells</h2>
+  <p>PUC Minas · Teste de Software · Engenharia de Software · Prof. Cleiton Tavares</p>
+  <p>Construído a partir do PDF (17 slides): como <b>combinar métricas</b> para detectar God Class, God Method, Feature Envy, Shotgun Surgery e Refused Bequest.</p>
+  <div class="how">
+    <div>🪜 <b>Blocos pequenos</b><br>Simples → imagem → aprofunde → "Eu preciso saber".</div>
+    <div>🚦 <b>Simulador de detecção</b><br>Ligue as condições e veja quando a porta AND detecta o smell.</div>
+    <div>✅ <b>Marque "Entendi"</b><br>A barra do topo conta os módulos concluídos.</div>
+    <div>🏷️ <b>Legenda</b><br><span class="chip">PDF</span> = está nos slides · <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span> = ajuda minha, <u>não</u> está no PDF.</div>
+  </div>
+</div>
+
+<div id="modules"></div>
+
+<section class="sec" id="sim" data-nav="Simulador de detecção" data-grp="Ferramentas" style="--c:#0e9aa7">
+  <div class="mh"><h2>🚦 Simulador: a porta AND</h2></div>
+  <p>Marque as condições que estão <b>satisfeitas</b>. Em todas as estratégias do PDF as condições são ligadas por <b>AND</b>: só detecta se <b>todas</b> valerem.</p>
+  <div id="simBox"></div>
+</section>
+
+<section class="sec" id="treino" data-nav="Treino: qual métrica é?" data-grp="Ferramentas" style="--c:#2b8a3e">
+  <div class="mh"><h2>🎯 Treino: qual métrica é?</h2></div>
+  <p>Escolha a sigla para cada descrição (todas vêm dos slides).</p>
+  <div id="dsList"></div>
+  <div style="margin:8px 0"><button class="ibtn" id="dsBtn">Verificar</button> <span id="dsRes"></span></div>
+</section>
+
+<section class="sec" id="geral" data-nav="Revisão geral" data-grp="Fechamento" style="--c:#2f6fed">
+  <div class="mh"><h2>🧭 Revisão geral do PDF</h2></div>
+  <h3>Estratégia de cada smell</h3>
+  <div id="resumoTab"></div>
+  <h3>Matriz: qual métrica entra em qual smell</h3>
+  <div id="matriz"></div>
+  <h3>Limiares: o que é "alerta" em cada métrica</h3>
+  <div id="limTab"></div>
+  <details class="acc"><summary>Ligações com os PDFs anteriores</summary><div>
+    <p><b>Do PDF anterior de Bad Smells</b> (nomes que se repetem): <i>Long Method / God Method</i> e <i>Large Class / God Class</i>; Feature Envy e Refused Bequest têm slides lá. <b>Shotgun Surgery</b> estava na lista sem slide de definição; aqui ele aparece <b>definido por métricas</b> (CM e CC).</p>
+    <p><b>Dos PDFs de métricas:</b> WMC (suíte CK) entra em God Class e em Refused Bequest; CYCLO é a complexidade ciclomática; LOC é o comprimento do código; TCC e LCOM medem coesão (em direções opostas — veja as pegadinhas).</p>
+    <p><b>Ligação minha</b> <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span>: CM (chamadas recebidas) lembra a ideia de fan-in; o PDF não faz essa ligação.</p>
+  </div></details>
+</section>
+
+<section class="sec" id="decore" data-nav="Decore isto" data-grp="Fechamento" style="--c:#12a36b">
+  <div class="mh"><h2>🧠 Decore isto</h2></div>
+  <h3>Flashcards (clique para virar)</h3>
+  <div class="fgrid" id="fcards"></div>
+  <h3>As 5 fórmulas (portas AND)</h3>
+  <table class="t"><tr><th>Smell</th><th>Condições (todas ao mesmo tempo)</th></tr>
+  <tr><td>God Class</td><td class="mono">ATFD &gt; Few AND WMC &gt;= Very High AND TCC &lt; One Third</td></tr>
+  <tr><td>God Method</td><td class="mono">LOC &gt; High (class/2) AND CYCLO &gt;= High AND NOAV &gt; Many</td></tr>
+  <tr><td>Feature Envy</td><td class="mono">ATFD &gt; Few AND LAA &lt; One Third AND FDP &lt;= Few</td></tr>
+  <tr><td>Shotgun Surgery</td><td class="mono">CM &gt; Many AND CC &gt; Many</td></tr>
+  <tr><td>Refused Bequest</td><td>"classe filha ignora o legado" AND "classe filha não é pequena e simples" (métricas: NProtM, BUR, BOvR / AMW, WMC, NOM)</td></tr></table>
+  <div class="callout good"><b class="t">Macete (meu) <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></b>God Class = 3 pilares: <b>complexidade (WMC), coesão (TCC), dados alheios (ATFD)</b>. God Method = <b>tamanho (LOC), ramos (CYCLO), variáveis (NOAV)</b>. Feature Envy = <b>ATFD, LAA, FDP</b>.</div>
+</section>
+
+<section class="sec" id="confusos" data-nav="Não confundir" data-grp="Fechamento" style="--c:#8a3ffc">
+  <div class="mh"><h2>⚖️ Conceitos que não posso confundir</h2></div>
+  <div id="confBox"></div>
+</section>
+
+<section class="sec" id="pegadinhas" data-nav="Pegadinhas" data-grp="Fechamento" style="--c:#d6453d">
+  <div class="mh"><h2>⚠️ Possíveis pegadinhas</h2></div>
+  <div id="trapBox"></div>
+</section>
+
+<section class="sec" id="prova" data-nav="Bateria de questões" data-grp="Prova" style="--c:#c77a00">
+  <div class="mh"><h2>📝 Bateria de questões prováveis</h2></div>
+  <p>Clique na alternativa. A explicação aparece depois.</p>
+  <div class="score"><b id="sc">0 acertos / 0 respondidas</b><span id="scTot"></span><button class="ibtn" id="resetQ">Reiniciar</button></div>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<section class="sec" id="rapida" data-nav="Revisão rápida (pré-prova)" data-grp="Prova" style="--c:#12a36b">
+  <div class="mh"><h2>⚡ Revisão rápida para antes da prova</h2></div>
+  <ol class="quick" id="quickList"></ol>
+</section>
+
+<section class="sec" id="cobertura" data-nav="Conferência com o PDF" data-grp="Prova" style="--c:#5d6779">
+  <div class="mh"><h2>🔎 Conferência: PDF × este material</h2></div>
+  <details class="acc"><summary>Ver slide a slide</summary><div>
+  <table class="t"><tr><th>Slides</th><th>Conteúdo</th><th>Onde está aqui</th></tr>
+  <tr><td>1</td><td>Título: Estratégias de Detecção de Bad Smells</td><td>Topo</td></tr>
+  <tr><td>2</td><td>Lista: God Class, God Method, Feature Envy, Shotgun Surgery, Refused Bequest</td><td>Módulo 0</td></tr>
+  <tr><td>3–4</td><td>Definição de God Class (alta complexidade, baixa coesão, dados estrangeiros)</td><td>Módulo 1</td></tr>
+  <tr><td>5</td><td>Métricas para God Class: WMC, TCC, ATFD</td><td>Módulo 1</td></tr>
+  <tr><td>6</td><td>TCC (Tight Class Cohesion)</td><td>Módulo 1 + calculadora</td></tr>
+  <tr><td>7</td><td>Estratégia para God Class (AND)</td><td>Módulo 1 + simulador</td></tr>
+  <tr><td>8–9</td><td>God Method: LOC, CYCLO, NOAV + estratégia</td><td>Módulo 2</td></tr>
+  <tr><td>10–11</td><td>Feature Envy: ATFD, LAA, FDP + estratégia</td><td>Módulo 3</td></tr>
+  <tr><td>12–13</td><td>Shotgun Surgery: CM, CC + estratégia</td><td>Módulo 4</td></tr>
+  <tr><td>14–16</td><td>Refused Bequest: critérios, métricas (NProtM, BUR, BOvR, AMW, WMC, NOM) + estratégia</td><td>Módulo 5</td></tr>
+  <tr><td>17</td><td>Referências: Lanza e Marinescu (2006), seções 5.3, 5.4, 5.6, 6.5, 7.3; adaptado do prof. Eduardo Figueiredo, DCC-UFMG</td><td>Abaixo</td></tr></table>
+  <p><b>Referências do PDF:</b> M. Lanza e R. Marinescu. <i>Object-Oriented Metrics in Practice</i>. Springer, 2006 — Section 5.3 God Class; 5.4 Feature Envy; 5.6 Brain Method; 6.5 Shotgun Surgery; 7.3 Refused Parent Bequest. Material adaptado do prof. Eduardo Figueiredo — DCC-UFMG.</p>
+  <p class="cap">Lacunas declaradas: o PDF dá os limiares em palavras (Few, Many, High, Very High, One Third, class/2) e não traz valores numéricos; não explica o que significam as caixas tracejadas do slide 16.</p>
+  </div></details>
+</section>
+
+<footer>Material gerado a partir do PDF "Estratégias de Detecção de Bad Smells" — PUC Minas.</footer>
+</main>
+</div>
+
+<script>
+const N=(t,c='')=>`<div class="node ${c}">${t}</div>`;
+const AR=t=>`<div class="arrow">${t}</div>`;
+const DG=(...x)=>`<div class="dg">${x.join('')}</div>`;
+const IL=`<span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span>`;
+
+function gateSVG(conds,out,dashed){
+  const bh=64,gap=12,n=conds.length,H=n*bh+(n-1)*gap+20;let s='';
+  conds.forEach((c,i)=>{const y=10+i*(bh+gap);
+    s+=`<rect class="sb" x="10" y="${y}" width="340" height="${bh}" rx="8" ${dashed?'stroke-dasharray="6 4"':''}/><text x="180" y="${y+(c[1]?26:38)}" text-anchor="middle">${c[0]}</text>`;
+    if(c[1])s+=`<text x="180" y="${y+49}" text-anchor="middle" style="font-weight:700;font-family:ui-monospace,monospace">${c[1]}</text>`;
+    s+=`<line class="sl" x1="350" y1="${y+bh/2}" x2="410" y2="${y+bh/2}"/>`;});
+  s+=`<rect class="sbk" x="410" y="10" width="90" height="${H-20}" rx="34"/><text x="455" y="${H/2+5}" text-anchor="middle" style="font-weight:800;font-size:16px">AND</text>`;
+  s+=`<line class="sl" x1="500" y1="${H/2}" x2="560" y2="${H/2}"/><rect class="sb" x="560" y="${H/2-26}" width="150" height="52" rx="8"/><text x="635" y="${H/2+5}" text-anchor="middle" style="font-weight:700">${out}</text>`;
+  return `<div class="svgbox"><svg viewBox="0 0 720 ${H}" width="720" role="img" aria-label="Estratégia ${out}">${s}</svg></div>`;
+}
+
+const CALC=`<div class="calc" id="calc"><b>🧮 Calculadora TCC × LCOM</b> ${IL}
+<p class="cap">Marque quais atributos cada método usa. TCC = fração de pares de métodos que compartilham pelo menos um atributo (leitura minha de "número relativo de pares"). Veja também o LCOM do PDF de Métricas POO e a condição de God Class (TCC &lt; One Third).</p>
+<div>Nº de métodos: <select id="cn"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+ &nbsp; Exemplos: <button class="ibtn" data-pre="a">Todos compartilham</button> <button class="ibtn" data-pre="b">1 par compartilha</button> <button class="ibtn" data-pre="c">Nenhum compartilha</button></div>
+<div id="cgrid"></div><div id="cout"></div></div>`;
+
+const M=[
+{id:'ov',n:0,t:'Visão geral das estratégias',c:'#2f6fed',slides:'slide 2',
+ one:'Cinco bad smells têm estratégia de detecção no PDF: God Class, God Method, Feature Envy, Shotgun Surgery e Refused Bequest.',
+ simple:`<p>Em vez de "achar com o olho" um mau cheiro, o PDF mostra como <b>detectá-lo com métricas</b>. Cada smell vira um conjunto de <b>condições sobre métricas</b>, todas ligadas por uma porta <b>AND</b> — o smell é detectado só se <b>todas</b> as condições forem verdadeiras.</p>
+ <p>Os 5 smells: <b>God Class</b>, <b>God Method</b>, <b>Feature Envy</b>, <b>Shotgun Surgery</b>, <b>Refused Bequest</b>.</p>`,
+ analogy:`É como um diagnóstico médico: um sintoma sozinho não fecha o caso; só quando <b>todos</b> os critérios aparecem juntos o exame dá positivo. (Analogia minha.)`,
+ diagram:DG(N('Smell<br><small>ex.: God Class</small>','key'),AR('definido por'),N('2 a 3 condições<br><small>cada uma = métrica + limiar</small>','key'),AR('AND'),N('Detectado','bad')),
+ deep:`<div class="grid">
+ <div class="rcard"><h4>God Class</h4><p>WMC · TCC · ATFD</p></div><div class="rcard"><h4>God Method</h4><p>LOC · CYCLO · NOAV</p></div>
+ <div class="rcard"><h4>Feature Envy</h4><p>ATFD · LAA · FDP</p></div><div class="rcard"><h4>Shotgun Surgery</h4><p>CM · CC</p></div>
+ <div class="rcard"><h4>Refused Bequest</h4><p>NProtM · BUR · BOvR · AMW · WMC · NOM</p></div></div>
+ <div class="callout key"><b class="t">Limiares em palavras</b>O PDF escreve os limiares como <b>Few, Many, High, Very High, One Third</b> e <b>High (class/2)</b>. Não traz números.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>Cada estratégia é um <b>AND</b>: se uma das condições falhar, o smell <u>não</u> é detectado.</div>`,
+ must:['5 smells: <b>God Class, God Method, Feature Envy, Shotgun Surgery, Refused Bequest</b>.','Estratégia = métricas + limiares ligados por <b>AND</b>.','Limiares vêm em <b>palavras</b> (Few, Many, High, Very High, One Third).'],
+ qs:[['Quantos smells têm estratégia no PDF?','Cinco.'],['Como as condições se combinam?','Por uma porta AND: todas precisam valer.']],
+ rev:'5 smells; cada um = condições de métricas ligadas por AND.'},
+
+{id:'gc',n:1,t:'God Class',c:'#7048e8',slides:'slides 3–7',
+ one:'Realiza muito trabalho, carece de relacionamentos internos entre seus métodos e acessa muitos dados de outras classes.',
+ simple:`<p>Uma <b>God Class</b> (classe "deus") concentra trabalho demais. O PDF resume em <b>3 sinais</b>:</p>
+ <ul><li><b>Alta complexidade</b> (realiza muito trabalho) → métrica <b>WMC</b></li><li><b>Baixa coesão</b> (métodos sem relação interna) → métrica <b>TCC</b></li><li><b>Acessar dados estrangeiros</b> (dados de outras classes) → métrica <b>ATFD</b></li></ul>`,
+ analogy:`É o funcionário que faz tudo, não conversa com a equipe interna e vive mexendo nas coisas dos outros. (Analogia minha.)`,
+ diagram:gateSVG([['Usa diretamente mais que alguns atributos de outras classes','ATFD &gt; Few'],['Complexidade funcional muito alta','WMC &gt;= Very High'],['Coesão da classe é baixa','TCC &lt; One Third']],'God Class')+`<p class="cap">Slide 7 (condições em português; as expressões são as do slide).</p>`,
+ deep:`<table class="t"><tr><th>Sinal (slides 3–5)</th><th>Métrica</th><th>Condição (slide 7)</th></tr>
+ <tr><td>Alta complexidade</td><td>WMC — método ponderado por classe</td><td class="mono">WMC &gt;= Very High</td></tr>
+ <tr><td>Baixa coesão</td><td>TCC — coesão de classe apertada</td><td class="mono">TCC &lt; One Third</td></tr>
+ <tr><td>Acessar dados estrangeiros</td><td>ATFD — acesso a dados estrangeiros</td><td class="mono">ATFD &gt; Few</td></tr></table>
+ <h3 style="margin-top:14px">TCC (Tight Class Cohesion) — slide 6</h3>
+ <div class="callout key"><b class="t">Definição</b>Número <b>relativo</b> de pares de métodos de uma classe que acessam <b>pelo menos um atributo comum</b>. Valores entre <b>0 e 1</b>. <b>Quanto menor</b> o valor, <b>menos coesa</b> a classe.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>TCC e LCOM apontam em <b>direções opostas</b>: em TCC, <b>menor = menos coesa</b>; em LCOM, <b>maior = menos coeso</b>. Por isso God Class exige TCC <b>&lt;</b> One Third.</div>
+ <p><b>Experimente:</b></p>${CALC}`,
+ must:['God Class: <b>muito trabalho, baixa coesão, muitos dados de outras classes</b>.','Métricas: <b>WMC, TCC, ATFD</b>.','Estratégia: <b>ATFD &gt; Few AND WMC &gt;= Very High AND TCC &lt; One Third</b>.','TCC entre 0 e 1; menor = menos coesa.'],
+ qs:[['Qual métrica cobre "baixa coesão" na God Class?','TCC.'],['Qual a condição de TCC na estratégia?','TCC < One Third.'],['O que o ATFD indica?','Acesso a dados estrangeiros (atributos de outras classes).']],
+ rev:'God Class = ATFD > Few AND WMC >= Very High AND TCC < One Third.'},
+
+{id:'gm',n:2,t:'God Method',c:'#d6336c',slides:'slides 8–9',
+ one:'Método longo, com uso intensivo de ramais e muitas variáveis.',
+ simple:`<p>Um <b>God Method</b> faz coisa demais num só lugar. Três sinais:</p>
+ <ul><li><b>É longo</b> (tamanho) → <b>LOC</b> (linhas de código)</li><li><b>Faz uso intensivo de ramais</b> (desvios) → <b>CYCLO</b>, complexidade ciclomática de McCabe</li><li><b>Define muitas variáveis locais e usa muitas variáveis de instância</b> → <b>NOAV</b>, número de variáveis acessadas</li></ul>`,
+ analogy:`Uma receita de 3 páginas, cheia de "se… então…", com dezenas de ingredientes e potes sobre a bancada. (Analogia minha.)`,
+ diagram:gateSVG([['Método excessivamente grande','LOC &gt; High (class/2)'],['Método tem muitos ramos','CYCLO &gt;= High'],['Método usa muitas variáveis','NOAV &gt; Many']],'God Method')+`<p class="cap">Slide 9.</p>`,
+ deep:`<table class="t"><tr><th>Sinal</th><th>Métrica</th><th>Condição</th></tr>
+ <tr><td>Longo (tamanho)</td><td>LOC</td><td class="mono">LOC &gt; High (class/2)</td></tr><tr><td>Muitos ramais</td><td>CYCLO (McCabe)</td><td class="mono">CYCLO &gt;= High</td></tr><tr><td>Muitas variáveis</td><td>NOAV</td><td class="mono">NOAV &gt; Many</td></tr></table>
+ <div class="callout key"><b class="t">NOAV</b>Conta <b>atributos, variáveis locais e parâmetros</b> acessados pelo método.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>O limiar de LOC aparece como "High (<b>class/2</b>)" no slide; o PDF não explica esse detalhe além disso. Memorize como está escrito.</div>
+ <div class="callout good"><b class="t">Ligação</b>CYCLO é a complexidade ciclomática (fluxo de controle) vista no PDF de Métricas de Produto; LOC lembra o comprimento do código.</div>`,
+ must:['God Method: <b>LOC</b> (longo), <b>CYCLO</b> (muitos ramos), <b>NOAV</b> (muitas variáveis).','Estratégia: <b>LOC &gt; High (class/2) AND CYCLO &gt;= High AND NOAV &gt; Many</b>.','NOAV conta <b>atributos, variáveis locais e parâmetros</b>.'],
+ qs:[['O que conta o NOAV?','Atributos, variáveis locais e parâmetros acessados.'],['Qual métrica cobre "muitos ramos"?','CYCLO (complexidade ciclomática de McCabe).']],
+ rev:'God Method = LOC > High (class/2) AND CYCLO >= High AND NOAV > Many.'},
+
+{id:'fe',n:3,t:'Feature Envy',c:'#f08c00',slides:'slides 10–11',
+ one:'Método usa diretamente mais que alguns atributos de outras classes — e mais do que os da sua própria.',
+ simple:`<p>O método "inveja" os dados de outras classes. Três sinais:</p>
+ <ul><li>Usa <b>diretamente mais de alguns atributos</b> de outras classes → <b>ATFD</b></li><li>Usa <b>muito mais</b> atributos de outras classes do que da sua própria → <b>LAA</b> (localidade de acessos de atributos)</li><li>Os atributos estrangeiros usados pertencem a <b>muito poucas</b> outras classes → <b>FDP</b> (provedores de dados estrangeiros)</li></ul>`,
+ analogy:`Alguém que vive na casa de poucos vizinhos específicos, usando as coisas deles mais que as próprias. (Analogia minha.)`,
+ diagram:gateSVG([['Método usa mais que alguns atributos de outras classes','ATFD &gt; Few'],['Usa bem mais atributos alheios que os seus','LAA &lt; One Third'],['Atributos estrangeiros vêm de poucas classes','FDP &lt;= Few']],'Feature Envy')+`<p class="cap">Slide 11.</p>`,
+ deep:`<table class="t"><tr><th>Sinal</th><th>Métrica</th><th>Condição</th></tr>
+ <tr><td>Usa diretamente atributos de outras classes</td><td>ATFD</td><td class="mono">ATFD &gt; Few</td></tr>
+ <tr><td>Usa bem mais os alheios que os próprios</td><td>LAA</td><td class="mono">LAA &lt; One Third</td></tr>
+ <tr><td>Os alheios vêm de muito poucas classes</td><td>FDP</td><td class="mono">FDP &lt;= Few</td></tr></table>
+ <div class="callout trap"><b class="t">Pegadinha de direção</b>Aqui <b>dois</b> limiares são "menor que": <b>LAA &lt; One Third</b> (poucos acessos locais = usa muito os alheios) e <b>FDP &lt;= Few</b> (poucos provedores). Só o ATFD é "maior que".</div>
+ <div class="callout good"><b class="t">Ligação</b>A ideia é a mesma do slide "Feature Envy" do PDF de Bad Smells (método que acessa dados de outra classe). Aqui ela vira três métricas.</div>`,
+ must:['Feature Envy: <b>ATFD, LAA, FDP</b>.','Estratégia: <b>ATFD &gt; Few AND LAA &lt; One Third AND FDP &lt;= Few</b>.','LAA baixo = usa mais atributos de fora que os próprios.'],
+ qs:[['Qual métrica diz que os atributos alheios vêm de poucas classes?','FDP.'],['LAA < One Third significa o quê?','O método usa muito mais atributos de outras classes do que da sua própria.']],
+ rev:'Feature Envy = ATFD > Few AND LAA < One Third AND FDP <= Few.'},
+
+{id:'ss',n:4,t:'Shotgun Surgery',c:'#0b7285',slides:'slides 12–13',
+ one:'Uma operação é chamada por muitas outras operações, de muitas classes.',
+ simple:`<p>No PDF, <b>Shotgun Surgery</b> é caracterizado pelas <b>chamadas recebidas</b> por uma operação:</p>
+ <ul><li>A operação é chamada por <b>muitas outras operações</b> → <b>CM</b> (métodos de mudança)</li><li>As chamadas recebidas vêm de <b>muitas classes</b> → <b>CC</b> (mudança de classe)</li></ul>
+ <p>CM e CC contam conexões vindas de outras classes <b>fora da árvore de herança</b>.</p>`,
+ analogy:`Imagine uma peça que muita gente usa, de muitos departamentos: mexer nela espalha consequências por todo lado. (Ideia minha para memorizar; o PDF define por métricas.)`,
+ diagram:gateSVG([['Método é chamado por muitos outros métodos','CM &gt; Many'],['Chamadas recebidas de muitas classes diferentes','CC &gt; Many']],'Shotgun Surgery')+`<p class="cap">Slide 13.</p>`,
+ deep:`<table class="t"><tr><th>Sinal</th><th>Métrica</th><th>Condição</th></tr>
+ <tr><td>Chamada por muitas operações</td><td>CM — métodos de mudança</td><td class="mono">CM &gt; Many</td></tr>
+ <tr><td>Chamadas vêm de muitas classes</td><td>CC — mudança de classe</td><td class="mono">CC &gt; Many</td></tr></table>
+ <div class="callout warn"><b class="t">Antes e agora</b>No PDF de Bad Smells (slide 3) Shotgun Surgery só aparecia como nome na lista. <b>Aqui</b> ele ganha uma caracterização por métricas.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>É a única estratégia com <b>2</b> condições (as outras têm 3) — e a que ignora conexões da própria árvore de herança. Não confunda CM (muitos <b>métodos</b> chamadores) com CC (muitas <b>classes</b> chamadoras).</div>`,
+ must:['Shotgun Surgery: <b>CM</b> (muitas operações chamadoras) e <b>CC</b> (muitas classes chamadoras).','Estratégia: <b>CM &gt; Many AND CC &gt; Many</b>.','Conta conexões de classes <b>fora da árvore de herança</b>.'],
+ qs:[['CM e CC: qual conta métodos e qual conta classes?','CM conta métodos chamadores; CC conta classes de onde vêm as chamadas.'],['Quantas condições tem a estratégia de Shotgun Surgery?','Duas.']],
+ rev:'Shotgun Surgery = CM > Many AND CC > Many.'},
+
+{id:'rb',n:5,t:'Refused Bequest',c:'#c2255c',slides:'slides 14–16',
+ one:'A classe filha ignora o legado do pai e não é pequena nem simples.',
+ simple:`<p>Para detectar <b>Refused Bequest</b> o PDF exige <b>duas</b> coisas ao mesmo tempo:</p>
+ <ol><li><b>A classe filha ignora o legado</b> (herança pouco aproveitada).</li><li><b>A classe filha não é muito pequena e simples</b>.</li></ol>`,
+ analogy:`Um herdeiro que recebe uma grande herança, quase não usa nada dela — e, ainda por cima, é uma operação grande por conta própria (não é só uma "casinha" insignificante). (Analogia minha.)`,
+ diagram:gateSVG([['Classe filha ignora o legado',''],['Classe filha não é pequena e simples','']],'Refused Bequest',true)+`<p class="cap">Slide 16: as duas caixas aparecem tracejadas; o PDF não explica o tracejado. Os critérios detalhados estão nos slides 14–15.</p>`,
+ deep:`<div class="cmp"><div class="rcard"><h4>1) A filha ignora o legado</h4><ul style="margin:4px 0;padding-left:18px"><li>O pai fornece <b>mais do que alguns métodos protegidos</b> → <b>NProtM</b></li><li>A "criança" <b>usa pouco</b> o legado dos pais → <b>BUR</b> (taxa de uso da classe base)</li><li>Métodos de substituição são <b>raros</b> nas crianças → <b>BOvR</b> (razão de substituição da classe base)</li></ul></div>
+ <div class="rcard"><h4>2) A filha não é pequena e simples</h4><ul style="margin:4px 0;padding-left:18px"><li>Complexidade funcional <b>acima da média</b> → <b>AMW</b> (peso médio do método)</li><li>Complexidade da classe <b>não inferior à média</b> → <b>WMC</b></li><li>Tamanho da classe <b>acima da média</b> → <b>NOM</b> (número de métodos)</li></ul></div></div>
+ <div class="callout warn"><b class="t">Atenção</b>O PDF lista as métricas (NProtM, BUR, BOvR · AMW, WMC, NOM) e os critérios em palavras, mas <b>não traz limiares explícitos</b> por métrica. A associação de cada métrica a cada critério acima segue a ordem dos slides 14–15.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>Refused Bequest <u>não</u> é só "a filha ignora o legado": também exige que ela <b>não seja pequena e simples</b> (AND). E <b>WMC</b> aparece aqui e na God Class.</div>`,
+ must:['Duas condições com <b>AND</b>: <b>ignora o legado</b> e <b>não é pequena e simples</b>.','Ignora o legado: <b>NProtM, BUR, BOvR</b>.','Não pequena/simples: <b>AMW, WMC, NOM</b>.'],
+ qs:[['Que métricas indicam que a filha ignora o legado?','NProtM, BUR e BOvR.'],['Que métricas indicam que a filha não é pequena e simples?','AMW, WMC e NOM.']],
+ rev:'Refused Bequest = (ignora legado: NProtM/BUR/BOvR) AND (não pequena e simples: AMW/WMC/NOM).'}
+];
+
+function renderModule(m){
+  return `<section class="module" id="m-${m.id}" data-nav="${m.n} · ${m.t}" data-grp="Módulos" style="--c:${m.c}">
+  <div class="mh"><div class="num">${m.n}</div><h2>${m.t}</h2><span class="slidetag">${m.slides}</span>
+  <label class="done"><input type="checkbox" data-done="${m.id}"> Entendi</label></div>
+  <div class="callout key"><b class="t">Resumo do PDF</b>${m.one}</div>
+  <h3><span class="n">1</span>Em palavras simples</h3>${m.simple}
+  <div class="callout good"><b class="t">Comparação</b>${m.analogy}</div>
+  <h3><span class="n">2</span>Em imagem</h3>${m.diagram}
+  <details class="acc" ${m.id==='gc'?'open':''}><summary>3 · Aprofunde (clique para abrir)</summary><div>${m.deep}</div></details>
+  <div class="must"><h3>Eu preciso saber isso</h3><ul>${m.must.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${m.qs.map(q=>`<details class="qa"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div>
+  <div class="review"><b>🔁 Revisão curta:</b> ${m.rev}</div></section>`;
+}
+document.getElementById('modules').innerHTML=M.map(renderModule).join('');
+
+/* calculadora TCC x LCOM */
+const ATT=['A','B','C'];let cm=[[0,1,0],[1,1,0],[1,0,0]];
+const PRE={a:[[0,1,0],[1,1,0],[1,0,0]],b:[[0,1,0],[1,0,0],[1,0,0]],c:[[0,1,0],[0,0,0],[1,0,0]]};
+function drawCalc(){
+  const n=+document.getElementById('cn').value;
+  while(cm.length<n)cm.push([0,0,0]);cm=cm.slice(0,n);
+  let h=`<table><tr><th></th>${ATT.map(a=>`<th>atributo ${a}</th>`).join('')}</tr>`;
+  cm.forEach((r,i)=>{h+=`<tr><th>m${i+1}</th>${r.map((v,j)=>`<td><input type="checkbox" data-i="${i}" data-j="${j}" ${v?'checked':''}></td>`).join('')}</tr>`});
+  document.getElementById('cgrid').innerHTML=h+'</table>';
+  let P=0,Q=0;
+  for(let i=0;i<n;i++)for(let k=i+1;k<n;k++){let c=0;for(let j=0;j<3;j++)if(cm[i][j]&&cm[k][j])c++;if(c===0)P++;else Q++;}
+  const tot=P+Q,tcc=tot?Q/tot:0,L=P>Q?P-Q:0,low=tcc<1/3;
+  document.getElementById('cout').innerHTML=`<div class="res">Pares: ${tot} · com atributo comum (Q) = ${Q} · sem (P) = ${P}</div>
+  <div class="res">TCC = ${Q}/${tot} = ${tcc.toFixed(2)} &nbsp;|&nbsp; LCOM = ${L}</div>
+  <div class="res" style="color:${low?'var(--bad)':'var(--good)'}">${low?'TCC &lt; One Third (1/3): condição de baixa coesão da God Class atendida.':'TCC não é menor que One Third: condição de coesão da God Class NÃO atendida.'}</div>`;
+}
+document.getElementById('cn').onchange=drawCalc;
+document.getElementById('cgrid').addEventListener('change',e=>{const t=e.target;if(t.dataset.i===undefined)return;cm[+t.dataset.i][+t.dataset.j]=t.checked?1:0;drawCalc()});
+document.getElementById('calc').addEventListener('click',e=>{const b=e.target.closest('button[data-pre]');if(!b)return;cm=PRE[b.dataset.pre].map(r=>r.slice());document.getElementById('cn').value=3;drawCalc()});
+drawCalc();
+
+/* simulador */
+const STR=[
+ {s:'God Class',c:['ATFD > Few (usa diretamente mais que alguns atributos de outras classes)','WMC >= Very High (complexidade funcional muito alta)','TCC < One Third (coesão baixa)']},
+ {s:'God Method',c:['LOC > High (class/2) (método excessivamente grande)','CYCLO >= High (muitos ramos)','NOAV > Many (usa muitas variáveis)']},
+ {s:'Feature Envy',c:['ATFD > Few (usa mais que alguns atributos de outras classes)','LAA < One Third (usa muito mais atributos alheios que os próprios)','FDP <= Few (os atributos alheios vêm de poucas classes)']},
+ {s:'Shotgun Surgery',c:['CM > Many (chamado por muitos métodos)','CC > Many (chamadas de muitas classes)']},
+ {s:'Refused Bequest',c:['A classe filha ignora o legado (NProtM, BUR, BOvR)','A classe filha não é pequena e simples (AMW, WMC, NOM)']}];
+document.getElementById('simBox').innerHTML=STR.map((x,i)=>`<div class="sim" data-i="${i}"><b>${x.s}</b>${x.c.map((c,j)=>`<label><input type="checkbox" data-j="${j}"> ${c}</label>`).join('')}<div class="out off"></div></div>`).join('');
+function simUpd(box){const x=STR[+box.dataset.i];const cs=[...box.querySelectorAll('input')];const miss=cs.map((c,j)=>c.checked?null:j+1).filter(v=>v);const o=box.querySelector('.out');
+  if(!miss.length){o.className='out on';o.textContent=`✔ ${x.s} DETECTADO (todas as condições valem)`}else{o.className='out off';o.textContent=`✘ Não detectado — faltam as condições: ${miss.join(', ')}`}}
+document.getElementById('simBox').addEventListener('change',e=>simUpd(e.target.closest('.sim')));
+document.querySelectorAll('.sim').forEach(simUpd);
+
+/* treino */
+const MET=['WMC','TCC','ATFD','LOC','CYCLO','NOAV','LAA','FDP','CM','CC','NProtM','BUR','BOvR','AMW','NOM'];
+const DS=[['Número relativo de pares de métodos que acessam pelo menos um atributo comum (0 a 1)','TCC'],['Acesso a Dados Estrangeiros','ATFD'],['Complexidade Ciclomática de McCabe','CYCLO'],['Conta atributos, variáveis locais e parâmetros','NOAV'],['Localidade de Acessos de Atributos','LAA'],['Provedores de Dados Estrangeiros','FDP'],['Métodos de Mudança (operação chamada por muitas outras)','CM'],['Mudança de Classe (chamadas recebidas de muitas classes)','CC'],['Número de Membros Protegidos','NProtM'],['Taxa de Uso da Classe Base','BUR'],['Razão de Substituição da Classe Base','BOvR'],['Peso Médio do Método','AMW'],['Número de Métodos','NOM'],['Linha de Código (tamanho do método)','LOC'],['Método ponderado por classe','WMC']];
+document.getElementById('dsList').innerHTML=DS.map((x,i)=>`<div class="ds" id="ds${i}"><div>${x[0]}</div><select><option value="">— sigla —</option>${MET.map(s=>`<option>${s}</option>`).join('')}</select></div>`).join('');
+document.getElementById('dsBtn').onclick=()=>{let ok=0;DS.forEach((x,i)=>{const r=document.getElementById('ds'+i);const g=r.querySelector('select').value===x[1];r.className='ds '+(g?'ok':'no');if(g)ok++});document.getElementById('dsRes').textContent=`${ok}/${DS.length} corretas`};
+
+/* revisão geral */
+document.getElementById('resumoTab').innerHTML=`<table class="t"><tr><th>Smell</th><th>Sinais (PDF)</th><th>Métricas</th><th>Estratégia</th></tr>
+<tr><td>God Class</td><td>Muito trabalho; baixa coesão; dados estrangeiros</td><td>WMC, TCC, ATFD</td><td class="mono">ATFD &gt; Few AND WMC &gt;= Very High AND TCC &lt; One Third</td></tr>
+<tr><td>God Method</td><td>Longo; muitos ramos; muitas variáveis</td><td>LOC, CYCLO, NOAV</td><td class="mono">LOC &gt; High (class/2) AND CYCLO &gt;= High AND NOAV &gt; Many</td></tr>
+<tr><td>Feature Envy</td><td>Usa atributos alheios; mais que os próprios; de poucas classes</td><td>ATFD, LAA, FDP</td><td class="mono">ATFD &gt; Few AND LAA &lt; One Third AND FDP &lt;= Few</td></tr>
+<tr><td>Shotgun Surgery</td><td>Chamada por muitas operações e muitas classes</td><td>CM, CC</td><td class="mono">CM &gt; Many AND CC &gt; Many</td></tr>
+<tr><td>Refused Bequest</td><td>Filha ignora o legado; não é pequena e simples</td><td>NProtM, BUR, BOvR; AMW, WMC, NOM</td><td>AND de dois critérios</td></tr></table>`;
+const MX=[['WMC',[1,0,0,0,1]],['TCC',[1,0,0,0,0]],['ATFD',[1,0,1,0,0]],['LOC',[0,1,0,0,0]],['CYCLO',[0,1,0,0,0]],['NOAV',[0,1,0,0,0]],['LAA',[0,0,1,0,0]],['FDP',[0,0,1,0,0]],['CM',[0,0,0,1,0]],['CC',[0,0,0,1,0]],['NProtM',[0,0,0,0,1]],['BUR',[0,0,0,0,1]],['BOvR',[0,0,0,0,1]],['AMW',[0,0,0,0,1]],['NOM',[0,0,0,0,1]]];
+document.getElementById('matriz').innerHTML=`<table class="t"><tr><th>Métrica</th><th>God Class</th><th>God Method</th><th>Feature Envy</th><th>Shotgun Surgery</th><th>Refused Bequest</th></tr>${MX.map(r=>`<tr><td class="mono">${r[0]}</td>${r[1].map(v=>`<td class="${v?'y':''}">${v?'✔':''}</td>`).join('')}</tr>`).join('')}</table><p class="cap">Repare: <b>ATFD</b> está em God Class e Feature Envy; <b>WMC</b> está em God Class e Refused Bequest. As demais aparecem em um só smell.</p>`;
+document.getElementById('limTab').innerHTML=`<table class="t"><tr><th>Métrica</th><th>Condição</th><th>Alerta quando…</th></tr>
+<tr><td>ATFD</td><td class="mono">&gt; Few</td><td>alto</td></tr><tr><td>WMC</td><td class="mono">&gt;= Very High</td><td>alto</td></tr><tr><td>TCC</td><td class="mono">&lt; One Third</td><td><b>baixo</b></td></tr>
+<tr><td>LOC</td><td class="mono">&gt; High (class/2)</td><td>alto</td></tr><tr><td>CYCLO</td><td class="mono">&gt;= High</td><td>alto</td></tr><tr><td>NOAV</td><td class="mono">&gt; Many</td><td>alto</td></tr>
+<tr><td>LAA</td><td class="mono">&lt; One Third</td><td><b>baixo</b></td></tr><tr><td>FDP</td><td class="mono">&lt;= Few</td><td><b>baixo</b></td></tr>
+<tr><td>CM</td><td class="mono">&gt; Many</td><td>alto</td></tr><tr><td>CC</td><td class="mono">&gt; Many</td><td>alto</td></tr></table>`;
+
+const FC=[['God Class','Realiza muito trabalho, carece de relacionamentos internos, acessa muitos dados de outras classes. WMC · TCC · ATFD.'],['God Method','Longo, muitos ramos, muitas variáveis. LOC · CYCLO · NOAV.'],['Feature Envy','Usa atributos alheios, mais que os próprios, de poucas classes. ATFD · LAA · FDP.'],['Shotgun Surgery','Chamada por muitas operações e muitas classes. CM · CC.'],['Refused Bequest','Filha ignora o legado e não é pequena/simples. NProtM · BUR · BOvR · AMW · WMC · NOM.'],['TCC','Fração de pares de métodos que acessam ao menos um atributo comum (0–1). Menor = menos coesa.'],['ATFD','Acesso a Dados Estrangeiros. Entra em God Class e Feature Envy.'],['NOAV','Número de variáveis acessadas: atributos, locais e parâmetros.'],['LAA','Localidade de acessos de atributos. < One Third em Feature Envy.'],['FDP','Provedores de dados estrangeiros. <= Few em Feature Envy.'],['CM e CC','CM: métodos de mudança (chamadores). CC: mudança de classe (classes chamadoras).'],['BUR e BOvR','Taxa de uso e razão de substituição da classe base (Refused Bequest).']];
+document.getElementById('fcards').innerHTML=FC.map(f=>`<div class="fc"><div class="front">${f[0]}<br><small style="font-weight:400;color:var(--muted)">clique para virar</small></div><div class="back">${f[1]}</div></div>`).join('');
+document.getElementById('fcards').addEventListener('click',e=>{const f=e.target.closest('.fc');if(f)f.classList.toggle('flip')});
+
+const CONF=[
+ ['God Class × God Method','God Class: WMC, TCC, ATFD (classe). God Method: LOC, CYCLO, NOAV (método).'],
+ ['TCC × LCOM','Ambas medem coesão, em sentidos opostos: TCC menor = menos coesa; LCOM maior = menos coeso.'],
+ ['ATFD × LAA × FDP','ATFD: quantos atributos alheios usa. LAA: proporção entre atributos próprios e alheios. FDP: de quantas classes vêm os alheios.'],
+ ['CM × CC','CM: quantas operações chamam. CC: de quantas classes vêm as chamadas.'],
+ ['WMC na God Class × WMC no Refused Bequest','Na God Class: WMC >= Very High. No Refused Bequest: WMC acima da média indica que a filha não é pequena/simples.'],
+ ['NProtM × BUR × BOvR','Todas indicam que a filha ignora o legado: membros protegidos oferecidos, taxa de uso da base e razão de substituição.'],
+ ['AMW × WMC × NOM','Todas indicam que a filha não é pequena e simples: peso médio do método, métodos ponderados e número de métodos.']];
+document.getElementById('confBox').innerHTML=CONF.map(c=>`<details class="acc"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join('');
+const TRAPS=[
+ ['AND, não OR','Todas as condições da estratégia precisam valer ao mesmo tempo.'],
+ ['Direções dos limiares','"Menor que": TCC, LAA e FDP (≤). "Maior que": ATFD, LOC, NOAV, CM, CC. "Maior ou igual": WMC (Very High), CYCLO (High).'],
+ ['TCC × LCOM','TCC: menor = menos coesa. LCOM: maior = menos coeso.'],
+ ['NOAV','Inclui atributos, variáveis locais e parâmetros.'],
+ ['ATFD aparece duas vezes','God Class e Feature Envy.'],
+ ['WMC aparece duas vezes','God Class e Refused Bequest.'],
+ ['Shotgun Surgery tem 2 condições','As demais estratégias com métricas têm 3 condições; Refused Bequest é dividido em 2 critérios.'],
+ ['Limiares em palavras','Few, Many, High, Very High, One Third e class/2. O PDF não dá números.'],
+ ['Refused Bequest exige dois critérios','Ignorar o legado E não ser pequena/simples.'],
+ ['Nomes nas referências','Seções do livro: "Brain Method" (5.6) e "Refused Parent Bequest" (7.3). Nos slides: God Method e Refused Bequest.'],
+ ['CM e CC e herança','Contam conexões de outras classes fora da árvore de herança.']];
+document.getElementById('trapBox').innerHTML=TRAPS.map(t=>`<div class="callout trap"><b class="t">${t[0]}</b>${t[1]}</div>`).join('');
+document.getElementById('quickList').innerHTML=['<b>God Class</b> — ATFD &gt; Few AND WMC &gt;= Very High AND TCC &lt; One Third.','<b>God Method</b> — LOC &gt; High (class/2) AND CYCLO &gt;= High AND NOAV &gt; Many.','<b>Feature Envy</b> — ATFD &gt; Few AND LAA &lt; One Third AND FDP &lt;= Few.','<b>Shotgun Surgery</b> — CM &gt; Many AND CC &gt; Many (conexões de fora da árvore de herança).','<b>Refused Bequest</b> — (ignora o legado: NProtM, BUR, BOvR) AND (não pequena/simples: AMW, WMC, NOM).','<b>TCC</b> — 0 a 1; menor = menos coesa.','<b>NOAV</b> — atributos + locais + parâmetros.','<b>ATFD</b> em God Class e Feature Envy; <b>WMC</b> em God Class e Refused Bequest.','<b>Referência</b> — Lanza e Marinescu (2006), 5.3, 5.4, 5.6, 6.5, 7.3.'].map(x=>`<li>${x}</li>`).join('');
+
+/* quiz (correta no índice 0 nos dados; embaralhada depois) */
+const Q=[
+ {q:'Quais smells têm estratégia de detecção no PDF?',o:['God Class, God Method, Feature Envy, Shotgun Surgery, Refused Bequest','God Class, Lazy Class, Feature Envy, Switch Statements, Comments','Long Method, Large Class, Duplicated Code, Lazy Class, Comments','God Method, Divergent Change, Feature Envy, Data Class, Refused Bequest'],e:'Slide 2.'},
+ {q:'Como as condições de cada estratégia são combinadas nos slides?',o:['Por uma porta AND','Por uma porta OR','Por soma ponderada','Por média'],e:'Slides 7, 9, 11, 13 e 16: AND.'},
+ {q:'Quais são os três sinais da God Class?',o:['Alta complexidade, baixa coesão, acesso a dados estrangeiros','Método longo, muitos ramos, muitas variáveis','Subclasse que ignora o legado, classe pequena, poucos métodos','Muitas chamadas recebidas, de muitas classes'],e:'Slides 3–4.'},
+ {q:'Qual métrica cobre "alta complexidade" na God Class?',o:['WMC','TCC','ATFD','LAA'],e:'Slide 5.'},
+ {q:'Qual métrica cobre "baixa coesão" na God Class?',o:['TCC','WMC','ATFD','CYCLO'],e:'Slide 5.'},
+ {q:'Qual métrica cobre "acessar dados estrangeiros"?',o:['ATFD','TCC','NOAV','CM'],e:'Slide 5.'},
+ {q:'A TCC é definida como:',o:['O número relativo de pares de métodos que acessam pelo menos um atributo comum','O número de subclasses diretas','O número de variáveis locais','O número de chamadas recebidas'],e:'Slide 6.'},
+ {q:'Quanto à TCC, é correto afirmar:',o:['Varia de 0 a 1; quanto menor, menos coesa a classe','Varia de 0 a 1; quanto maior, menos coesa','Varia de 1 a 10','Quanto maior, mais complexa'],e:'Slide 6.'},
+ {q:'Qual a estratégia para God Class (slide 7)?',o:['ATFD > Few AND WMC >= Very High AND TCC < One Third','ATFD < Few OR WMC >= Very High OR TCC > One Third','LOC > High AND CYCLO >= High AND NOAV > Many','CM > Many AND CC > Many'],e:'Slide 7.'},
+ {q:'Quais são os três sinais do God Method?',o:['Método longo, muitos ramos, muitas variáveis','Muita complexidade, baixa coesão, dados estrangeiros','Usa atributos alheios, de poucas classes, mais que os próprios','Chamado por muitos métodos de muitas classes'],e:'Slide 8.'},
+ {q:'O NOAV conta:',o:['Atributos, variáveis locais e parâmetros','Apenas atributos','Apenas variáveis locais','Métodos chamados'],e:'Slide 8.'},
+ {q:'Qual a estratégia para God Method?',o:['LOC > High (class/2) AND CYCLO >= High AND NOAV > Many','LOC < High OR CYCLO < High','WMC >= Very High AND TCC < One Third','CM > Many AND CC > Many'],e:'Slide 9.'},
+ {q:'CYCLO representa:',o:['Complexidade ciclomática de McCabe','Chamadas de ciclo','Coesão cíclica','Contagem de classes'],e:'Slide 8.'},
+ {q:'Quais métricas fazem parte da estratégia de Feature Envy?',o:['ATFD, LAA, FDP','WMC, TCC, ATFD','LOC, CYCLO, NOAV','CM, CC'],e:'Slides 10–11.'},
+ {q:'Qual a estratégia para Feature Envy?',o:['ATFD > Few AND LAA < One Third AND FDP <= Few','ATFD > Few AND LAA > One Third AND FDP > Few','WMC >= Very High AND TCC < One Third','CM > Many AND CC > Many'],e:'Slide 11.'},
+ {q:'LAA < One Third significa:',o:['O método usa muito mais atributos de outras classes que da sua própria','O método usa só atributos da própria classe','O método é muito longo','O método tem muitos ramos'],e:'Slides 10–11.'},
+ {q:'O FDP em Feature Envy indica que os atributos estrangeiros usados pertencem a:',o:['Muito poucas outras classes','Muitas outras classes','Nenhuma classe','Apenas à superclasse'],e:'Slide 10 (FDP <= Few).'},
+ {q:'Qual a estratégia para Shotgun Surgery?',o:['CM > Many AND CC > Many','CM < Many AND CC < Many','ATFD > Few AND LAA < One Third','LOC > High AND NOAV > Many'],e:'Slide 13.'},
+ {q:'CC (Mudança de Classe) representa:',o:['Chamadas recebidas de muitas classes','Chamadas feitas a muitos métodos','Complexidade ciclomática','Coesão de classe'],e:'Slide 12.'},
+ {q:'CM (Métodos de Mudança) representa:',o:['A operação ser chamada por muitas outras operações','O número de métodos da classe','O número de métodos protegidos','O peso médio dos métodos'],e:'Slide 12.'},
+ {q:'CM e CC contam conexões de outras classes:',o:['Fora da árvore de herança','Dentro da árvore de herança','Apenas da superclasse','Apenas de subclasses'],e:'Slide 12.'},
+ {q:'Quais são as duas condições da estratégia de Refused Bequest?',o:['A filha ignora o legado E não é muito pequena e simples','A filha é pequena E simples','A filha usa muito o legado E é complexa','O pai é grande OU a filha é pequena'],e:'Slides 14 e 16.'},
+ {q:'Quais métricas indicam que a classe filha ignora o legado?',o:['NProtM, BUR, BOvR','AMW, WMC, NOM','ATFD, LAA, FDP','CM, CC, LOC'],e:'Slide 15.'},
+ {q:'Quais métricas indicam que a filha não é pequena e simples?',o:['AMW, WMC, NOM','NProtM, BUR, BOvR','TCC, ATFD, WMC','LOC, CYCLO, NOAV'],e:'Slide 15.'},
+ {q:'Qual métrica aparece tanto em God Class quanto em Feature Envy?',o:['ATFD','TCC','LAA','NOAV'],e:'Slides 5 e 10–11.'},
+ {q:'Qual métrica aparece tanto em God Class quanto em Refused Bequest?',o:['WMC','TCC','CYCLO','CC'],e:'Slides 5 e 15.'},
+ {q:'Em qual métrica o alerta é um valor BAIXO?',o:['TCC (< One Third)','ATFD (> Few)','CM (> Many)','NOAV (> Many)'],e:'TCC < One Third; também LAA < One Third e FDP <= Few.'},
+ {q:'Qual a referência principal do PDF?',o:['Lanza e Marinescu, Object-Oriented Metrics in Practice (Springer, 2006)','Fowler, Refactoring (1999)','Sommerville, Software Engineering (2016)','Chidamber e Kemerer (1994)'],e:'Slide 17 (seções 5.3, 5.4, 5.6, 6.5, 7.3).'},
+ {q:'Na estratégia de God Method, o limiar de LOC é:',o:['High (class/2)','Very High','One Third','Many'],e:'Slide 9: LOC > High (class/2).'}
+];
+Q.forEach(q=>{const ans=q.o[0];const arr=q.o.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}q.o=arr;q.a=arr.indexOf(ans)});
+let answered=0,right=0;
+function renderQuiz(){answered=0;right=0;
+  document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qq">${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div class="exp"><div class="callout good"><b class="t">Explicação</b>${q.e}</div></div></div>`).join('');upd();}
+function upd(){document.getElementById('sc').textContent=`${right} acertos / ${answered} respondidas`;document.getElementById('scTot').textContent=`(de ${Q.length})`;}
+document.getElementById('quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.q');if(box.classList.contains('answered'))return;const q=Q[+box.dataset.i];const j=+b.dataset.j;box.classList.add('answered');answered++;box.querySelectorAll('.opt')[q.a].classList.add('ok');if(j===q.a)right++;else b.classList.add('no');upd();});
+document.getElementById('resetQ').onclick=renderQuiz;
+renderQuiz();
+
+/* navegação e progresso */
+const secs=[...document.querySelectorAll('[data-nav]')];let navH='<a href="#topo">⬆ Início</a>',g='';
+secs.forEach(s=>{const gr=s.dataset.grp;if(gr!==g){g=gr;navH+=`<div class="grp">${gr}</div>`}navH+=`<a href="#${s.id}" data-t="${s.id}">${s.dataset.nav}</a>`});
+const nav=document.getElementById('nav');nav.innerHTML=navH;
+document.getElementById('menuBtn').onclick=()=>nav.classList.toggle('open');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A')nav.classList.remove('open')});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.t===en.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s));}
+const keys=M.map(m=>m.id);let st={};try{st=JSON.parse(localStorage.getItem('est-done')||'{}')}catch(e){}
+function prog(){const n=keys.filter(k=>st[k]).length;document.getElementById('pfill').style.width=(n/keys.length*100)+'%';document.getElementById('ptxt').textContent=`${n}/${keys.length}`;}
+document.querySelectorAll('input[data-done]').forEach(c=>{c.checked=!!st[c.dataset.done];c.onchange=()=>{st[c.dataset.done]=c.checked;try{localStorage.setItem('est-done',JSON.stringify(st))}catch(e){}prog()}});
+prog();
+document.getElementById('themeBtn').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark'};
+</script>
+</body>
+</html>

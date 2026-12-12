@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do Requisito ao Caso de Teste — Guia de Estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF7F0;
+  --paper-2:#F2EEE3;
+  --ink:#20302C;
+  --ink-soft:#4B5C56;
+  --teal:#1F4B49;
+  --teal-soft:#E4EEEC;
+  --sage:#6E9C82;
+  --sage-soft:#E7F1EA;
+  --amber:#C97F2E;
+  --amber-soft:#FBEEDD;
+  --rust:#B14B3B;
+  --rust-soft:#FBE6E1;
+  --line:rgba(32,48,44,0.14);
+  --radius:7px;
+  --maxw:900px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:16px; line-height:1.6;}
+::selection{background:var(--amber-soft);}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--ink); line-height:1.15; margin:0 0 .5em 0;}
+p{margin:0 0 1em 0; max-width:70ch;}
+a{color:var(--teal);}
+code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+.shell{display:flex; min-height:100vh;}
+.sidebar{width:250px; flex-shrink:0; background:var(--teal); color:#EFF5F2; position:sticky; top:0; height:100vh; overflow-y:auto; padding:28px 20px 40px;}
+.sidebar h1{font-size:1.25rem; color:#fff; margin-bottom:4px;}
+.sidebar .kicker{font-size:.78rem; color:#B9D2C9; margin-bottom:24px; font-family:'IBM Plex Mono',monospace;}
+.progress-wrap{margin-bottom:24px;}
+.progress-track{height:6px; background:rgba(255,255,255,0.18); border-radius:4px; overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:var(--amber); transition:width .4s ease;}
+.progress-label{font-size:.75rem; color:#C9DED6; margin-top:6px;}
+.navlist{list-style:none; margin:0; padding:0;}
+.navlist li{margin-bottom:2px;}
+.navlist a{display:flex; align-items:center; gap:8px; color:#DCEAE5; text-decoration:none; font-size:.87rem; padding:7px 10px; border-radius:5px; border-left:2px solid transparent;}
+.navlist a:hover{background:rgba(255,255,255,0.08);}
+.navlist a.active{background:rgba(255,255,255,0.14); border-left-color:var(--amber); color:#fff;}
+.navlist .group-title{font-size:.72rem; color:#9FC1B6; margin:18px 0 6px 10px; font-family:'IBM Plex Mono',monospace;}
+.check-dot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.25); flex-shrink:0;}
+.check-dot.done{background:var(--sage);}
+
+.main{flex:1; min-width:0;}
+.hero{padding:64px 40px 48px; max-width:var(--maxw); margin:0 auto;}
+.hero .eyebrow{color:var(--sage); font-family:'IBM Plex Mono',monospace; font-size:.85rem; margin-bottom:10px;}
+.hero h1{font-size:2.4rem; max-width:18ch;}
+.hero p.lead{font-size:1.1rem; color:var(--ink-soft); max-width:60ch;}
+.hero-note{background:var(--sage-soft); border:1px solid var(--sage); border-radius:var(--radius); padding:16px 18px; font-size:.92rem; margin-top:20px; max-width:60ch;}
+
+section.block-section{padding:0 40px 20px; max-width:var(--maxw); margin:0 auto;}
+.module-title{font-size:1.8rem; margin-top:60px; padding-top:24px; border-top:2px solid var(--ink);}
+.module-sub{color:var(--ink-soft); margin-bottom:30px;}
+
+.card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px; margin-bottom:18px;}
+.card h3{font-size:1.3rem; margin-bottom:14px;}
+.card h4{font-size:1.02rem; margin:18px 0 8px; color:var(--teal);}
+.tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:3px 9px; border-radius:20px; margin-bottom:10px;}
+.tag.simples{background:var(--sage-soft); color:#3B6650;}
+.tag.aprofunda{background:var(--teal-soft); color:var(--teal);}
+.tag.exemplo{background:var(--amber-soft); color:#8A5719;}
+
+.simple-box{background:var(--sage-soft); border-left:3px solid var(--sage); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.deep-box{background:var(--teal-soft); border-left:3px solid var(--teal); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.example-box{background:var(--amber-soft); border-left:3px solid var(--amber); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.warn-box{background:var(--rust-soft); border-left:3px solid var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box{background:#fff; border:2px dashed var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box .lbl,.warn-box .lbl,.example-box .lbl,.simple-box .lbl,.deep-box .lbl{font-weight:600; font-size:.82rem; display:block; margin-bottom:6px; font-family:'IBM Plex Mono',monospace;}
+.simple-box .lbl{color:#3B6650;} .deep-box .lbl{color:var(--teal);} .example-box .lbl{color:#8A5719;} .warn-box .lbl{color:var(--rust);} .memo-box .lbl{color:var(--rust);}
+
+details.acc{border:1px solid var(--line); border-radius:var(--radius); margin:12px 0; overflow:hidden;}
+details.acc summary{cursor:pointer; padding:12px 16px; font-weight:600; list-style:none; display:flex; align-items:center; justify-content:space-between; background:var(--paper-2); font-size:.95rem;}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary:after{content:"+"; font-size:1.2rem; color:var(--teal); font-weight:400;}
+details.acc[open] summary:after{content:"–";}
+details.acc .acc-body{padding:16px; font-size:.95rem;}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem;}
+th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{background:var(--paper-2); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; color:var(--ink-soft);}
+tr:last-child td{border-bottom:none;}
+
+.flow{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:18px 0;}
+.flow-step{background:var(--teal); color:#fff; padding:10px 16px; border-radius:5px; font-size:.88rem; text-align:center; flex:1; min-width:120px;}
+.flow-arrow{color:var(--ink-soft); font-size:1.3rem;}
+.flow.vert{flex-direction:column; align-items:stretch;}
+.flow.vert .flow-arrow{align-self:center;}
+
+.pill-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:14px 0;}
+.pill{background:var(--paper-2); border:1px solid var(--line); border-radius:5px; padding:8px 10px; font-size:.85rem; text-align:center;}
+
+.incident-grid{display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0;}
+.incident{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:grid; grid-template-columns:auto 1fr auto; gap:0;}
+.incident .yr{background:var(--ink); color:#fff; padding:14px 16px; font-family:'IBM Plex Mono',monospace; font-size:.8rem; display:flex; align-items:center; min-width:70px; justify-content:center;}
+.incident .body{padding:14px 16px;}
+.incident .body h5{margin:0 0 4px; font-family:'Fraunces',serif; font-size:1.05rem;}
+.incident .body p{margin:0; font-size:.87rem; color:var(--ink-soft);}
+.incident .cost{background:var(--rust-soft); padding:14px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px;}
+.incident .cost .val{font-family:'Fraunces',serif; font-weight:700; color:var(--rust); font-size:1.1rem;}
+.incident .cost .sub{font-size:.68rem; color:var(--ink-soft); text-align:center;}
+@media (max-width:640px){.incident{grid-template-columns:1fr;} .incident .yr{justify-content:flex-start;}}
+
+.check-block{background:var(--paper-2); border-radius:var(--radius); padding:18px 20px; margin-top:16px;}
+.check-block h4{margin-top:0; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:.85rem;}
+.qa{margin-bottom:10px;}
+.qa button{background:#fff; border:1px solid var(--line); border-radius:4px; padding:8px 12px; font-size:.88rem; cursor:pointer; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif; color:var(--ink);}
+.qa button:hover{border-color:var(--teal);}
+.qa .answer{display:none; padding:10px 12px; margin-top:6px; background:var(--sage-soft); border-left:3px solid var(--sage); border-radius:4px; font-size:.87rem;}
+.qa .answer.show{display:block;}
+
+.mark-read{display:inline-flex; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--ink-soft); cursor:pointer; user-select:none;}
+.mark-read input{width:16px; height:16px; accent-color:var(--sage);}
+
+.recap{background:var(--ink); color:#EFF5F2; border-radius:var(--radius); padding:20px 22px; margin:22px 0;}
+.recap h4{color:#fff; margin-top:0;}
+.recap ul{margin:0; padding-left:18px;}
+.recap li{margin-bottom:5px;}
+
+.final-hero{background:var(--ink); color:#F3EFE4; padding:50px 40px; margin-top:60px;}
+.final-hero-inner{max-width:var(--maxw); margin:0 auto;}
+.final-hero h2{color:#fff; font-size:2.1rem;}
+
+.confuse-pair{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:14px;}
+.confuse-pair > div{padding:16px 18px;}
+.confuse-pair .a{background:var(--teal-soft); border-right:1px solid var(--line);}
+.confuse-pair .b{background:var(--amber-soft);}
+.confuse-pair h5{margin:0 0 6px; font-family:'IBM Plex Mono',monospace; font-size:.8rem;}
+@media (max-width:640px){.confuse-pair{grid-template-columns:1fr;} .confuse-pair .a{border-right:none; border-bottom:1px solid var(--line);}}
+
+.trap{border:1px solid var(--rust); background:var(--rust-soft); border-radius:var(--radius); padding:14px 16px; margin-bottom:12px;}
+.trap .lbl{color:var(--rust); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; display:block; margin-bottom:4px;}
+
+.quiz-item{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px;}
+.quiz-item .qnum{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--teal); margin-bottom:6px; display:block;}
+.quiz-item .opts{list-style:none; padding:0; margin:10px 0;}
+.quiz-item .opts li{padding:8px 12px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; font-size:.9rem;}
+.quiz-item .opts li:hover{border-color:var(--teal);}
+.quiz-item .opts li.correct{background:var(--sage-soft); border-color:var(--sage); font-weight:600;}
+.quiz-item .opts li.wrong{background:var(--rust-soft); border-color:var(--rust);}
+.quiz-item .explain{display:none; margin-top:10px; padding:10px 12px; background:var(--paper-2); border-radius:4px; font-size:.87rem;}
+.quiz-item .explain.show{display:block;}
+
+.cram-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:700px){.cram-grid{grid-template-columns:1fr;}}
+.cram-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;}
+.cram-card h5{margin:0 0 8px; font-family:'IBM Plex Mono',monospace; font-size:.82rem; color:var(--teal);}
+.cram-card ul{margin:0; padding-left:18px; font-size:.87rem;}
+.cram-card li{margin-bottom:5px;}
+
+footer{text-align:center; padding:40px; color:var(--ink-soft); font-size:.85rem;}
+
+.mobile-toggle{display:none;}
+@media (max-width:860px){
+  .shell{flex-direction:column;}
+  .sidebar{position:sticky; top:0; width:100%; height:auto; z-index:20; padding:14px 18px;}
+  .sidebar h1{font-size:1.05rem;}
+  .navlist{display:none;}
+  .navlist.open{display:block;}
+  .mobile-toggle{display:block; background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:5px; padding:8px 12px; font-size:.85rem; cursor:pointer; margin-bottom:6px; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif;}
+  .hero{padding:34px 20px 30px;}
+  .hero h1{font-size:1.8rem;}
+  section.block-section{padding:0 20px 10px;}
+  .final-hero{padding:34px 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <h1>Teste de Software</h1>
+    <div class="kicker">Aula 3 — PUC Minas</div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 blocos lidos</div>
+    </div>
+    <button class="mobile-toggle" id="mobileToggle">☰ Sumário</button>
+    <ul class="navlist" id="navlist">
+      <li class="group-title">Aula 3 · Requisito → Caso de Teste</li>
+      <li><a href="#b-bug" data-target="b-bug"><span class="check-dot" data-dot="b-bug"></span>Quanto vale um bug</a></li>
+      <li><a href="#b-incidentes" data-target="b-incidentes"><span class="check-dot" data-dot="b-incidentes"></span>5 desastres reais</a></li>
+      <li><a href="#b-licao" data-target="b-licao"><span class="check-dot" data-dot="b-licao"></span>A lição em comum</a></li>
+      <li><a href="#b-modelov" data-target="b-modelov"><span class="check-dot" data-dot="b-modelov"></span>Testar cedo e o Modelo V</a></li>
+      <li><a href="#b-cadeia" data-target="b-cadeia"><span class="check-dot" data-dot="b-cadeia"></span>Requisito → Cenário → Caso → Massa</a></li>
+      <li><a href="#b-testavel" data-target="b-testavel"><span class="check-dot" data-dot="b-testavel"></span>Requisito testável</a></li>
+      <li><a href="#b-4perg" data-target="b-4perg"><span class="check-dot" data-dot="b-4perg"></span>4 perguntas para pensar em teste</a></li>
+      <li><a href="#b-rastreab" data-target="b-rastreab"><span class="check-dot" data-dot="b-rastreab"></span>Matriz de rastreabilidade</a></li>
+      <li><a href="#b-exemplocupom" data-target="b-exemplocupom"><span class="check-dot" data-dot="b-exemplocupom"></span>Exemplo prático: cupom</a></li>
+      <li><a href="#b-casodeteste" data-target="b-casodeteste"><span class="check-dot" data-dot="b-casodeteste"></span>Estrutura do caso de teste</a></li>
+      <li><a href="#recap3" data-target="recap3"><span class="check-dot" data-dot="recap3"></span>Revisão Aula 3</a></li>
+
+      <li class="group-title">Fechamento</li>
+      <li><a href="#mapa" data-target="mapa"><span class="check-dot" data-dot="mapa"></span>Mapa geral</a></li>
+      <li><a href="#decore" data-target="decore"><span class="check-dot" data-dot="decore"></span>Decore isto</a></li>
+      <li><a href="#confusoes" data-target="confusoes"><span class="check-dot" data-dot="confusoes"></span>Não confunda</a></li>
+      <li><a href="#pegadinhas" data-target="pegadinhas"><span class="check-dot" data-dot="pegadinhas"></span>Pegadinhas</a></li>
+      <li><a href="#quiz" data-target="quiz"><span class="check-dot" data-dot="quiz"></span>Bateria de questões</a></li>
+      <li><a href="#cram" data-target="cram"><span class="check-dot" data-dot="cram"></span>Revisão relâmpago</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <div class="hero">
+      <div class="eyebrow">Engenharia de Software — Teste de Software</div>
+      <h1>Do requisito ao caso de teste</h1>
+      <p class="lead">Este guia cobre fielmente o PDF "Do Requisito ao Caso de Teste". Linguagem simples primeiro, aprofundamento depois, exemplos concretos, tabelas, e revisão com questões ao final.</p>
+      <div class="hero-note">
+        <strong>Como usar:</strong> siga o menu lateral em ordem. Marque os blocos como lidos para acompanhar seu progresso. No final há mapa geral, pares que não podem ser confundidos, pegadinhas e uma bateria de questões com gabarito comentado.
+      </div>
+    </div>
+
+    <!-- =================== AULA 3 =================== -->
+    <section class="block-section">
+      <h2 class="module-title">Aula 3 — Do Requisito ao Caso de Teste</h2>
+      <p class="module-sub">Esta aula conecta a teoria (por que testar) com a prática (como transformar um requisito em algo executável e verificável).</p>
+
+      <!-- BLOCO: QUANTO VALE UM BUG -->
+      <div class="card" id="b-bug">
+        <span class="tag simples">motivação</span>
+        <h3>Quanto vale um bug?</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Um bug pequeno, não encontrado a tempo, pode custar de alguns reais até bilhões de dólares — ou até vidas. A aula usa 5 casos reais e documentados para mostrar isso na prática.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <ul><li>A ideia central da aula: o custo de um defeito não é fixo — ele depende de quando e onde ele é descoberto.</li></ul>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-bug', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: INCIDENTES -->
+      <div class="card" id="b-incidentes">
+        <span class="tag exemplo">estudos de caso reais</span>
+        <h3>Cinco desastres causados por lacunas entre requisito e teste</h3>
+        <p>Estes são casos reais e documentados, citados com suas fontes no PDF. É bem provável que a prova peça para associar o nome do incidente à causa raiz.</p>
+
+        <div class="incident-grid">
+          <div class="incident">
+            <div class="yr">1985–1987</div>
+            <div class="body">
+              <h5>Therac-25</h5>
+              <p>Máquina de radioterapia. Uma condição de corrida (race condition) permitia que edições rápidas do operador ignorassem interlocks de segurança que, em modelos anteriores, existiam fisicamente no hardware. Essa verificação nunca foi testada de fato no software.</p>
+            </div>
+            <div class="cost"><span class="val">≥ 3 mortes</span><span class="sub">confirmadas, em 6 acidentes</span></div>
+          </div>
+
+          <div class="incident">
+            <div class="yr">1996</div>
+            <div class="body">
+              <h5>Ariane 5</h5>
+              <p>Um módulo reaproveitado do Ariane 4 não foi revalidado contra os requisitos de voo do Ariane 5. Um valor de velocidade horizontal (64 bits) foi convertido para um inteiro de 16 bits e estourou.</p>
+            </div>
+            <div class="cost"><span class="val">US$ 370 mi</span><span class="sub">perdidos em 37 segundos</span></div>
+          </div>
+
+          <div class="incident">
+            <div class="yr">1999</div>
+            <div class="body">
+              <h5>Mars Climate Orbiter</h5>
+              <p>A Lockheed Martin calculou o empuxo dos propulsores em libras-força; a JPL/NASA esperava newtons. A especificação de interface nunca foi validada por um teste de integração de ponta a ponta.</p>
+            </div>
+            <div class="cost"><span class="val">US$ 327,6 mi</span><span class="sub">de missão perdidos no espaço</span></div>
+          </div>
+
+          <div class="incident">
+            <div class="yr">2012</div>
+            <div class="body">
+              <h5>Knight Capital Group</h5>
+              <p>Uma rotina de teste obsoleta ("Power Peg") ficou esquecida em um dos 8 servidores. Uma flag reaproveitada a reativou em produção, disparando cerca de 4 milhões de ordens erradas. Nenhuma verificação cobriu a configuração completa do deploy.</p>
+            </div>
+            <div class="cost"><span class="val">US$ 440–460 mi</span><span class="sub">perdidos em 45 minutos</span></div>
+          </div>
+
+          <div class="incident">
+            <div class="yr">2024</div>
+            <div class="body">
+              <h5>CrowdStrike</h5>
+              <p>Uma atualização de "conteúdo" (não tratada com o mesmo rigor de teste do código) passou pelo validador da CrowdStrike sem ser barrada, causando leitura de memória fora dos limites em sistemas Windows no mundo todo.</p>
+            </div>
+            <div class="cost"><span class="val">US$ 5,4 bi</span><span class="sub">e 8,5 milhões de PCs travados</span></div>
+          </div>
+        </div>
+
+        <div class="memo-box">
+          <span class="lbl">memorizar — a frase-chave de cada caso</span>
+          <ul style="margin:0;">
+            <li><strong>Therac-25:</strong> "o bug não custou dinheiro, custou vidas" — segurança nunca virou requisito testável.</li>
+            <li><strong>Ariane 5:</strong> "o código funcionava perfeitamente — para os requisitos do foguete errado" — código reaproveitado sem revalidação.</li>
+            <li><strong>Mars Climate Orbiter:</strong> "duas equipes, duas unidades, nenhum teste de integração pegou a diferença" — libras-força x newtons.</li>
+            <li><strong>Knight Capital:</strong> "45 minutos para perder uma vida inteira de receita" — código de teste esquecido em produção.</li>
+            <li><strong>CrowdStrike:</strong> "não é história do passado, é aviso do presente" — atualização de conteúdo sem o mesmo rigor de teste do código.</li>
+          </ul>
+        </div>
+
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual incidente envolveu confusão entre unidades de medida (libras-força x newtons)?</button>
+            <div class="answer">Mars Climate Orbiter (1999).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual incidente envolveu código de teste esquecido rodando em produção?</button>
+            <div class="answer">Knight Capital Group (2012) — a rotina "Power Peg".</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-incidentes', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: LIÇÃO -->
+      <div class="card" id="b-licao">
+        <span class="tag aprofunda">a ideia central da aula</span>
+        <h3>Nenhum deles foi "só um bug de código"</h3>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando — o padrão por trás de todos os casos</span>
+          <p>Segundo o PDF, todos os cinco incidentes são lacunas entre <strong>o que deveria acontecer (o requisito)</strong> e <strong>o que foi de fato verificado (o teste)</strong>.</p>
+          <p>Em todos os casos, um cenário de teste bem pensado, e pensado <strong>cedo</strong>, poderia ter revelado o problema antes do lançamento.</p>
+          <p>O custo de achar isso depois — em produção, no ar, em uso — é ordens de grandeza maior do que achar antes.</p>
+        </div>
+        <div class="example-box">
+          <span class="lbl">o número que resume a motivação</span>
+          Segundo a NIST/RTI (2002), bugs de software custam <strong>US$ 59,5 bilhões por ano</strong> à economia dos EUA. Mais de 1/3 desse custo seria evitável com infraestrutura de teste melhor, encontrando defeitos mais cedo no processo de desenvolvimento.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Segundo a fonte NIST/RTI citada no PDF, quanto custam os bugs de software à economia dos EUA por ano, e qual fração seria evitável?</button>
+            <div class="answer">US$ 59,5 bilhões por ano; mais de 1/3 desse custo seria evitável com melhor infraestrutura de teste.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-licao', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: MODELO V -->
+      <div class="card" id="b-modelov">
+        <span class="tag aprofunda">clássico de prova</span>
+        <h3>Testar cedo e o Modelo V</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          "Testar cedo" significa começar a pensar em cenários de teste desde o documento de requisitos — não esperar o código pronto para pensar em teste.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          O Modelo V conecta cada fase de <strong>definição</strong> a uma fase de <strong>verificação</strong> equivalente, formando um "V": quanto mais alto na definição, mais alto (e mais tarde) fica o teste correspondente.
+        </div>
+        <table>
+          <tr><th>Definição</th><th>Verificação correspondente</th></tr>
+          <tr><td>Requisitos</td><td>Teste de Aceitação</td></tr>
+          <tr><td>Especificação</td><td>Teste de Sistema</td></tr>
+          <tr><td>Design da Arquitetura</td><td>Teste de Integração</td></tr>
+          <tr><td>Design Detalhado</td><td>Teste de Unidade</td></tr>
+          <tr><td colspan="2" style="text-align:center; font-style:italic;">Codificação (ponto mais baixo do V, onde as duas pernas se encontram)</td></tr>
+        </table>
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          Cada nível de definição já "nasce" com o nível de teste que vai verificá-lo. Requisitos ↔ Aceitação (topo do V); Design Detalhado ↔ Unidade (perto da base, perto da Codificação).
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">No Modelo V, qual nível de teste corresponde à fase de Especificação?</button>
+            <div class="answer">Teste de Sistema.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-modelov', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: CADEIA REQUISITO->CENARIO->CASO->MASSA -->
+      <div class="card" id="b-cadeia">
+        <span class="tag aprofunda">clássico de prova</span>
+        <h3>Requisito, Cenário, Caso e Suíte de Teste — não são sinônimos</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Pense numa receita de bolo: o requisito é "o bolo deve ficar fofo". O cenário é "testar com fermento vencido". O caso de teste é a receita passo a passo com quantidades exatas. E a massa de teste são os ingredientes concretos que você de fato usa.
+        </div>
+        <div class="flow">
+          <div class="flow-step">Requisito</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Cenário de Teste</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Caso de Teste</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Massa de Teste</div>
+        </div>
+        <table>
+          <tr><th>Termo</th><th>Definição do PDF</th></tr>
+          <tr><td><strong>Requisito</strong></td><td>O comportamento esperado do sistema, descrito na especificação. ("O que o sistema deve fazer")</td></tr>
+          <tr><td><strong>Cenário de teste</strong></td><td>Uma situação de alto nível a ser verificada (ex.: "cupom expirado")</td></tr>
+          <tr><td><strong>Caso de teste</strong></td><td>A concretização de um cenário: pré-condição, passos, dados e resultado esperado</td></tr>
+          <tr><td><strong>Suíte de teste</strong></td><td>Um conjunto de casos de teste agrupados por objetivo, módulo ou execução</td></tr>
+        </table>
+        <div class="deep-box">
+          <span class="lbl">Onde entra a "Massa de Teste"?</span>
+          A massa de teste são os dados concretos usados na execução do caso de teste (ex.: o valor exato "R$ 100,00", o cupom exato "DESC10"). É o último elo da cadeia: Requisito → Cenário → Caso → Massa de Teste.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">"Cupom expirado" é um exemplo de quê: requisito, cenário ou caso de teste?</button>
+            <div class="answer">Cenário de teste — é uma situação de alto nível a ser verificada, ainda sem os detalhes concretos de pré-condição/passos/dados que um caso de teste teria.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-cadeia', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: REQUISITO TESTAVEL -->
+      <div class="card" id="b-testavel">
+        <span class="tag aprofunda">clássico de prova</span>
+        <h3>O que torna um requisito testável</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Um requisito só pode ser testado se ele for claro o suficiente para que duas pessoas diferentes cheguem exatamente ao mesmo entendimento do que "passou" significa.
+        </div>
+        <div class="pill-grid">
+          <div class="pill"><strong>Específico</strong><br>comportamento concreto, não intenção vaga</div>
+          <div class="pill"><strong>Verificável</strong><br>dá para observar um resultado e dizer "passou"/"falhou"</div>
+          <div class="pill"><strong>Com critério de aceite</strong><br>deixa claro o resultado esperado, inclusive nos limites</div>
+          <div class="pill"><strong>Sem ambiguidade</strong><br>não permite duas leituras diferentes por duas pessoas</div>
+        </div>
+        <h4>Exemplo clássico: "O sistema deve ser rápido"</h4>
+        <div class="warn-box">
+          <span class="lbl">atenção — ambiguidade na prática</span>
+          <p>"Rápido" para quem? Em qual cenário? Comparado a quê?</p>
+          <ul>
+            <li>Dev A entende: responde em até 2 segundos, no meu notebook.</li>
+            <li>QA entende: responde em até 2 segundos, com 1000 usuários simultâneos.</li>
+            <li>Cliente entende: mais rápido que o sistema antigo, em qualquer situação.</li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <span class="lbl">versão testável (a correção)</span>
+          "A página de resultados deve carregar em até 2 segundos, com até 1000 usuários simultâneos, em 95% das requisições."
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são as 4 propriedades que tornam um requisito testável?</button>
+            <div class="answer">Específico, Verificável, Com critério de aceite, Sem ambiguidade.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-testavel', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: 4 PERGUNTAS -->
+      <div class="card" id="b-4perg">
+        <span class="tag aprofunda">clássico de prova · aplicado</span>
+        <h3>Quatro perguntas para começar a pensar em teste</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Toda vez que você ler um requisito, faça sempre essas 4 perguntas na cabeça — elas geram a maioria dos cenários de teste relevantes.
+        </div>
+        <table>
+          <tr><th>Pergunta</th><th>O que investiga</th></tr>
+          <tr><td><strong>Caminho feliz</strong></td><td>Qual é o uso normal, esperado, do requisito?</td></tr>
+          <tr><td><strong>O que pode dar errado</strong></td><td>Quais entradas inválidas ou falhas o sistema precisa tratar?</td></tr>
+          <tr><td><strong>Limites e extremos</strong></td><td>O que acontece exatamente na fronteira de uma regra?</td></tr>
+          <tr><td><strong>O que NÃO deveria acontecer</strong></td><td>Existe algo que o sistema precisa impedir explicitamente?</td></tr>
+        </table>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <ul><li>Decore essas 4 categorias — elas são a base para gerar cenários de teste a partir de qualquer requisito.</li></ul>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-4perg', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: RASTREABILIDADE -->
+      <div class="card" id="b-rastreab">
+        <span class="tag simples">ferramenta</span>
+        <h3>Matriz de rastreabilidade</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          É uma tabela que garante que nenhum requisito ficou sem teste, e que todo teste existe por um motivo (cobrir um requisito).
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Aprofundando</span>
+          Cada requisito aponta para os casos de teste que o cobrem, e cada caso aponta de volta para o requisito.
+        </div>
+        <table>
+          <tr><th>Requisito</th><th>CT-01</th><th>CT-02</th><th>CT-03</th><th>CT-04</th><th>CT-05</th></tr>
+          <tr><td>RF-010 — Cupom de desconto</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+          <tr><td>RF-011 — Cancelamento de pedido</td><td></td><td></td><td>✓</td><td></td><td>✓</td></tr>
+          <tr><td>RF-012 — Login do cliente</td><td>✓</td><td></td><td></td><td>✓</td><td></td></tr>
+        </table>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <ul><li>A matriz de rastreabilidade serve para detectar requisitos sem cobertura de teste (nenhum ✓ na linha) — um sinal de risco.</li></ul>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-rastreab', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: EXEMPLO CUPOM -->
+      <div class="card" id="b-exemplocupom">
+        <span class="tag exemplo">exemplo completo do PDF</span>
+        <h3>Exemplo prático: carrinho de compras com cupom de desconto</h3>
+        <div class="example-box">
+          <span class="lbl">RF-010 — Aplicação de Cupom de Desconto</span>
+          "O sistema deve permitir que o cliente aplique um cupom de desconto ao carrinho de compras. O desconto só deve ser aplicado se o valor total do carrinho for igual ou superior ao valor mínimo definido pelo cupom. Cada cupom possui uma data de validade e um limite de uso por cliente."
+        </div>
+        <h4>Aplicando as 4 perguntas a este requisito</h4>
+        <table>
+          <tr><th>Pergunta</th><th>Cenário gerado</th></tr>
+          <tr><td>Caminho feliz</td><td>Carrinho acima do valor mínimo + cupom válido → desconto aplicado</td></tr>
+          <tr><td>O que pode dar errado</td><td>Cupom expirado, ou já usado pelo cliente</td></tr>
+          <tr><td>Limites e extremos</td><td>Carrinho com valor EXATAMENTE igual ao mínimo do cupom</td></tr>
+          <tr><td>O que não deveria acontecer</td><td>Aplicar dois cupons na mesma compra — o requisito fala disso?</td></tr>
+        </table>
+        <h4>Seis cenários derivados do RF-010</h4>
+        <div class="pill-grid">
+          <div class="pill">01 — Cupom válido, carrinho acima do mínimo</div>
+          <div class="pill">02 — Carrinho abaixo do valor mínimo do cupom</div>
+          <div class="pill">03 — Cupom expirado</div>
+          <div class="pill">04 — Cupom já utilizado pelo cliente (limite atingido)</div>
+          <div class="pill" style="background:var(--rust-soft); border-color:var(--rust);">05 — Carrinho com valor EXATAMENTE igual ao mínimo</div>
+          <div class="pill" style="background:var(--rust-soft); border-color:var(--rust);">06 — Dois cupons aplicados na mesma compra</div>
+        </div>
+        <div class="memo-box">
+          <span class="lbl">memorizar — por que os cenários 05 e 06 são especiais</span>
+          Eles só existem porque perguntamos "e se...?" antes de escrever qualquer linha de código. Sem isso, essas decisões teriam sido tomadas, sem querer, por quem escreveu o código, no meio da implementação — exatamente o tipo de lacuna que causou os 5 incidentes reais vistos no início da aula.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Por que o cenário 06 ("dois cupons na mesma compra") é importante mesmo sem estar explícito no requisito original?</button>
+            <div class="answer">Porque ele expõe uma ambiguidade do requisito: o texto não diz se é permitido ou não aplicar dois cupons. Um bom caso de teste não só verifica o sistema, ele expõe requisitos malfeitos antes que virem código.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-exemplocupom', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: ESTRUTURA CASO DE TESTE (aula 3) -->
+      <div class="card" id="b-casodeteste">
+        <span class="tag aprofunda">clássico de prova</span>
+        <h3>Todo caso de teste precisa responder 4 perguntas</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Um caso de teste bem escrito é tão detalhado que qualquer pessoa (ou uma máquina) consegue executá-lo sem precisar perguntar nada a mais.
+        </div>
+        <table>
+          <tr><th>Elemento</th><th>Pergunta que responde</th></tr>
+          <tr><td><strong>Pré-condição</strong></td><td>O que precisa ser verdade antes de começar?</td></tr>
+          <tr><td><strong>Passos</strong></td><td>O que o testador (ou script) faz, em ordem?</td></tr>
+          <tr><td><strong>Dados de entrada</strong></td><td>Quais valores concretos são usados?</td></tr>
+          <tr><td><strong>Resultado esperado</strong></td><td>O que define "passou" de forma inequívoca?</td></tr>
+        </table>
+        <h4>Exemplo: CT-005 — Valor do carrinho exatamente no mínimo</h4>
+        <table>
+          <tr><td><strong>Pré-condição</strong></td><td>Cliente logado; cupom "DESC10" válido; valor mínimo definido = R$ 100,00</td></tr>
+          <tr><td><strong>Passos</strong></td><td>1) Adicionar produto de R$ 100,00 ao carrinho. 2) Aplicar o cupom DESC10.</td></tr>
+          <tr><td><strong>Dados de entrada</strong></td><td>Cupom: DESC10 | Valor do carrinho: R$ 100,00 (exato)</td></tr>
+          <tr><td><strong>Resultado esperado</strong></td><td>O requisito diz "igual ou superior", então o desconto deveria ser aplicado</td></tr>
+        </table>
+        <div class="warn-box">
+          <span class="lbl">atenção — este caso é um teste de valor limite</span>
+          O CT-005 testa exatamente o valor de fronteira ("igual ou superior"). Guarde essa conexão: ela é aprofundada na Aula 4, na estratégia "Análise do Valor Limite".
+        </div>
+        <details class="acc">
+          <summary>Exercício em grupo do PDF (RF-011)</summary>
+          <div class="acc-body">
+            <p>O PDF propõe propor cenários de teste para o requisito: "O sistema deve permitir o cancelamento de um pedido pelo cliente em até 24 horas após a confirmação da compra, desde que o pedido ainda não tenha sido despachado para entrega."</p>
+            <p>Aplicando as 4 perguntas: caminho feliz (cancelar dentro das 24h, sem despacho), o que pode dar errado (tentar cancelar após despachado), limites e extremos (cancelar exatamente às 24h00min), o que não deveria acontecer (cancelar um pedido já entregue).</p>
+          </div>
+        </details>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-casodeteste', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="recap" id="recap3">
+        <h4>Revisão rápida — Aula 3 (Do Requisito ao Caso de Teste)</h4>
+        <ul>
+          <li>5 desastres reais: Therac-25 (mortes), Ariane 5 (US$370mi), Mars Climate Orbiter (US$327,6mi), Knight Capital (US$440-460mi), CrowdStrike (US$5,4bi).</li>
+          <li>Todos são lacunas entre requisito e o que foi verificado. Bugs custam US$59,5bi/ano nos EUA (NIST/RTI); 1/3 seria evitável testando mais cedo.</li>
+          <li>Modelo V: Requisitos↔Aceitação, Especificação↔Sistema, Arquitetura↔Integração, Design Detalhado↔Unidade.</li>
+          <li>Cadeia: Requisito → Cenário de Teste → Caso de Teste → Massa de Teste. Não são sinônimos.</li>
+          <li>Requisito testável = Específico + Verificável + Com critério de aceite + Sem ambiguidade.</li>
+          <li>4 perguntas para gerar cenários: caminho feliz, o que pode dar errado, limites e extremos, o que não deveria acontecer.</li>
+          <li>Matriz de rastreabilidade: liga requisitos a casos de teste, nos dois sentidos.</li>
+          <li>Caso de teste completo = Pré-condição + Passos + Dados de entrada + Resultado esperado.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================== FECHAMENTO =================== -->
+    <div class="final-hero">
+      <div class="final-hero-inner">
+        <div class="eyebrow" style="color:var(--sage);">Fechamento</div>
+        <h2>Agora, junte tudo</h2>
+        <p style="color:#D9D3C4; max-width:60ch;">Mapa geral da aula, pontos para decorar, pares que não podem ser confundidos, pegadinhas típicas e uma bateria de questões com respostas explicadas.</p>
+      </div>
+    </div>
+
+    <section class="block-section" style="margin-top:30px;">
+
+      <!-- MAPA GERAL -->
+      <div class="card" id="mapa">
+        <h3>Mapa geral do assunto</h3>
+        <p>Esta aula ensina <strong>o que</strong> escrever: a partir de um requisito, chegar a cenários e casos de teste, pensando em teste desde cedo.</p>
+        <div class="flow vert">
+          <div class="flow-step" style="background:var(--rust);">Sem teste bem pensado e cedo: Therac-25, Ariane 5, Mars Climate Orbiter, Knight Capital, CrowdStrike</div>
+          <div class="flow-arrow">↓ a solução é</div>
+          <div class="flow-step" style="background:var(--teal);">Testar cedo (Modelo V): pensar em teste desde os requisitos</div>
+          <div class="flow-arrow">↓ transformando</div>
+          <div class="flow-step" style="background:var(--sage); color:#20302C;">Requisito → Cenário de Teste → Caso de Teste → Massa de Teste</div>
+          <div class="flow-arrow">↓ usando as 4 perguntas</div>
+          <div class="flow-step" style="background:var(--amber); color:#20302C;">Caminho feliz · O que pode dar errado · Limites e extremos · O que não deveria acontecer</div>
+          <div class="flow-arrow">↓ e garantindo cobertura com</div>
+          <div class="flow-step" style="background:var(--ink);">Matriz de rastreabilidade (requisito ↔ caso de teste)</div>
+        </div>
+      </div>
+
+      <!-- DECORE ISTO -->
+      <div class="card" id="decore">
+        <h3>Decore isto</h3>
+        <div class="cram-grid">
+          <div class="cram-card">
+            <h5>Modelo V</h5>
+            <ul>
+              <li>Requisitos ↔ Aceitação</li>
+              <li>Especificação ↔ Sistema</li>
+              <li>Arquitetura ↔ Integração</li>
+              <li>Design Detalhado ↔ Unidade</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>Cadeia da rastreabilidade</h5>
+            <ul>
+              <li>Requisito</li>
+              <li>→ Cenário de Teste</li>
+              <li>→ Caso de Teste</li>
+              <li>→ Massa de Teste</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>Requisito testável</h5>
+            <ul>
+              <li>Específico</li>
+              <li>Verificável</li>
+              <li>Com critério de aceite</li>
+              <li>Sem ambiguidade</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>4 perguntas de teste</h5>
+            <ul>
+              <li>Caminho feliz</li>
+              <li>O que pode dar errado</li>
+              <li>Limites e extremos</li>
+              <li>O que não deveria acontecer</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- NÃO CONFUNDA -->
+      <div class="card" id="confusoes">
+        <h3>Conceitos que não posso confundir</h3>
+
+        <div class="confuse-pair">
+          <div class="a"><h5>CENÁRIO DE TESTE</h5>Situação de alto nível a ser verificada (ex.: "cupom expirado"). Ainda não tem passos concretos.</div>
+          <div class="b"><h5>CASO DE TESTE</h5>A concretização de um cenário: pré-condição, passos, dados de entrada e resultado esperado, tudo detalhado.</div>
+        </div>
+
+      </div>
+
+      <!-- PEGADINHAS -->
+      <div class="card" id="pegadinhas">
+        <h3>Pegadinhas típicas de prova</h3>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Achar que os 5 incidentes reais (Therac-25, Ariane 5, Mars Climate Orbiter, Knight Capital, CrowdStrike) foram "apenas bugs de código". Na verdade, todos foram lacunas entre requisito e o que foi de fato verificado/testado.
+        </div>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Confundir Cenário de Teste com Caso de Teste. Cenário é de alto nível ("cupom expirado"); Caso de Teste já tem pré-condição, passos, dados e resultado esperado definidos.
+        </div>
+        <div class="trap">
+          <span class="lbl">pegadinha</span>
+          Achar que basta testar o "caminho feliz" de um requisito. As outras 3 perguntas (o que pode dar errado, limites e extremos, o que não deveria acontecer) são igualmente cobradas.
+        </div>
+      </div>
+
+      <!-- QUIZ -->
+      <div class="card" id="quiz">
+        <h3>Bateria de questões prováveis de prova</h3>
+        <p>Clique em uma alternativa para ver se acertou e a explicação.</p>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 1</span>
+          <p>No incidente do Mars Climate Orbiter (1999), a causa raiz do problema foi:</p>
+          <ul class="opts">
+            <li data-correct="false">Uma condição de corrida no software</li>
+            <li data-correct="false">Reaproveitamento de código sem revalidação de requisitos</li>
+            <li data-correct="true">Divergência de unidades de medida (libras-força x newtons) nunca validada por teste de integração</li>
+            <li data-correct="false">Uma rotina de teste esquecida em produção</li>
+          </ul>
+          <div class="explain">A Lockheed Martin calculou o empuxo dos propulsores em libras-força, enquanto a JPL/NASA esperava newtons. Essa especificação de interface nunca foi validada por um teste de integração de ponta a ponta.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 2</span>
+          <p>Segundo o Modelo V, qual nível de teste corresponde à fase de "Design da Arquitetura"?</p>
+          <ul class="opts">
+            <li data-correct="false">Teste de Aceitação</li>
+            <li data-correct="false">Teste de Sistema</li>
+            <li data-correct="true">Teste de Integração</li>
+            <li data-correct="false">Teste de Unidade</li>
+          </ul>
+          <div class="explain">No Modelo V: Requisitos↔Aceitação, Especificação↔Sistema, Design da Arquitetura↔Integração, Design Detalhado↔Unidade.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 3</span>
+          <p>"Cupom expirado" é um exemplo de:</p>
+          <ul class="opts">
+            <li data-correct="false">Requisito</li>
+            <li data-correct="true">Cenário de teste</li>
+            <li data-correct="false">Massa de teste</li>
+            <li data-correct="false">Pós-condição</li>
+          </ul>
+          <div class="explain">É uma situação de alto nível a ser verificada — um cenário de teste. Ainda não tem os detalhes concretos (pré-condição, passos, dados) que caracterizam um caso de teste.</div>
+        </div>
+
+        <div class="quiz-item">
+          <span class="qnum">Questão 4</span>
+          <p>Segundo a fonte NIST/RTI citada no material, o custo anual de bugs de software para a economia dos EUA e a fração evitável são, respectivamente:</p>
+          <ul class="opts">
+            <li data-correct="false">US$ 5,4 bilhões; metade evitável</li>
+            <li data-correct="true">US$ 59,5 bilhões; mais de 1/3 evitável</li>
+            <li data-correct="false">US$ 370 milhões; totalmente evitável</li>
+            <li data-correct="false">US$ 440 milhões; 1/4 evitável</li>
+          </ul>
+          <div class="explain">Segundo NIST/RTI (2002), bugs de software custam US$ 59,5 bilhões por ano à economia dos EUA, sendo que mais de 1/3 desse custo seria evitável com infraestrutura de teste melhor.</div>
+        </div>
+
+      </div>
+
+      <!-- REVISÃO RELÂMPAGO -->
+      <div class="card" id="cram">
+        <h3>Revisão relâmpago (para os últimos minutos antes da prova)</h3>
+        <div class="cram-grid">
+          <div class="cram-card">
+            <h5>5 incidentes reais</h5>
+            <ul>
+              <li>Therac-25: hardware→software, nunca testado</li>
+              <li>Ariane 5: código reaproveitado sem revalidar</li>
+              <li>Mars Climate Orbiter: unidades diferentes</li>
+              <li>Knight Capital: teste esquecido em produção</li>
+              <li>CrowdStrike: conteúdo sem rigor de teste</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>Cadeia de artefatos</h5>
+            <ul>
+              <li>Requisito → Cenário → Caso → Massa</li>
+              <li>Suíte = conjunto de casos</li>
+            </ul>
+          </div>
+          <div class="cram-card">
+            <h5>Requisito testável</h5>
+            <ul>
+              <li>Específico, Verificável</li>
+              <li>Com critério de aceite</li>
+              <li>Sem ambiguidade</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer>
+      Material gerado a partir dos slides "Do Requisito ao Caso de Teste" (Prof. Cleiton Tavares, PUC Minas). Todo o conteúdo segue fielmente o PDF original.
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const totalBlocks = document.querySelectorAll('[data-dot]').length;
+let readSet = new Set();
+
+function updateProgress(){
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const pct = Math.round((readSet.size/totalBlocks)*100);
+  fill.style.width = pct + '%';
+  label.textContent = readSet.size + ' de ' + totalBlocks + ' blocos lidos';
+}
+
+function markRead(id, checkbox){
+  if(checkbox.checked){ readSet.add(id); } else { readSet.delete(id); }
+  const dot = document.querySelector('[data-dot="'+id+'"]');
+  if(dot){ dot.classList.toggle('done', checkbox.checked); }
+  updateProgress();
+}
+
+const autoIds = ['recap3','mapa','decore','confusoes','pegadinhas','quiz','cram'];
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      if(autoIds.includes(id) && !readSet.has(id)){
+        readSet.add(id);
+        const dot = document.querySelector('[data-dot="'+id+'"]');
+        if(dot){ dot.classList.add('done'); }
+        updateProgress();
+      }
+    }
+  });
+},{threshold:0.4});
+autoIds.forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) observer.observe(el);
+});
+
+function toggleAns(btn){
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+}
+
+document.querySelectorAll('.quiz-item').forEach(item=>{
+  const opts = item.querySelectorAll('.opts li');
+  const explain = item.querySelector('.explain');
+  opts.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      if(item.classList.contains('answered')) return;
+      item.classList.add('answered');
+      opts.forEach(o=>{
+        if(o.dataset.correct === 'true'){ o.classList.add('correct'); }
+        else if(o === opt){ o.classList.add('wrong'); }
+      });
+      explain.classList.add('show');
+    });
+  });
+});
+
+const navLinks = document.querySelectorAll('.navlist a');
+const sectionsToWatch = Array.from(navLinks).map(a=>document.getElementById(a.dataset.target)).filter(Boolean);
+const navObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const link = document.querySelector('.navlist a[data-target="'+entry.target.id+'"]');
+    if(!link) return;
+    if(entry.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+},{rootMargin:'-15% 0px -70% 0px'});
+sectionsToWatch.forEach(sec=>navObserver.observe(sec));
+
+const mobileToggle = document.getElementById('mobileToggle');
+const navlist = document.getElementById('navlist');
+if(mobileToggle){
+  mobileToggle.addEventListener('click', ()=>{ navlist.classList.toggle('open'); });
+  navlist.addEventListener('click', (e)=>{
+    if(e.target.tagName === 'A' && window.innerWidth <= 860){ navlist.classList.remove('open'); }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimativas e Métricas de Teste — Guia de Estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF7F0;
+  --paper-2:#F2EEE3;
+  --ink:#20302C;
+  --ink-soft:#4B5C56;
+  --teal:#1F4B49;
+  --teal-soft:#E4EEEC;
+  --sage:#6E9C82;
+  --sage-soft:#E7F1EA;
+  --amber:#C97F2E;
+  --amber-soft:#FBEEDD;
+  --rust:#B14B3B;
+  --rust-soft:#FBE6E1;
+  --line:rgba(32,48,44,0.14);
+  --radius:7px;
+  --maxw:900px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:16px; line-height:1.6;}
+::selection{background:var(--amber-soft);}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--ink); line-height:1.15; margin:0 0 .5em 0;}
+p{margin:0 0 1em 0; max-width:70ch;}
+a{color:var(--teal);}
+code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+.shell{display:flex; min-height:100vh;}
+.sidebar{width:250px; flex-shrink:0; background:var(--teal); color:#EFF5F2; position:sticky; top:0; height:100vh; overflow-y:auto; padding:28px 20px 40px;}
+.sidebar h1{font-size:1.25rem; color:#fff; margin-bottom:4px;}
+.sidebar .kicker{font-size:.78rem; color:#B9D2C9; margin-bottom:24px; font-family:'IBM Plex Mono',monospace;}
+.progress-wrap{margin-bottom:24px;}
+.progress-track{height:6px; background:rgba(255,255,255,0.18); border-radius:4px; overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:var(--amber); transition:width .4s ease;}
+.progress-label{font-size:.75rem; color:#C9DED6; margin-top:6px;}
+.navlist{list-style:none; margin:0; padding:0;}
+.navlist li{margin-bottom:2px;}
+.navlist a{display:flex; align-items:center; gap:8px; color:#DCEAE5; text-decoration:none; font-size:.87rem; padding:7px 10px; border-radius:5px; border-left:2px solid transparent;}
+.navlist a:hover{background:rgba(255,255,255,0.08);}
+.navlist a.active{background:rgba(255,255,255,0.14); border-left-color:var(--amber); color:#fff;}
+.navlist .group-title{font-size:.72rem; color:#9FC1B6; margin:18px 0 6px 10px; font-family:'IBM Plex Mono',monospace;}
+.check-dot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.25); flex-shrink:0;}
+.check-dot.done{background:var(--sage);}
+
+.main{flex:1; min-width:0;}
+.hero{padding:64px 40px 48px; max-width:var(--maxw); margin:0 auto;}
+.hero .eyebrow{color:var(--sage); font-family:'IBM Plex Mono',monospace; font-size:.85rem; margin-bottom:10px;}
+.hero h1{font-size:2.4rem; max-width:18ch;}
+.hero p.lead{font-size:1.1rem; color:var(--ink-soft); max-width:60ch;}
+.hero-note{background:var(--sage-soft); border:1px solid var(--sage); border-radius:var(--radius); padding:16px 18px; font-size:.92rem; margin-top:20px; max-width:60ch;}
+
+section.block-section{padding:0 40px 20px; max-width:var(--maxw); margin:0 auto;}
+.module-title{font-size:1.8rem; margin-top:60px; padding-top:24px; border-top:2px solid var(--ink);}
+.module-sub{color:var(--ink-soft); margin-bottom:30px;}
+
+.card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px; margin-bottom:18px;}
+.card h3{font-size:1.3rem; margin-bottom:14px;}
+.card h4{font-size:1.02rem; margin:18px 0 8px; color:var(--teal);}
+.tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:3px 9px; border-radius:20px; margin-bottom:10px;}
+.tag.simples{background:var(--sage-soft); color:#3B6650;}
+.tag.aprofunda{background:var(--teal-soft); color:var(--teal);}
+.tag.exemplo{background:var(--amber-soft); color:#8A5719;}
+
+.simple-box{background:var(--sage-soft); border-left:3px solid var(--sage); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.deep-box{background:var(--teal-soft); border-left:3px solid var(--teal); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.example-box{background:var(--amber-soft); border-left:3px solid var(--amber); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.warn-box{background:var(--rust-soft); border-left:3px solid var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box{background:#fff; border:2px dashed var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box .lbl,.warn-box .lbl,.example-box .lbl,.simple-box .lbl,.deep-box .lbl{font-weight:600; font-size:.82rem; display:block; margin-bottom:6px; font-family:'IBM Plex Mono',monospace;}
+.simple-box .lbl{color:#3B6650;} .deep-box .lbl{color:var(--teal);} .example-box .lbl{color:#8A5719;} .warn-box .lbl{color:var(--rust);} .memo-box .lbl{color:var(--rust);}
+
+details.acc{border:1px solid var(--line); border-radius:var(--radius); margin:12px 0; overflow:hidden;}
+details.acc summary{cursor:pointer; padding:12px 16px; font-weight:600; list-style:none; display:flex; align-items:center; justify-content:space-between; background:var(--paper-2); font-size:.95rem;}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary:after{content:"+"; font-size:1.2rem; color:var(--teal); font-weight:400;}
+details.acc[open] summary:after{content:"–";}
+details.acc .acc-body{padding:16px; font-size:.95rem;}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem;}
+th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{background:var(--paper-2); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; color:var(--ink-soft);}
+tr:last-child td{border-bottom:none;}
+
+.flow{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:18px 0;}
+.flow-step{background:var(--teal); color:#fff; padding:10px 16px; border-radius:5px; font-size:.88rem; text-align:center; flex:1; min-width:120px;}
+.flow-arrow{color:var(--ink-soft); font-size:1.3rem;}
+.flow.vert{flex-direction:column; align-items:stretch;}
+.flow.vert .flow-arrow{align-self:center;}
+
+.pill-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:14px 0;}
+.pill{background:var(--paper-2); border:1px solid var(--line); border-radius:5px; padding:8px 10px; font-size:.85rem; text-align:center;}
+
+.incident-grid{display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0;}
+.incident{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:grid; grid-template-columns:auto 1fr auto; gap:0;}
+.incident .yr{background:var(--ink); color:#fff; padding:14px 16px; font-family:'IBM Plex Mono',monospace; font-size:.8rem; display:flex; align-items:center; min-width:70px; justify-content:center;}
+.incident .body{padding:14px 16px;}
+.incident .body h5{margin:0 0 4px; font-family:'Fraunces',serif; font-size:1.05rem;}
+.incident .body p{margin:0; font-size:.87rem; color:var(--ink-soft);}
+.incident .cost{background:var(--rust-soft); padding:14px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px;}
+.incident .cost .val{font-family:'Fraunces',serif; font-weight:700; color:var(--rust); font-size:1.1rem;}
+.incident .cost .sub{font-size:.68rem; color:var(--ink-soft); text-align:center;}
+@media (max-width:640px){.incident{grid-template-columns:1fr;} .incident .yr{justify-content:flex-start;}}
+
+.check-block{background:var(--paper-2); border-radius:var(--radius); padding:18px 20px; margin-top:16px;}
+.check-block h4{margin-top:0; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:.85rem;}
+.qa{margin-bottom:10px;}
+.qa button{background:#fff; border:1px solid var(--line); border-radius:4px; padding:8px 12px; font-size:.88rem; cursor:pointer; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif; color:var(--ink);}
+.qa button:hover{border-color:var(--teal);}
+.qa .answer{display:none; padding:10px 12px; margin-top:6px; background:var(--sage-soft); border-left:3px solid var(--sage); border-radius:4px; font-size:.87rem;}
+.qa .answer.show{display:block;}
+
+.mark-read{display:inline-flex; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--ink-soft); cursor:pointer; user-select:none;}
+.mark-read input{width:16px; height:16px; accent-color:var(--sage);}
+
+.recap{background:var(--ink); color:#EFF5F2; border-radius:var(--radius); padding:20px 22px; margin:22px 0;}
+.recap h4{color:#fff; margin-top:0;}
+.recap ul{margin:0; padding-left:18px;}
+.recap li{margin-bottom:5px;}
+
+.final-hero{background:var(--ink); color:#F3EFE4; padding:50px 40px; margin-top:60px;}
+.final-hero-inner{max-width:var(--maxw); margin:0 auto;}
+.final-hero h2{color:#fff; font-size:2.1rem;}
+
+.confuse-pair{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:14px;}
+.confuse-pair > div{padding:16px 18px;}
+.confuse-pair .a{background:var(--teal-soft); border-right:1px solid var(--line);}
+.confuse-pair .b{background:var(--amber-soft);}
+.confuse-pair h5{margin:0 0 6px; font-family:'IBM Plex Mono',monospace; font-size:.8rem;}
+@media (max-width:640px){.confuse-pair{grid-template-columns:1fr;} .confuse-pair .a{border-right:none; border-bottom:1px solid var(--line);}}
+
+.trap{border:1px solid var(--rust); background:var(--rust-soft); border-radius:var(--radius); padding:14px 16px; margin-bottom:12px;}
+.trap .lbl{color:var(--rust); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; display:block; margin-bottom:4px;}
+
+.quiz-item{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px;}
+.quiz-item .qnum{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--teal); margin-bottom:6px; display:block;}
+.quiz-item .opts{list-style:none; padding:0; margin:10px 0;}
+.quiz-item .opts li{padding:8px 12px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; font-size:.9rem;}
+.quiz-item .opts li:hover{border-color:var(--teal);}
+.quiz-item .opts li.correct{background:var(--sage-soft); border-color:var(--sage); font-weight:600;}
+.quiz-item .opts li.wrong{background:var(--rust-soft); border-color:var(--rust);}
+.quiz-item .explain{display:none; margin-top:10px; padding:10px 12px; background:var(--paper-2); border-radius:4px; font-size:.87rem;}
+.quiz-item .explain.show{display:block;}
+
+.cram-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:700px){.cram-grid{grid-template-columns:1fr;}}
+.cram-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;}
+.cram-card h5{margin:0 0 8px; font-family:'IBM Plex Mono',monospace; font-size:.82rem; color:var(--teal);}
+.cram-card ul{margin:0; padding-left:18px; font-size:.87rem;}
+.cram-card li{margin-bottom:5px;}
+
+footer{text-align:center; padding:40px; color:var(--ink-soft); font-size:.85rem;}
+
+.mobile-toggle{display:none;}
+@media (max-width:860px){
+  .shell{flex-direction:column;}
+  .sidebar{position:sticky; top:0; width:100%; height:auto; z-index:20; padding:14px 18px;}
+  .sidebar h1{font-size:1.05rem;}
+  .navlist{display:none;}
+  .navlist.open{display:block;}
+  .mobile-toggle{display:block; background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:5px; padding:8px 12px; font-size:.85rem; cursor:pointer; margin-bottom:6px; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif;}
+  .hero{padding:34px 20px 30px;}
+  .hero h1{font-size:1.8rem;}
+  section.block-section{padding:0 20px 10px;}
+  .final-hero{padding:34px 20px;}
+}
+
+/* ---- extras: código, diagramas, fórmulas ---- */
+pre.code{background:#1D2A27; color:#E8EFEA; font-family:'IBM Plex Mono',monospace; font-size:.82rem; line-height:1.55; padding:14px 16px; border-radius:var(--radius); overflow-x:auto; margin:12px 0;}
+pre.code .ln{color:#7E968D; user-select:none; display:inline-block; width:2.2em;}
+pre.code .hl{background:rgba(201,127,46,.28); display:inline-block; width:100%;}
+.diagram{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px; margin:12px 0; text-align:center; overflow-x:auto;}
+.diagram svg{max-width:100%; height:auto;}
+.diagram .cap{font-size:.8rem; color:var(--ink-soft); margin-top:6px; font-family:'IBM Plex Mono',monospace;}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start;}
+@media (max-width:700px){.two-col{grid-template-columns:1fr;}}
+.formula{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:12px 0; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:.95rem;}
+.formula .frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 6px;}
+.formula .frac > span:first-child{border-bottom:1.5px solid var(--ink); padding:0 6px 3px;}
+.formula .frac > span:last-child{padding:3px 6px 0;}
+.formula{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 6px;}
+.formula .frac{flex:0 1 auto; min-width:0; max-width:calc(100% - 64px);}
+.formula > strong, .formula > div{width:100%;}
+.formula .name{display:block; width:100%; font-size:.75rem; color:var(--ink-soft); margin-bottom:6px; font-family:'IBM Plex Sans',sans-serif;}
+.calc{background:#fff; border:1px solid var(--amber); border-radius:var(--radius); padding:14px 16px; margin:12px 0;}
+.calc .step{display:flex; gap:10px; margin-bottom:8px; font-size:.92rem;}
+.calc .step b.n{background:var(--amber); color:#fff; border-radius:50%; min-width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:.78rem;}
+.tabs{margin:14px 0;}
+.tab-btns{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:0;}
+.tab-btns button{background:var(--paper-2); border:1px solid var(--line); border-bottom:none; border-radius:6px 6px 0 0; padding:8px 14px; font-size:.85rem; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; color:var(--ink-soft);}
+.tab-btns button.on{background:#fff; color:var(--teal); font-weight:600;}
+.tab-panel{display:none; background:#fff; border:1px solid var(--line); border-radius:0 6px 6px 6px; padding:16px;}
+.tab-panel.on{display:block;}
+.score{font-family:'IBM Plex Mono',monospace; font-size:.85rem; color:var(--teal); margin:6px 0 14px;}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <h1>Teste de Software</h1>
+    <div class="kicker">Aula 8 — PUC Minas</div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 blocos lidos</div>
+    </div>
+    <button class="mobile-toggle" id="mobileToggle">☰ Sumário</button>
+    <ul class="navlist" id="navlist">
+      <li class="group-title">Parte 1 · Contexto</li>
+      <li><a href="#b-objetivos" data-target="b-objetivos"><span class="check-dot" data-dot="b-objetivos"></span>Objetivos e o Modelo V</a></li>
+      <li><a href="#b-ieee829" data-target="b-ieee829"><span class="check-dot" data-dot="b-ieee829"></span>Padrão IEEE 829-2008</a></li>
+      <li class="group-title">Parte 2 · Estimativas</li>
+      <li><a href="#b-estimativa" data-target="b-estimativa"><span class="check-dot" data-dot="b-estimativa"></span>O que é uma estimativa</a></li>
+      <li><a href="#b-tecnicas" data-target="b-tecnicas"><span class="check-dot" data-dot="b-tecnicas"></span>3 técnicas: TPA, Poker, Risco</a></li>
+      <li><a href="#b-pfpt" data-target="b-pfpt"><span class="check-dot" data-dot="b-pfpt"></span>Pontos de função e de teste</a></li>
+      <li><a href="#b-passopt" data-target="b-passopt"><span class="check-dot" data-dot="b-passopt"></span>Passo a passo dos pontos de teste</a></li>
+      <li><a href="#b-exemplopt" data-target="b-exemplopt"><span class="check-dot" data-dot="b-exemplopt"></span>Exemplo resolvido: 40 PF</a></li>
+      <li><a href="#recap-est" data-target="recap-est"><span class="check-dot" data-dot="recap-est"></span>Revisão: estimativas</a></li>
+      <li class="group-title">Parte 3 · Estático × Dinâmico</li>
+      <li><a href="#b-estdin" data-target="b-estdin"><span class="check-dot" data-dot="b-estdin"></span>Estático × dinâmico</a></li>
+      <li class="group-title">Parte 4 · Métricas e indicadores</li>
+      <li><a href="#b-mmi" data-target="b-mmi"><span class="check-dot" data-dot="b-mmi"></span>Medida, métrica e indicador</a></li>
+      <li><a href="#b-gqm" data-target="b-gqm"><span class="check-dot" data-dot="b-gqm"></span>GQM e objetivos</a></li>
+      <li><a href="#b-dimensoes" data-target="b-dimensoes"><span class="check-dot" data-dot="b-dimensoes"></span>Métricas: software, testes, processo</a></li>
+      <li><a href="#b-indicadores" data-target="b-indicadores"><span class="check-dot" data-dot="b-indicadores"></span>Indicadores de defeitos e essenciais</a></li>
+      <li><a href="#b-implantar" data-target="b-implantar"><span class="check-dot" data-dot="b-implantar"></span>Como implantar métricas</a></li>
+      <li><a href="#recap-met" data-target="recap-met"><span class="check-dot" data-dot="recap-met"></span>Revisão: métricas</a></li>
+      <li class="group-title">Fechamento</li>
+      <li><a href="#mapa" data-target="mapa"><span class="check-dot" data-dot="mapa"></span>Mapa geral</a></li>
+      <li><a href="#decore" data-target="decore"><span class="check-dot" data-dot="decore"></span>Decore isto</a></li>
+      <li><a href="#confusoes" data-target="confusoes"><span class="check-dot" data-dot="confusoes"></span>Não confunda</a></li>
+      <li><a href="#pegadinhas" data-target="pegadinhas"><span class="check-dot" data-dot="pegadinhas"></span>Pegadinhas</a></li>
+      <li><a href="#quiz" data-target="quiz"><span class="check-dot" data-dot="quiz"></span>Bateria de questões</a></li>
+      <li><a href="#cram" data-target="cram"><span class="check-dot" data-dot="cram"></span>Revisão relâmpago</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <div class="hero">
+      <div class="eyebrow">Engenharia de Software — Teste de Software</div>
+      <h1>Estimativas, medidas, métricas e indicadores na gestão de testes</h1>
+      <p class="lead">Este guia cobre fielmente o PDF "Estimativas, Medidas, Métricas e Indicadores em Gestão de Processo de Teste". Primeiro: como estimar o esforço de teste (TPA, Planning Poker, risco e pontos de teste). Depois: como medir o software, os testes e o processo (métricas, indicadores e GQM). Tudo com contas resolvidas e calculadoras para treinar.</p>
+      <div class="hero-note">
+        <strong>Como usar:</strong> siga o menu lateral em ordem. Marque os blocos como lidos para acompanhar seu progresso. Clique nas perguntas de "Eu preciso saber isso" para revelar a resposta e abra os blocos "+" para aprofundar. No final há mapa geral, decore isto, conceitos que não pode confundir, pegadinhas, bateria de questões com gabarito comentado e revisão relâmpago.
+      </div>
+    </div>
+
+    <!-- =================== PARTE 1 =================== -->
+    <section class="block-section">
+      <h2 class="module-title" data-group="Parte 1 · Contexto">Parte 1 — Onde a gestão de testes se encaixa</h2>
+      <p class="module-sub">Antes de estimar e medir, o PDF lembra duas "fotos" do processo: o Modelo V (quando cada teste acontece) e o padrão IEEE 829-2008 (que documentos o processo de teste produz).</p>
+
+      <div class="card" id="b-objetivos" data-nav="Objetivos e o Modelo V">
+        <span class="tag simples">ponto de partida</span>
+        <h3>Objetivos da aula e o Modelo V</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Gerenciar testes é responder duas perguntas: <strong>"quanto esforço vai dar?"</strong> (estimativas) e <strong>"como está indo?"</strong> (medidas, métricas e indicadores). Esta aula ensina as duas.
+        </div>
+        <div class="flow">
+          <div class="flow-step">Contextualizar estimativas na Gestão de Processo de Teste</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Discutir dimensões do processo, do software e do software de teste</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Analisar medidas, métricas e indicadores</div>
+        </div>
+        <h4>O Modelo V mostrado no slide "Teste de Software"</h4>
+        <table>
+          <tr><th>Lado esquerdo (construção) ↓</th><th></th><th>Lado direito (teste) ↑</th></tr>
+          <tr><td>Modelagem de requisitos</td><td>↔</td><td>Teste de aceitação</td></tr>
+          <tr><td>Projeto da arquitetura</td><td>↔</td><td>Teste do sistema</td></tr>
+          <tr><td>Projeto dos componentes</td><td>↔</td><td>Teste de integração</td></tr>
+          <tr><td>Geração de código</td><td>↔</td><td>Teste de unidades</td></tr>
+          <tr><td colspan="3" style="text-align:center"><strong>Software executável</strong> (vértice do V)</td></tr>
+        </table>
+        <div class="warn-box">
+          <span class="lbl">não confunda com a Aula 3</span>
+          Esta figura do V tem nomes um pouco diferentes da usada em "Do Requisito ao Caso de Teste" (lá: Especificação ↔ Sistema e Arquitetura ↔ Integração). Aqui, <strong>Projeto da arquitetura ↔ Teste do sistema</strong> e <strong>Projeto dos componentes ↔ Teste de integração</strong>. Na prova, siga a figura que a questão mostrar.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Na figura do V desta aula, qual teste corresponde à Geração de código?</button>
+            <div class="answer">Teste de unidades.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-objetivos', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-ieee829" data-nav="Padrão IEEE 829-2008">
+        <span class="tag aprofunda">visual — fluxo de documentos</span>
+        <h3>Padrão IEEE 829-2008</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          A IEEE 829 é um padrão de <strong>documentação de teste</strong>. Ela mostra quais documentos existem antes, durante e depois de executar os testes, e como um alimenta o outro.
+        </div>
+        <div class="flow vert">
+          <div class="flow-step" style="background:var(--sage);color:#20302C">Documentação do Projeto &amp; Desenvolvimento</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step">Plano de Teste</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step">Especificação de Projeto de Teste</div>
+          <div class="flow-arrow">↓ se divide em</div>
+          <div class="flow" style="margin:0">
+            <div class="flow-step">Especificação de Procedimento de Teste</div>
+            <div class="flow-step">Especificação de Caso de Teste</div>
+            <div class="flow-step">Relatório de Encaminhamento de Item de Teste <span style="opacity:.8">(vem da Documentação do Item)</span></div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step" style="background:var(--rust)">Execução dos testes</div>
+          <div class="flow-arrow">↓ gera</div>
+          <div class="flow" style="margin:0">
+            <div class="flow-step">Log de Teste</div>
+            <div class="flow-step">Relatório de Incidente de Teste</div>
+          </div>
+          <div class="flow-arrow">↓ que alimentam o</div>
+          <div class="flow-step" style="background:var(--ink)">Relatório de Sumário de Teste</div>
+        </div>
+        <table>
+          <tr><th>Momento</th><th>Documentos</th></tr>
+          <tr><td>Entradas (verdes no slide)</td><td>Documentação do Projeto &amp; Desenvolvimento; Documentação do Item</td></tr>
+          <tr><td>Antes da execução</td><td>Plano de Teste; Especificação de Projeto de Teste; Especificação de Procedimento de Teste; Especificação de Caso de Teste; Relatório de Encaminhamento de Item de Teste</td></tr>
+          <tr><td>Depois da execução</td><td>Log de Teste; Relatório de Incidente de Teste; Relatório de Sumário de Teste</td></tr>
+        </table>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais documentos a execução dos testes gera diretamente na IEEE 829?</button>
+            <div class="answer">Log de Teste e Relatório de Incidente de Teste, que depois alimentam o Relatório de Sumário de Teste.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">De onde vem o Relatório de Encaminhamento de Item de Teste?</button>
+            <div class="answer">Da Documentação do Item.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-ieee829', this)"> Marquei este bloco como lido</label>
+      </div>
+    </section>
+
+    <!-- =================== PARTE 2 =================== -->
+    <section class="block-section">
+      <h2 class="module-title" data-group="Parte 2 · Estimativas">Parte 2 — Estimativas no processo de teste</h2>
+      <p class="module-sub">Como prever quanto esforço os testes vão exigir. O PDF apresenta 3 técnicas (TPA, Planning Poker e estimativa por risco) e depois detalha os pontos de teste com um exemplo numérico.</p>
+
+      <div class="card" id="b-estimativa" data-nav="O que é uma estimativa">
+        <span class="tag simples">definição</span>
+        <h3>O que é uma estimativa</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Estimar é dar um <strong>palpite fundamentado</strong>. Não é chute: você se apoia em dados do passado ou em modelos. Mas continua sendo palpite, então pode errar.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Definição do PDF</span>
+          Uma estimativa é um <strong>parecer sobre uma situação baseado nas evidências existentes</strong>.
+        </div>
+        <div class="two-col">
+          <div class="example-box"><span class="lbl">para obter evidências</span><ul style="margin:0"><li><strong>Histórico de medições</strong> da organização</li><li><strong>Modelos</strong> matemáticos e/ou empíricos</li></ul></div>
+          <div class="warn-box"><span class="lbl">estimativas não são exatas, há incertezas</span>Ex.: estimamos <strong>16</strong> casos de teste, mas foram necessários <strong>40</strong>. Pode-se <strong>subestimar</strong> (prever menos que o real) ou <strong>superestimar</strong> (prever mais).</div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais as duas fontes de evidência para estimar, segundo o PDF?</button>
+            <div class="answer">Histórico de medições da organização e modelos matemáticos e/ou empíricos.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Estimar 16 casos e precisar de 40 é subestimar ou superestimar?</button>
+            <div class="answer">Subestimar: a estimativa ficou abaixo do real.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-estimativa', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-tecnicas" data-nav="3 técnicas: TPA, Poker, Risco">
+        <span class="tag aprofunda">comparação — cai em prova</span>
+        <h3>As 3 técnicas de estimativa de teste</h3>
+        <table>
+          <tr><th>Técnica</th><th>Em uma frase (PDF)</th><th>Unidade</th></tr>
+          <tr><td><strong>Test Point Analysis (TPA)</strong></td><td>Estima esforço com base em funcionalidades e complexidade</td><td>Test Points → horas</td></tr>
+          <tr><td><strong>Planning Poker / Story Points</strong></td><td>Usado em times ágeis para estimar cenários de teste</td><td>Story Points (esforço relativo)</td></tr>
+          <tr><td><strong>Estimativa baseada em risco</strong></td><td>Prioriza o esforço conforme impacto e probabilidade</td><td>Nível de risco</td></tr>
+        </table>
+        <p>Use as abas para ver cada técnica: definição, passo a passo, ferramenta e exemplo do PDF.</p>
+        <div class="tabs">
+          <div class="tab-btns">
+            <button class="on">TPA</button>
+            <button>Planning Poker</button>
+            <button>Baseada em risco</button>
+          </div>
+          <div class="tab-panel on">
+            <div class="deep-box"><span class="lbl">definição</span>TPA é uma técnica <strong>estruturada</strong> para estimar o esforço de testes, especialmente testes de <strong>caixa-preta</strong> (funcionais e de aceitação), baseada em <strong>pontos de função</strong>, <strong>fatores de complexidade</strong> e <strong>características de qualidade</strong> do sistema.</div>
+            <h4>Passo a passo</h4>
+            <div class="calc">
+              <div class="step"><b class="n">1</b><span>Obtenha a contagem de <strong>pontos de função</strong> do sistema (métodos como <strong>IFPUG</strong> ou <strong>NESMA</strong>).</span></div>
+              <div class="step"><b class="n">2</b><span>Avalie fatores de complexidade de cada função: <strong>complexidade, interfacing, uniformidade, importância de uso e intensidade de uso</strong>.</span></div>
+              <div class="step"><b class="n">3</b><span>Atribua pesos às <strong>características de qualidade</strong> (funcionalidade, usabilidade, segurança, eficiência) conforme a importância dos testes dinâmicos.</span></div>
+              <div class="step"><b class="n">4</b><span>Calcule os <strong>Test Points</strong>: pontos de função × fatores de complexidade × pesos de qualidade.</span></div>
+              <div class="step"><b class="n">5</b><span>Estime o <strong>esforço total</strong>: total de Test Points × fator de produtividade (horas por Test Point), considerando fatores ambientais e de controle.</span></div>
+            </div>
+            <div class="two-col">
+              <div class="simple-box"><span class="lbl">ferramenta de apoio</span>Planilhas Excel customizadas ou ferramentas de ALM (Application Lifecycle Management) com suporte a pontos de função e TPA, como o Micro Focus ALM ou Jira com plugins de métricas.</div>
+              <div class="example-box"><span class="lbl">exemplo prático</span>Módulo com <strong>100 pontos de função</strong> → após fatores e pesos, <strong>150 Test Points</strong>. Histórico: cada Test Point = <strong>2 horas</strong>. Esforço = 150 × 2 = <strong>300 horas</strong>.</div>
+            </div>
+          </div>
+          <div class="tab-panel">
+            <div class="deep-box"><span class="lbl">definição</span>Planning Poker é uma técnica <strong>colaborativa</strong> de estimativa ágil, onde o time atribui <strong>Story Points</strong> (pontos de <strong>esforço relativo</strong>) a tarefas ou cenários de teste, promovendo <strong>consenso e engajamento</strong>.</div>
+            <h4>Passo a passo</h4>
+            <div class="calc">
+              <div class="step"><b class="n">1</b><span>Liste os cenários/casos de teste a serem estimados.</span></div>
+              <div class="step"><b class="n">2</b><span>Explique cada item para o time, esclarecendo dúvidas.</span></div>
+              <div class="step"><b class="n">3</b><span>Cada membro escolhe uma carta com valores da <strong>sequência de Fibonacci</strong>: 1, 2, 3, 5, 8, 13…</span></div>
+              <div class="step"><b class="n">4</b><span>Todos revelam as cartas <strong>simultaneamente</strong>.</span></div>
+              <div class="step"><b class="n">5</b><span>Discuta divergências e <strong>repita a votação até chegar a um consenso</strong>.</span></div>
+              <div class="step"><b class="n">6</b><span>Atribua os Story Points finais a cada cenário/caso de teste.</span></div>
+            </div>
+            <div class="pill-grid">
+              <div class="pill">1</div><div class="pill">2</div><div class="pill">3</div><div class="pill">5</div><div class="pill">8</div><div class="pill">13</div>
+            </div>
+            <div class="two-col">
+              <div class="simple-box"><span class="lbl">ferramenta de apoio</span>PlanningPoker.com, Jira Agile (Scrum Poker plugin) ou Miro para sessões remotas.</div>
+              <div class="example-box"><span class="lbl">exemplo prático</span>Cenário "Login com autenticação de dois fatores": a maioria vota <strong>5</strong>, um membro vota <strong>8</strong> e explica que há integrações externas complexas. Após debate, o time concorda em <strong>8 pontos</strong>.</div>
+            </div>
+            <div class="memo-box"><span class="lbl">por que revelar ao mesmo tempo?</span>Para ninguém ser influenciado pelo voto dos outros. A divergência (5 × 8) é justamente o que faz o time descobrir riscos escondidos, como as integrações externas do exemplo.</div>
+          </div>
+          <div class="tab-panel">
+            <div class="deep-box"><span class="lbl">definição</span>Prioriza o esforço de teste conforme o <strong>impacto</strong> e a <strong>probabilidade de falha</strong> de cada funcionalidade, <strong>focando recursos onde o risco é maior</strong>.</div>
+            <h4>Passo a passo</h4>
+            <div class="calc">
+              <div class="step"><b class="n">1</b><span>Liste funcionalidades ou requisitos do sistema.</span></div>
+              <div class="step"><b class="n">2</b><span>Avalie o <strong>impacto</strong> de uma falha em cada item (ex.: baixo, médio, alto).</span></div>
+              <div class="step"><b class="n">3</b><span>Avalie a <strong>probabilidade</strong> de falha (ex.: rara, possível, provável).</span></div>
+              <div class="step"><b class="n">4</b><span>Calcule o risco: <strong>Risco = Impacto × Probabilidade</strong>.</span></div>
+              <div class="step"><b class="n">5</b><span>Priorize: funcionalidades com risco mais alto recebem <strong>mais testes e recursos</strong>.</span></div>
+              <div class="step"><b class="n">6</b><span>Documente e comunique as prioridades ao time.</span></div>
+            </div>
+            <div class="formula"><span class="name">fórmula do slide</span><strong>Risco = Impacto × Probabilidade</strong></div>
+            <div class="two-col">
+              <div class="simple-box"><span class="lbl">ferramenta de apoio</span>Matriz de Risco em Excel, Jira (Risk Management plugins) ou ferramentas como Risk Register.</div>
+              <div class="example-box"><span class="lbl">exemplo prático</span>Sistema bancário: "transferência de valores" tem <strong>impacto alto</strong> e <strong>probabilidade média</strong> → <strong>risco alto</strong>. O time dedica mais casos de teste, revisões e automação a ela; funcionalidades de risco baixo recebem testes básicos.</div>
+            </div>
+          </div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual técnica é colaborativa, ágil e usa cartas com a sequência de Fibonacci?</button>
+            <div class="answer">Planning Poker (Story Points).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">A TPA é indicada especialmente para que tipo de teste?</button>
+            <div class="answer">Testes de caixa-preta (funcionais e de aceitação).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">No exemplo da TPA, 150 Test Points a 2 horas cada dão quantas horas?</button>
+            <div class="answer">300 horas.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual a fórmula da estimativa baseada em risco?</button>
+            <div class="answer">Risco = Impacto × Probabilidade.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-tecnicas', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-pfpt" data-nav="Pontos de função e de teste">
+        <span class="tag aprofunda">visual — dois diagramas do slide</span>
+        <h3>Pontos de Função | Pontos de Teste</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          <strong>Pontos de função</strong> medem o <strong>tamanho</strong> de um sistema pelo que ele faz para o usuário. <strong>Pontos de teste</strong> partem desse tamanho para chegar no <strong>esforço de teste em horas</strong>.
+        </div>
+        <div class="two-col">
+          <div>
+            <h4>Elementos contados nos pontos de função</h4>
+            <table>
+              <tr><th>Elemento (do diagrama)</th></tr>
+              <tr><td>Entradas externas</td></tr>
+              <tr><td>Saídas externas</td></tr>
+              <tr><td>Consultas externas</td></tr>
+              <tr><td>Arquivos lógicos internos</td></tr>
+              <tr><td>Arquivos de interface externas</td></tr>
+            </table>
+            <p style="font-size:.85rem;color:var(--ink-soft)">O diagrama separa o que está dentro da <strong>fronteira da aplicação</strong> do que pertence à <strong>fronteira de outra aplicação</strong> (de onde vêm os arquivos de interface externas).</p>
+          </div>
+          <div>
+            <h4>Dos pontos de teste às horas</h4>
+            <div class="flow vert">
+              <div class="flow" style="margin:0"><div class="flow-step">Pontos de teste dinâmicos</div><div class="flow-step">Pontos de teste estáticos</div></div>
+              <div class="flow-arrow">↓ somam</div>
+              <div class="flow-step">Número total de pontos de teste</div>
+              <div class="flow-arrow">↓ aplicando o fator ambiental e o fator de produtividade</div>
+              <div class="flow-step">Horas de teste primárias</div>
+              <div class="flow-arrow">↓ aplicando os fatores de controle</div>
+              <div class="flow-step" style="background:var(--ink)">Total de horas de teste</div>
+            </div>
+          </div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Que dois tipos de pontos de teste somam o número total de pontos de teste?</button>
+            <div class="answer">Pontos de teste dinâmicos e pontos de teste estáticos.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que entra entre as "horas de teste primárias" e o "total de horas de teste"?</button>
+            <div class="answer">Os fatores de controle.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-pfpt', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-passopt" data-nav="Passo a passo dos pontos de teste">
+        <span class="tag aprofunda">processo — 6 passos</span>
+        <h3>Passo a passo para coleta e uso de pontos de teste</h3>
+        <div class="flow vert">
+          <div class="flow-step"><strong>1. Levantamento do tamanho do sistema</strong> · contagem de Pontos de Função (PF) ou outra métrica de tamanho funcional (ex.: 120 PF)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>2. Definição da estratégia de teste</strong> · tipos de teste (unitário, integração, sistema, aceitação); critérios de cobertura, técnicas e ferramentas</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>3. Identificação dos fatores de complexidade</strong> · complexidade das funções, interfaces, uniformidade, importância de uso, intensidade de uso; pesos conforme tabelas da técnica</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>4. Cálculo dos Pontos de Teste (PT)</strong> · PT = Σ(PF<sub>i</sub> × Peso complexidade<sub>i</sub>); some todos para o total do projeto</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>5. Conversão em esforço</strong> · produtividade histórica (ex.: 1 PT = 2 h); Esforço total = Total de PT × Produtividade</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>6. Planejamento e monitoramento</strong> · planejar recursos e cronograma e monitorar o andamento</div>
+        </div>
+        <div class="two-col">
+          <div class="formula"><span class="name">Passo 4</span>PT = Σ ( PF<sub>i</sub> × Peso complexidade<sub>i</sub> )</div>
+          <div class="formula"><span class="name">Passo 5</span>Esforço total = Total de PT × Produtividade</div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Em que passo se aplica a fórmula PT = Σ(PFi × Peso)?</button>
+            <div class="answer">Passo 4: cálculo dos Pontos de Teste.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Como se converte pontos de teste em esforço?</button>
+            <div class="answer">Esforço total = Total de PT × Produtividade (ex.: 1 PT = 2 horas).</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-passopt', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-exemplopt" data-nav="Exemplo resolvido: 40 PF">
+        <span class="tag exemplo">exemplo do PDF — cálculo</span>
+        <h3>Exemplo resolvido: módulo de cadastro de clientes (40 PF)</h3>
+        <p>Uma empresa vai testar um novo módulo de cadastro de clientes, avaliado com <strong>40 Pontos de Função</strong>. Estratégia: testes de sistema e integração, com foco em funcionalidades críticas.</p>
+        <table>
+          <tr><th>Função</th><th>PF</th><th>Complexidade</th><th>Peso</th><th>PT</th></tr>
+          <tr><td>Cadastro</td><td>20</td><td>alta</td><td>1,3</td><td>20 × 1,3 = <strong>26</strong></td></tr>
+          <tr><td>Consulta</td><td>10</td><td>média</td><td>1,1</td><td>10 × 1,1 = <strong>11</strong></td></tr>
+          <tr><td>Relatórios</td><td>10</td><td>baixa</td><td>1,0</td><td>10 × 1,0 = <strong>10</strong></td></tr>
+          <tr><td><strong>Total</strong></td><td><strong>40</strong></td><td></td><td></td><td><strong>47 PT</strong></td></tr>
+        </table>
+        <div class="calc">
+          <div class="step"><b class="n">1</b><span>Total de pontos de teste: 26 + 11 + 10 = <strong>47 PT</strong></span></div>
+          <div class="step"><b class="n">2</b><span>Produtividade histórica: 1 PT = 2 horas</span></div>
+          <div class="step"><b class="n">3</b><span>Esforço estimado: 47 × 2 = <strong>94 horas</strong></span></div>
+          <div class="step"><b class="n">4</b><span>Planejamento: alocar <strong>2 testadores por 1 semana</strong> (40 h/semana cada) e <strong>monitorar e ajustar</strong> conforme necessário</span></div>
+        </div>
+        <div class="warn-box"><span class="lbl">repare</span>2 testadores × 40 h = 80 h, um pouco menos que as 94 h estimadas. Por isso o próprio slide diz para <strong>monitorar a execução e ajustar</strong>.</div>
+        <h4>Calculadora: monte o seu exemplo</h4>
+        <div class="calc" id="ptcalc">
+          <table style="margin:0">
+            <tr><th>Função</th><th>PF</th><th>Peso</th><th>PT</th></tr>
+            <tr><td>Cadastro</td><td><input type="number" class="pf" value="20" style="width:64px"></td><td><input type="number" class="pw" value="1.3" step="0.1" style="width:64px"></td><td class="pt"></td></tr>
+            <tr><td>Consulta</td><td><input type="number" class="pf" value="10" style="width:64px"></td><td><input type="number" class="pw" value="1.1" step="0.1" style="width:64px"></td><td class="pt"></td></tr>
+            <tr><td>Relatórios</td><td><input type="number" class="pf" value="10" style="width:64px"></td><td><input type="number" class="pw" value="1.0" step="0.1" style="width:64px"></td><td class="pt"></td></tr>
+          </table>
+          <p style="margin:10px 0 0;font-size:.9rem">Horas por PT: <input type="number" id="ptProd" value="2" step="0.5" style="width:64px"></p>
+          <p id="ptOut" style="margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-size:.9rem"></p>
+        </div>
+        <script>
+          (function(){
+            const box=document.getElementById('ptcalc');
+            function u(){let tot=0;box.querySelectorAll('tr').forEach(tr=>{const f=tr.querySelector('.pf'),w=tr.querySelector('.pw');if(!f)return;const v=(+f.value)*(+w.value);tot+=v;tr.querySelector('.pt').textContent=(Math.round(v*100)/100).toString().replace('.',',');});
+              const h=tot*(+document.getElementById('ptProd').value);const fmt=x=>(Math.round(x*100)/100).toString().replace('.',',');
+              document.getElementById('ptOut').innerHTML='Total = <b>'+fmt(tot)+' PT</b> → esforço = '+fmt(tot)+' × '+document.getElementById('ptProd').value.replace('.',',')+' = <b>'+fmt(h)+' horas</b>';}
+            box.querySelectorAll('input').forEach(i=>i.addEventListener('input',u)); u();
+          })();
+        </script>
+        <div class="two-col">
+          <div class="simple-box"><span class="lbl">resultados esperados</span><ul style="margin:0"><li>Estimativa mais precisa do esforço de teste</li><li>Melhor alocação de recursos</li><li>Redução de atrasos e retrabalho</li></ul></div>
+          <div class="memo-box"><span class="lbl">observações importantes</span><ul style="margin:0"><li>A precisão da TPA depende da <strong>qualidade dos dados históricos</strong> e da <strong>correta avaliação dos fatores de complexidade</strong>.</li><li>Revise e ajuste pesos e produtividade conforme a experiência do time e projetos anteriores.</li></ul></div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quanto vale o total de PT e o esforço no exemplo do slide?</button>
+            <div class="answer">47 PT (26 + 11 + 10) e 94 horas (47 × 2).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Se a produtividade fosse 1 PT = 3 horas, qual seria o esforço?</button>
+            <div class="answer">47 × 3 = 141 horas.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Do que depende a precisão da TPA?</button>
+            <div class="answer">Da qualidade dos dados históricos e da correta avaliação dos fatores de complexidade.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-exemplopt', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="recap" id="recap-est" data-nav="Revisão: estimativas" data-auto>
+        <h4>Revisão rápida — Estimativas</h4>
+        <ul>
+          <li>Estimativa = parecer baseado em evidências (histórico de medições; modelos matemáticos/empíricos). Não é exata: subestimar × superestimar (16 estimados, 40 reais).</li>
+          <li>TPA: estruturada, caixa-preta, pontos de função + fatores de complexidade + pesos de qualidade. Exemplo: 100 PF → 150 TP × 2 h = 300 h.</li>
+          <li>Planning Poker: ágil, colaborativo, Story Points com cartas Fibonacci reveladas ao mesmo tempo, repete até consenso. Exemplo: 5 × 8 → 8.</li>
+          <li>Risco: Risco = Impacto × Probabilidade; mais risco, mais testes. Exemplo: transferência bancária.</li>
+          <li>Pontos de teste: dinâmicos + estáticos → total → (fator ambiental, produtividade) → horas primárias → (fatores de controle) → total de horas.</li>
+          <li>PT = Σ(PF × peso); Esforço = PT × produtividade. Exemplo: 47 PT × 2 = 94 h.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================== PARTE 3 =================== -->
+    <section class="block-section">
+      <h2 class="module-title" data-group="Parte 3 · Estático × Dinâmico">Parte 3 — Teste estático × teste dinâmico</h2>
+      <p class="module-sub">Duas formas de analisar o software que geram dados diferentes para as métricas.</p>
+
+      <div class="card" id="b-estdin" data-nav="Estático × dinâmico">
+        <span class="tag aprofunda">comparação</span>
+        <h3>Características do teste estático e do dinâmico</h3>
+        <div class="confuse-pair">
+          <div class="a"><h5>TESTE ESTÁTICO (análise estática)</h5>
+            <ul style="margin:0;padding-left:18px">
+              <li>Também conhecida como <strong>whitebox</strong></li>
+              <li>Trabalha <strong>diretamente com o código</strong></li>
+              <li>Objetivo principal: <strong>identificar erros de programação</strong></li>
+              <li><strong>Exemplos:</strong> práticas ruins, erros de sintaxe, falhas de segurança</li>
+            </ul>
+          </div>
+          <div class="b"><h5>TESTE DINÂMICO</h5>
+            <ul style="margin:0;padding-left:18px">
+              <li>Pode ser usado de forma <strong>complementar</strong> à análise estática</li>
+              <li>Vê o software como <strong>blackbox</strong></li>
+              <li>Trabalha com as informações das rotinas de <strong>entrada e saída</strong> de dados</li>
+              <li><strong>Exemplos:</strong> tempo de resposta, performance, capacidade de se adaptar a diferentes ambientes, comportamento funcional</li>
+            </ul>
+          </div>
+        </div>
+        <div class="memo-box"><span class="lbl">memorizar</span>Estático = <strong>whitebox</strong>, olha o <strong>código</strong>, acha <strong>erros de programação</strong>. Dinâmico = <strong>blackbox</strong>, olha <strong>entrada e saída</strong>, mede <strong>comportamento</strong> (tempo, performance, ambientes, funcional). Um <strong>complementa</strong> o outro.</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">"Tempo de resposta" é exemplo de teste estático ou dinâmico?</button>
+            <div class="answer">Dinâmico.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">"Erros de sintaxe" é exemplo de qual?</button>
+            <div class="answer">Estático (análise estática, whitebox).</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-estdin', this)"> Marquei este bloco como lido</label>
+      </div>
+    </section>
+
+    <!-- =================== PARTE 4 =================== -->
+    <section class="block-section">
+      <h2 class="module-title" data-group="Parte 4 · Métricas e indicadores">Parte 4 — Medidas, métricas e indicadores</h2>
+      <p class="module-sub">Depois de estimar, é preciso acompanhar. Aqui você aprende a diferença entre medida, métrica e indicador, como escolher métricas com o GQM e quais métricas existem para o software, os testes e o processo.</p>
+
+      <div class="card" id="b-mmi" data-nav="Medida, métrica e indicador">
+        <span class="tag aprofunda">definições — cai em prova</span>
+        <h3>Medida, métrica e indicador</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          <strong>Medida</strong> é o número cru (ex.: 3 horas). <strong>Métrica</strong> é uma conta feita com medidas para avaliar algo (ex.: mutation score). <strong>Indicador</strong> é a interpretação dessa métrica (ex.: "acima de x, o software tem qualidade").
+        </div>
+        <div class="flow">
+          <div class="flow-step" style="background:var(--sage);color:#20302C"><strong>Medida</strong><br>tempo, distância</div>
+          <div class="flow-arrow">→ compõem</div>
+          <div class="flow-step"><strong>Métrica</strong><br>mutation score</div>
+          <div class="flow-arrow">→ interpretada por</div>
+          <div class="flow-step" style="background:var(--ink)"><strong>Indicador</strong><br>mutation score &gt; x</div>
+        </div>
+        <table>
+          <tr><th>Conceito</th><th>Definição do PDF</th><th>Exemplo do PDF</th></tr>
+          <tr><td><strong>Medida</strong></td><td>Quantificação de dados em relação a um padrão</td><td>Tempo, distância</td></tr>
+          <tr><td><strong>Métrica</strong></td><td>Composição de uma ou mais medidas que é atribuída a um atributo</td><td>Mutation score</td></tr>
+          <tr><td><strong>Indicador</strong></td><td>Variável que interpreta uma métrica</td><td>Mutation score &gt; x pode indicar que o software é de qualidade</td></tr>
+        </table>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">"Mutation score maior que x indica qualidade" é medida, métrica ou indicador?</button>
+            <div class="answer">Indicador: interpreta uma métrica.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">"Tempo" é medida, métrica ou indicador?</button>
+            <div class="answer">Medida: quantificação de dados em relação a um padrão.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-mmi', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-gqm" data-nav="GQM e objetivos">
+        <span class="tag aprofunda">método</span>
+        <h3>Goal, Question, Metric (GQM)</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Em vez de sair medindo tudo, o GQM manda começar pelo <strong>objetivo</strong>, transformar o objetivo em <strong>perguntas</strong> e só então escolher as <strong>métricas</strong> que respondem essas perguntas.
+        </div>
+        <div class="deep-box"><span class="lbl">Definição do PDF</span>Metas (Objetivo), questão, métrica. É uma <strong>forma sistematizada de se definir métricas</strong>.</div>
+        <div class="flow vert">
+          <div class="flow-step" style="background:var(--teal)"><strong>G</strong> (Goal): Desenvolver software com qualidade</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step" style="background:var(--amber);color:#20302C"><strong>Q</strong> (Question): O software está bem testado?</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow" style="margin:0"><div class="flow-step" style="background:var(--ink)"><strong>M1</strong>: Cobertura de caminhos dos testes</div><div class="flow-step" style="background:var(--ink)"><strong>M2</strong>: Mutation score</div></div>
+        </div>
+        <h4>Diversos objetivos possíveis (do PDF)</h4>
+        <div class="pill-grid">
+          <div class="pill">1. Aumentar a capacidade de encontrar defeitos</div>
+          <div class="pill">2. Melhorar a qualidade do código do sistema</div>
+          <div class="pill">3. Melhorar a qualidade do código de teste do sistema</div>
+          <div class="pill">4. Monitorar a automação de teste de software</div>
+          <div class="pill">5. Aumentar a detecção de defeitos gerados por mudança</div>
+          <div class="pill">6. Aumentar a extensão de testes no sistema</div>
+          <div class="pill">7. Diminuir o esforço necessário para criação de teste</div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que significam as letras do GQM, e em que ordem se aplica?</button>
+            <div class="answer">Goal (meta/objetivo) → Question (questão) → Metric (métrica).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">No exemplo, quais métricas respondem "o software está bem testado?"</button>
+            <div class="answer">M1: cobertura de caminhos dos testes; M2: mutation score.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-gqm', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-dimensoes" data-nav="Métricas: software, testes, processo">
+        <span class="tag aprofunda">classificação — 3 dimensões</span>
+        <h3>Métricas e indicadores em 3 dimensões</h3>
+        <p>O PDF separa as métricas pelo que elas observam: o <strong>software</strong>, os <strong>testes</strong> ou o <strong>processo</strong>.</p>
+        <div class="tabs">
+          <div class="tab-btns">
+            <button class="on">Software</button>
+            <button>Testes</button>
+            <button>Processo</button>
+          </div>
+          <div class="tab-panel on">
+            <table>
+              <tr><th>Grupo</th><th>Métricas</th></tr>
+              <tr><td>Coesão</td><td>Fatia de dados (<em>data slices</em>); Aglutinação (<em>stickness</em>)</td></tr>
+              <tr><td>Acoplamento</td><td><strong>Fan-out</strong>: número de módulos chamados · <strong>Fan-in</strong>: número de módulos que chamam o módulo em consideração</td></tr>
+              <tr><td>Complexidade</td><td>Complexidade ciclomática</td></tr>
+            </table>
+            <div class="memo-box"><span class="lbl">truque para fan-in × fan-out</span><strong>Out</strong> = para fora: quantos módulos <strong>eu chamo</strong>. <strong>In</strong> = para dentro: quantos módulos <strong>me chamam</strong>.</div>
+          </div>
+          <div class="tab-panel">
+            <table>
+              <tr><th>Grupo</th><th>Métricas</th></tr>
+              <tr><td>Abrangência</td><td>Cobertura (comandos, decisões, condições, caminhos) · <strong>Fator de Teste</strong> · Mutation score</td></tr>
+              <tr><td>Necessidade de refatorar a suíte de testes</td><td>Número de asserções por método · Replicação do código dos testes</td></tr>
+              <tr><td>Tempo</td><td>Tempo de execução dos testes</td></tr>
+            </table>
+            <div class="formula"><span class="name">Fator de Teste</span>Fator de Teste = <span class="frac"><span>Nº de linhas dos testes</span><span>Nº de linhas do sistema</span></span></div>
+            <div class="example-box"><span class="lbl">exemplo de cálculo</span>Sistema com 10.000 linhas e testes com 5.000 linhas → Fator de Teste = 5.000 / 10.000 = <strong>0,5</strong>.</div>
+          </div>
+          <div class="tab-panel">
+            <table>
+              <tr><th>Sigla</th><th>Métrica</th><th>O que conta</th></tr>
+              <tr><td><strong>DD</strong></td><td>Total de Defeitos Detectados</td><td>Defeitos encontrados durante as fases de teste</td></tr>
+              <tr><td><strong>DR</strong></td><td>Total de Defeitos Removidos</td><td>Defeitos efetivamente consertados pela equipe</td></tr>
+              <tr><td><strong>FU</strong></td><td>Total de Falhas encontradas pelo Usuário</td><td>Falhas detectadas pelo usuário durante o uso</td></tr>
+            </table>
+            <div class="formula"><span class="name">Eficácia na Detecção de Defeitos</span><span class="frac"><span>DD</span><span>DD + FU</span></span> × 100</div>
+            <div class="calc" id="efcalc">
+              <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem">
+                <label>DD <input type="number" id="efDD" value="90" style="width:70px"></label>
+                <label>FU <input type="number" id="efFU" value="10" style="width:70px"></label>
+              </div>
+              <p id="efOut" style="margin:8px 0 0;font-family:'IBM Plex Mono',monospace;font-size:.9rem"></p>
+            </div>
+            <script>
+              (function(){const a=document.getElementById('efDD'),b=document.getElementById('efFU'),o=document.getElementById('efOut');
+                function u(){const d=+a.value,f=+b.value,r=(d+f)?d/(d+f)*100:0;o.innerHTML=d+' / ('+d+' + '+f+') × 100 = <b>'+(Math.round(r*10)/10).toString().replace('.',',')+'%</b>';}
+                [a,b].forEach(x=>x.addEventListener('input',u));u();})();
+            </script>
+            <div class="warn-box"><span class="lbl">cuidado</span>A fórmula usa <strong>DD e FU</strong>, não DR. Defeitos removidos (DR) medem o conserto, não a detecção.</div>
+          </div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Fan-in e fan-out são métricas de quê?</button>
+            <div class="answer">De acoplamento (dimensão software).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Como se calcula o Fator de Teste?</button>
+            <div class="answer">Nº de linhas dos testes / Nº de linhas do sistema.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Com DD = 80 e FU = 20, qual a eficácia na detecção de defeitos?</button>
+            <div class="answer">80 / (80 + 20) × 100 = 80%.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-dimensoes', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-indicadores" data-nav="Indicadores de defeitos e essenciais">
+        <span class="tag aprofunda">indicadores</span>
+        <h3>Indicadores de defeitos e métricas essenciais</h3>
+        <h4>Indicadores de defeitos</h4>
+        <p>São <strong>úteis ao planejamento e à avaliação da estratégia de testes</strong>. A análise de métricas em todas as atividades do processo pode gerar indicadores de defeitos. Um deles é a <strong>origem dos defeitos</strong>:</p>
+        <div class="pill-grid">
+          <div class="pill">Requisitos</div><div class="pill">Projeto</div><div class="pill">Codificação</div><div class="pill">Implantação</div><div class="pill">Documentação</div><div class="pill">Manutenção</div>
+        </div>
+        <h4>Métricas e indicadores essenciais</h4>
+        <table>
+          <tr><th>Métrica</th><th>O que é / como calcular (PDF)</th></tr>
+          <tr><td>Cobertura de Testes</td><td>Percentual de requisitos ou código coberto por testes</td></tr>
+          <tr><td>Taxa de Detecção de Defeitos</td><td>Defeitos encontrados em teste / (Defeitos encontrados em teste + produção)</td></tr>
+          <tr><td>Tempo de Execução dos Testes</td><td>Importante para pipelines de CI/CD</td></tr>
+          <tr><td>Densidade de Defeitos</td><td>Defeitos por módulo, sprint ou funcionalidade</td></tr>
+          <tr><td>ROI da Automação</td><td>(Tempo/homem economizado − investimento em automação) / investimento</td></tr>
+        </table>
+        <div class="two-col">
+          <div class="formula"><span class="name">Taxa de Detecção de Defeitos</span><span class="frac"><span>defeitos em teste</span><span>defeitos em teste + produção</span></span></div>
+          <div class="formula"><span class="name">ROI da Automação</span><span class="frac"><span>economizado − investimento</span><span>investimento</span></span></div>
+        </div>
+        <div class="example-box"><span class="lbl">exemplo de ROI</span>A automação custou 100 horas de investimento e economizou 300 horas de trabalho manual: ROI = (300 − 100) / 100 = <strong>2</strong> (ou seja, retornou 2 vezes o investido).</div>
+        <div class="deep-box"><span class="lbl">ligação entre as fórmulas</span>A Taxa de Detecção de Defeitos tem a mesma ideia da Eficácia na Detecção de Defeitos (DD / (DD + FU)): o que foi achado em teste dividido por tudo o que foi achado (em teste + pelo usuário em produção).</div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são as 6 origens de defeitos listadas no PDF?</button>
+            <div class="answer">Requisitos, Projeto, Codificação, Implantação, Documentação e Manutenção.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual métrica essencial o PDF associa a pipelines de CI/CD?</button>
+            <div class="answer">Tempo de Execução dos Testes.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Densidade de defeitos é medida por quê?</button>
+            <div class="answer">Defeitos por módulo, sprint ou funcionalidade.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-indicadores', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="card" id="b-implantar" data-nav="Como implantar métricas">
+        <span class="tag simples">prática</span>
+        <h3>Como implantar métricas no processo (e dicas práticas)</h3>
+        <div class="flow vert">
+          <div class="flow-step"><strong>1.</strong> Defina <strong>objetivos claros</strong> (ex.: reduzir defeitos em produção)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>2.</strong> Escolha <strong>métricas alinhadas</strong> ao objetivo (ex.: densidade de defeitos, cobertura de testes)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>3.</strong> Implemente <strong>coleta automatizada</strong> (ferramentas de CI/CD, dashboards)</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>4.</strong> <strong>Analise e compartilhe</strong> resultados com o time e stakeholders</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>5.</strong> <strong>Aja sobre os dados</strong>: ajuste processos e priorize melhorias</div>
+        </div>
+        <div class="deep-box"><span class="lbl">repare</span>Os passos 1 e 2 são o mesmo raciocínio do <strong>GQM</strong>: primeiro o objetivo, depois as métricas que respondem a ele.</div>
+        <h4>Dicas práticas</h4>
+        <div class="pill-grid">
+          <div class="pill"><strong>Comece simples</strong>: poucas métricas, mas relevantes</div>
+          <div class="pill"><strong>Revise periodicamente</strong>: ajuste conforme o contexto</div>
+          <div class="pill">Use <strong>dashboards visuais</strong> para engajar o time</div>
+          <div class="pill">Métricas <strong>não são fim, mas meio</strong> para melhoria contínua</div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual é o primeiro passo para implantar métricas?</button>
+            <div class="answer">Definir objetivos claros (ex.: reduzir defeitos em produção).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Métricas são o objetivo final do processo?</button>
+            <div class="answer">Não: métricas não são fim, mas meio para a melhoria contínua.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-implantar', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="recap" id="recap-met" data-nav="Revisão: métricas" data-auto>
+        <h4>Revisão rápida — Estático × dinâmico e métricas</h4>
+        <ul>
+          <li>Estático = whitebox, código, erros de programação (práticas ruins, sintaxe, segurança). Dinâmico = blackbox, entrada/saída, complementar (tempo de resposta, performance, ambientes, comportamento funcional).</li>
+          <li>Medida = quantificação (tempo). Métrica = composição de medidas (mutation score). Indicador = interpreta a métrica (score &gt; x).</li>
+          <li>GQM: Goal → Question → Metric. Ex.: qualidade → bem testado? → cobertura de caminhos, mutation score.</li>
+          <li>Software: coesão (data slices, stickness), acoplamento (fan-out, fan-in), complexidade ciclomática.</li>
+          <li>Testes: cobertura, Fator de Teste (linhas de teste / linhas do sistema), mutation score, asserções por método, replicação, tempo de execução.</li>
+          <li>Processo: DD, DR, FU; Eficácia = DD / (DD + FU) × 100.</li>
+          <li>Origem dos defeitos: requisitos, projeto, codificação, implantação, documentação, manutenção.</li>
+          <li>Essenciais: cobertura, taxa de detecção, tempo de execução (CI/CD), densidade, ROI = (economizado − investimento) / investimento.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================== FECHAMENTO =================== -->
+    <div class="final-hero">
+      <div class="final-hero-inner">
+        <div class="eyebrow" style="color:var(--sage);">Fechamento</div>
+        <h2>Agora, junte tudo</h2>
+        <p style="color:#D9D3C4; max-width:60ch;">Mapa geral da aula, pontos para decorar, pares que não podem ser confundidos, pegadinhas típicas e uma bateria de questões com respostas comentadas.</p>
+      </div>
+    </div>
+
+    <section class="block-section" style="margin-top:30px;">
+      <h2 class="module-title" data-group="Fechamento" style="display:none"></h2>
+
+      <div class="card" id="mapa" data-nav="Mapa geral" data-auto>
+        <h3>Mapa geral do assunto</h3>
+        <div class="flow vert">
+          <div class="flow-step" style="background:var(--teal);">Gestão do processo de teste (Modelo V · documentos da IEEE 829-2008)</div>
+          <div class="flow-arrow">↓ antes: quanto vai custar?</div>
+          <div class="flow-step" style="background:var(--sage); color:#20302C;">Estimativas: TPA · Planning Poker · Risco · Pontos de teste (PT = Σ PF × peso; esforço = PT × produtividade)</div>
+          <div class="flow-arrow">↓ durante e depois: como está indo?</div>
+          <div class="flow-step" style="background:var(--amber); color:#20302C;">Medida → Métrica → Indicador · escolhidas com GQM</div>
+          <div class="flow-arrow">↓ em três dimensões</div>
+          <div class="flow-step" style="background:var(--ink);">Software (coesão, acoplamento, complexidade) · Testes (cobertura, fator de teste, mutation score) · Processo (DD, DR, FU, eficácia)</div>
+          <div class="flow-arrow">↓ e aplicadas na prática</div>
+          <div class="flow-step" style="background:var(--rust);">Objetivo → métricas → coleta automatizada → análise → ação</div>
+        </div>
+      </div>
+
+      <div class="card" id="decore" data-nav="Decore isto" data-auto>
+        <h3>Decore isto</h3>
+        <div class="cram-grid">
+          <div class="cram-card"><h5>Fórmulas de estimativa</h5><ul><li>Risco = Impacto × Probabilidade</li><li>PT = Σ(PF × peso de complexidade)</li><li>Esforço = PT × produtividade</li></ul></div>
+          <div class="cram-card"><h5>Fórmulas de métricas</h5><ul><li>Eficácia = DD / (DD + FU) × 100</li><li>Fator de Teste = linhas de teste / linhas do sistema</li><li>ROI = (economizado − investimento) / investimento</li></ul></div>
+          <div class="cram-card"><h5>Números dos exemplos</h5><ul><li>TPA: 100 PF → 150 TP × 2 h = 300 h</li><li>PT: 26 + 11 + 10 = 47 PT × 2 h = 94 h</li><li>Poker: 5 × 8 → consenso 8</li><li>Estimativa: 16 previstos, 40 reais</li></ul></div>
+          <div class="cram-card"><h5>Medida · Métrica · Indicador</h5><ul><li>Medida: tempo, distância</li><li>Métrica: mutation score</li><li>Indicador: mutation score &gt; x</li></ul></div>
+          <div class="cram-card"><h5>Fatores de complexidade (TPA)</h5><ul><li>Complexidade, interfacing, uniformidade</li><li>Importância de uso, intensidade de uso</li></ul></div>
+          <div class="cram-card"><h5>IEEE 829 (após executar)</h5><ul><li>Log de Teste</li><li>Relatório de Incidente de Teste</li><li>→ Relatório de Sumário de Teste</li></ul></div>
+        </div>
+      </div>
+
+      <div class="card" id="confusoes" data-nav="Não confunda" data-auto>
+        <h3>Conceitos que não posso confundir</h3>
+        <div class="confuse-pair">
+          <div class="a"><h5>MÉTRICA</h5>Composição de uma ou mais medidas atribuída a um atributo (mutation score).</div>
+          <div class="b"><h5>INDICADOR</h5>Variável que <strong>interpreta</strong> uma métrica (mutation score &gt; x indica qualidade).</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>FAN-OUT</h5>Número de módulos <strong>chamados</strong> pelo módulo.</div>
+          <div class="b"><h5>FAN-IN</h5>Número de módulos que <strong>chamam</strong> o módulo.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>DD (Detectados)</h5>Defeitos encontrados nas fases de teste. Entra na fórmula de eficácia.</div>
+          <div class="b"><h5>DR (Removidos)</h5>Defeitos efetivamente consertados. <strong>Não</strong> entra na fórmula de eficácia.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>TPA</h5>Estruturada, baseada em pontos de função, resultado em <strong>horas</strong>. Foco em caixa-preta.</div>
+          <div class="b"><h5>PLANNING POKER</h5>Colaborativa, ágil, resultado em <strong>Story Points</strong> (esforço relativo).</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>PONTOS DE FUNÇÃO</h5>Medem o <strong>tamanho funcional</strong> do sistema.</div>
+          <div class="b"><h5>PONTOS DE TESTE</h5>Partem dos PF × pesos para estimar o <strong>esforço de teste</strong>.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>TESTE ESTÁTICO</h5>Whitebox, olha o código: práticas ruins, sintaxe, segurança.</div>
+          <div class="b"><h5>TESTE DINÂMICO</h5>Blackbox, olha entrada/saída: tempo de resposta, performance, ambientes, comportamento funcional.</div>
+        </div>
+      </div>
+
+      <div class="card" id="pegadinhas" data-nav="Pegadinhas" data-auto>
+        <h3>Pegadinhas típicas de prova</h3>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que estimativa é exata. O PDF diz: estimativas não são exatas, há incertezas (16 previstos, 40 necessários).</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Usar DR na eficácia de detecção. A fórmula é <strong>DD / (DD + FU) × 100</strong>.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Trocar fan-in com fan-out. Out = quem eu chamo; In = quem me chama.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que Story Points são horas. São pontos de <strong>esforço relativo</strong>.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que TPA é para teste de caixa-branca. O PDF diz: especialmente testes de <strong>caixa-preta</strong> (funcionais e de aceitação).</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Chamar "mutation score" de indicador. Mutation score é <strong>métrica</strong>; "mutation score &gt; x" é que é o indicador.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Classificar análise estática como blackbox. Estático = <strong>whitebox</strong>; dinâmico = <strong>blackbox</strong>.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>No GQM, começar pela métrica. A ordem é <strong>objetivo → pergunta → métrica</strong>.</div>
+      </div>
+
+      <div class="card" id="quiz" data-nav="Bateria de questões" data-auto>
+        <h3>Bateria de questões prováveis de prova</h3>
+        <p>Clique em uma alternativa para ver se acertou e a explicação.</p>
+        <div class="score" id="quizScore"></div>
+
+        <div class="quiz-item"><span class="qnum">Questão 1</span>
+          <p>Segundo o PDF, uma estimativa é:</p>
+          <ul class="opts">
+            <li data-correct="false">Um valor exato calculado por fórmula</li>
+            <li data-correct="true">Um parecer sobre uma situação baseado nas evidências existentes</li>
+            <li data-correct="false">Uma medida de tempo de execução</li>
+            <li data-correct="false">Um indicador de qualidade</li>
+          </ul>
+          <div class="explain">Definição literal do slide. As evidências vêm do histórico de medições da organização e de modelos matemáticos/empíricos, e a estimativa não é exata.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 2</span>
+          <p>Um módulo tem 100 pontos de função que viram 150 Test Points. Se cada Test Point consome 2 horas, o esforço estimado é:</p>
+          <ul class="opts">
+            <li data-correct="false">200 horas</li>
+            <li data-correct="false">250 horas</li>
+            <li data-correct="true">300 horas</li>
+            <li data-correct="false">75 horas</li>
+          </ul>
+          <div class="explain">Esforço = Test Points × horas por Test Point = 150 × 2 = 300 horas (exemplo prático da TPA).</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 3</span>
+          <p>No Planning Poker, as cartas usam valores da sequência:</p>
+          <ul class="opts">
+            <li data-correct="false">1, 2, 4, 8, 16</li>
+            <li data-correct="true">1, 2, 3, 5, 8, 13 (Fibonacci)</li>
+            <li data-correct="false">1, 10, 100</li>
+            <li data-correct="false">Qualquer número inteiro</li>
+          </ul>
+          <div class="explain">Cada membro escolhe uma carta com valores da sequência de Fibonacci (1, 2, 3, 5, 8, 13 etc.), e todos revelam ao mesmo tempo.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 4</span>
+          <p>Na estimativa baseada em risco, o risco é calculado como:</p>
+          <ul class="opts">
+            <li data-correct="false">Impacto + Probabilidade</li>
+            <li data-correct="true">Impacto × Probabilidade</li>
+            <li data-correct="false">Probabilidade / Impacto</li>
+            <li data-correct="false">Pontos de função × peso</li>
+          </ul>
+          <div class="explain">O passo a passo diz: calcule o risco (ex.: Risco = Impacto × Probabilidade). Funcionalidades com risco mais alto recebem mais testes e recursos.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 5</span>
+          <p>Um módulo tem cadastro (20 PF, peso 1,3), consulta (10 PF, peso 1,1) e relatórios (10 PF, peso 1,0). Com 1 PT = 2 h, o esforço é:</p>
+          <ul class="opts">
+            <li data-correct="false">80 horas</li>
+            <li data-correct="true">94 horas</li>
+            <li data-correct="false">47 horas</li>
+            <li data-correct="false">120 horas</li>
+          </ul>
+          <div class="explain">PT = 26 + 11 + 10 = 47. Esforço = 47 × 2 = 94 horas. (47 é o número de PT, não de horas.)</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 6</span>
+          <p>"Mutation score &gt; x pode indicar que o software é de qualidade" é um exemplo de:</p>
+          <ul class="opts">
+            <li data-correct="false">Medida</li>
+            <li data-correct="false">Métrica</li>
+            <li data-correct="true">Indicador</li>
+            <li data-correct="false">Estimativa</li>
+          </ul>
+          <div class="explain">Indicador é a variável que interpreta uma métrica. O mutation score sozinho é a métrica; a regra "&gt; x indica qualidade" é o indicador.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 7</span>
+          <p>No GQM, a ordem correta de definição é:</p>
+          <ul class="opts">
+            <li data-correct="false">Métrica → Questão → Meta</li>
+            <li data-correct="true">Meta (objetivo) → Questão → Métrica</li>
+            <li data-correct="false">Questão → Métrica → Meta</li>
+            <li data-correct="false">Métrica → Meta → Questão</li>
+          </ul>
+          <div class="explain">GQM = Goal, Question, Metric: uma forma sistematizada de definir métricas a partir de objetivos.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 8</span>
+          <p>O número de módulos que chamam o módulo em consideração é chamado de:</p>
+          <ul class="opts">
+            <li data-correct="false">Fan-out</li>
+            <li data-correct="true">Fan-in</li>
+            <li data-correct="false">Stickness</li>
+            <li data-correct="false">Data slice</li>
+          </ul>
+          <div class="explain">Fan-in = quem me chama; fan-out = quem eu chamo. Ambas são métricas de acoplamento.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 9</span>
+          <p>Uma equipe detectou 45 defeitos em teste (DD) e os usuários encontraram 5 falhas em uso (FU). A eficácia na detecção de defeitos é:</p>
+          <ul class="opts">
+            <li data-correct="false">11%</li>
+            <li data-correct="false">50%</li>
+            <li data-correct="true">90%</li>
+            <li data-correct="false">100%</li>
+          </ul>
+          <div class="explain">Eficácia = DD / (DD + FU) × 100 = 45 / 50 × 100 = 90%.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 10</span>
+          <p>O Fator de Teste é calculado como:</p>
+          <ul class="opts">
+            <li data-correct="true">Nº de linhas dos testes / Nº de linhas do sistema</li>
+            <li data-correct="false">Nº de testes aprovados / Nº de testes executados</li>
+            <li data-correct="false">Nº de defeitos / Nº de testes</li>
+            <li data-correct="false">Tempo de teste / tempo total do projeto</li>
+          </ul>
+          <div class="explain">É uma métrica de abrangência dos testes: Fator de Teste = Nº de linhas dos testes / Nº de linhas do sistema.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 11</span>
+          <p>Qual é um exemplo de teste dinâmico, segundo o PDF?</p>
+          <ul class="opts">
+            <li data-correct="false">Erros de sintaxe</li>
+            <li data-correct="false">Práticas ruins de programação</li>
+            <li data-correct="true">Tempo de resposta da aplicação</li>
+            <li data-correct="false">Leitura do código-fonte</li>
+          </ul>
+          <div class="explain">Dinâmico (blackbox): tempo de resposta, performance, adaptação a ambientes, comportamento funcional. Erros de sintaxe e práticas ruins são da análise estática.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 12</span>
+          <p>Uma automação custou 50 horas e economizou 200 horas de trabalho. O ROI da automação é:</p>
+          <ul class="opts">
+            <li data-correct="false">0,25</li>
+            <li data-correct="false">4</li>
+            <li data-correct="true">3</li>
+            <li data-correct="false">150</li>
+          </ul>
+          <div class="explain">ROI = (tempo economizado − investimento) / investimento = (200 − 50) / 50 = 3.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 13</span>
+          <p>Na IEEE 829-2008, quais documentos são gerados pela execução dos testes e alimentam o Relatório de Sumário de Teste?</p>
+          <ul class="opts">
+            <li data-correct="false">Plano de Teste e Especificação de Caso de Teste</li>
+            <li data-correct="true">Log de Teste e Relatório de Incidente de Teste</li>
+            <li data-correct="false">Documentação do Item e Documentação do Projeto</li>
+            <li data-correct="false">Especificação de Projeto e de Procedimento de Teste</li>
+          </ul>
+          <div class="explain">Depois da "Execução dos testes" vêm o Log de Teste e o Relatório de Incidente de Teste, que convergem no Relatório de Sumário de Teste.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 14</span>
+          <p>Segundo o PDF, a precisão da TPA depende principalmente:</p>
+          <ul class="opts">
+            <li data-correct="false">Do número de testadores da equipe</li>
+            <li data-correct="true">Da qualidade dos dados históricos e da correta avaliação dos fatores de complexidade</li>
+            <li data-correct="false">Da linguagem de programação usada</li>
+            <li data-correct="false">Do consenso do time em votação</li>
+          </ul>
+          <div class="explain">Observação importante do slide. Consenso por votação é característica do Planning Poker, não da TPA.</div>
+        </div>
+      </div>
+
+      <div class="card" id="cram" data-nav="Revisão relâmpago" data-auto>
+        <h3>Revisão relâmpago (para os últimos minutos antes da prova)</h3>
+        <div class="cram-grid">
+          <div class="cram-card"><h5>Estimativa</h5><ul><li>Parecer baseado em evidências</li><li>Histórico + modelos</li><li>Não é exata (sub × superestimar)</li></ul></div>
+          <div class="cram-card"><h5>3 técnicas</h5><ul><li>TPA: PF + complexidade + qualidade → horas</li><li>Poker: Fibonacci, consenso, Story Points</li><li>Risco: impacto × probabilidade</li></ul></div>
+          <div class="cram-card"><h5>Pontos de teste</h5><ul><li>PT = Σ PF × peso</li><li>Esforço = PT × produtividade</li><li>40 PF → 47 PT → 94 h</li></ul></div>
+          <div class="cram-card"><h5>Estático × dinâmico</h5><ul><li>Estático: whitebox, código</li><li>Dinâmico: blackbox, entrada/saída, complementar</li></ul></div>
+          <div class="cram-card"><h5>Medir</h5><ul><li>Medida → métrica → indicador</li><li>GQM: objetivo → pergunta → métrica</li></ul></div>
+          <div class="cram-card"><h5>Fórmulas de métrica</h5><ul><li>Eficácia = DD/(DD+FU) × 100</li><li>Fator de Teste = linhas teste / linhas sistema</li><li>ROI = (econ. − invest.) / invest.</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Material gerado a partir dos slides "Estimativas, Medidas, Métricas e Indicadores em Gestão de Processo de Teste" (Prof. Cleiton Tavares, PUC Minas; adaptados do material do Prof. Lesandro Ponciano). Todo o conteúdo segue fielmente o PDF original.
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const totalBlocks = document.querySelectorAll('[data-dot]').length;
+let readSet = new Set();
+
+function updateProgress(){
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const pct = Math.round((readSet.size/totalBlocks)*100);
+  fill.style.width = pct + '%';
+  label.textContent = readSet.size + ' de ' + totalBlocks + ' blocos lidos';
+}
+
+function markRead(id, checkbox){
+  if(checkbox.checked){ readSet.add(id); } else { readSet.delete(id); }
+  const dot = document.querySelector('[data-dot="'+id+'"]');
+  if(dot){ dot.classList.toggle('done', checkbox.checked); }
+  updateProgress();
+}
+
+const autoIds = ['recap-est', 'recap-met', 'mapa', 'decore', 'confusoes', 'pegadinhas', 'quiz', 'cram'];
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      if(autoIds.includes(id) && !readSet.has(id)){
+        readSet.add(id);
+        const dot = document.querySelector('[data-dot="'+id+'"]');
+        if(dot){ dot.classList.add('done'); }
+        updateProgress();
+      }
+    }
+  });
+},{threshold:0.4});
+autoIds.forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) observer.observe(el);
+});
+
+function toggleAns(btn){
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+}
+
+document.querySelectorAll('.quiz-item').forEach(item=>{
+  const opts = item.querySelectorAll('.opts li');
+  const explain = item.querySelector('.explain');
+  opts.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      if(item.classList.contains('answered')) return;
+      item.classList.add('answered');
+      opts.forEach(o=>{
+        if(o.dataset.correct === 'true'){ o.classList.add('correct'); }
+        else if(o === opt){ o.classList.add('wrong'); }
+      });
+      explain.classList.add('show');
+    });
+  });
+});
+
+const navLinks = document.querySelectorAll('.navlist a');
+const sectionsToWatch = Array.from(navLinks).map(a=>document.getElementById(a.dataset.target)).filter(Boolean);
+const navObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const link = document.querySelector('.navlist a[data-target="'+entry.target.id+'"]');
+    if(!link) return;
+    if(entry.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+},{rootMargin:'-15% 0px -70% 0px'});
+sectionsToWatch.forEach(sec=>navObserver.observe(sec));
+
+const mobileToggle = document.getElementById('mobileToggle');
+const navlist = document.getElementById('navlist');
+if(mobileToggle){
+  mobileToggle.addEventListener('click', ()=>{ navlist.classList.toggle('open'); });
+  navlist.addEventListener('click', (e)=>{
+    if(e.target.tagName === 'A' && window.innerWidth <= 860){ navlist.classList.remove('open'); }
+  });
+}
+
+document.querySelectorAll('.tabs').forEach(tb=>{
+  const btns = tb.querySelectorAll('.tab-btns button');
+  const panels = tb.querySelectorAll('.tab-panel');
+  btns.forEach((b,i)=>b.addEventListener('click',()=>{
+    btns.forEach(x=>x.classList.remove('on')); panels.forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); panels[i].classList.add('on');
+  }));
+});
+(function(){
+  const items = document.querySelectorAll('#quiz .quiz-item');
+  const sc = document.getElementById('quizScore');
+  if(!sc) return;
+  let ok=0, done=0;
+  const upd=()=>{ sc.textContent = 'Acertos: '+ok+' de '+done+' respondidas ('+items.length+' no total)'; };
+  items.forEach(it=>{
+    it.querySelectorAll('.opts li').forEach(li=>li.addEventListener('click',()=>{
+      if(it.dataset.counted) return; it.dataset.counted='1'; done++;
+      if(li.dataset.correct==='true') ok++; upd();
+    }));
+  });
+  upd();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bad Smells — Guia de Estudo Visual</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--ink:#1d2433;--muted:#5d6779;--line:#e2e7f0;--accent:#2f6fed;
+  --good:#12a36b;--goodbg:#e6f7ef;--bad:#d6453d;--badbg:#fdecea;--warn:#c77a00;--warnbg:#fff4de;--key:#2f6fed;--keybg:#e8f0ff;
+  --trap:#8a3ffc;--trapbg:#f1e8ff;--code:#0f1623;--codeink:#e6edf7;--shadow:0 2px 10px rgba(20,30,60,.07);
+}
+[data-theme=dark]{
+  --bg:#0f1420;--card:#171e2e;--ink:#e8edf7;--muted:#9aa6bd;--line:#26304a;--accent:#6c9bff;
+  --goodbg:#10322a;--badbg:#3a1b1b;--warnbg:#3a2d10;--keybg:#16264a;--trapbg:#2a1d48;--shadow:none;--code:#0a0e17;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top h1{font-size:1rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{width:160px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.ptxt{font-size:.8rem;color:var(--muted);white-space:nowrap}
+button,.btn{font:inherit;cursor:pointer}
+.ibtn{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:16px 10px 40px 16px;font-size:.88rem}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:2px}
+nav.side a:hover{background:var(--card)}
+nav.side a.on{background:var(--keybg);color:var(--accent);font-weight:600}
+nav.side .grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+main{padding:20px 20px 80px;min-width:0}
+#menuBtn{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;left:0;top:57px;width:260px;background:var(--card);z-index:60;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
+  nav.side.open{transform:none}
+  #menuBtn{display:inline-block}
+  .pbar{width:70px}
+}
+.hero{background:linear-gradient(135deg,#2f6fed,#7b4dff);color:#fff;border-radius:18px;padding:28px 26px;margin-bottom:22px}
+.hero h2{margin:0 0 6px;font-size:1.8rem}
+.hero p{margin:6px 0;opacity:.95}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.how div{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font-size:.9rem}
+section.module,section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin:0 0 26px;border-top:6px solid var(--c,var(--accent))}
+.mh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.num{background:var(--c,var(--accent));color:#fff;font-weight:700;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center}
+.mh h2{margin:0;font-size:1.5rem;flex:1}
+.slidetag{font-size:.75rem;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.done{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+h3{font-size:1.02rem;margin:22px 0 8px;color:var(--c,var(--accent))}
+h3 .n{display:inline-grid;place-items:center;background:var(--c,var(--accent));color:#fff;width:24px;height:24px;border-radius:50%;font-size:.8rem;margin-right:6px}
+p{margin:8px 0}
+.callout{border-left:5px solid;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.callout b.t{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.callout.key{background:var(--keybg);border-color:var(--key)}.callout.key b.t{color:var(--key)}
+.callout.warn{background:var(--warnbg);border-color:var(--warn)}.callout.warn b.t{color:var(--warn)}
+.callout.trap{background:var(--trapbg);border-color:var(--trap)}.callout.trap b.t{color:var(--trap)}
+.callout.good{background:var(--goodbg);border-color:var(--good)}.callout.good b.t{color:var(--good)}
+.callout.bad{background:var(--badbg);border-color:var(--bad)}.callout.bad b.t{color:var(--bad)}
+.dg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.node{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;max-width:260px}
+.node small{color:var(--muted)}
+.node.bad{border-color:var(--bad);background:var(--badbg)}
+.node.good{border-color:var(--good);background:var(--goodbg)}
+.node.key{border-color:var(--key);background:var(--keybg)}
+.arrow{font-weight:700;color:var(--c,var(--accent));text-align:center;font-size:.85rem;padding:0 4px}
+.arrow::after{content:" ➜";font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rcard h4{margin:0 0 4px;font-size:.98rem;color:var(--c,var(--accent))}
+.rcard p{margin:0;font-size:.92rem}
+.chip{display:inline-block;background:var(--keybg);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600;margin:2px 3px 2px 0}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card)}
+details.acc>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.acc>summary::before{content:"▸";color:var(--c,var(--accent));transition:transform .15s}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>div{padding:2px 16px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px 8px 0 0;padding:6px 12px;font-size:.85rem}
+.tabs button.on{background:var(--code);color:var(--codeink);border-color:var(--code)}
+pre.code{background:var(--code);color:var(--codeink);border-radius:0 10px 10px 10px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre}
+pre.code .cm{color:#7f8ea8;font-style:italic}pre.code .kw{color:#7fb2ff}
+.tabpane{display:none}.tabpane.on{display:block}
+.cap{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
+.must{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 16px;margin-top:18px}
+.must h3{margin:0 0 6px;color:var(--good)}
+.must ul{margin:6px 0 10px;padding-left:20px}
+.qa{border:1px solid var(--line);background:var(--card);border-radius:10px;margin:6px 0}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.93rem}
+.qa div{padding:0 12px 10px;font-size:.93rem}
+.review{background:var(--keybg);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.93rem}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0;display:block;overflow-x:auto}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--bg);position:sticky;top:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fc{perspective:800px;cursor:pointer;min-height:150px}
+.fc>div{border:2px solid var(--line);border-radius:14px;padding:14px;min-height:150px;background:var(--card);display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.9rem}
+.fc .front{font-weight:700;font-size:1.05rem}
+.fc .back{display:none;text-align:left;border-color:var(--accent);background:var(--keybg)}
+.fc.flip .front{display:none}.fc.flip .back{display:flex}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sm{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;font-size:.85rem;background:var(--bg);color:var(--muted)}
+.sm.cov{background:var(--keybg);color:var(--ink);font-weight:700;border-color:var(--accent);text-decoration:none;display:block}
+.sm.shot{border-style:dashed;border-color:var(--warn);color:var(--ink);font-weight:700;background:var(--warnbg)}
+.quiz .q{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.quiz .q p.qq{font-weight:600;margin:0 0 8px}
+.quiz pre{margin:6px 0 10px;border-radius:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:5px 0}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:var(--goodbg);border-color:var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.exp{display:none;margin-top:6px;font-size:.92rem}
+.q.answered .exp{display:block}
+.score{position:sticky;top:60px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.drill{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.drill select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.drill .r.ok select{border-color:var(--good);background:var(--goodbg)}
+.drill .r.no select{border-color:var(--bad);background:var(--badbg)}
+.diag button.sym{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:4px 4px 4px 0;text-align:left}
+.diag button.sym.on{border-color:var(--accent);background:var(--keybg)}
+#diagOut{margin-top:10px}
+.pri{display:inline-block;background:var(--bad);color:#fff;border-radius:6px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp,.drill{grid-template-columns:1fr}main{padding:14px 12px 80px}section.module,section.sec{padding:16px}}
+.quick li{margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ibtn" id="menuBtn" aria-label="Menu">☰</button>
+  <h1>🧪 Bad Smells — Guia de Estudo</h1>
+  <div class="pbar" title="Progresso"><i id="pfill"></i></div>
+  <span class="ptxt" id="ptxt">0/11</span>
+  <button class="ibtn" id="themeBtn" aria-label="Tema">🌓</button>
+</header>
+<div class="layout">
+<nav class="side" id="nav"></nav>
+<main id="main">
+
+<div class="hero" id="topo">
+  <h2>Bad Smells em Código Fonte</h2>
+  <p>PUC Minas · Teste de Software · Engenharia de Software · Prof. Cleiton Tavares</p>
+  <p>Material construído a partir do PDF (29 slides). Do zero até resolver questões de prova — em blocos curtos.</p>
+  <div class="how">
+    <div>🪜 <b>Blocos pequenos</b><br>Cada smell segue o mesmo caminho: simples → imagem → aprofunde → correção → código.</div>
+    <div>👆 <b>Clique para revelar</b><br>Setas ▸ abrem explicações. Respostas das perguntas ficam escondidas.</div>
+    <div>✅ <b>Marque "Entendi"</b><br>O progresso no topo conta os módulos concluídos.</div>
+    <div>🏷️ <b>Legenda</b><br><span class="chip">PDF</span> = está nos slides · <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span> = ajuda minha, <u>não</u> está no PDF.</div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO 0 ========== -->
+<section class="module" id="intro" data-nav="0 · O que é Bad Smell" data-grp="Base" style="--c:#2f6fed">
+  <div class="mh"><div class="num">0</div><h2>O que é um Bad Smell?</h2><span class="slidetag">slides 2–3</span>
+  <label class="done"><input type="checkbox" data-done="intro"> Entendi</label></div>
+
+  <h3><span class="n">1</span>Em palavras simples</h3>
+  <p>Um <b>mau cheiro</b> (<i>bad smell</i>) é um <b>sintoma no código</b> que <b>possivelmente</b> indica um problema.</p>
+  <div class="callout key"><b class="t">Fixe</b>Mau cheiro = <u>sintoma</u>, não é garantia de erro. O PDF usa a palavra "possivelmente".</div>
+  <div class="callout good"><b class="t">Analogia <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></b>Cheiro estranho na cozinha não é incêndio, mas é um aviso para ir investigar. O código pode até funcionar — o cheiro diz que a estrutura merece atenção.</div>
+
+  <h3><span class="n">2</span>Os três pilares da definição</h3>
+  <div class="dg">
+    <div class="node key"><b>Sintoma</b><br><small>algo observável no código-fonte</small></div>
+    <div class="node key"><b>Possivelmente</b><br><small>indica, não prova, um problema</small></div>
+    <div class="node key"><b>Subjetivo</b><br><small>varia conforme linguagem, desenvolvedores e metodologia</small></div>
+  </div>
+
+  <details class="acc"><summary>3 · Aprofunde: smell × bug (comparação para entender)</summary><div>
+    <table class="t"><tr><th></th><th>Bug</th><th>Bad smell</th></tr>
+    <tr><td>O que é</td><td>Defeito: o programa se comporta errado</td><td>Sintoma de possível problema na estrutura do código</td></tr>
+    <tr><td>Certeza?</td><td>Sim, há falha</td><td>Não — "possivelmente"</td></tr>
+    <tr><td>Quem decide?</td><td>O comportamento observado</td><td>Julgamento (subjetivo)</td></tr></table>
+    <p class="cap">Tabela feita por mim para você diferenciar. O PDF só afirma o que está no bloco "Fixe" acima e a subjetividade.</p>
+    <div class="callout trap"><b class="t">Pegadinha</b>Determinar o que é (ou não) mau cheiro é <b>subjetivo</b>. Se a prova disser "todo mau cheiro é erro" ou "é objetivo e igual para todo mundo" → falso.</div>
+  </div></details>
+
+  <h3><span class="n">4</span>Catálogos de Fowler</h3>
+  <div class="dg">
+    <div class="node"><b>1999</b><br>22 bad smells</div><div class="arrow">evolui</div><div class="node good"><b>2018</b><br>24 bad smells</div>
+  </div>
+  <p class="cap">Referência do PDF: Martin Fowler, <i>Refactoring: Improving the Design of Existing Code</i>, Addison-Wesley, 1ª edição, 1999.</p>
+
+  <h3><span class="n">5</span>A lista (slide 3) — clique nos que têm slide próprio</h3>
+  <div class="smgrid" id="smgrid"></div>
+  <div class="callout warn"><b class="t">Atenção</b>A lista do slide tem 22 nomes (o catálogo de 1999). Em <b>negrito</b> no slide estão 11 smells; <b>10</b> têm slide explicativo. <b>Shotgun Surgery</b> está em negrito, mas <u>o PDF não tem slide explicando</u> — não invente definição; só saiba que ele existe na lista.</div>
+
+  <details class="acc"><summary>6 · Agrupamento para estudar <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></summary><div>
+    <p>Para organizar a cabeça (agrupamento meu, <u>não</u> está no PDF):</p>
+    <div class="grid">
+      <div class="rcard"><h4>📏 Tamanho / excesso</h4><p>Long Method · Large Class · Long Parameter List</p></div>
+      <div class="rcard"><h4>♻️ Repetição</h4><p>Duplicated Code · Switch Statements</p></div>
+      <div class="rcard"><h4>📍 Responsabilidade / lugar errado</h4><p>Divergent Change · Feature Envy</p></div>
+      <div class="rcard"><h4>🧬 Classes e herança</h4><p>Lazy Class · Refused Bequest</p></div>
+      <div class="rcard"><h4>💬 Sinal em texto</h4><p>Comments</p></div>
+    </div>
+  </div></details>
+
+  <div class="must"><h3>Eu preciso saber isso</h3>
+    <ul><li>Mau cheiro = sintoma no código que <b>possivelmente</b> indica problema.</li><li>É <b>subjetivo</b>: depende de linguagem, desenvolvedores, metodologia.</li><li>Fowler: <b>1999 → 22</b>; <b>2018 → 24</b>.</li></ul>
+    <details class="qa"><summary>Mau cheiro garante que existe bug?</summary><div>Não. É um sintoma que possivelmente indica problema.</div></details>
+    <details class="qa"><summary>Quantos smells nos catálogos de 1999 e 2018?</summary><div>22 e 24.</div></details>
+    <details class="qa"><summary>Por que dois programadores podem discordar sobre um mesmo trecho?</summary><div>Porque identificar mau cheiro é subjetivo (varia com linguagem, desenvolvedores e metodologias).</div></details>
+  </div>
+  <div class="review"><b>🔁 Revisão curta:</b> smell = sintoma + "possivelmente" + subjetivo. Catálogo Fowler: 22 (1999) e 24 (2018).</div>
+</section>
+
+<div id="modules"></div>
+
+<!-- ========== DIAGNÓSTICO ========== -->
+<section class="sec" id="diag" data-nav="Diagnóstico sintoma → smell" data-grp="Ferramentas" style="--c:#0e9aa7">
+  <div class="mh"><h2>🩺 Diagnóstico: do sintoma ao smell</h2></div>
+  <p>Clique no sintoma que você vê no código. (Ferramenta de estudo montada a partir das definições do PDF.)</p>
+  <div class="diag" id="diagBtns"></div>
+  <div id="diagOut"></div>
+</section>
+
+<!-- ========== REVISÃO GERAL ========== -->
+<section class="sec" id="geral" data-nav="Revisão geral" data-grp="Fechamento" style="--c:#2f6fed">
+  <div class="mh"><h2>🗺️ Revisão geral do PDF</h2></div>
+  <h3>Mapa: smell → como corrigir</h3>
+  <div id="mapa"></div>
+  <h3>Tabela-resumo</h3>
+  <div id="resumoTab"></div>
+  <h3>Refatoração → em quais smells aparece</h3>
+  <div id="refTab"></div>
+  <div class="callout key"><b class="t">Macete</b><b>Extract Method</b> aparece em 5 smells (Duplicated Code, Long Method, Feature Envy, Switch Statements, Comments). <b>Extract Class</b> aparece em 2 (Large Class, Divergent Change).</div>
+</section>
+
+<section class="sec" id="decore" data-nav="Decore isto" data-grp="Fechamento" style="--c:#12a36b">
+  <div class="mh"><h2>🧠 Decore isto</h2></div>
+  <h3>Flashcards (clique para virar)</h3>
+  <div class="fgrid" id="fcards"></div>
+  <h3>Associe a refatoração ao smell <span class="chip">treino</span></h3>
+  <div id="drill"></div>
+  <div style="margin:8px 0"><button class="ibtn" id="drillBtn">Verificar</button> <span id="drillRes"></span></div>
+  <h3>Frases-chave</h3>
+  <table class="t">
+    <tr><th>Smell</th><th>Frase para decorar</th></tr>
+    <tr><td>Duplicated Code</td><td>A <b>mesma estrutura</b> em mais de um lugar → Extract Method / Pull Up Method</td></tr>
+    <tr><td>Long Method</td><td>Um método que <b>centraliza</b> o comportamento da classe → Extract Method / Replace Method with Method Object</td></tr>
+    <tr><td>Large Class</td><td>Classe fazendo muito: <b>muitos atributos e muito código</b> → Extract Class / Extract Subclass</td></tr>
+    <tr><td>Long Parameter List</td><td>Herança da programação estruturada (evitar globais) → Introduce Parameter Object</td></tr>
+    <tr><td>Divergent Change</td><td>Classe alterada de <b>maneiras diferentes por motivos diferentes</b> → Extract Class</td></tr>
+    <tr><td>Feature Envy</td><td>Código mais interessado em <b>outra classe</b> → Move Method/Field; Extract Method</td></tr>
+    <tr><td>Switch Statements</td><td>Parecido com código duplicado: <b>mesmo switch</b> em vários lugares → Extract Method / Replace Conditional with Polymorphism</td></tr>
+    <tr><td>Lazy Class</td><td>Não faz o <b>suficiente para se pagar</b> → Collapse Hierarchy / Inline Class</td></tr>
+    <tr><td>Refused Bequest</td><td>Subclasse herda e <b>não precisa</b>; hierarquia provavelmente errada → Push Down / Replace Inheritance with Delegation</td></tr>
+    <tr><td>Comments</td><td>Não são smell em si; <b>desodorante</b> de código ruim → Extract Method / Rename Method/Field</td></tr>
+  </table>
+  <div class="callout good"><b class="t">Números</b>22 (1999) · 24 (2018) · 11 smells em negrito na lista · 10 com slide próprio.</div>
+</section>
+
+<section class="sec" id="confusos" data-nav="Não confundir" data-grp="Fechamento" style="--c:#8a3ffc">
+  <div class="mh"><h2>⚖️ Conceitos que não posso confundir</h2></div>
+  <div id="confBox"></div>
+</section>
+
+<section class="sec" id="pegadinhas" data-nav="Pegadinhas" data-grp="Fechamento" style="--c:#d6453d">
+  <div class="mh"><h2>⚠️ Possíveis pegadinhas</h2></div>
+  <div id="trapBox"></div>
+</section>
+
+<section class="sec" id="prova" data-nav="Bateria de questões" data-grp="Prova" style="--c:#c77a00">
+  <div class="mh"><h2>📝 Bateria de questões prováveis</h2></div>
+  <p>Clique na alternativa. A explicação aparece depois da resposta.</p>
+  <div class="score"><b id="sc">0 acertos / 0 respondidas</b><span id="scTot"></span><button class="ibtn" id="resetQ">Reiniciar</button></div>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<section class="sec" id="rapida" data-nav="Revisão rápida (pré-prova)" data-grp="Prova" style="--c:#12a36b">
+  <div class="mh"><h2>⚡ Revisão rápida para antes da prova</h2></div>
+  <p>Leia de cima para baixo em ~3 minutos.</p>
+  <ol class="quick" id="quickList"></ol>
+  <div class="callout trap"><b class="t">Últimos lembretes</b><ul>
+    <li>Smell = <b>sintoma</b>, "possivelmente" problema, <b>subjetivo</b>.</li>
+    <li>Fowler: 1999 → 22 · 2018 → 24.</li>
+    <li>Comments: <b>não são smell</b>; são desodorante de código ruim.</li>
+    <li>Pull Up (sobe, para duplicação) × Push Down (desce, para Refused Bequest).</li>
+    <li>Extract Class (divide) × Inline Class (junta).</li>
+    <li>Shotgun Surgery: só o nome está no PDF.</li></ul></div>
+</section>
+
+<section class="sec" id="cobertura" data-nav="Conferência com o PDF" data-grp="Prova" style="--c:#5d6779">
+  <div class="mh"><h2>🔎 Conferência: PDF × este material</h2></div>
+  <details class="acc"><summary>Ver slide a slide</summary><div>
+  <table class="t"><tr><th>Slides</th><th>Conteúdo</th><th>Onde está aqui</th></tr>
+  <tr><td>1–2</td><td>Título, definição de mau cheiro, subjetividade, catálogos 1999/2018</td><td>Módulo 0</td></tr>
+  <tr><td>3</td><td>Lista de bad smells (22)</td><td>Módulo 0 (grade clicável)</td></tr>
+  <tr><td>4–6</td><td>Duplicated Code + exemplo CheckingAccount/SavingsAccount</td><td>Módulo 1</td></tr>
+  <tr><td>7–8</td><td>Long Method / God Method + exemplo Long_test</td><td>Módulo 2</td></tr>
+  <tr><td>9–13</td><td>Large Class / God Class + exemplo Game (Trivia)</td><td>Módulo 3</td></tr>
+  <tr><td>14–15</td><td>Long Parameter List + PollutantEntry</td><td>Módulo 4</td></tr>
+  <tr><td>16–17</td><td>Divergent Change + Hero/Armor</td><td>Módulo 5</td></tr>
+  <tr><td>18–19</td><td>Feature Envy + ContactInfo/User</td><td>Módulo 6</td></tr>
+  <tr><td>20–22</td><td>Switch Statements + Shape (switch, instanceof, polimorfismo)</td><td>Módulo 7</td></tr>
+  <tr><td>23–24</td><td>Lazy Class + PaymentController/Service</td><td>Módulo 8</td></tr>
+  <tr><td>25–26</td><td>Refused Bequest + Animal/Chair e Vehicle/Car/Plane</td><td>Módulo 9</td></tr>
+  <tr><td>27</td><td>Comments</td><td>Módulo 10</td></tr>
+  <tr><td>28</td><td>Referências (Fowler, refactoring.guru, Prof. Eduardo Figueiredo/DCC/UFMG, links de exemplos)</td><td>Abaixo</td></tr>
+  <tr><td>29</td><td>Slide de perguntas</td><td>—</td></tr></table>
+  <p><b>Referências do PDF:</b> Martin Fowler, <i>Refactoring</i> (1999) · refactoring.guru/pt-br/smells · Prof. Eduardo Figueiredo (DCC/UFMG) · exemplos de código: makolyte.com (Large Class), konfhub.medium.com (Long Parameter List), dev.to/producthackers (Divergent Change), thecodebuzz.com (Feature Envy), hanuska.blogspot.com (Switch), linuxtut.com, c-sharpcorner.com (Refused Bequest).</p>
+  <p class="cap">Lacuna declarada: Shotgun Surgery e os 11 smells não-negritados da lista aparecem só como nome no PDF (slide 3).</p>
+  </div></details>
+</section>
+
+<footer>Material de estudo gerado a partir do PDF "Bad Smells em Código Fonte" — PUC Minas.</footer>
+</main>
+</div>
+
+<script>
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl=c=>esc(c).replace(/(\/\/[^\n]*)|\b(public|private|protected|class|return|if|else|for|switch|case|break|new|throw|throws|interface|implements|void|int|double|string|String|namespace|using|def|val|readonly|abstract|boolean)\b/g,(m,cm,kw)=>cm?`<span class="cm">${cm}</span>`:`<span class="kw">${kw}</span>`);
+const N=(t,c='')=>`<div class="node ${c}">${t}</div>`;
+const AR=t=>`<div class="arrow">${t}</div>`;
+const DG=(...x)=>`<div class="dg">${x.join('')}</div>`;
+const IL=`<span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span>`;
+const PDF=`<span class="chip">PDF</span>`;
+
+/* ---------------- DADOS DOS MÓDULOS ---------------- */
+const M=[
+{id:'dup',n:1,t:'Duplicated Code',c:'#e8590c',slides:'slides 4–6',
+ one:'A mesma estrutura de código em mais de um lugar.',
+ simple:`<p>O <b>mesmo pedaço de código</b> aparece em mais de um lugar. O PDF resume: seu programa é <b>sempre melhor</b> quando você evita código duplicado.</p>`,
+ analogy:`No slide 4, um museu tem a Mona Lisa pendurada duas vezes; a correção deixa só uma. (Analogia minha: é como ter duas cópias da mesma receita — se você corrige uma, esquece a outra.)`,
+ diagram:DG(N('CheckingAccount<br><small>… teste do dígito (11-test) …</small>','bad'),N('SavingsAccount<br><small>… teste do dígito (11-test) …</small>','bad'),AR('Extract Method<br>+ Pull Up Method'),N('Superclasse<br><small>método único de validação</small>','good'))+`<p class="cap">${IL} O PDF só diz "refatorações candidatas"; o desenho mostra a aplicação sugerida.</p>`,
+ deep:`<p><b>Exemplo do PDF (slides 5–6):</b> o método <code>makeTransfer</code> existe em duas classes.</p>
+ <table class="t"><tr><th>Passo</th><th>CheckingAccount</th><th>SavingsAccount</th></tr>
+ <tr><td>1º</td><td>Checa limite (<code>transferLimit = 100</code>) → "Limit exceeded!"</td><td><b>Valida 11-test</b></td></tr>
+ <tr><td>2º</td><td><b>Valida 11-test</b></td><td><b>Busca conta e cria Transfer</b></td></tr>
+ <tr><td>3º</td><td><b>Busca conta e cria Transfer</b></td><td>Checa se a conta é a registrada → "Counter-account not registered!"</td></tr></table>
+ <p>Em <b>negrito</b> está o que se repete: o <b>11-test</b> (soma com <code>(9-i) × dígito</code>, e <code>sum % 11 == 0</code>) e a <b>busca da conta + criação do Transfer</b>.</p>
+ <div class="callout trap"><b class="t">Detalhe cobrável</b>As duas cópias não são idênticas letra a letra (a mensagem é "Invalid account number!" numa e "Invalid account number!!" na outra). Duplicação é sobre a <b>mesma estrutura</b>, não só texto igual.</div>`,
+ refs:[['Extract Method','Crie um novo método com o código duplicado.'],['Pull Up Method','Mova o método geral para uma superclasse.']],
+ code:[['Original: CheckingAccount',`public class CheckingAccount {
+    private int transferLimit = 100;
+
+    public Transfer makeTransfer(String counterAccount, Money amount)
+        throws BusinessException {
+        // 1. Check withdrawal limit:
+        if (amount.greaterThan(this.transferLimit)) {
+            throw new BusinessException("Limit exceeded!");
+        }
+        // 2. Assuming result is 9-digit bank account number, validate 11-test:
+        int sum = 0;
+        for (int i = 0; i < counterAccount.length(); i++) {
+            sum = sum + (9-i) * Character.getNumericValue(
+                counterAccount.charAt(i));
+        }
+        if (sum % 11 == 0) {
+            // 3. Look up counter account and make transfer object:
+            CheckingAccount acct = Accounts.findAcctByNumber(counterAccount);
+            Transfer result = new Transfer(this, acct, amount);
+            return result;
+        } else {
+            throw new BusinessException("Invalid account number!");
+        }
+    }
+}`],['Original: SavingsAccount',`public class SavingsAccount {
+    CheckingAccount registeredCounterAccount;
+
+    public Transfer makeTransfer(String counterAccount, Money amount)
+        throws BusinessException {
+        // 1. Assuming result is 9-digit bank account number, validate 11-test:
+        int sum = 0;
+        for (int i = 0; i < counterAccount.length(); i++) {
+            sum = sum + (9 - i) * Character.getNumericValue(
+                counterAccount.charAt(i));
+        }
+        if (sum % 11 == 0) {
+            // 2. Look up counter account and make transfer object:
+            CheckingAccount acct = Accounts.findAcctByNumber(counterAccount);
+            Transfer result = new Transfer(this, acct, amount);
+            // 3. Check whether withdrawal is to registered counter account:
+            if (result.getCounterAccount().equals(this.registeredCounterAccount)) {
+                return result;
+            } else {
+                throw new BusinessException("Counter-account not registered!");
+            }
+        } else {
+            throw new BusinessException("Invalid account number!!");
+        }
+    }
+}`],['Sugestão (ilustrativa)',`// ILUSTRATIVO — não está no PDF
+public abstract class Account {
+    // Extract Method + Pull Up Method:
+    protected boolean isValidAccountNumber(String number) {
+        int sum = 0;
+        for (int i = 0; i < number.length(); i++) {
+            sum = sum + (9 - i) * Character.getNumericValue(number.charAt(i));
+        }
+        return sum % 11 == 0;
+    }
+}
+// CheckingAccount e SavingsAccount passam a chamar isValidAccountNumber(...)`]],
+ must:['Duplicated Code = a <b>mesma estrutura</b> em mais de um lugar.','Corrigir: <b>Extract Method</b> e <b>Pull Up Method</b>.','Pull Up = mover para a <b>superclasse</b>.'],
+ qs:[['Que refatoração move um método geral para a superclasse?','Pull Up Method.'],['Duplicated Code exige texto 100% idêntico?','Não: é a mesma estrutura (no exemplo, as mensagens diferem por um "!").'],['Duas refatorações candidatas?','Extract Method e Pull Up Method.']],
+ rev:'Mesma estrutura em 2+ lugares → Extract Method (cria método) ou Pull Up Method (sobe para superclasse).'},
+
+{id:'lm',n:2,t:'Long Method / God Method',c:'#d6336c',slides:'slides 7–8',
+ one:'Um método que centraliza o comportamento de uma classe.',
+ simple:`<p>Um método <b>enorme</b> que faz tudo sozinho. Quanto mais longo, <b>mais difícil de entender</b>. O PDF também o chama de <b>God Method</b>: um método que <b>centraliza o comportamento</b> da classe.</p>`,
+ analogy:`No slide 7, o pergaminho "METHOD" gigante é serrado em pedaços menores. (Analogia minha: um capítulo de livro sem parágrafos nem subtítulos.)`,
+ diagram:DG(N('main()<br><small>toString · hex/octal/binário · valueOf · parseLong · getLong · decode · rotateLeft/Right</small>','bad'),AR('Extract Method'),N('exibeToString()','good'),N('exibeValueOf()','good'),N('exibeDecode()','good'))+DG(N('método','bad'),AR('Replace Method<br>with Method Object'),N('classe própria<br><small>(o método vira uma classe)</small>','good'))+`<p class="cap">${IL} Os nomes dos novos métodos são sugestão; as duas refatorações são do PDF.</p>`,
+ deep:`<p><b>Exemplo do PDF (slide 8):</b> a classe <code>Long_test</code> tem um <code>main</code> que demonstra, em sequência, vários métodos da classe <code>Long</code> do Java: <code>toString</code>, <code>toHexString / toOctalString / toBinaryString</code>, <code>valueOf</code>, <code>parseLong</code>, <code>getLong</code>, <code>decode</code>, <code>rotateLeft / rotateRight</code>.</p>
+ <p>Cada bloco tem um comentário explicando o que faz — cada bloco é um <b>candidato natural a virar um método</b> (conexão com o smell <i>Comments</i>).</p>
+ <div class="callout key"><b class="t">Quando usar qual</b><b>Extract Method</b>: dividir o método em dois (ou mais). <b>Replace Method with Method Object</b>: transformar o método na sua própria classe.</div>`,
+ refs:[['Extract Method','Divida o método em dois.'],['Replace Method with Method Object','Transforme o método em sua própria classe.']],
+ code:[['Trecho do exemplo',`// Java program to illustrate
+// various Long class methods
+public class Long_test {
+    public static void main(String args[]) {
+        long b = 55;
+        String bb = "45";
+        // Construct two Long objects
+        Long x = new Long(b);
+        Long y = new Long(bb);
+        // toString()
+        System.out.println("toString(b) = " + Long.toString(b));
+        // toHexString(), toOctalString(), toBinaryString()
+        // ... (valueOf, parseLong, getLong, decode, rotateLeft/Right)
+        // cada bloco comentado continua no mesmo main()
+    }
+}`]],
+ must:['Long Method = método que <b>centraliza</b> o comportamento da classe; longo = difícil de entender.','Também chamado <b>God Method</b>.','Corrigir: <b>Extract Method</b>; <b>Replace Method with Method Object</b>.'],
+ qs:[['Outro nome de Long Method?','God Method.'],['Qual refatoração transforma o método em classe?','Replace Method with Method Object.'],['Por que método longo é problema?','Quanto mais longo, mais difícil de entender.']],
+ rev:'Método gigante → Extract Method (divide) ou Replace Method with Method Object (vira classe).'},
+
+{id:'lc',n:3,t:'Large Class / God Class',c:'#7048e8',slides:'slides 9–13',
+ one:'Uma classe fazendo muito; sintomas: muitos atributos e muito código.',
+ simple:`<p>Uma classe que <b>faz coisa demais</b>. Sintomas do PDF: <b>muitos atributos</b> e <b>muito código</b>. Também chamada <b>God Class</b>.</p>`,
+ analogy:`No slide 9, a "LARGE CLASS" tem vários braços: telefone, aspirador, frigideira, laptop… (Analogia do slide: uma classe que acumula tarefas que não têm relação.)`,
+ diagram:DG(N('Game<br><b>10 atributos · 11 métodos</b><br><small>~200 linhas</small>','bad'),AR('Extract Class'),N('Game<br><small>jogadores, posições, bolsas, penalidade, Roll, WasCorrectlyAnswered…</small>','good'),N('Classe de perguntas<br><small>listas de perguntas, AskQuestion, CreateRockQuestion</small>','good'))+`<p class="cap">${IL} O slide 10 destaca duas responsabilidades dentro de Game: <b>"Getting the next question"</b> e <b>"Generating questions"</b>. O nome da nova classe é sugestão.</p>`,
+ deep:`<p><b>Exemplo do PDF (slides 10–13):</b> a classe <code>Game</code> (jogo de Trivia, 202 linhas).</p>
+ <div class="cmp"><div class="rcard"><h4>Atributos (10)</h4><p><code>_currentPlayer, _inPenaltyBox, _isGettingOutOfPenaltyBox, _places, _players, _purses</code> + <b>quatro listas de perguntas</b>: <code>_popQuestions, _rockQuestions, _scienceQuestions, _sportsQuestions</code></p></div>
+ <div class="rcard"><h4>Métodos (11)</h4><p><code>Add, AskQuestion, CreateRockQuestion, CurrentCategory, DidPlayerWin, Game, HowManyPlayers, IsPlayable, Roll, WasCorrectlyAnswered, WrongAnswer</code></p></div></div>
+ <p>No slide 10 foram marcados com caixa vermelha: as listas de perguntas, <code>AskQuestion</code> (pegar a próxima pergunta), <code>CreateRockQuestion</code> e o construtor <code>Game</code> (gerar perguntas). Esse conjunto é uma <b>responsabilidade separada</b> do "jogo em si".</p>
+ <div class="callout trap"><b class="t">Não confunda</b>Large Class é sobre <b>tamanho/excesso</b> (muitos atributos e código). Divergent Change (módulo 5) é sobre <b>motivos de mudança</b>. As duas usam Extract Class.</div>`,
+ refs:[['Extract Class','Divida uma classe em duas classes.'],['Extract Subclass','Crie uma subclasse da classe pai.']],
+ code:[['Atributos e construtor (slide 11)',`public class Game {
+    private readonly List<string> _players = new List<string>();
+    private readonly int[] _places = new int[6];
+    private readonly int[] _purses = new int[6];
+    private readonly bool[] _inPenaltyBox = new bool[6];
+
+    private readonly LinkedList<string> _popQuestions = new LinkedList<string>();
+    private readonly LinkedList<string> _scienceQuestions = new LinkedList<string>();
+    private readonly LinkedList<string> _sportsQuestions = new LinkedList<string>();
+    private readonly LinkedList<string> _rockQuestions = new LinkedList<string>();
+
+    private int _currentPlayer;
+    private bool _isGettingOutOfPenaltyBox;
+
+    public Game() {
+        for (var i = 0; i < 50; i++) {
+            _popQuestions.AddLast("Pop Question " + i);
+            _scienceQuestions.AddLast(("Science Question " + i));
+            _sportsQuestions.AddLast(("Sports Question " + i));
+            _rockQuestions.AddLast(CreateRockQuestion(i));
+        }
+    }
+}`],['AskQuestion (slide 12)',`private void AskQuestion() {
+    if (CurrentCategory() == "Pop") {
+        Console.WriteLine(_popQuestions.First());
+        _popQuestions.RemoveFirst();
+    }
+    if (CurrentCategory() == "Science") {
+        Console.WriteLine(_scienceQuestions.First());
+        _scienceQuestions.RemoveFirst();
+    }
+    // ... idem para Sports e Rock
+}`]],
+ must:['Large Class = classe fazendo muito; <b>muitos atributos e muito código</b>.','Também <b>God Class</b>.','Corrigir: <b>Extract Class</b> (divide em duas) e <b>Extract Subclass</b> (cria subclasse da classe pai).'],
+ qs:[['Dois sintomas de Large Class?','Muitos atributos e muito código.'],['Qual a diferença entre Extract Class e Extract Subclass?','Extract Class divide a classe em duas classes; Extract Subclass cria uma subclasse da classe pai.'],['Quais responsabilidades o slide 10 destaca em Game?','Pegar a próxima pergunta (AskQuestion) e gerar perguntas (CreateRockQuestion/construtor).']],
+ rev:'Classe gorda (muitos atributos + muito código) → Extract Class ou Extract Subclass.'},
+
+{id:'lpl',n:4,t:'Long Parameter List',c:'#1c7ed6',slides:'slides 14–15',
+ one:'Métodos/construtores com parâmetros demais.',
+ simple:`<p>Uma lista <b>longa de parâmetros</b>. Origem (PDF): na <b>programação estruturada</b>, tudo era passado como parâmetro para <b>evitar variáveis globais</b>. A <b>POO mudou</b> esta prática.</p>`,
+ analogy:`No slide 14, uma porta "METHOD" onde um monte de bonecos se espreme ao mesmo tempo; na solução, "SUB METHOD" organiza a entrada. (Analogia minha: preencher um formulário com 9 campos soltos em vez de entregar uma pasta organizada.)`,
+ diagram:DG(N('PollutantEntry(<br><b>9 parâmetros</b>)','bad'),AR('Introduce<br>Parameter Object'),N('PollutantEntry(<br>poucos objetos)','good'))+`<p class="cap">${IL} O slide não mostra o "depois"; a refatoração é a do PDF.</p>`,
+ deep:`<p><b>Exemplo do PDF (slide 15):</b> o construtor de <code>PollutantEntry</code> recebe <b>9 parâmetros</b>: <code>country, state, city, place, localDateTime, average, max, min, pollutant</code>.</p>
+ <details class="acc"><summary>Ideia de como agrupar ${IL}</summary><div><p>Parâmetros que "andam juntos" podem virar um objeto: por exemplo localização (country, state, city, place) e medições (average, max, min). Isso é só uma sugestão minha para visualizar <b>Introduce Parameter Object</b>.</p></div></details>
+ <div class="callout trap"><b class="t">Pegadinha</b>A explicação histórica é cobrável: foi a programação estruturada que levou a passar tudo por parâmetro (para evitar globais). Com POO essa prática mudou.</div>`,
+ refs:[['Introduce Parameter Object','Substituir vários parâmetros por um objeto.']],
+ code:[['PollutantEntry (slide 15)',`class PollutantEntry {
+    String country;
+    String state;
+    String city;
+    String place;
+    LocalDateTime localDateTime;
+    Float average;
+    Float max;
+    Float min;
+    String pollutant;
+
+    public PollutantEntry(String country, String state, String city,
+        String place, LocalDateTime localDateTime, Float average, Float max,
+        Float min, String pollutant) {
+        this.country = country;
+        this.state = state;
+        this.city = city;
+        this.place = place;
+        this.localDateTime = localDateTime;
+        this.average = average;
+        this.max = max;
+        this.min = min;
+        this.pollutant = pollutant;
+    }
+}`]],
+ must:['Origem: programação estruturada passava tudo como parâmetro para <b>evitar variáveis globais</b>.','<b>POO mudou</b> esta prática.','Corrigir: <b>Introduce Parameter Object</b>.'],
+ qs:[['Por que a programação estruturada criava listas longas?','Para evitar variáveis globais.'],['Refatoração do PDF para este smell?','Introduce Parameter Object (vários parâmetros → um objeto).'],['Quantos parâmetros tem o construtor de PollutantEntry?','9.']],
+ rev:'Muitos parâmetros → Introduce Parameter Object.'},
+
+{id:'dc',n:5,t:'Divergent Change',c:'#2b8a3e',slides:'slides 16–17',
+ one:'Classe alterada de maneiras diferentes por motivos diferentes.',
+ simple:`<p>Uma classe que muda <b>por motivos diferentes</b> e <b>de maneiras diferentes</b>. Regra do PDF: uma classe deve mudar como resultado de <b>apenas um tipo de modificação</b>.</p>`,
+ analogy:`No slide 16, uma caixa "CLASS" com engrenagens misturadas é dividida em "CLASS" e "CLASS 2" ligadas por um cabo. (Dica minha: pergunte "por que essa classe muda?" — se a resposta tem dois motivos, é Divergent Change.)`,
+ diagram:DG(N('Hero<br><small>stamina, health<br>armorHealth, armorStatus, armorRarity<br>defense(), attack()</small>','bad'),AR('Extract Class'),N('Hero<br><small>stamina, health, <b>armor: Armor</b><br>attack(), defense()</small>','good'),N('Armor<br><small>health, status, rarity<br>getHealth()</small>','good'))
+  ,
+ deep:`<p><b>Exemplo do PDF (slide 17):</b> <code>Hero</code> guarda atributos do herói <b>e</b> da armadura (<code>armorHealth</code>, <code>armorStatus</code>, <code>armorRarity</code>). Se a armadura mudar → mexe em Hero; se o herói mudar → mexe em Hero. <b>Dois motivos</b> de mudança na mesma classe.</p>
+ <p>Depois: os dados da armadura vão para a classe <code>Armor</code> e <code>Hero</code> passa a ter <code>armor: Armor</code>.</p>
+ <div class="callout trap"><b class="t">Não confunda</b><b>Large Class</b> = classe grande demais (muitos atributos/código). <b>Divergent Change</b> = classe que muda por <b>razões diferentes</b>. Mesma correção: <b>Extract Class</b>.</div>`,
+ refs:[['Extract Class','Divide a classe em duas.']],
+ code:[['Antes',`class Hero {
+  stamina: number;
+  health: number;
+  armorHealth: number;
+  armorStatus: number;
+  armorRarity: string;
+
+  defense(): void {
+   // ...
+  }
+
+  attack(): void {
+   // ...
+  }
+}`],['Depois',`class Hero {
+  stamina: number;
+  health: number;
+  armor: Armor;
+
+  attack(): void {
+   // ...
+  }
+
+  defense(): void {
+   // ...
+  }
+}
+
+class Armor {
+  health: number;
+  status: number;
+  rarity: string;
+
+  getHealth(): number {
+    // ...
+  }
+}`]],
+ must:['Divergent Change = classe alterada de <b>maneiras diferentes por motivos diferentes</b>.','Uma classe deve mudar por <b>apenas um tipo</b> de modificação.','Corrigir: <b>Extract Class</b>.'],
+ qs:[['Quantos tipos de modificação deveriam levar uma classe a mudar?','Apenas um.'],['Que refatoração do PDF corrige Divergent Change?','Extract Class.'],['No exemplo, o que saiu de Hero?','Os atributos da armadura (health, status, rarity), que foram para Armor.']],
+ rev:'Classe muda por razões diferentes → Extract Class.'},
+
+{id:'fe',n:6,t:'Feature Envy',c:'#f08c00',slides:'slides 18–19',
+ one:'Um fragmento de código mais interessado em uma classe diferente daquela em que está.',
+ simple:`<p>O código está <b>na classe errada</b>: ele se interessa mais pelos dados de <b>outra</b> classe. Exemplo do PDF: um método que acessa apenas atributos de outra classe.</p>`,
+ analogy:`No slide 18, documentos do lado de fora tentam entrar numa área "RESTRICTED AREA" com piscina, "invejando" o que há lá dentro. (Analogia do slide: o método quer estar onde estão os dados.)`,
+ diagram:DG(N('User.GetFullAddress()<br><small>só chama GetCity, GetState, GetStreetName de ContactInfo</small>','bad'),AR('Move Method'),N('ContactInfo.GetFullAddress()<br><small>o método vai morar com os dados</small>','good')),
+ deep:`<p><b>Exemplo do PDF (slide 19):</b> <code>User.GetFullAddress(ContactInfo info)</code> só usa <code>info.GetCity()</code>, <code>info.GetState()</code> e <code>info.GetStreetName()</code> — nada de <code>User</code>. Solução: <b>mover o método</b> para <code>ContactInfo</code>.</p>
+ <div class="callout key"><b class="t">Qual refatoração?</b><b>Move Method e Move Field</b>: aproximar métodos e atributos. <b>Extract Method</b>: quando <u>apenas parte</u> de um método sofre de Feature Envy (extrai a parte e move só ela).</div>`,
+ refs:[['Move Method','Aproximar o método da classe cujos dados ele usa.'],['Move Field','Aproximar o atributo da classe que o usa.'],['Extract Method','Se apenas parte de um método sofre de Feature Envy.']],
+ code:[['Antes',`class ContactInfo {
+    public string GetStreetName() { return "1 Medison Square"; }
+    public string GetCity()       { return "NewYork"; }
+    public string GetState()      { return "NY"; }
+}
+
+class User {
+    private ContactInfo _contactInfo;
+    User(ContactInfo contactInfo) { _contactInfo = contactInfo; }
+
+    public string GetFullAddress(ContactInfo info) {
+        string city = info.GetCity();
+        string state = info.GetState();
+        string streetName = info.GetStreetName();
+        return streetName + ";" + city + ";" + state;
+    }
+}`],['Depois (slide 19)',`class ContactInfo {
+    public string GetStreetName() { return "1 Medison Square"; }
+    public string GetCity()       { return "NewYork"; }
+    public string GetState()      { return "NY"; }
+
+    public string GetFullAddress(ContactInfo info) {
+        string city = info.GetCity();
+        string state = info.GetState();
+        string streetName = info.GetStreetName();
+        return streetName + ";" + city + ";" + state;
+    }
+}
+
+class User {
+    private ContactInfo _contactInfo;
+    User(ContactInfo contactInfo) { _contactInfo = contactInfo; }
+}`]],
+ must:['Feature Envy = código mais interessado em <b>outra classe</b>.','Ex.: método que acessa <b>apenas atributos de outra classe</b>.','Corrigir: <b>Move Method/Field</b>; <b>Extract Method</b> se só parte do método.'],
+ qs:[['Que refatoração usar se só parte do método tem Feature Envy?','Extract Method.'],['Para onde vai GetFullAddress no exemplo?','Para ContactInfo.'],['Qual a pista no código de Feature Envy?','O método usa só dados de outra classe.']],
+ rev:'Código "namorando" outra classe → Move Method / Move Field (e Extract Method se só parte).'},
+
+{id:'sw',n:7,t:'Switch Statements',c:'#0b7285',slides:'slides 20–22',
+ one:'O problema é semelhante ao código duplicado: o mesmo switch em várias partes do programa.',
+ simple:`<p>O problema com <b>switch</b> é <b>semelhante ao código duplicado</b>: você frequentemente encontra a <b>mesma estrutura de switch</b> em diferentes partes do programa.</p>`,
+ analogy:`No slide 20, um painel de controle com vários fios ligados a aparelhos diferentes (banheira, TV, carro, robô…). (Analogia minha: um interruptor central que precisa conhecer todos os tipos de aparelho.)`,
+ diagram:DG(N('switch(shape)<br><small>em calculateArea</small><br><small>e em calculatePerimeter</small>','bad'),AR('Replace Conditional<br>with Polymorphism'),N('interface Shape<br><small>getArea(), getPerimeter()</small>','key'),N('Square · Rectangle · Circle<br><small>implements Shape</small>','good')),
+ deep:`<p><b>Exemplo do PDF (slides 21–22), em 3 estágios:</b></p>
+ <ol><li><b>switch</b> sobre <code>shape</code> (SQUARE, RECTANGLE, CIRCLE) em <code>calculateArea</code> e de novo em <code>calculatePerimeter</code>.</li>
+ <li>Variante com <b>if / instanceof</b> (Square, Rectangle, Circle) — ainda é a mesma estrutura condicional repetida.</li>
+ <li><b>Polimorfismo</b>: <code>interface Shape</code> com <code>getArea()</code> e <code>getPerimeter()</code>; <code>Square</code>, <code>Rectangle</code> e <code>Circle</code> implementam. Cada classe sabe calcular o seu.</li></ol>
+ <div class="callout trap"><b class="t">Pegadinha</b>O smell não é "usar switch" em si: o PDF liga o problema à <b>repetição da mesma estrutura</b> em vários lugares (por isso é parecido com Duplicated Code).</div>
+ <div class="callout key"><b class="t">Refatorações</b><b>Extract Method</b>: criar um novo método para cada caso. <b>Replace Conditional with Polymorphism</b>: para configurar a estrutura de herança.</div>`,
+ refs:[['Extract Method','Criar um novo método para cada caso.'],['Replace Conditional with Polymorphism','Configurar a estrutura de herança (cada tipo vira uma classe).']],
+ code:[['1. switch',`public class Client {
+    private double a;
+    private double b;
+    private double r;
+    public double calculateArea(int shape) {
+        double area = 0;
+        switch(shape) {
+            case SQUARE:
+                area = a * a;
+                break;
+            case RECTANGLE:
+                area = a * b;
+                break;
+            case CIRCLE:
+                area = Math.PI * r * r;
+                break;
+        }
+        return area;
+    }
+    public double calculatePerimeter(int shape) {
+        double perimeter = 0;
+        switch(shape) {
+            case SQUARE:
+                perimeter = 4 * a;
+                break;
+            case RECTANGLE:
+                perimeter = 2 * (a + b);
+                break;
+            case CIRCLE:
+                perimeter = 2 * Math.PI * r;
+                break;
+        }
+        return perimeter;
+    }
+}`],['2. instanceof',`public double calculateArea(Object shape) {
+    double area = 0;
+    if (shape instanceof Square) {
+        Square square = (Square) shape;
+        area = square.getA() * square.getA();
+    }
+    else if (shape instanceof Rectangle) {
+        Rectangle rectangle = (Rectangle) shape;
+        area = rectangle.getA() * rectangle.getB();
+    }
+    else if (shape instanceof Circle) {
+        Circle circle = (Circle) shape;
+        area = Math.PI * circle.getR() * circle.getR();
+    }
+    return area;
+}
+// calculatePerimeter repete a mesma estrutura`],['3. polimorfismo',`public interface Shape {
+    public double getArea();
+    public double getPerimeter();
+}
+
+public class Square implements Shape {
+    private double a;
+    public double getArea()      { return a * a; }
+    public double getPerimeter() { return 4 * a; }
+}
+
+public class Rectangle implements Shape {
+    private double a;
+    private double b;
+    public double getArea()      { return a * b; }
+    public double getPerimeter() { return 2 * (a + b); }
+}
+
+public class Circle implements Shape {
+    private double r;
+    public double getArea() { ... }
+}`]],
+ must:['Problema <b>semelhante ao código duplicado</b>: mesma estrutura de switch espalhada.','Corrigir: <b>Extract Method</b> (um método por caso) e <b>Replace Conditional with Polymorphism</b>.','Exemplo: interface <b>Shape</b> com Square, Rectangle, Circle.'],
+ qs:[['Com qual smell o PDF compara Switch Statements?','Duplicated Code.'],['Que refatoração configura a estrutura de herança?','Replace Conditional with Polymorphism.'],['No exemplo final, quem calcula a área?','Cada classe (Square, Rectangle, Circle) via getArea().']],
+ rev:'Mesmo switch repetido → Extract Method (um por caso) ou Replace Conditional with Polymorphism.'},
+
+{id:'lz',n:8,t:'Lazy Class',c:'#5c940d',slides:'slides 23–24',
+ one:'Classe que não faz o suficiente para se pagar.',
+ simple:`<p>Toda classe <b>custa</b> para manter e entender. Uma <b>classe preguiçosa</b> não faz o suficiente para <b>se pagar</b>.</p>`,
+ analogy:`No slide 23, uma classe tomando sol na esteira; na solução, o guaxinim a "chuta" para fora. (Analogia do slide: classe de folga é custo sem retorno.)`,
+ diagram:DG(N('PaymentController','key'),AR(''),N('PaymentService<br><small>só repassa: save(amount)</small>','bad'),AR(''),N('paymentRepository','key'))+DG(N('PaymentController','key'),AR('direto'),N('paymentRepository.save(amount)','good')),
+ deep:`<p><b>Exemplo do PDF (slide 24):</b> <code>PaymentController.payment()</code> cria um serviço e chama <code>service.pay(amount)</code>; <code>PaymentService.pay()</code> só chama <code>paymentRepository.save(amount)</code>. A classe de serviço não agrega nada. Depois: o controller chama <code>paymentRepository.save(amount)</code> direto.</p>
+ <div class="callout key"><b class="t">Duas refatorações</b><b>Collapse Hierarchy</b>: mesclar uma subclasse com sua superclasse. <b>Inline Class</b>: juntar duas classes.</div>`,
+ refs:[['Collapse Hierarchy','Mesclar uma subclasse com sua superclasse.'],['Inline Class','Juntar duas classes.']],
+ code:[['Antes',`package study.lazyclass
+
+class PaymentController {
+  def payment(amount: Int) = {
+    val service = new Service
+    service.pay(amount)
+  }
+}
+
+class PaymentService {
+  def pay(amount: Int): Unit = {
+    paymentRepository.save(amount)
+  }
+}`],['Depois',`class PaymentController {
+  def payment(amount: Int) = {
+    paymentRepository.save(amount)
+  }
+}`]],
+ must:['Lazy Class = não faz o <b>suficiente para se pagar</b>; cada classe tem custo.','Corrigir: <b>Collapse Hierarchy</b> (sub + super) e <b>Inline Class</b> (juntar duas classes).'],
+ qs:[['Por que uma classe preguiçosa é problema?','Cada classe custa manter e entender, e ela não faz o suficiente para se pagar.'],['Qual refatoração mescla subclasse com superclasse?','Collapse Hierarchy.'],['No exemplo, o que o PaymentService fazia?','Só chamava paymentRepository.save(amount).']],
+ rev:'Classe que quase nada faz → Collapse Hierarchy ou Inline Class.'},
+
+{id:'rb',n:9,t:'Refused Bequest',c:'#c2255c',slides:'slides 25–26',
+ one:'Uma subclasse que herda métodos e dados, mas não precisa deles.',
+ simple:`<p>A subclasse <b>herda</b> métodos e dados que <b>não quer / não precisa</b>. Conclusão do PDF: a <b>hierarquia provavelmente está errada</b>.</p>`,
+ analogy:`No slide 25, um cachorro "=?" uma cadeira: ambos herdariam <b>LEGS</b> de Animal, mas uma cadeira não é um animal. (Analogia do slide.) Na solução, <b>Legs</b> vira uma classe própria usada por Animal e Chair.`,
+ diagram:DG(N('Animal<br><small>legs</small>','key'),AR('herdam'),N('Dog','good'),N('Chair<br><small>não é animal!</small>','bad'))+DG(N('Vehicle<br><small>Drive()</small>','bad'),AR('Push Down'),N('Vehicle<br><small>(vazia)</small>','key'),N('Car<br><small>Drive()</small>','good'),N('Plane','good')),
+ deep:`<p><b>Exemplo do PDF (slide 26):</b> <code>Vehicle</code> tem <code>Drive()</code>; <code>Car</code> e <code>Plane</code> herdam. Só o carro "dirige". Depois: <code>Drive()</code> <b>desce</b> para <code>Car</code>; <code>Vehicle</code> fica sem o método.</p>
+ <div class="callout key"><b class="t">Duas saídas</b><b>Push Down Method / Field</b>: mover da superclasse para a(s) subclasse(s) apropriada(s). <b>Replace Inheritance with Delegation</b>: trocar herança por delegação (caso Dog/Chair com Legs).</div>
+ <div class="callout trap"><b class="t">Não confunda</b><b>Pull Up</b> sobe (Duplicated Code). <b>Push Down</b> desce (Refused Bequest).</div>`,
+ refs:[['Push Down Method / Field','Mover da superclasse para a(s) subclasse(s) apropriada(s).'],['Replace Inheritance with Delegation','Alterar uma relação de herança por uma delegação.']],
+ code:[['Antes',`public class Vehicle {
+    protected void Drive() { }
+}
+
+public class Car : Vehicle {
+}
+
+public class Plane : Vehicle {
+}`],['Depois',`public class Vehicle {
+}
+
+public class Car : Vehicle {
+    void Drive() { }
+}
+
+public class Plane : Vehicle {
+}`]],
+ must:['Refused Bequest = subclasse herda métodos e dados, <b>mas não precisa deles</b>; hierarquia provavelmente errada.','Corrigir: <b>Push Down Method/Field</b>; <b>Replace Inheritance with Delegation</b>.'],
+ qs:[['O que a hierarquia provavelmente está?','Errada.'],['Qual refatoração move da superclasse para a subclasse?','Push Down Method / Field.'],['No exemplo Vehicle, onde Drive() foi parar?','Em Car.']],
+ rev:'Subclasse que recusa a herança → Push Down Method/Field ou Replace Inheritance with Delegation.'},
+
+{id:'cm',n:10,t:'Comments',c:'#495057',slides:'slide 27',
+ one:'Comentários não são bad smell; são frequentemente usados como desodorante.',
+ simple:`<p>O PDF diz: <b>comentários não são bad smell</b>. Eles são frequentemente usados como <b>desodorante</b>, e são escritos quando o <b>código é ruim</b>.</p>`,
+ analogy:`No slide 27, o código está cheio de balões de comentário espetados; na solução, o guaxinim os serra e joga fora. (Analogia minha: spray de desodorante em vez de tomar banho.)`,
+ diagram:DG(N('// bloco de código<br>precisando de comentário<br>para ser entendido','bad'),AR('Extract Method<br>+ nome bom'),N('metodoComNomeClaro()','good'))+DG(N('nome ruim de método/atributo','bad'),AR('Rename Method/Field'),N('nome que se explica sozinho','good')),
+ deep:`<p>Ideia: se você precisa de um comentário para explicar o que um bloco faz, o <b>código</b> é o problema. Em vez de comentar, melhore o código.</p>
+ <details class="acc"><summary>Exemplo curto ${IL}</summary><div><p>Antes: um bloco com o comentário "// calcula desconto". Depois: o bloco vira o método <code>calculaDesconto()</code> e o comentário some. O exemplo é meu, para visualizar <b>Extract Method</b>.</p></div></details>
+ <div class="callout trap"><b class="t">Pegadinha de prova</b>"Comentários" <b>consta na lista</b> de smells (slide 3, em negrito), mas o slide 27 afirma que <b>não são bad smell</b> em si: eles <u>sinalizam</u> código ruim. Se a questão perguntar "comentários são bad smell?", a resposta do PDF é <b>não</b>.</div>`,
+ refs:[['Extract Method','Crie um novo método para um bloco de declarações comentadas.'],['Rename Method/Field','Dê bons nomes para métodos e atributos.']],
+ code:[['Ilustração',`// ILUSTRATIVO — não está no PDF
+// ANTES
+// calcula desconto
+double d = total * 0.1;
+total = total - d;
+
+// DEPOIS (Extract Method com bom nome — comentário desnecessário)
+total = aplicaDesconto(total);`]],
+ must:['Comentários <b>não são bad smell</b> (slide 27) — são <b>desodorante</b> de código ruim.','Escritos <b>quando o código é ruim</b>.','Corrigir: <b>Extract Method</b> e <b>Rename Method/Field</b>.'],
+ qs:[['Por que comentários são "desodorante"?','Mascaram código ruim: são escritos quando o código é ruim.'],['Que refatoração dá bons nomes?','Rename Method/Field.'],['O que fazer com um bloco de declarações comentadas?','Extract Method (novo método para o bloco).']],
+ rev:'Comentário = sinal de código ruim → Extract Method e Rename Method/Field.'}
+];
+
+/* ---------------- RENDER MÓDULOS ---------------- */
+function renderModule(m){
+  const tabs=m.code.map((c,i)=>`<button data-tab="${i}" class="${i?'':'on'}">${c[0]}</button>`).join('');
+  const panes=m.code.map((c,i)=>`<div class="tabpane ${i?'':'on'}"><pre class="code">${hl(c[1])}</pre></div>`).join('');
+  return `<section class="module" id="m-${m.id}" data-nav="${m.n} · ${m.t}" data-grp="Smells" style="--c:${m.c}">
+  <div class="mh"><div class="num">${m.n}</div><h2>${m.t}</h2><span class="slidetag">${m.slides}</span>
+  <label class="done"><input type="checkbox" data-done="${m.id}"> Entendi</label></div>
+  <div class="callout key"><b class="t">Definição do PDF</b>${m.one}</div>
+  <h3><span class="n">1</span>Em palavras simples</h3>${m.simple}
+  <div class="callout good"><b class="t">Comparação</b>${m.analogy}</div>
+  <h3><span class="n">2</span>Em imagem</h3>${m.diagram}
+  <details class="acc"><summary>3 · Aprofunde (clique para abrir)</summary><div>${m.deep}</div></details>
+  <h3><span class="n">4</span>Como corrigir (refatorações do PDF)</h3>
+  <div class="grid">${m.refs.map(r=>`<div class="rcard"><h4>${r[0]}</h4><p>${r[1]}</p></div>`).join('')}</div>
+  <details class="acc"><summary>5 · Ver o código do exemplo</summary><div><div class="tabs">${tabs}</div>${panes}</div></details>
+  <div class="must"><h3>Eu preciso saber isso</h3><ul>${m.must.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${m.qs.map(q=>`<details class="qa"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div>
+  <div class="review"><b>🔁 Revisão curta:</b> ${m.rev}</div>
+  </section>`;
+}
+document.getElementById('modules').innerHTML=M.map(renderModule).join('');
+
+/* tabs */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.tabs button');
+  if(b){const box=b.closest('div.tabs').parentElement;const i=+b.dataset.tab;
+    box.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===i));
+    box.querySelectorAll('.tabpane').forEach((x,j)=>x.classList.toggle('on',j===i));}
+});
+
+/* lista de smells */
+const ALL=['Refused Bequest','Large Class','Long Method','Comments','Divergent Change','Shotgun Surgery','Feature Envy','Long Parameter List','Primitive Obsession','Switch Statements','Lazy Class','Speculative Generality','Temporary Field','Message Chains','Middle Man','Inappropriate Intimacy','Duplicated Code','Data Clumps','Data Class','Incomplete Library Class','Parallel Inheritance Hierarchies','Alternative Classes with Different Interfaces'];
+const link={'Refused Bequest':'rb','Large Class':'lc','Long Method':'lm','Comments':'cm','Divergent Change':'dc','Feature Envy':'fe','Long Parameter List':'lpl','Switch Statements':'sw','Lazy Class':'lz','Duplicated Code':'dup'};
+document.getElementById('smgrid').innerHTML=ALL.map(s=>link[s]?`<a class="sm cov" href="#m-${link[s]}">${s}</a>`:(s==='Shotgun Surgery'?`<div class="sm shot" title="Em negrito, sem slide próprio">${s}<br><small>(sem slide)</small></div>`:`<div class="sm">${s}</div>`)).join('');
+
+/* diagnóstico */
+const DIAG=[
+ ['Vejo o mesmo trecho em dois ou mais lugares','dup','Duplicated Code','Extract Method · Pull Up Method'],
+ ['Um método gigante, difícil de entender','lm','Long Method / God Method','Extract Method · Replace Method with Method Object'],
+ ['Uma classe com muitos atributos e muito código','lc','Large Class / God Class','Extract Class · Extract Subclass'],
+ ['Um método/construtor com parâmetros demais','lpl','Long Parameter List','Introduce Parameter Object'],
+ ['A classe muda por motivos diferentes','dc','Divergent Change','Extract Class'],
+ ['Um método só usa dados de outra classe','fe','Feature Envy','Move Method/Field · Extract Method'],
+ ['O mesmo switch (por tipo) repetido em vários lugares','sw','Switch Statements','Extract Method · Replace Conditional with Polymorphism'],
+ ['Uma classe que quase não faz nada','lz','Lazy Class','Collapse Hierarchy · Inline Class'],
+ ['A subclasse herda o que não usa','rb','Refused Bequest','Push Down Method/Field · Replace Inheritance with Delegation'],
+ ['Preciso de comentários para entender blocos','cm','Comments (sinal de código ruim)','Extract Method · Rename Method/Field']];
+document.getElementById('diagBtns').innerHTML=DIAG.map((d,i)=>`<button class="sym" data-i="${i}">${d[0]}</button>`).join('');
+document.getElementById('diagBtns').addEventListener('click',e=>{
+  const b=e.target.closest('button.sym');if(!b)return;
+  document.querySelectorAll('button.sym').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const d=DIAG[+b.dataset.i];
+  document.getElementById('diagOut').innerHTML=`<div class="callout good"><b class="t">Suspeito</b><b>${d[2]}</b><br>Correção: ${d[3]}<br><a href="#m-${d[1]}">→ ir ao módulo</a></div>`;
+});
+
+/* mapa + tabelas */
+const REFS=M.map(m=>({m,refs:m.refs.map(r=>r[0])}));
+document.getElementById('mapa').innerHTML=`<div class="grid">${M.map(m=>`<div class="rcard" style="--c:${m.c}"><h4>${m.n}. ${m.t}</h4><p>${m.refs.map(r=>`<span class="chip">${r[0]}</span>`).join('')}</p></div>`).join('')}</div>`;
+document.getElementById('resumoTab').innerHTML=`<table class="t"><tr><th>Smell</th><th>Definição (PDF)</th><th>Exemplo do PDF</th><th>Correção</th></tr>
+<tr><td>Duplicated Code</td><td>Mesma estrutura em mais de um lugar</td><td>Checking/SavingsAccount (11-test)</td><td>Extract Method; Pull Up Method</td></tr>
+<tr><td>Long Method</td><td>Método que centraliza o comportamento da classe</td><td>Long_test.main</td><td>Extract Method; Replace Method with Method Object</td></tr>
+<tr><td>Large Class</td><td>Classe fazendo muito (muitos atributos/código)</td><td>Game (Trivia)</td><td>Extract Class; Extract Subclass</td></tr>
+<tr><td>Long Parameter List</td><td>Muitos parâmetros (herança da prog. estruturada)</td><td>PollutantEntry (9 params)</td><td>Introduce Parameter Object</td></tr>
+<tr><td>Divergent Change</td><td>Classe alterada de formas diferentes por motivos diferentes</td><td>Hero / Armor</td><td>Extract Class</td></tr>
+<tr><td>Feature Envy</td><td>Código mais interessado em outra classe</td><td>User.GetFullAddress → ContactInfo</td><td>Move Method/Field; Extract Method</td></tr>
+<tr><td>Switch Statements</td><td>Semelhante a código duplicado (mesmo switch em vários lugares)</td><td>Shape (área e perímetro)</td><td>Extract Method; Replace Conditional with Polymorphism</td></tr>
+<tr><td>Lazy Class</td><td>Não faz o suficiente para se pagar</td><td>PaymentService</td><td>Collapse Hierarchy; Inline Class</td></tr>
+<tr><td>Refused Bequest</td><td>Subclasse herda e não precisa; hierarquia errada</td><td>Vehicle/Car/Plane; Animal/Chair</td><td>Push Down Method/Field; Replace Inheritance with Delegation</td></tr>
+<tr><td>Comments</td><td>Não são smell; desodorante de código ruim</td><td>—</td><td>Extract Method; Rename Method/Field</td></tr></table>`;
+const rmap={};
+M.forEach(m=>m.refs.forEach(r=>{(rmap[r[0]]=rmap[r[0]]||[]).push(m.t)}));
+document.getElementById('refTab').innerHTML=`<table class="t"><tr><th>Refatoração</th><th>Aparece em</th></tr>${Object.keys(rmap).map(k=>`<tr><td><b>${k}</b></td><td>${rmap[k].join(' · ')}</td></tr>`).join('')}</table>`;
+
+/* flashcards */
+document.getElementById('fcards').innerHTML=M.map(m=>`<div class="fc"><div class="front">${m.t}<br><small style="font-weight:400;color:var(--muted)">clique para virar</small></div><div class="back"><b>${m.one}</b><br><br>${m.refs.map(r=>r[0]).join(' · ')}</div></div>`).join('');
+document.getElementById('fcards').addEventListener('click',e=>{const f=e.target.closest('.fc');if(f)f.classList.toggle('flip')});
+
+/* treino de associação */
+const PAIRS=[['Pull Up Method','Duplicated Code'],['Replace Method with Method Object','Long Method'],['Extract Subclass','Large Class'],['Introduce Parameter Object','Long Parameter List'],['Move Method / Move Field','Feature Envy'],['Replace Conditional with Polymorphism','Switch Statements'],['Collapse Hierarchy','Lazy Class'],['Inline Class','Lazy Class'],['Push Down Method / Field','Refused Bequest'],['Replace Inheritance with Delegation','Refused Bequest'],['Rename Method/Field','Comments'],['Extract Class (por motivos de mudança diferentes)','Divergent Change']];
+const SM=['Duplicated Code','Long Method','Large Class','Long Parameter List','Divergent Change','Feature Envy','Switch Statements','Lazy Class','Refused Bequest','Comments'];
+document.getElementById('drill').innerHTML=PAIRS.map((p,i)=>`<div class="drill"><div><b>${p[0]}</b></div><div class="r" id="dr${i}"><select><option value="">— escolha o smell —</option>${SM.map(s=>`<option>${s}</option>`).join('')}</select></div></div>`).join('');
+document.getElementById('drillBtn').onclick=()=>{let ok=0;PAIRS.forEach((p,i)=>{const r=document.getElementById('dr'+i);const v=r.querySelector('select').value;const g=v===p[1];r.className='r '+(g?'ok':'no');if(g)ok++;});document.getElementById('drillRes').textContent=`${ok}/${PAIRS.length} corretas (Extract Method serve a vários smells — por isso ficou de fora).`;};
+
+/* confusos e pegadinhas */
+const CONF=[
+ ['Large Class × Divergent Change','Large Class: classe grande (muitos atributos e muito código). Divergent Change: classe que muda de maneiras diferentes por motivos diferentes. <b>Ambas → Extract Class.</b>'],
+ ['Long Method × Large Class','Método longo (difícil de entender) × classe que faz muito. Ambos têm "God" no nome: God Method × God Class.'],
+ ['Duplicated Code × Switch Statements','Switch Statements é <b>semelhante</b> a código duplicado (a mesma estrutura de switch em vários lugares), mas o foco é o condicional repetido.'],
+ ['Pull Up Method × Push Down Method','Pull Up: do método geral para a <b>superclasse</b> (Duplicated Code). Push Down: da superclasse para a(s) <b>subclasse(s)</b> apropriada(s) (Refused Bequest).'],
+ ['Extract Class × Inline Class','Extract Class <b>divide</b> uma classe em duas. Inline Class <b>junta</b> duas classes (Lazy Class). Ideias opostas.'],
+ ['Extract Subclass × Collapse Hierarchy','Extract Subclass <b>cria</b> subclasse (Large Class). Collapse Hierarchy <b>mescla</b> subclasse com superclasse (Lazy Class).'],
+ ['Extract Method × Replace Method with Method Object','Extract Method divide o método em dois (ou mais). Replace Method with Method Object transforma o método em sua própria classe.'],
+ ['Move Method × Extract Method (Feature Envy)','Move Method: o método inteiro está na classe errada. Extract Method: só <b>parte</b> do método tem Feature Envy.'],
+ ['Push Down × Replace Inheritance with Delegation','Ambas em Refused Bequest. Push Down mantém herança, mas move o membro para quem precisa. Delegation troca a herança por delegação.']];
+document.getElementById('confBox').innerHTML=CONF.map(c=>`<details class="acc"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join('');
+const TRAPS=[
+ ['Comments não é smell?','O slide 27 diz que comentários <b>não são bad smell</b> (são desodorante de código ruim), mas "Comments" aparece na lista do slide 3. Resposta segura: o comentário <u>sinaliza</u> código ruim.'],
+ ['22 × 24','Catálogo de 1999: <b>22</b>. De 2018: <b>24</b>. Cuidado com inversão.'],
+ ['Smell = bug?','Não. É sintoma que <b>possivelmente</b> indica problema.'],
+ ['Smell é objetivo?','Não. É <b>subjetivo</b> e varia com linguagem, desenvolvedores e metodologias.'],
+ ['Duplicação só quando é idêntica?','Não: "a mesma <b>estrutura</b>". No exemplo as mensagens diferem ("!" × "!!").'],
+ ['Switch é sempre smell?','O PDF liga o problema à repetição da mesma estrutura em vários lugares.'],
+ ['Long Parameter List: de onde vem?','Da programação estruturada (evitar variáveis globais). A POO mudou essa prática.'],
+ ['God Method × God Class','God Method = Long Method (método que centraliza o comportamento da classe). God Class = Large Class.'],
+ ['Shotgun Surgery','Está em negrito na lista, mas o PDF não traz slide explicando. Não invente.'],
+ ['Pull Up × Push Down','Pull Up = para a superclasse (duplicação). Push Down = para a subclasse (Refused Bequest).'],
+ ['Hierarquia no Refused Bequest','O PDF conclui: "a hierarquia provavelmente está errada".'],
+ ['Lazy Class: qual o custo?','Cada classe custa para manter e entender; a preguiçosa não faz o suficiente para se pagar.']];
+document.getElementById('trapBox').innerHTML=TRAPS.map(t=>`<div class="callout trap"><b class="t">${t[0]}</b>${t[1]}</div>`).join('');
+
+/* revisão rápida */
+const QUICK=M.map(m=>`<b>${m.t}</b> — ${m.one} <br><small>${m.refs.map(r=>r[0]).join(' · ')}</small>`);
+QUICK.unshift('<b>Bad smell</b> — sintoma no código que possivelmente indica problema; subjetivo; Fowler: 22 (1999) → 24 (2018).');
+document.getElementById('quickList').innerHTML=QUICK.map(q=>`<li>${q}</li>`).join('');
+
+/* bateria de questões */
+const Q=[
+ {q:'O que é um mau cheiro (bad smell) em código?',o:['Um erro de compilação','Um sintoma no código que possivelmente indica um problema','Uma falha de teste que sempre revela um bug','Um comentário mal escrito'],a:1,e:'É um sintoma que "possivelmente" indica problema — não é erro garantido.'},
+ {q:'Determinar o que é mau cheiro é:',o:['Objetivo e igual para todos','Subjetivo, variando com linguagens, desenvolvedores e metodologias','Definido apenas pela IDE','Definido pelo compilador'],a:1,e:'O PDF afirma que é subjetivo.'},
+ {q:'Quantos bad smells têm os catálogos de Fowler de 1999 e de 2018, respectivamente?',o:['22 e 24','24 e 22','20 e 22','22 e 26'],a:0,e:'1999: 22; 2018: 24.'},
+ {q:'Quais refatorações o PDF indica para Duplicated Code?',o:['Extract Method e Pull Up Method','Inline Class e Collapse Hierarchy','Push Down Method e Rename Field','Move Field e Extract Subclass'],a:0,e:'Extract Method (novo método) e Pull Up Method (para a superclasse).'},
+ {q:'Pull Up Method consiste em:',o:['Mover um método da superclasse para a subclasse','Mover o método geral para uma superclasse','Transformar o método em classe','Juntar duas classes'],a:1,e:'Pull Up sobe para a superclasse. O oposto (descer) é Push Down.'},
+ {q:'Long Method também é chamado de:',o:['Lazy Method','God Method','Data Method','Switch Method'],a:1,e:'Long Method / God Method.'},
+ {q:'Qual refatoração transforma um método em sua própria classe?',o:['Extract Method','Replace Method with Method Object','Extract Class','Inline Class'],a:1,e:'Replace Method with Method Object.'},
+ {q:'Quais os sintomas de Large Class citados no PDF?',o:['Poucos atributos e pouco código','Muitos atributos e muito código','Muitos parâmetros','Muitos comentários'],a:1,e:'"Os sintomas são muitos atributos e muito código".'},
+ {q:'Qual refatoração cria uma subclasse da classe pai?',o:['Extract Class','Extract Subclass','Collapse Hierarchy','Push Down Method'],a:1,e:'Extract Subclass (Large Class).'},
+ {q:'Introduce Parameter Object é a refatoração indicada para:',o:['Long Parameter List','Lazy Class','Refused Bequest','Switch Statements'],a:0,e:'Substitui vários parâmetros por um objeto.'},
+ {q:'Por que a programação estruturada produzia listas longas de parâmetros?',o:['Para economizar memória','Para evitar variáveis globais','Porque não havia funções','Por causa da herança'],a:1,e:'Passava-se tudo como parâmetro para evitar variáveis globais; a POO mudou isso.'},
+ {q:'Divergent Change ocorre quando:',o:['Uma classe é alterada de maneiras diferentes por motivos diferentes','Uma mudança exige editar muitas classes','Uma subclasse não usa a herança','Há muitos comentários'],a:0,e:'Uma classe deve mudar por apenas um tipo de modificação. (Mudar em muitas classes seria outro smell, sem slide no PDF.)'},
+ {q:'Qual refatoração o PDF indica para Divergent Change?',o:['Extract Class','Inline Class','Move Field','Replace Conditional with Polymorphism'],a:0,e:'Extract Class: divide a classe em duas (Hero → Hero + Armor).'},
+ {q:'Um método que usa apenas atributos de outra classe é exemplo de:',o:['Lazy Class','Feature Envy','Large Class','Refused Bequest'],a:1,e:'Feature Envy.'},
+ {q:'Se apenas PARTE de um método sofre de Feature Envy, o PDF indica:',o:['Extract Method','Inline Class','Pull Up Method','Rename Field'],a:0,e:'Extract Method (e depois mover). Move Method/Field aproxima métodos e atributos.'},
+ {q:'Switch Statements é semelhante a qual smell?',o:['Lazy Class','Duplicated Code','Refused Bequest','Large Class'],a:1,e:'O mesmo switch aparece em várias partes do programa.'},
+ {q:'Qual refatoração configura a estrutura de herança para substituir um switch?',o:['Replace Conditional with Polymorphism','Collapse Hierarchy','Extract Subclass','Introduce Parameter Object'],a:0,e:'No exemplo, interface Shape com Square, Rectangle e Circle.'},
+ {q:'Lazy Class é a classe que:',o:['Tem muitos atributos','Não faz o suficiente para se pagar','Herda o que não precisa','Muda por motivos diferentes'],a:1,e:'Cada classe custa para manter e entender.'},
+ {q:'Quais refatorações o PDF indica para Lazy Class?',o:['Collapse Hierarchy e Inline Class','Push Down e Pull Up','Extract Class e Extract Subclass','Move Method e Move Field'],a:0,e:'Mesclar sub com super; juntar duas classes.'},
+ {q:'Refused Bequest: o que o PDF conclui sobre a hierarquia?',o:['Está correta','Provavelmente está errada','Deve ter mais níveis','Deve virar switch'],a:1,e:'A subclasse herda o que não precisa → hierarquia provavelmente errada.'},
+ {q:'Push Down Method/Field significa:',o:['Mover da superclasse para a(s) subclasse(s) apropriada(s)','Mover da subclasse para a superclasse','Dividir uma classe em duas','Transformar método em classe'],a:0,e:'No exemplo, Drive() desce de Vehicle para Car.'},
+ {q:'Sobre comentários, o PDF afirma que:',o:['São sempre um bad smell','Não são bad smell; são frequentemente usados como desodorante','Devem sempre ser mantidos','Substituem testes'],a:1,e:'Escritos quando o código é ruim. Corrigir: Extract Method e Rename Method/Field.'},
+ {q:'Qual refatoração aparece em Duplicated Code, Long Method, Feature Envy, Switch Statements e Comments?',o:['Extract Method','Extract Class','Inline Class','Push Down Method'],a:0,e:'Extract Method está em 5 smells.'},
+ {q:'Identifique o smell:',code:`public Transfer makeTransfer(...) {\n    int sum = 0;\n    for (int i = 0; i < counterAccount.length(); i++) {\n        sum = sum + (9 - i) * Character.getNumericValue(\n            counterAccount.charAt(i));\n    }\n    if (sum % 11 == 0) { ... }\n}\n// mesmo trecho existe em outra classe`,o:['Duplicated Code','Lazy Class','Feature Envy','Refused Bequest'],a:0,e:'Mesma estrutura em duas classes (Checking e SavingsAccount).'},
+ {q:'Identifique o smell:',code:`class PaymentService {\n  def pay(amount: Int): Unit = {\n    paymentRepository.save(amount)\n  }\n}`,o:['Large Class','Lazy Class','Switch Statements','Divergent Change'],a:1,e:'A classe só repassa a chamada: não faz o suficiente para se pagar.'},
+ {q:'Identifique o smell:',code:`public class Vehicle { protected void Drive() { } }\npublic class Car : Vehicle { }\npublic class Plane : Vehicle { }`,o:['Refused Bequest','Feature Envy','Long Method','Lazy Class'],a:0,e:'Plane herda Drive(), que não usa. Correção: Push Down Method.'},
+ {q:'Identifique o smell:',code:`class Hero {\n  stamina: number;\n  health: number;\n  armorHealth: number;\n  armorStatus: number;\n  armorRarity: string;\n}`,o:['Divergent Change','Lazy Class','Comments','Switch Statements'],a:0,e:'Dados de herói e de armadura juntos → Extract Class (Armor).'},
+ {q:'Identifique o smell:',code:`public double calculateArea(int shape) {\n  switch(shape) {\n    case SQUARE: ...\n    case RECTANGLE: ...\n    case CIRCLE: ...\n  }\n}\npublic double calculatePerimeter(int shape) {\n  switch(shape) { case SQUARE: ... }\n}`,o:['Switch Statements','Large Class','Long Parameter List','Lazy Class'],a:0,e:'Mesmo switch repetido → Replace Conditional with Polymorphism.'},
+ {q:'Identifique o smell:',code:`public PollutantEntry(String country, String state,\n  String city, String place, LocalDateTime localDateTime,\n  Float average, Float max, Float min, String pollutant)`,o:['Long Parameter List','Feature Envy','Refused Bequest','Duplicated Code'],a:0,e:'9 parâmetros → Introduce Parameter Object.'},
+ {q:'Identifique o smell: User.GetFullAddress(ContactInfo info) só chama info.GetCity(), info.GetState() e info.GetStreetName().',o:['Feature Envy','Lazy Class','Large Class','Divergent Change'],a:0,e:'Solução: Move Method para ContactInfo.'}
+];
+let answered=0,right=0;
+function renderQuiz(){
+  answered=0;right=0;
+  document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qq">${i+1}. ${q.q}</p>${q.code?`<pre class="code">${hl(q.code)}</pre>`:''}${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div class="exp"><div class="callout good"><b class="t">Explicação</b>${q.e}</div></div></div>`).join('');
+  upd();
+}
+function upd(){document.getElementById('sc').textContent=`${right} acertos / ${answered} respondidas`;document.getElementById('scTot').textContent=`(de ${Q.length})`;}
+document.getElementById('quiz').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const box=b.closest('.q');if(box.classList.contains('answered'))return;
+  const q=Q[+box.dataset.i];const j=+b.dataset.j;
+  box.classList.add('answered');answered++;
+  box.querySelectorAll('.opt')[q.a].classList.add('ok');
+  if(j===q.a)right++;else b.classList.add('no');
+  upd();
+});
+document.getElementById('resetQ').onclick=renderQuiz;
+renderQuiz();
+
+/* navegação */
+const secs=[...document.querySelectorAll('[data-nav]')];
+let navH='',g='';
+navH+=`<a href="#topo">⬆ Início</a>`;
+secs.forEach(s=>{const gr=s.dataset.grp;if(gr!==g){g=gr;navH+=`<div class="grp">${gr}</div>`}navH+=`<a href="#${s.id}" data-t="${s.id}">${s.dataset.nav}</a>`});
+const nav=document.getElementById('nav');nav.innerHTML=navH;
+document.getElementById('menuBtn').onclick=()=>nav.classList.toggle('open');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A')nav.classList.remove('open')});
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.t===en.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>io.observe(s));
+
+/* progresso */
+const keys=['intro',...M.map(m=>m.id)];
+let st={};try{st=JSON.parse(localStorage.getItem('bs-done')||'{}')}catch(e){}
+function prog(){const n=keys.filter(k=>st[k]).length;document.getElementById('pfill').style.width=(n/keys.length*100)+'%';document.getElementById('ptxt').textContent=`${n}/${keys.length}`;}
+document.querySelectorAll('input[data-done]').forEach(c=>{c.checked=!!st[c.dataset.done];c.onchange=()=>{st[c.dataset.done]=c.checked;try{localStorage.setItem('bs-done',JSON.stringify(st))}catch(e){}prog()}});
+prog();
+
+/* tema */
+document.getElementById('themeBtn').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark'};
+</script>
+</body>
+</html>

@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complexidade Ciclomática — Guia de Estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF7F0;
+  --paper-2:#F2EEE3;
+  --ink:#20302C;
+  --ink-soft:#4B5C56;
+  --teal:#1F4B49;
+  --teal-soft:#E4EEEC;
+  --sage:#6E9C82;
+  --sage-soft:#E7F1EA;
+  --amber:#C97F2E;
+  --amber-soft:#FBEEDD;
+  --rust:#B14B3B;
+  --rust-soft:#FBE6E1;
+  --line:rgba(32,48,44,0.14);
+  --radius:7px;
+  --maxw:900px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:16px; line-height:1.6;}
+::selection{background:var(--amber-soft);}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--ink); line-height:1.15; margin:0 0 .5em 0;}
+p{margin:0 0 1em 0; max-width:70ch;}
+a{color:var(--teal);}
+code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+.shell{display:flex; min-height:100vh;}
+.sidebar{width:250px; flex-shrink:0; background:var(--teal); color:#EFF5F2; position:sticky; top:0; height:100vh; overflow-y:auto; padding:28px 20px 40px;}
+.sidebar h1{font-size:1.25rem; color:#fff; margin-bottom:4px;}
+.sidebar .kicker{font-size:.78rem; color:#B9D2C9; margin-bottom:24px; font-family:'IBM Plex Mono',monospace;}
+.progress-wrap{margin-bottom:24px;}
+.progress-track{height:6px; background:rgba(255,255,255,0.18); border-radius:4px; overflow:hidden;}
+.progress-fill{height:100%; width:0%; background:var(--amber); transition:width .4s ease;}
+.progress-label{font-size:.75rem; color:#C9DED6; margin-top:6px;}
+.navlist{list-style:none; margin:0; padding:0;}
+.navlist li{margin-bottom:2px;}
+.navlist a{display:flex; align-items:center; gap:8px; color:#DCEAE5; text-decoration:none; font-size:.87rem; padding:7px 10px; border-radius:5px; border-left:2px solid transparent;}
+.navlist a:hover{background:rgba(255,255,255,0.08);}
+.navlist a.active{background:rgba(255,255,255,0.14); border-left-color:var(--amber); color:#fff;}
+.navlist .group-title{font-size:.72rem; color:#9FC1B6; margin:18px 0 6px 10px; font-family:'IBM Plex Mono',monospace;}
+.check-dot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.25); flex-shrink:0;}
+.check-dot.done{background:var(--sage);}
+
+.main{flex:1; min-width:0;}
+.hero{padding:64px 40px 48px; max-width:var(--maxw); margin:0 auto;}
+.hero .eyebrow{color:var(--sage); font-family:'IBM Plex Mono',monospace; font-size:.85rem; margin-bottom:10px;}
+.hero h1{font-size:2.4rem; max-width:18ch;}
+.hero p.lead{font-size:1.1rem; color:var(--ink-soft); max-width:60ch;}
+.hero-note{background:var(--sage-soft); border:1px solid var(--sage); border-radius:var(--radius); padding:16px 18px; font-size:.92rem; margin-top:20px; max-width:60ch;}
+
+section.block-section{padding:0 40px 20px; max-width:var(--maxw); margin:0 auto;}
+.module-title{font-size:1.8rem; margin-top:60px; padding-top:24px; border-top:2px solid var(--ink);}
+.module-sub{color:var(--ink-soft); margin-bottom:30px;}
+
+.card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px; margin-bottom:18px;}
+.card h3{font-size:1.3rem; margin-bottom:14px;}
+.card h4{font-size:1.02rem; margin:18px 0 8px; color:var(--teal);}
+.tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:3px 9px; border-radius:20px; margin-bottom:10px;}
+.tag.simples{background:var(--sage-soft); color:#3B6650;}
+.tag.aprofunda{background:var(--teal-soft); color:var(--teal);}
+.tag.exemplo{background:var(--amber-soft); color:#8A5719;}
+
+.simple-box{background:var(--sage-soft); border-left:3px solid var(--sage); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.deep-box{background:var(--teal-soft); border-left:3px solid var(--teal); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.example-box{background:var(--amber-soft); border-left:3px solid var(--amber); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.warn-box{background:var(--rust-soft); border-left:3px solid var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box{background:#fff; border:2px dashed var(--rust); padding:14px 16px; border-radius:4px; margin:12px 0;}
+.memo-box .lbl,.warn-box .lbl,.example-box .lbl,.simple-box .lbl,.deep-box .lbl{font-weight:600; font-size:.82rem; display:block; margin-bottom:6px; font-family:'IBM Plex Mono',monospace;}
+.simple-box .lbl{color:#3B6650;} .deep-box .lbl{color:var(--teal);} .example-box .lbl{color:#8A5719;} .warn-box .lbl{color:var(--rust);} .memo-box .lbl{color:var(--rust);}
+
+details.acc{border:1px solid var(--line); border-radius:var(--radius); margin:12px 0; overflow:hidden;}
+details.acc summary{cursor:pointer; padding:12px 16px; font-weight:600; list-style:none; display:flex; align-items:center; justify-content:space-between; background:var(--paper-2); font-size:.95rem;}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary:after{content:"+"; font-size:1.2rem; color:var(--teal); font-weight:400;}
+details.acc[open] summary:after{content:"–";}
+details.acc .acc-body{padding:16px; font-size:.95rem;}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem;}
+th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{background:var(--paper-2); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; color:var(--ink-soft);}
+tr:last-child td{border-bottom:none;}
+
+.flow{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:18px 0;}
+.flow-step{background:var(--teal); color:#fff; padding:10px 16px; border-radius:5px; font-size:.88rem; text-align:center; flex:1; min-width:120px;}
+.flow-arrow{color:var(--ink-soft); font-size:1.3rem;}
+.flow.vert{flex-direction:column; align-items:stretch;}
+.flow.vert .flow-arrow{align-self:center;}
+
+.pill-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:14px 0;}
+.pill{background:var(--paper-2); border:1px solid var(--line); border-radius:5px; padding:8px 10px; font-size:.85rem; text-align:center;}
+
+.incident-grid{display:grid; grid-template-columns:1fr; gap:10px; margin:14px 0;}
+.incident{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:grid; grid-template-columns:auto 1fr auto; gap:0;}
+.incident .yr{background:var(--ink); color:#fff; padding:14px 16px; font-family:'IBM Plex Mono',monospace; font-size:.8rem; display:flex; align-items:center; min-width:70px; justify-content:center;}
+.incident .body{padding:14px 16px;}
+.incident .body h5{margin:0 0 4px; font-family:'Fraunces',serif; font-size:1.05rem;}
+.incident .body p{margin:0; font-size:.87rem; color:var(--ink-soft);}
+.incident .cost{background:var(--rust-soft); padding:14px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:120px;}
+.incident .cost .val{font-family:'Fraunces',serif; font-weight:700; color:var(--rust); font-size:1.1rem;}
+.incident .cost .sub{font-size:.68rem; color:var(--ink-soft); text-align:center;}
+@media (max-width:640px){.incident{grid-template-columns:1fr;} .incident .yr{justify-content:flex-start;}}
+
+.check-block{background:var(--paper-2); border-radius:var(--radius); padding:18px 20px; margin-top:16px;}
+.check-block h4{margin-top:0; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:.85rem;}
+.qa{margin-bottom:10px;}
+.qa button{background:#fff; border:1px solid var(--line); border-radius:4px; padding:8px 12px; font-size:.88rem; cursor:pointer; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif; color:var(--ink);}
+.qa button:hover{border-color:var(--teal);}
+.qa .answer{display:none; padding:10px 12px; margin-top:6px; background:var(--sage-soft); border-left:3px solid var(--sage); border-radius:4px; font-size:.87rem;}
+.qa .answer.show{display:block;}
+
+.mark-read{display:inline-flex; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--ink-soft); cursor:pointer; user-select:none;}
+.mark-read input{width:16px; height:16px; accent-color:var(--sage);}
+
+.recap{background:var(--ink); color:#EFF5F2; border-radius:var(--radius); padding:20px 22px; margin:22px 0;}
+.recap h4{color:#fff; margin-top:0;}
+.recap ul{margin:0; padding-left:18px;}
+.recap li{margin-bottom:5px;}
+
+.final-hero{background:var(--ink); color:#F3EFE4; padding:50px 40px; margin-top:60px;}
+.final-hero-inner{max-width:var(--maxw); margin:0 auto;}
+.final-hero h2{color:#fff; font-size:2.1rem;}
+
+.confuse-pair{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:14px;}
+.confuse-pair > div{padding:16px 18px;}
+.confuse-pair .a{background:var(--teal-soft); border-right:1px solid var(--line);}
+.confuse-pair .b{background:var(--amber-soft);}
+.confuse-pair h5{margin:0 0 6px; font-family:'IBM Plex Mono',monospace; font-size:.8rem;}
+@media (max-width:640px){.confuse-pair{grid-template-columns:1fr;} .confuse-pair .a{border-right:none; border-bottom:1px solid var(--line);}}
+
+.trap{border:1px solid var(--rust); background:var(--rust-soft); border-radius:var(--radius); padding:14px 16px; margin-bottom:12px;}
+.trap .lbl{color:var(--rust); font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; display:block; margin-bottom:4px;}
+
+.quiz-item{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px;}
+.quiz-item .qnum{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--teal); margin-bottom:6px; display:block;}
+.quiz-item .opts{list-style:none; padding:0; margin:10px 0;}
+.quiz-item .opts li{padding:8px 12px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; font-size:.9rem;}
+.quiz-item .opts li:hover{border-color:var(--teal);}
+.quiz-item .opts li.correct{background:var(--sage-soft); border-color:var(--sage); font-weight:600;}
+.quiz-item .opts li.wrong{background:var(--rust-soft); border-color:var(--rust);}
+.quiz-item .explain{display:none; margin-top:10px; padding:10px 12px; background:var(--paper-2); border-radius:4px; font-size:.87rem;}
+.quiz-item .explain.show{display:block;}
+
+.cram-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:700px){.cram-grid{grid-template-columns:1fr;}}
+.cram-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;}
+.cram-card h5{margin:0 0 8px; font-family:'IBM Plex Mono',monospace; font-size:.82rem; color:var(--teal);}
+.cram-card ul{margin:0; padding-left:18px; font-size:.87rem;}
+.cram-card li{margin-bottom:5px;}
+
+footer{text-align:center; padding:40px; color:var(--ink-soft); font-size:.85rem;}
+
+.mobile-toggle{display:none;}
+@media (max-width:860px){
+  .shell{flex-direction:column;}
+  .sidebar{position:sticky; top:0; width:100%; height:auto; z-index:20; padding:14px 18px;}
+  .sidebar h1{font-size:1.05rem;}
+  .navlist{display:none;}
+  .navlist.open{display:block;}
+  .mobile-toggle{display:block; background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:5px; padding:8px 12px; font-size:.85rem; cursor:pointer; margin-bottom:6px; width:100%; text-align:left; font-family:'IBM Plex Sans',sans-serif;}
+  .hero{padding:34px 20px 30px;}
+  .hero h1{font-size:1.8rem;}
+  section.block-section{padding:0 20px 10px;}
+  .final-hero{padding:34px 20px;}
+}
+
+/* ---- extras: código, diagramas, fórmulas ---- */
+pre.code{background:#1D2A27; color:#E8EFEA; font-family:'IBM Plex Mono',monospace; font-size:.82rem; line-height:1.55; padding:14px 16px; border-radius:var(--radius); overflow-x:auto; margin:12px 0;}
+pre.code .ln{color:#7E968D; user-select:none; display:inline-block; width:2.2em;}
+pre.code .hl{background:rgba(201,127,46,.28); display:inline-block; width:100%;}
+.diagram{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px; margin:12px 0; text-align:center; overflow-x:auto;}
+.diagram svg{max-width:100%; height:auto;}
+.diagram .cap{font-size:.8rem; color:var(--ink-soft); margin-top:6px; font-family:'IBM Plex Mono',monospace;}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start;}
+@media (max-width:700px){.two-col{grid-template-columns:1fr;}}
+.formula{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:12px 0; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:.95rem;}
+.formula .frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 6px;}
+.formula .frac > span:first-child{border-bottom:1.5px solid var(--ink); padding:0 6px 3px;}
+.formula .frac > span:last-child{padding:3px 6px 0;}
+.formula{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 6px;}
+.formula .frac{flex:0 1 auto; min-width:0; max-width:calc(100% - 64px);}
+.formula > strong, .formula > div{width:100%;}
+.formula .name{display:block; width:100%; font-size:.75rem; color:var(--ink-soft); margin-bottom:6px; font-family:'IBM Plex Sans',sans-serif;}
+.calc{background:#fff; border:1px solid var(--amber); border-radius:var(--radius); padding:14px 16px; margin:12px 0;}
+.calc .step{display:flex; gap:10px; margin-bottom:8px; font-size:.92rem;}
+.calc .step b.n{background:var(--amber); color:#fff; border-radius:50%; min-width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:.78rem;}
+.tabs{margin:14px 0;}
+.tab-btns{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:0;}
+.tab-btns button{background:var(--paper-2); border:1px solid var(--line); border-bottom:none; border-radius:6px 6px 0 0; padding:8px 14px; font-size:.85rem; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; color:var(--ink-soft);}
+.tab-btns button.on{background:#fff; color:var(--teal); font-weight:600;}
+.tab-panel{display:none; background:#fff; border:1px solid var(--line); border-radius:0 6px 6px 6px; padding:16px;}
+.tab-panel.on{display:block;}
+.score{font-family:'IBM Plex Mono',monospace; font-size:.85rem; color:var(--teal); margin:6px 0 14px;}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <h1>Teste de Software</h1>
+    <div class="kicker">Aula 7 — PUC Minas</div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 blocos lidos</div>
+    </div>
+    <button class="mobile-toggle" id="mobileToggle">☰ Sumário</button>
+    <ul class="navlist" id="navlist">
+      <li class="group-title">Aula 7 · Complexidade Ciclomática</li>
+      <li><a href="#b-complexidade" data-target="b-complexidade"><span class="check-dot" data-dot="b-complexidade"></span>Medir a complexidade</a></li>
+      <li><a href="#b-caminholi" data-target="b-caminholi"><span class="check-dot" data-dot="b-caminholi"></span>Caminho linearmente independente</a></li>
+      <li><a href="#b-vg" data-target="b-vg"><span class="check-dot" data-dot="b-vg"></span>V(G): as duas fórmulas</a></li>
+      <li><a href="#b-bolha" data-target="b-bolha"><span class="check-dot" data-dot="b-bolha"></span>Exemplo resolvido: bolha</a></li>
+      <li><a href="#b-testabilidade" data-target="b-testabilidade"><span class="check-dot" data-dot="b-testabilidade"></span>Complexidade e testabilidade</a></li>
+      <li><a href="#b-derivacao" data-target="b-derivacao"><span class="check-dot" data-dot="b-derivacao"></span>Derivação de casos de teste (4 passos)</a></li>
+      <li><a href="#b-foo" data-target="b-foo"><span class="check-dot" data-dot="b-foo"></span>Exemplo: foo() + código de teste</a></li>
+      <li><a href="#b-sonar" data-target="b-sonar"><span class="check-dot" data-dot="b-sonar"></span>SonarQube</a></li>
+      <li><a href="#recap7" data-target="recap7"><span class="check-dot" data-dot="recap7"></span>Revisão Aula 7</a></li>
+      <li class="group-title">Fechamento</li>
+      <li><a href="#mapa" data-target="mapa"><span class="check-dot" data-dot="mapa"></span>Mapa geral</a></li>
+      <li><a href="#decore" data-target="decore"><span class="check-dot" data-dot="decore"></span>Decore isto</a></li>
+      <li><a href="#confusoes" data-target="confusoes"><span class="check-dot" data-dot="confusoes"></span>Não confunda</a></li>
+      <li><a href="#pegadinhas" data-target="pegadinhas"><span class="check-dot" data-dot="pegadinhas"></span>Pegadinhas</a></li>
+      <li><a href="#quiz" data-target="quiz"><span class="check-dot" data-dot="quiz"></span>Bateria de questões</a></li>
+      <li><a href="#cram" data-target="cram"><span class="check-dot" data-dot="cram"></span>Revisão relâmpago</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <div class="hero">
+      <div class="eyebrow">Engenharia de Software — Teste de Software</div>
+      <h1>Complexidade ciclomática: quantos testes o seu código precisa</h1>
+      <p class="lead">Este guia cobre fielmente o PDF "Complexidade Ciclomática para Teste Estrutural". Você vai aprender a calcular V(G) de duas formas, entender o que é um caminho linearmente independente e usar tudo isso para derivar casos de teste em 4 passos, com os exemplos do slide resolvidos.</p>
+      <div class="hero-note">
+        <strong>Como usar:</strong> siga o menu lateral em ordem. Marque os blocos como lidos para acompanhar seu progresso. Clique nas perguntas de "Eu preciso saber isso" para revelar a resposta e abra os blocos "+" para aprofundar. No final há mapa geral, decore isto, conceitos que não pode confundir, pegadinhas, bateria de questões com gabarito comentado e revisão relâmpago.
+      </div>
+    </div>
+
+    <!-- =================== AULA 7 =================== -->
+    <section class="block-section">
+      <h2 class="module-title" data-group="Aula 7 · Complexidade Ciclomática">Aula 7 — Complexidade Ciclomática</h2>
+      <p class="module-sub">Esta aula continua direto da anterior (Teste Estrutural): você já sabe desenhar o Grafo de Fluxo de Controle. Agora vai usar esse grafo para <strong>medir</strong> o quão complexo é o programa e <strong>quantos testes</strong> ele precisa.</p>
+
+      <!-- BLOCO: COMPLEXIDADE DE PROGRAMAS -->
+      <div class="card" id="b-complexidade" data-nav="Medir a complexidade">
+        <span class="tag simples">ponto de partida</span>
+        <h3>Como medir a complexidade de um programa?</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Quanto mais <code>if</code>, <code>while</code> e <code>for</code> um código tem, mais "ruas e cruzamentos" ele tem, e mais difícil é entender e testar. A ideia é <strong>contar esses cruzamentos</strong> usando o grafo de fluxo de controle.
+        </div>
+        <p>Objetivos da aula, segundo o PDF:</p>
+        <div class="flow">
+          <div class="flow-step">Contextualizar Complexidade Ciclomática</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Introduzir formas de cálculo</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Usar a complexidade para construir casos de teste</div>
+        </div>
+        <div class="deep-box">
+          <span class="lbl">a pergunta da aula</span>
+          Como medir a complexidade de um programa a partir de sua <strong>estrutura interna</strong>? A partir dos <strong>pontos de controle</strong> da aplicação (if, while, for etc.), representados no <strong>grafo de fluxo de controle</strong>.
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">A complexidade é medida a partir de quê, segundo o PDF?</button>
+            <div class="answer">Dos pontos de controle da aplicação (if, while, for etc.), usando o grafo de fluxo de controle.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-complexidade', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: CAMINHO LI -->
+      <div class="card" id="b-caminholi" data-nav="Caminho linearmente independente">
+        <span class="tag aprofunda">conceito central</span>
+        <h3>Caminho linearmente independente</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          É um caminho que <strong>traz alguma novidade</strong>. Se você já testou alguns caminhos, um novo caminho só é "independente" se passar por pelo menos <strong>uma seta que ainda não tinha sido usada</strong>.
+        </div>
+        <div class="deep-box">
+          <span class="lbl">Definição do PDF</span>
+          <ul style="margin:0">
+            <li>É qualquer caminho que introduz <strong>pelo menos um novo conjunto de comandos ou uma nova condição</strong>.</li>
+            <li>No grafo, significa incluir <strong>pelo menos uma aresta que não tenha sido atravessada</strong> antes de o caminho ser definido.</li>
+          </ul>
+        </div>
+        <div class="example-box">
+          <span class="lbl">exemplo (o grafo 1–8 que você verá no Passo 1)</span>
+          <ol style="margin:0">
+            <li><code>1-2-3-5-6-7-8</code> → é o primeiro, tudo é novo.</li>
+            <li><code>1-2-4-5-6-7-8</code> → novo, porque usa as arestas 2→4 e 4→5.</li>
+            <li><code>1-2-3-5-6-8</code> → novo, porque usa a aresta 6→8.</li>
+            <li><code>1-2-4-5-6-8</code> → <strong>não traz nenhuma aresta nova</strong> (2→4, 4→5 e 6→8 já foram usadas). Não é independente dos anteriores.</li>
+          </ol>
+        </div>
+        <div class="memo-box">
+          <span class="lbl">memorizar</span>
+          Caminho linearmente independente = pelo menos <strong>uma aresta nova</strong> (novo conjunto de comandos ou nova condição).
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que um caminho precisa ter para ser linearmente independente, olhando o grafo?</button>
+            <div class="answer">Pelo menos uma aresta que ainda não tinha sido atravessada pelos caminhos anteriores.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-caminholi', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: COMPLEXIDADE CICLOMÁTICA -->
+      <div class="card" id="b-vg" data-nav="V(G): as duas fórmulas">
+        <span class="tag aprofunda">fórmulas — cai em prova</span>
+        <h3>Complexidade Ciclomática V(G)</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          A complexidade ciclomática é um <strong>número</strong>. Ele diz quantos caminhos independentes o programa tem, ou seja, o <strong>número mínimo de caminhos</strong> que você precisa testar para passar por todas as "novidades" do grafo.
+        </div>
+        <table>
+          <tr><th>O que a complexidade ciclomática faz (PDF)</th></tr>
+          <tr><td>Mede a <strong>complexidade de controle</strong> do programa (if, while, for etc.)</td></tr>
+          <tr><td>Está relacionada à <strong>facilidade de compreensão</strong></td></tr>
+          <tr><td>Dado um GFC (G), mede o <strong>número de caminhos independentes</strong></td></tr>
+        </table>
+        <div class="two-col">
+          <div class="formula">
+            <span class="name">Fórmula 1 — arestas e nós</span>
+            <strong style="font-size:1.3rem">V(G) = E − N + 2</strong>
+            <div style="font-size:.82rem;margin-top:8px;text-align:left">E = número de <strong>ramos (arestas)</strong> do grafo<br>N = número de <strong>nós</strong> do grafo</div>
+          </div>
+          <div class="formula">
+            <span class="name">Fórmula 2 — nós predicados</span>
+            <strong style="font-size:1.3rem">V(G) = P + 1</strong>
+            <div style="font-size:.82rem;margin-top:8px;text-align:left">P = número de <strong>nós predicados</strong><br>Nó predicado = nó com <strong>duas ou mais arestas saindo</strong> dele</div>
+          </div>
+        </div>
+        <div class="warn-box">
+          <span class="lbl">cuidado</span>
+          Nó predicado é contado pelas arestas que <strong>saem</strong>, não pelas que chegam. Um nó onde dois caminhos se juntam (duas setas chegando, uma saindo) <strong>não</strong> é predicado.
+        </div>
+        <h4>Calculadora para treinar</h4>
+        <div class="calc" id="vgcalc">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:.9rem">
+            <label>E (arestas) <input type="number" id="vgE" value="11" min="0" style="width:70px"></label>
+            <label>N (nós) <input type="number" id="vgN" value="9" min="0" style="width:70px"></label>
+            <label>P (predicados) <input type="number" id="vgP" value="3" min="0" style="width:70px"></label>
+          </div>
+          <p id="vgOut" style="margin:10px 0 0;font-family:'IBM Plex Mono',monospace;font-size:.9rem"></p>
+        </div>
+        <script>
+          (function(){
+            const E=document.getElementById('vgE'),N=document.getElementById('vgN'),P=document.getElementById('vgP'),o=document.getElementById('vgOut');
+            function u(){const a=(+E.value)-(+N.value)+2,b=(+P.value)+1;
+              o.innerHTML='E − N + 2 = '+E.value+' − '+N.value+' + 2 = <b>'+a+'</b> &nbsp;|&nbsp; P + 1 = '+P.value+' + 1 = <b>'+b+'</b>'+(a===b?' &nbsp;✓ as duas batem':' &nbsp;⚠ não batem: confira a contagem');}
+            [E,N,P].forEach(x=>x.addEventListener('input',u)); u();
+          })();
+        </script>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são as duas fórmulas de V(G)?</button>
+            <div class="answer">V(G) = E − N + 2 (arestas − nós + 2) e V(G) = P + 1 (nós predicados + 1).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">O que é um nó predicado?</button>
+            <div class="answer">Um nó que tem duas ou mais arestas saindo dele.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Um grafo tem 14 arestas e 11 nós. Quanto vale V(G)?</button>
+            <div class="answer">14 − 11 + 2 = 5.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-vg', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: EXEMPLO BOLHA -->
+      <div class="card" id="b-bolha" data-nav="Exemplo resolvido: bolha">
+        <span class="tag exemplo">exemplo do PDF</span>
+        <h3>Exemplo resolvido: o método bolha</h3>
+        <p>O mesmo método bolha da aula de Teste Estrutural. Agora vamos contar.</p>
+        <div class="two-col">
+<pre class="code"><span class="ln">2</span>public void bolha(int[] a, int size) {
+<span class="ln">3</span>  int i, j, aux;
+<span class="ln">4</span>  for (i = 0; i &lt; size; i++) {
+<span class="ln">5</span>    for (j = size - 1; j &gt; i; j--) {
+<span class="ln">6</span>      if (a[j - 1] &gt; a[j]) {
+<span class="ln">7</span>        aux = a[j - 1];
+<span class="ln">8</span>        a[j - 1] = a[j];
+<span class="ln">9</span>        a[j] = aux;
+<span class="ln">10</span>      }
+<span class="ln">11</span>    }
+<span class="ln">12</span>  }
+<span class="ln">13</span>}</pre>
+          <div class="diagram">
+<svg viewBox="0 0 270 400" width="270" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, sans-serif">
+<defs><marker id="g24356757" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<line x1="130.0" y1="44.0" x2="130.0" y2="64.0" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="116.6" y1="98.4" x2="89.8" y2="125.2" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="142.8" y1="99.1" x2="165.9" y2="124.5" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="85.5" y1="155.8" x2="103.4" y2="182.5" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="104.5" y1="215.8" x2="86.6" y2="242.5" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="133.0" y1="206.0" x2="215.1" y2="233.4" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<path d="M233.8,221.0 Q228.0,131.7 149.0,94.0" fill="none" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="67.7" y1="277.5" x2="58.1" y2="300.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="82.2" y1="277.6" x2="112.0" y2="350.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<line x1="65.5" y1="331.0" x2="102.9" y2="357.8" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<path d="M125.4,351.8 Q145.5,284.2 122.2,219.7" fill="none" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g24356757)"/>
+<circle cx="130.0" cy="25.0" r="19.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="130.0" y="25.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">3,4.1</text>
+<circle cx="130.0" cy="85.0" r="19.0" fill="#F2B36B" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="130.0" y="85.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">4.2</text>
+<circle cx="75.0" cy="140.0" r="19.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="75.0" y="140.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">5.1</text>
+<circle cx="180.0" cy="140.0" r="19.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<circle cx="180.0" cy="140.0" r="15.0" fill="none" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="180.0" y="140.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">13</text>
+<circle cx="115.0" cy="200.0" r="19.0" fill="#F2B36B" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="115.0" y="200.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">5.2</text>
+<circle cx="235.0" cy="240.0" r="19.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="235.0" y="240.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">4.3</text>
+<circle cx="75.0" cy="260.0" r="19.0" fill="#F2B36B" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="75.0" y="260.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">6</text>
+<circle cx="50.0" cy="320.0" r="19.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="50.0" y="320.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">7,8,9</text>
+<circle cx="120.0" cy="370.0" r="19.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="120.0" y="370.0" font-size="11" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">5.3</text>
+</svg>
+            <div class="cap">em laranja: os 3 nós predicados</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="calc">
+            <div class="step"><b class="n">N</b><span>Nós: 3,4.1 · 4.2 · 5.1 · 13 · 5.2 · 4.3 · 6 · 7,8,9 · 5.3 = <strong>9</strong></span></div>
+            <div class="step"><b class="n">E</b><span>Arestas: conte as setas do grafo = <strong>11</strong></span></div>
+            <div class="step"><b class="n">=</b><span>V(G) = E − N + 2 = 11 − 9 + 2 = <strong>4</strong></span></div>
+          </div>
+          <div class="calc">
+            <div class="step"><b class="n">P</b><span>Predicados (2+ saídas): <strong>4.2</strong> (i&lt;size), <strong>5.2</strong> (j&gt;i), <strong>6</strong> (if) = <strong>3</strong></span></div>
+            <div class="step"><b class="n">=</b><span>V(G) = P + 1 = 3 + 1 = <strong>4</strong></span></div>
+          </div>
+        </div>
+        <div class="memo-box"><span class="lbl">dica de prova</span>As duas fórmulas <strong>sempre dão o mesmo resultado</strong> no mesmo grafo (no slide, 4 e 4). Se der diferente, você contou algo errado. Use uma para conferir a outra.</div>
+        <details class="acc">
+          <summary>Lista das 11 arestas (clique para conferir sua contagem)</summary>
+          <div class="acc-body"><code>3,4.1→4.2 · 4.2→5.1 · 4.2→13 · 5.1→5.2 · 5.2→6 · 5.2→4.3 · 4.3→4.2 · 6→7,8,9 · 6→5.3 · 7,8,9→5.3 · 5.3→5.2</code></div>
+        </details>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual o V(G) do método bolha e por quê?</button>
+            <div class="answer">4. Pela fórmula 1: 11 − 9 + 2 = 4. Pela fórmula 2: 3 predicados + 1 = 4.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são os nós predicados da bolha?</button>
+            <div class="answer">4.2 (condição do for externo), 5.2 (condição do for interno) e 6 (o if).</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-bolha', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: TESTABILIDADE -->
+      <div class="card" id="b-testabilidade" data-nav="Complexidade e testabilidade">
+        <span class="tag simples">por que isso importa</span>
+        <h3>Complexidade e testabilidade</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Testabilidade é o quanto é <strong>fácil testar</strong> um programa. Quanto mais caminhos independentes, mais testes você precisa e mais difícil fica achar os defeitos. Então a complexidade ciclomática serve de "termômetro" da testabilidade.
+        </div>
+        <div class="flow">
+          <div class="flow-step">Mais caminhos independentes (V(G) alto)</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Mais difícil construir casos de teste efetivos</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step" style="background:var(--rust)">Baixa testabilidade</div>
+        </div>
+        <table>
+          <tr><th>Conceito</th><th>Definição do PDF</th></tr>
+          <tr><td>Testabilidade</td><td>Capacidade de ser testado: o quão plausível é testar um programa e detectar seus eventuais defeitos</td></tr>
+          <tr><td>Baixa testabilidade</td><td>Dificuldade de construir casos de teste efetivos</td></tr>
+          <tr><td>Relação com V(G)</td><td>A complexidade ciclomática pode ser usada para medir a testabilidade, uma vez que mede a quantidade de caminhos linearmente independentes</td></tr>
+        </table>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Por que a complexidade ciclomática pode medir a testabilidade?</button>
+            <div class="answer">Porque ela mede a quantidade de caminhos linearmente independentes do programa.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-testabilidade', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: DERIVAÇÃO 4 PASSOS -->
+      <div class="card" id="b-derivacao" data-nav="Derivação de casos de teste (4 passos)">
+        <span class="tag aprofunda">processo — cai em prova</span>
+        <h3>Derivação de casos de teste em 4 passos</h3>
+        <div class="flow vert">
+          <div class="flow-step"><strong>Passo 1</strong> · Desenhe o grafo de fluxo de controle correspondente</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>Passo 2</strong> · Determine a complexidade ciclomática do grafo</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>Passo 3</strong> · Determine um conjunto base de caminhos linearmente independentes</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><strong>Passo 4</strong> · Prepare os casos de teste que vão forçar a execução de cada caminho do conjunto</div>
+        </div>
+        <div class="memo-box"><span class="lbl">a ligação mais importante</span>O valor de V(G) do passo 2 diz <strong>quantos caminhos</strong> você vai listar no passo 3, e portanto <strong>quantos casos de teste</strong> terá no passo 4.</div>
+        <h4>Exemplo completo do PDF</h4>
+        <div class="tabs">
+          <div class="tab-btns">
+            <button class="on">Passo 1 · grafo</button>
+            <button>Passo 2 · V(G)</button>
+            <button>Passo 3 · caminhos</button>
+            <button>Passo 4 · casos de teste</button>
+          </div>
+          <div class="tab-panel on">
+            <div class="two-col">
+<pre class="code"><span class="ln">1</span>q = 1;
+<span class="ln">2</span>b = 2;
+<span class="ln">3</span>c = 3;
+<span class="ln">4</span>if (a == 2) {
+<span class="ln">5</span>    x = x + 2;
+<span class="ln">6</span>} else {
+<span class="ln">7</span>    x = x / 2;
+<span class="ln">8</span>}
+<span class="ln">9</span>p = q / r;
+<span class="ln">10</span>if (b/c > 3) {
+<span class="ln">11</span>    z = x + y;
+<span class="ln">12</span>}</pre>
+              <div class="diagram">
+<svg viewBox="0 0 240 330" width="240" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, sans-serif">
+<defs><marker id="g41713461" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<line x1="120.0" y1="42.0" x2="120.0" y2="56.0" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<line x1="108.0" y1="87.0" x2="83.4" y2="111.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<text x="103.7" y="99.3" font-size="11" fill="#8A5719" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">true</text>
+<line x1="132.0" y1="87.0" x2="156.6" y2="111.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<text x="152.3" y="99.3" font-size="11" fill="#8A5719" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">false</text>
+<line x1="82.0" y1="137.0" x2="106.6" y2="161.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<line x1="158.0" y1="137.0" x2="133.4" y2="161.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<line x1="120.0" y1="192.0" x2="120.0" y2="206.0" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<line x1="108.6" y1="237.6" x2="82.8" y2="265.9" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<text x="103.7" y="251.8" font-size="11" fill="#8A5719" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">true</text>
+<line x1="126.7" y1="240.6" x2="142.5" y2="277.5" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<text x="142.6" y="259.1" font-size="11" fill="#8A5719" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">false</text>
+<line x1="86.7" y1="283.1" x2="131.3" y2="291.5" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g41713461)"/>
+<circle cx="120.0" cy="25.0" r="17.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="120.0" y="25.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">1</text>
+<circle cx="120.0" cy="75.0" r="17.0" fill="#F2B36B" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="120.0" y="75.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">2</text>
+<circle cx="70.0" cy="125.0" r="17.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="70.0" y="125.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">3</text>
+<circle cx="170.0" cy="125.0" r="17.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="170.0" y="125.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">4</text>
+<circle cx="120.0" cy="175.0" r="17.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="120.0" y="175.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">5</text>
+<circle cx="120.0" cy="225.0" r="17.0" fill="#F2B36B" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="120.0" y="225.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">6</text>
+<circle cx="70.0" cy="280.0" r="17.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="70.0" y="280.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">7</text>
+<circle cx="150.0" cy="295.0" r="17.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<circle cx="150.0" cy="295.0" r="13.0" fill="none" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="150.0" y="295.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">8</text>
+</svg>
+              </div>
+            </div>
+            <p style="font-size:.88rem">Nó 1 = linhas 1–3 · nó 2 = <code>if (a==2)</code> · nós 3/4 = os dois lados · nó 5 = <code>p=q/r</code> · nó 6 = <code>if (b/c&gt;3)</code> · nó 7 = <code>z=x+y</code> · nó 8 = saída.</p>
+          </div>
+          <div class="tab-panel">
+            <div class="two-col">
+              <div class="calc">
+                <div class="step"><b class="n">E</b><span>1→2, 2→3, 2→4, 3→5, 4→5, 5→6, 6→7, 6→8, 7→8 = <strong>9</strong></span></div>
+                <div class="step"><b class="n">N</b><span>nós 1 a 8 = <strong>8</strong></span></div>
+                <div class="step"><b class="n">=</b><span>V(G) = 9 − 8 + 2 = <strong>3</strong></span></div>
+              </div>
+              <div class="calc">
+                <div class="step"><b class="n">P</b><span>predicados: nó 2 e nó 6 = <strong>2</strong></span></div>
+                <div class="step"><b class="n">=</b><span>V(G) = 2 + 1 = <strong>3</strong></span></div>
+              </div>
+            </div>
+            <div class="simple-box"><span class="lbl">conclusão</span>V(G) = 3 → precisamos de <strong>3 caminhos independentes</strong> e, portanto, <strong>3 casos de teste</strong>.</div>
+          </div>
+          <div class="tab-panel">
+            <table>
+              <tr><th>#</th><th>Caminho</th><th>O que traz de novo</th></tr>
+              <tr><td>1</td><td><code>1-2-3-5-6-7-8</code></td><td>Primeiro caminho: a==2 verdadeiro, b/c&gt;3 verdadeiro</td></tr>
+              <tr><td>2</td><td><code>1-2-4-5-6-7-8</code></td><td>Arestas novas 2→4 e 4→5 (a==2 falso)</td></tr>
+              <tr><td>3</td><td><code>1-2-3-5-6-8</code></td><td>Aresta nova 6→8 (b/c&gt;3 falso)</td></tr>
+            </table>
+            <div class="warn-box"><span class="lbl">atenção</span>O conjunto base <strong>não é único</strong>: outra combinação de 3 caminhos também poderia funcionar. O que não muda é a quantidade (3 = V(G)).</div>
+          </div>
+          <div class="tab-panel">
+            <table>
+              <tr><th>Caminho</th><th>Caso de teste (slide)</th><th>Por que força esse caminho</th></tr>
+              <tr><td><code>1-2-3-5-6-7-8</code></td><td><strong>a=2, b=12, c=2</strong></td><td>a==2 ✓ · 12/2 = 6 &gt; 3 ✓</td></tr>
+              <tr><td><code>1-2-4-5-6-7-8</code></td><td><strong>a=1, b=12, c=2</strong></td><td>a==2 ✗ · 12/2 = 6 &gt; 3 ✓</td></tr>
+              <tr><td><code>1-2-3-5-6-8</code></td><td><strong>a=2, b=4, c=2</strong></td><td>a==2 ✓ · 4/2 = 2 &gt; 3 ✗</td></tr>
+            </table>
+            <details class="acc">
+              <summary>Detalhe curioso do código (clique)</summary>
+              <div class="acc-body">No código, as linhas 2 e 3 atribuem <code>b = 2</code> e <code>c = 3</code>. Mesmo assim, o slide trata <code>b</code> e <code>c</code> como entradas dos casos de teste. Para a prova, siga o raciocínio do slide: escolher valores que tornam cada decisão verdadeira ou falsa conforme o caminho.</div>
+            </details>
+          </div>
+        </div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Quais são os 4 passos da derivação de casos de teste?</button>
+            <div class="answer">1) Desenhar o GFC; 2) calcular V(G); 3) achar um conjunto base de caminhos linearmente independentes; 4) preparar casos de teste que forcem cada caminho.</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Que caso de teste força o caminho 1-2-4-5-6-8 nesse exemplo?</button>
+            <div class="answer">Qualquer um com a ≠ 2 e b/c ≤ 3, por exemplo a=1, b=4, c=2. (Esse caminho não está no conjunto base do slide, porque não traz aresta nova.)</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-derivacao', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: EXEMPLO FOO -->
+      <div class="card" id="b-foo" data-nav="Exemplo: foo() + código de teste">
+        <span class="tag exemplo">exemplo do PDF</span>
+        <h3>Exemplo: a função foo(), do grafo ao teste automatizado</h3>
+        <div class="two-col">
+<pre class="code"><span class="ln">1</span>int foo(int a, int b){
+<span class="ln">2</span>    int c=0;
+<span class="ln">3</span>    while(a&lt;0){
+<span class="ln">4</span>        if (b&lt;0){
+<span class="ln">5</span>            b=b+2;
+<span class="ln">6</span>        }
+<span class="ln">7</span>        a=a+1;
+<span class="ln">8</span>    }
+<span class="ln">9</span>    c=a+b;
+<span class="ln">10</span>   return c;
+<span class="ln">11</span>}</pre>
+          <div class="diagram">
+<svg viewBox="0 0 310 270" width="310" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, sans-serif">
+<defs><marker id="g55595411" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<line x1="120.0" y1="50.0" x2="120.0" y2="73.0" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g55595411)"/>
+<line x1="136.3" y1="106.6" x2="172.1" y2="132.2" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g55595411)"/>
+<line x1="205.9" y1="157.2" x2="237.6" y2="181.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g55595411)"/>
+<line x1="190.0" y1="165.0" x2="190.0" y2="208.0" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g55595411)"/>
+<line x1="237.4" y1="204.5" x2="209.4" y2="219.6" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g55595411)"/>
+<polyline points="210.0,230.0 290.0,230.0 290.0,62.0 120.0,62.0 120.0,73.0" fill="none" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g55595411)"/>
+<line x1="113.1" y1="113.8" x2="77.6" y2="209.4" stroke="#5B5B4F" stroke-width="1.6" marker-end="url(#g55595411)"/>
+<circle cx="120.0" cy="30.0" r="20.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="120.0" y="30.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">1,2</text>
+<circle cx="120.0" cy="95.0" r="20.0" fill="#F2B36B" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="120.0" y="95.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">3</text>
+<circle cx="190.0" cy="145.0" r="20.0" fill="#F2B36B" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="190.0" y="145.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">4</text>
+<circle cx="255.0" cy="195.0" r="20.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="255.0" y="195.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">5</text>
+<circle cx="190.0" cy="230.0" r="20.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="190.0" y="230.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">7</text>
+<circle cx="70.0" cy="230.0" r="20.0" fill="#9CC3E6" stroke="#3E5A6E" stroke-width="1.2"/>
+<circle cx="70.0" cy="230.0" r="16.0" fill="none" stroke="#3E5A6E" stroke-width="1.2"/>
+<text x="70.0" y="230.0" font-size="12" font-weight="600" fill="#1D2A27" text-anchor="middle" dominant-baseline="central">9,10</text>
+</svg>
+          </div>
+        </div>
+        <div class="calc">
+          <div class="step"><b class="n">P</b><span>Predicados: nó 3 (<code>while(a&lt;0)</code>) e nó 4 (<code>if(b&lt;0)</code>) → V(G) = P + 1 = 2 + 1 = <strong>3</strong></span></div>
+          <div class="step"><b class="n">✓</b><span>Conferindo com a outra fórmula: 7 arestas − 6 nós + 2 = <strong>3</strong></span></div>
+        </div>
+        <table>
+          <tr><th>Caminho</th><th>Caso de teste</th><th>Resultado (c)</th></tr>
+          <tr><td><code>(1,2)-3-(9,10)</code></td><td>a=1, b=1</td><td>nem entra no laço → c = 1+1 = <strong>2</strong></td></tr>
+          <tr><td><code>(1,2)-3-4-7-3-(9,10)</code></td><td>a=−1, b=1</td><td>1 volta, b≥0 → a=0, c = 0+1 = <strong>1</strong></td></tr>
+          <tr><td><code>(1,2)-3-4-5-7-3-(9,10)</code></td><td>a=−1, b=−1</td><td>1 volta, b vira 1 → a=0, c = 0+1 = <strong>1</strong></td></tr>
+        </table>
+        <h4>Os mesmos casos como teste automatizado (Python, do slide)</h4>
+        <div class="two-col">
+<pre class="code">class Foo:
+
+    def __init__(self):
+        pass
+
+    def foo(self, a, b):
+        c = 0
+        while(a &lt; 0):
+            if (b &lt; 0):
+                b = b + 2
+            a = a + 1
+
+        c = a + b
+        return c</pre>
+<pre class="code">import unittest
+from my_foo import Foo
+
+class TestMethod(unittest.TestCase):
+    m = Foo()
+
+    def test_case1(self):
+        self.assertEqual(self.m.foo(1,1), 2, "Precisa ser 2")
+
+    def test_case2(self):
+        self.assertEqual(self.m.foo(-1,1), 1, "Precisa ser 1")
+
+    def test_case3(self):
+        self.assertEqual(self.m.foo(-1,-1), 1, "Precisa ser 1")
+    ...</pre>
+        </div>
+        <div class="simple-box"><span class="lbl">a ligação</span>Cada <code>test_caseN</code> é exatamente um dos 3 caminhos independentes. Os 3 testes juntos formam uma suíte (<code>unittest.TestSuite</code>) executada com <code>TextTestRunner</code>. <strong>V(G) = 3 → 3 métodos de teste.</strong></div>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual o V(G) de foo() e quantos casos de teste o slide usa?</button>
+            <div class="answer">V(G) = 2 + 1 = 3, e o slide usa 3 casos de teste (um por caminho independente).</div>
+          </div>
+          <div class="qa">
+            <button onclick="toggleAns(this)">Qual caso de teste percorre o caminho que não entra no laço?</button>
+            <div class="answer">a=1, b=1: como a não é negativo, vai direto de 3 para (9,10) e retorna 2.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-foo', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <!-- BLOCO: SONARQUBE -->
+      <div class="card" id="b-sonar" data-nav="SonarQube">
+        <span class="tag exemplo">ferramenta</span>
+        <h3>Complexidade ciclomática na prática: SonarQube</h3>
+        <div class="simple-box">
+          <span class="lbl">Em linguagem simples</span>
+          Ninguém conta setas à mão em projetos grandes. Ferramentas como o <strong>SonarQube</strong> calculam a complexidade ciclomática automaticamente e avisam quando ela passa de um limite.
+        </div>
+        <div class="diagram" style="text-align:left">
+          <div style="background:#262626;color:#fff;padding:8px 12px;border-radius:5px 5px 0 0;font-size:.82rem;font-family:'IBM Plex Mono',monospace">sonarqube · Projects · Issues · Rules · Quality Profiles · Quality Gates</div>
+          <div style="background:#F3F3F3;padding:14px;border-radius:0 0 5px 5px">
+            <div style="font-size:.9rem;margin-bottom:10px">Quality Gate <span style="background:#E8742A;color:#fff;border-radius:12px;padding:2px 10px;font-size:.8rem">Warning</span></div>
+            <div style="display:inline-flex;gap:12px;align-items:center;background:#fff;border-left:4px solid #E8742A;padding:10px 14px"><span style="font-size:1.4rem">24</span><span style="font-size:.82rem">Cyclomatic Complexity<br><span style="color:#777">is greater than 20</span></span></div>
+          </div>
+          <div class="cap">recriação da tela mostrada no slide</div>
+        </div>
+        <p>No slide, o <strong>Quality Gate</strong> está em <strong>Warning</strong> porque a complexidade ciclomática medida é <strong>24</strong>, maior que o limite configurado de <strong>20</strong>.</p>
+        <div class="check-block">
+          <h4>Eu preciso saber isso</h4>
+          <div class="qa">
+            <button onclick="toggleAns(this)">No exemplo do slide, por que o SonarQube deu Warning?</button>
+            <div class="answer">Porque a complexidade ciclomática (24) passou do limite de 20 definido no Quality Gate.</div>
+          </div>
+        </div>
+        <label class="mark-read"><input type="checkbox" onchange="markRead('b-sonar', this)"> Marquei este bloco como lido</label>
+      </div>
+
+      <div class="recap" id="recap7" data-nav="Revisão Aula 7" data-auto>
+        <h4>Revisão rápida — Aula 7 (Complexidade Ciclomática)</h4>
+        <ul>
+          <li>A complexidade é medida pelos pontos de controle (if, while, for) no grafo de fluxo de controle.</li>
+          <li>Caminho linearmente independente: introduz pelo menos um novo conjunto de comandos ou condição, ou seja, pelo menos uma aresta nova.</li>
+          <li>V(G) mede a complexidade de controle, está ligada à facilidade de compreensão e dá o número de caminhos independentes.</li>
+          <li>V(G) = E − N + 2 = P + 1 (P = nós com 2+ arestas saindo).</li>
+          <li>Bolha: 11 − 9 + 2 = 4 = 3 + 1. Exemplo dos dois if: 9 − 8 + 2 = 3 = 2 + 1. foo(): 2 + 1 = 3.</li>
+          <li>V(G) mede testabilidade: mais caminhos, mais difícil construir testes efetivos.</li>
+          <li>Derivação: GFC → V(G) → conjunto base de caminhos → um caso de teste por caminho.</li>
+          <li>SonarQube calcula automaticamente (no slide: 24 &gt; 20 → Warning).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================== FECHAMENTO =================== -->
+    <div class="final-hero">
+      <div class="final-hero-inner">
+        <div class="eyebrow" style="color:var(--sage);">Fechamento</div>
+        <h2>Agora, junte tudo</h2>
+        <p style="color:#D9D3C4; max-width:60ch;">Mapa geral da aula, pontos para decorar, pares que não podem ser confundidos, pegadinhas típicas e uma bateria de questões com respostas comentadas.</p>
+      </div>
+    </div>
+
+    <section class="block-section" style="margin-top:30px;">
+      <h2 class="module-title" data-group="Fechamento" style="display:none"></h2>
+
+      <div class="card" id="mapa" data-nav="Mapa geral" data-auto>
+        <h3>Mapa geral do assunto</h3>
+        <div class="flow vert">
+          <div class="flow-step" style="background:var(--teal);">Código com pontos de controle (if, while, for)</div>
+          <div class="flow-arrow">↓ vira</div>
+          <div class="flow-step" style="background:var(--sage); color:#20302C;">Grafo de fluxo de controle (Passo 1)</div>
+          <div class="flow-arrow">↓ medido por</div>
+          <div class="flow-step" style="background:var(--amber); color:#20302C;">V(G) = E − N + 2 = P + 1 (Passo 2) → mede testabilidade</div>
+          <div class="flow-arrow">↓ que diz quantos</div>
+          <div class="flow-step" style="background:var(--ink);">Caminhos linearmente independentes (Passo 3)</div>
+          <div class="flow-arrow">↓ cada um vira</div>
+          <div class="flow-step" style="background:var(--rust);">Um caso de teste (Passo 4) → automatizado (unittest) · monitorado (SonarQube)</div>
+        </div>
+      </div>
+
+      <div class="card" id="decore" data-nav="Decore isto" data-auto>
+        <h3>Decore isto</h3>
+        <div class="cram-grid">
+          <div class="cram-card"><h5>Fórmulas</h5><ul><li>V(G) = E − N + 2</li><li>V(G) = P + 1</li><li>E = arestas (ramos), N = nós</li><li>P = nós com 2+ arestas saindo</li></ul></div>
+          <div class="cram-card"><h5>4 passos</h5><ul><li>1. Desenhar o GFC</li><li>2. Calcular V(G)</li><li>3. Conjunto base de caminhos</li><li>4. Casos de teste por caminho</li></ul></div>
+          <div class="cram-card"><h5>Resultados do slide</h5><ul><li>Bolha: 11 − 9 + 2 = 4; 3 + 1 = 4</li><li>Dois if: 9 − 8 + 2 = 3; 2 + 1 = 3</li><li>foo(): 2 + 1 = 3</li></ul></div>
+          <div class="cram-card"><h5>Definições</h5><ul><li>Caminho LI = pelo menos 1 aresta nova</li><li>V(G) = nº de caminhos independentes</li><li>Testabilidade = capacidade de ser testado</li></ul></div>
+        </div>
+      </div>
+
+      <div class="card" id="confusoes" data-nav="Não confunda" data-auto>
+        <h3>Conceitos que não posso confundir</h3>
+        <div class="confuse-pair">
+          <div class="a"><h5>E (na fórmula)</h5>Número de <strong>arestas</strong> (ramos) do grafo.</div>
+          <div class="b"><h5>N (na fórmula)</h5>Número de <strong>nós</strong> do grafo.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>NÓ PREDICADO</h5>Tem <strong>duas ou mais arestas saindo</strong> (é onde o fluxo se divide).</div>
+          <div class="b"><h5>NÓ DE JUNÇÃO</h5>Recebe várias arestas, mas tem só uma saindo. <strong>Não</strong> conta em P.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>V(G)</h5>Número de caminhos <strong>linearmente independentes</strong> (conjunto base).</div>
+          <div class="b"><h5>TOTAL DE CAMINHOS</h5>Todos os caminhos possíveis (pode ser 2ⁿ ou infinito com laços). É o que a cobertura de caminhos pede.</div>
+        </div>
+        <div class="confuse-pair">
+          <div class="a"><h5>COMPLEXIDADE CICLOMÁTICA</h5>Uma <strong>medida</strong> (um número) calculada do grafo.</div>
+          <div class="b"><h5>TESTABILIDADE</h5>Uma <strong>característica</strong> do programa (capacidade de ser testado), que V(G) ajuda a medir.</div>
+        </div>
+      </div>
+
+      <div class="card" id="pegadinhas" data-nav="Pegadinhas" data-auto>
+        <h3>Pegadinhas típicas de prova</h3>
+        <div class="trap"><span class="lbl">pegadinha</span>Escrever V(G) = N − E + 2 (invertido). O certo é <strong>E − N + 2</strong>: arestas menos nós.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Esquecer o "+ 1" em V(G) = P + 1, ou o "+ 2" em E − N + 2.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Contar como predicado um nó onde caminhos se juntam. Predicado é contado pelas arestas que <strong>saem</strong> (2 ou mais).</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Contar linhas de código no lugar de nós. Na bolha, as linhas 7, 8 e 9 são <strong>um único nó</strong>.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que V(G) é o total de caminhos do programa. Ele é o número de caminhos <strong>independentes</strong> (o conjunto base).</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que só existe um conjunto base de caminhos possível. Podem existir vários; o que é fixo é a quantidade.</div>
+        <div class="trap"><span class="lbl">pegadinha</span>Achar que complexidade alta melhora a testabilidade. É o contrário: mais caminhos → mais difícil construir testes efetivos.</div>
+      </div>
+
+      <div class="card" id="quiz" data-nav="Bateria de questões" data-auto>
+        <h3>Bateria de questões prováveis de prova</h3>
+        <p>Clique em uma alternativa para ver se acertou e a explicação.</p>
+        <div class="score" id="quizScore"></div>
+
+        <div class="quiz-item"><span class="qnum">Questão 1</span>
+          <p>A complexidade ciclomática de um grafo de fluxo de controle mede:</p>
+          <ul class="opts">
+            <li data-correct="false">O número de linhas de código</li>
+            <li data-correct="true">O número de caminhos linearmente independentes</li>
+            <li data-correct="false">O número total de caminhos possíveis, incluindo repetições</li>
+            <li data-correct="false">O tempo de execução do programa</li>
+          </ul>
+          <div class="explain">Dado um GFC, a complexidade ciclomática mede o número de caminhos independentes. O total de caminhos (com repetições) é o que a cobertura de caminhos pede, e pode ser infinito.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 2</span>
+          <p>Um grafo tem 13 arestas e 10 nós. Qual a complexidade ciclomática?</p>
+          <ul class="opts">
+            <li data-correct="false">3</li>
+            <li data-correct="false">4</li>
+            <li data-correct="true">5</li>
+            <li data-correct="false">23</li>
+          </ul>
+          <div class="explain">V(G) = E − N + 2 = 13 − 10 + 2 = 5.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 3</span>
+          <p>Um grafo tem 4 nós predicados. Qual a complexidade ciclomática?</p>
+          <ul class="opts">
+            <li data-correct="false">3</li>
+            <li data-correct="false">4</li>
+            <li data-correct="true">5</li>
+            <li data-correct="false">6</li>
+          </ul>
+          <div class="explain">V(G) = P + 1 = 4 + 1 = 5.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 4</span>
+          <p>Um nó predicado é aquele que:</p>
+          <ul class="opts">
+            <li data-correct="false">Recebe duas ou mais arestas</li>
+            <li data-correct="true">Tem duas ou mais arestas saindo dele</li>
+            <li data-correct="false">É o vértice de entrada do grafo</li>
+            <li data-correct="false">Não tem nenhuma aresta saindo</li>
+          </ul>
+          <div class="explain">Segundo o PDF, nó predicado é o que tem duas ou mais arestas saindo dele.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 5</span>
+          <p>Um caminho é linearmente independente quando:</p>
+          <ul class="opts">
+            <li data-correct="false">Passa por todos os nós do grafo</li>
+            <li data-correct="false">Não tem nenhuma repetição</li>
+            <li data-correct="true">Inclui pelo menos uma aresta que ainda não tinha sido atravessada</li>
+            <li data-correct="false">Começa e termina no mesmo nó</li>
+          </ul>
+          <div class="explain">É qualquer caminho que introduz pelo menos um novo conjunto de comandos ou nova condição; no grafo, inclui pelo menos uma aresta ainda não atravessada.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 6</span>
+          <p>Qual a ordem correta dos passos para derivar casos de teste?</p>
+          <ul class="opts">
+            <li data-correct="false">Calcular V(G) → desenhar o GFC → preparar casos → achar caminhos</li>
+            <li data-correct="true">Desenhar o GFC → calcular V(G) → achar o conjunto base de caminhos → preparar os casos de teste</li>
+            <li data-correct="false">Preparar casos → desenhar o GFC → calcular V(G) → achar caminhos</li>
+            <li data-correct="false">Achar caminhos → calcular V(G) → desenhar o GFC → preparar casos</li>
+          </ul>
+          <div class="explain">Passo 1: GFC; Passo 2: V(G); Passo 3: conjunto base de caminhos linearmente independentes; Passo 4: casos de teste que forcem cada caminho.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 7</span>
+          <p>No método bolha do slide, V(G) = 4. Isso significa que:</p>
+          <ul class="opts">
+            <li data-correct="false">O programa tem exatamente 4 caminhos possíveis</li>
+            <li data-correct="true">Um conjunto base terá 4 caminhos independentes, logo 4 casos de teste</li>
+            <li data-correct="false">O programa tem 4 laços</li>
+            <li data-correct="false">O programa tem 4 nós</li>
+          </ul>
+          <div class="explain">V(G) dá o número de caminhos linearmente independentes (o conjunto base). Com laços, o total de caminhos possíveis é muito maior.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 8</span>
+          <p>Para o código com <code>if (a==2)</code> e <code>if (b/c&gt;3)</code>, qual caso de teste força o caminho 1-2-3-5-6-8?</p>
+          <ul class="opts">
+            <li data-correct="false">a=2, b=12, c=2</li>
+            <li data-correct="false">a=1, b=12, c=2</li>
+            <li data-correct="true">a=2, b=4, c=2</li>
+            <li data-correct="false">a=1, b=4, c=2</li>
+          </ul>
+          <div class="explain">O caminho 1-2-3-5-6-8 exige a==2 verdadeiro (vai para o nó 3) e b/c&gt;3 falso (vai direto de 6 para 8): a=2 e 4/2 = 2, que não é maior que 3.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 9</span>
+          <p>Por que a complexidade ciclomática pode ser usada para medir a testabilidade?</p>
+          <ul class="opts">
+            <li data-correct="false">Porque conta o número de defeitos do programa</li>
+            <li data-correct="true">Porque mede a quantidade de caminhos linearmente independentes</li>
+            <li data-correct="false">Porque mede o tempo gasto nos testes</li>
+            <li data-correct="false">Porque conta quantos testadores são necessários</li>
+          </ul>
+          <div class="explain">É exatamente a justificativa do PDF: ela mede a quantidade de caminhos linearmente independentes. Quanto mais caminhos, mais difícil construir casos de teste efetivos.</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 10</span>
+          <p>Para a função foo(a, b) do slide, qual é o resultado esperado de foo(−1, 1)?</p>
+          <ul class="opts">
+            <li data-correct="false">0</li>
+            <li data-correct="true">1</li>
+            <li data-correct="false">2</li>
+            <li data-correct="false">−1</li>
+          </ul>
+          <div class="explain">a=−1 entra no laço; b=1 não é negativo, então pula o if; a vira 0; sai do laço; c = 0 + 1 = 1. É o test_case2 do slide (assertEqual(foo(-1,1), 1)).</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 11</span>
+          <p>No exemplo do SonarQube mostrado no slide, o Quality Gate ficou em "Warning" porque:</p>
+          <ul class="opts">
+            <li data-correct="false">A cobertura de testes estava abaixo de 20%</li>
+            <li data-correct="true">A complexidade ciclomática (24) passou do limite de 20</li>
+            <li data-correct="false">Havia 24 defeitos críticos</li>
+            <li data-correct="false">O projeto não tinha testes</li>
+          </ul>
+          <div class="explain">A tela mostra "24 · Cyclomatic Complexity is greater than 20".</div>
+        </div>
+
+        <div class="quiz-item"><span class="qnum">Questão 12</span>
+          <p>Em um grafo, um aluno calculou E − N + 2 = 5 e P + 1 = 4. O que isso indica?</p>
+          <ul class="opts">
+            <li data-correct="false">O programa tem complexidade 4,5</li>
+            <li data-correct="false">Deve-se usar sempre o maior valor</li>
+            <li data-correct="true">Houve erro de contagem: as duas fórmulas devem dar o mesmo valor no mesmo grafo</li>
+            <li data-correct="false">O grafo tem laços infinitos</li>
+          </ul>
+          <div class="explain">Nos exemplos do slide, as duas fórmulas sempre batem (4 e 4; 3 e 3). Resultados diferentes indicam erro na contagem de arestas, nós ou predicados.</div>
+        </div>
+      </div>
+
+      <div class="card" id="cram" data-nav="Revisão relâmpago" data-auto>
+        <h3>Revisão relâmpago (para os últimos minutos antes da prova)</h3>
+        <div class="cram-grid">
+          <div class="cram-card"><h5>Fórmulas</h5><ul><li>E − N + 2</li><li>P + 1</li><li>As duas batem</li></ul></div>
+          <div class="cram-card"><h5>Predicado</h5><ul><li>2+ arestas <strong>saindo</strong></li><li>if, while, for</li></ul></div>
+          <div class="cram-card"><h5>Caminho LI</h5><ul><li>Pelo menos 1 aresta nova</li><li>V(G) = quantos caminhos no conjunto base</li></ul></div>
+          <div class="cram-card"><h5>4 passos</h5><ul><li>GFC → V(G) → caminhos → casos</li></ul></div>
+          <div class="cram-card"><h5>Números do slide</h5><ul><li>Bolha = 4</li><li>Dois if = 3 (a=2,b=12,c=2 · a=1,b=12,c=2 · a=2,b=4,c=2)</li><li>foo() = 3 (1,1 · −1,1 · −1,−1)</li></ul></div>
+          <div class="cram-card"><h5>Testabilidade</h5><ul><li>V(G) alto = baixa testabilidade</li><li>SonarQube: 24 &gt; 20 → Warning</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Material gerado a partir dos slides "Complexidade Ciclomática para Teste Estrutural" (Prof. Cleiton Tavares, PUC Minas; adaptados do material do Prof. Lesandro Ponciano). Todo o conteúdo segue fielmente o PDF original.
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const totalBlocks = document.querySelectorAll('[data-dot]').length;
+let readSet = new Set();
+
+function updateProgress(){
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const pct = Math.round((readSet.size/totalBlocks)*100);
+  fill.style.width = pct + '%';
+  label.textContent = readSet.size + ' de ' + totalBlocks + ' blocos lidos';
+}
+
+function markRead(id, checkbox){
+  if(checkbox.checked){ readSet.add(id); } else { readSet.delete(id); }
+  const dot = document.querySelector('[data-dot="'+id+'"]');
+  if(dot){ dot.classList.toggle('done', checkbox.checked); }
+  updateProgress();
+}
+
+const autoIds = ['recap7', 'mapa', 'decore', 'confusoes', 'pegadinhas', 'quiz', 'cram'];
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      if(autoIds.includes(id) && !readSet.has(id)){
+        readSet.add(id);
+        const dot = document.querySelector('[data-dot="'+id+'"]');
+        if(dot){ dot.classList.add('done'); }
+        updateProgress();
+      }
+    }
+  });
+},{threshold:0.4});
+autoIds.forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) observer.observe(el);
+});
+
+function toggleAns(btn){
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('show');
+}
+
+document.querySelectorAll('.quiz-item').forEach(item=>{
+  const opts = item.querySelectorAll('.opts li');
+  const explain = item.querySelector('.explain');
+  opts.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      if(item.classList.contains('answered')) return;
+      item.classList.add('answered');
+      opts.forEach(o=>{
+        if(o.dataset.correct === 'true'){ o.classList.add('correct'); }
+        else if(o === opt){ o.classList.add('wrong'); }
+      });
+      explain.classList.add('show');
+    });
+  });
+});
+
+const navLinks = document.querySelectorAll('.navlist a');
+const sectionsToWatch = Array.from(navLinks).map(a=>document.getElementById(a.dataset.target)).filter(Boolean);
+const navObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const link = document.querySelector('.navlist a[data-target="'+entry.target.id+'"]');
+    if(!link) return;
+    if(entry.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+},{rootMargin:'-15% 0px -70% 0px'});
+sectionsToWatch.forEach(sec=>navObserver.observe(sec));
+
+const mobileToggle = document.getElementById('mobileToggle');
+const navlist = document.getElementById('navlist');
+if(mobileToggle){
+  mobileToggle.addEventListener('click', ()=>{ navlist.classList.toggle('open'); });
+  navlist.addEventListener('click', (e)=>{
+    if(e.target.tagName === 'A' && window.innerWidth <= 860){ navlist.classList.remove('open'); }
+  });
+}
+
+document.querySelectorAll('.tabs').forEach(tb=>{
+  const btns = tb.querySelectorAll('.tab-btns button');
+  const panels = tb.querySelectorAll('.tab-panel');
+  btns.forEach((b,i)=>b.addEventListener('click',()=>{
+    btns.forEach(x=>x.classList.remove('on')); panels.forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); panels[i].classList.add('on');
+  }));
+});
+(function(){
+  const items = document.querySelectorAll('#quiz .quiz-item');
+  const sc = document.getElementById('quizScore');
+  if(!sc) return;
+  let ok=0, done=0;
+  const upd=()=>{ sc.textContent = 'Acertos: '+ok+' de '+done+' respondidas ('+items.length+' no total)'; };
+  items.forEach(it=>{
+    it.querySelectorAll('.opts li').forEach(li=>li.addEventListener('click',()=>{
+      if(it.dataset.counted) return; it.dataset.counted='1'; done++;
+      if(li.dataset.correct==='true') ok++; upd();
+    }));
+  });
+  upd();
+})();
+</script>
+</body>
+</html>

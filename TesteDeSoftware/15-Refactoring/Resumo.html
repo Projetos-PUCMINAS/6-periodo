@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refatoração (Refactoring) — Guia de Estudo Visual</title>
+<style>
+
+:root{
+  --bg:#f5f7fb;--card:#fff;--ink:#1d2433;--muted:#5d6779;--line:#e2e7f0;--accent:#2f6fed;
+  --good:#12a36b;--goodbg:#e6f7ef;--bad:#d6453d;--badbg:#fdecea;--warn:#c77a00;--warnbg:#fff4de;--key:#2f6fed;--keybg:#e8f0ff;
+  --trap:#8a3ffc;--trapbg:#f1e8ff;--code:#0f1623;--codeink:#e6edf7;--shadow:0 2px 10px rgba(20,30,60,.07);
+}
+[data-theme=dark]{
+  --bg:#0f1420;--card:#171e2e;--ink:#e8edf7;--muted:#9aa6bd;--line:#26304a;--accent:#6c9bff;
+  --goodbg:#10322a;--badbg:#3a1b1b;--warnbg:#3a2d10;--keybg:#16264a;--trapbg:#2a1d48;--shadow:none;--code:#0a0e17;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top h1{font-size:1rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{width:160px;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.ptxt{font-size:.8rem;color:var(--muted);white-space:nowrap}
+button,.btn{font:inherit;cursor:pointer}
+.ibtn{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:16px 10px 40px 16px;font-size:.88rem}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:2px}
+nav.side a:hover{background:var(--card)}
+nav.side a.on{background:var(--keybg);color:var(--accent);font-weight:600}
+nav.side .grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+main{padding:20px 20px 80px;min-width:0}
+#menuBtn{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;left:0;top:57px;width:260px;background:var(--card);z-index:60;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow)}
+  nav.side.open{transform:none}
+  #menuBtn{display:inline-block}
+  .pbar{width:70px}
+}
+.hero{background:linear-gradient(135deg,#2f6fed,#7b4dff);color:#fff;border-radius:18px;padding:28px 26px;margin-bottom:22px}
+.hero h2{margin:0 0 6px;font-size:1.8rem}
+.hero p{margin:6px 0;opacity:.95}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.how div{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font-size:.9rem}
+section.module,section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin:0 0 26px;border-top:6px solid var(--c,var(--accent))}
+.mh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.num{background:var(--c,var(--accent));color:#fff;font-weight:700;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center}
+.mh h2{margin:0;font-size:1.5rem;flex:1}
+.slidetag{font-size:.75rem;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.done{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+h3{font-size:1.02rem;margin:22px 0 8px;color:var(--c,var(--accent))}
+h3 .n{display:inline-grid;place-items:center;background:var(--c,var(--accent));color:#fff;width:24px;height:24px;border-radius:50%;font-size:.8rem;margin-right:6px}
+p{margin:8px 0}
+.callout{border-left:5px solid;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.95rem}
+.callout b.t{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.callout.key{background:var(--keybg);border-color:var(--key)}.callout.key b.t{color:var(--key)}
+.callout.warn{background:var(--warnbg);border-color:var(--warn)}.callout.warn b.t{color:var(--warn)}
+.callout.trap{background:var(--trapbg);border-color:var(--trap)}.callout.trap b.t{color:var(--trap)}
+.callout.good{background:var(--goodbg);border-color:var(--good)}.callout.good b.t{color:var(--good)}
+.callout.bad{background:var(--badbg);border-color:var(--bad)}.callout.bad b.t{color:var(--bad)}
+.dg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.node{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;max-width:260px}
+.node small{color:var(--muted)}
+.node.bad{border-color:var(--bad);background:var(--badbg)}
+.node.good{border-color:var(--good);background:var(--goodbg)}
+.node.key{border-color:var(--key);background:var(--keybg)}
+.arrow{font-weight:700;color:var(--c,var(--accent));text-align:center;font-size:.85rem;padding:0 4px}
+.arrow::after{content:" ➜";font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rcard h4{margin:0 0 4px;font-size:.98rem;color:var(--c,var(--accent))}
+.rcard p{margin:0;font-size:.92rem}
+.chip{display:inline-block;background:var(--keybg);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600;margin:2px 3px 2px 0}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card)}
+details.acc>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.acc>summary::before{content:"▸";color:var(--c,var(--accent));transition:transform .15s}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>div{padding:2px 16px 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px 8px 0 0;padding:6px 12px;font-size:.85rem}
+.tabs button.on{background:var(--code);color:var(--codeink);border-color:var(--code)}
+pre.code{background:var(--code);color:var(--codeink);border-radius:0 10px 10px 10px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre}
+pre.code .cm{color:#7f8ea8;font-style:italic}pre.code .kw{color:#7fb2ff}
+.tabpane{display:none}.tabpane.on{display:block}
+.cap{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
+.must{background:var(--goodbg);border:2px solid var(--good);border-radius:14px;padding:12px 16px;margin-top:18px}
+.must h3{margin:0 0 6px;color:var(--good)}
+.must ul{margin:6px 0 10px;padding-left:20px}
+.qa{border:1px solid var(--line);background:var(--card);border-radius:10px;margin:6px 0}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.93rem}
+.qa div{padding:0 12px 10px;font-size:.93rem}
+.review{background:var(--keybg);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.93rem}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0;display:block;overflow-x:auto}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--bg);position:sticky;top:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fc{perspective:800px;cursor:pointer;min-height:150px}
+.fc>div{border:2px solid var(--line);border-radius:14px;padding:14px;min-height:150px;background:var(--card);display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.9rem}
+.fc .front{font-weight:700;font-size:1.05rem}
+.fc .back{display:none;text-align:left;border-color:var(--accent);background:var(--keybg)}
+.fc.flip .front{display:none}.fc.flip .back{display:flex}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sm{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;font-size:.85rem;background:var(--bg);color:var(--muted)}
+.sm.cov{background:var(--keybg);color:var(--ink);font-weight:700;border-color:var(--accent);text-decoration:none;display:block}
+.sm.shot{border-style:dashed;border-color:var(--warn);color:var(--ink);font-weight:700;background:var(--warnbg)}
+.quiz .q{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.quiz .q p.qq{font-weight:600;margin:0 0 8px}
+.quiz pre{margin:6px 0 10px;border-radius:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:5px 0}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:var(--goodbg);border-color:var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.exp{display:none;margin-top:6px;font-size:.92rem}
+.q.answered .exp{display:block}
+.score{position:sticky;top:60px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.drill{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.drill select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.drill .r.ok select{border-color:var(--good);background:var(--goodbg)}
+.drill .r.no select{border-color:var(--bad);background:var(--badbg)}
+.diag button.sym{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;margin:4px 4px 4px 0;text-align:left}
+.diag button.sym.on{border-color:var(--accent);background:var(--keybg)}
+#diagOut{margin-top:10px}
+.pri{display:inline-block;background:var(--bad);color:#fff;border-radius:6px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp,.drill{grid-template-columns:1fr}main{padding:14px 12px 80px}section.module,section.sec{padding:16px}}
+.quick li{margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+svg text.pt{fill:#222;font:12px ui-monospace,Menlo,Consolas,monospace}
+.svgbox{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:10px;margin:8px 0;overflow-x:auto}
+.svgbox svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.sb{fill:var(--card);stroke:var(--muted);stroke-width:2}
+.sbk{fill:var(--keybg);stroke:var(--key);stroke-width:2}
+.sl{stroke:var(--accent);stroke-width:2;fill:none}
+.sfill{fill:var(--accent)}
+.sbx{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.sdb{stroke-dasharray:7 5}
+.sdash{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 4}
+.sgrp{fill:none;stroke:var(--ink);stroke-width:2}
+.ds{display:grid;grid-template-columns:1fr minmax(160px,230px);gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--card)}
+.ds select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ds.ok{background:var(--goodbg);border-color:var(--good)}.ds.no{background:var(--badbg);border-color:var(--bad)}
+@media(max-width:640px){.ds{grid-template-columns:1fr}}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
+.ci{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.ci b{font-size:.92rem}.ci small{color:var(--muted)}
+.ci.ex{border-color:var(--key);background:var(--keybg)}
+.ci a{font-size:.75rem;color:var(--accent);font-weight:700;text-decoration:none}
+.srch{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:6px 0}
+.cw{margin:8px 0}
+.exh{margin:14px 0 2px;font-size:1.02rem}
+table.t td.y{background:var(--keybg);text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ibtn" id="menuBtn" aria-label="Menu">☰</button>
+  <h1>🧹 Refatoração — Guia de Estudo</h1>
+  <div class="pbar" title="Progresso"><i id="pfill"></i></div>
+  <span class="ptxt" id="ptxt">0/13</span>
+  <button class="ibtn" id="themeBtn" aria-label="Tema">🌓</button>
+</header>
+<div class="layout">
+<nav class="side" id="nav"></nav>
+<main id="main">
+
+<div class="hero" id="topo">
+  <h2>Refatoração (Refactoring)</h2>
+  <p>PUC Minas · Teste de Software · Engenharia de Software · Prof. Cleiton Tavares</p>
+  <p>Construído a partir de <b>dois PDFs</b>: <b>17_Refactoring</b> (13 slides: o que é, por que, classificação e catálogo de nomes) e <b>18_Exemplos_de_Refactoring</b> (14 slides: 11 refatorações explicadas com figuras antes → depois). Juntei os dois porque o segundo detalha itens do primeiro.</p>
+  <div class="how">
+    <div>🪜 <b>Blocos pequenos</b><br>Simples → imagem → aprofunde → "Eu preciso saber".</div>
+    <div>🔍 <b>Catálogo com busca</b><br>As 62 técnicas dos slides, por categoria.</div>
+    <div>✅ <b>Marque "Entendi"</b><br>A barra do topo conta os módulos concluídos.</div>
+    <div>🏷️ <b>Legenda</b><br><span class="chip">PDF</span> = está nos slides · <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span> = ajuda minha, <u>não</u> está no PDF.</div>
+  </div>
+</div>
+
+<div id="modules"></div>
+
+<section class="sec" id="catalogo" data-nav="Catálogo com busca" data-grp="Ferramentas" style="--c:#0e9aa7">
+  <div class="mh"><h2>🔍 Catálogo completo das técnicas</h2></div>
+  <p>Todas as técnicas listadas nos slides 5 a 10 do PDF 17. Digite parte do nome (em inglês ou português) para filtrar. As destacadas com ★ têm exemplo no PDF 18.</p>
+  <input class="srch" id="srch" type="search" placeholder="Buscar: extract, mover, herança, condicional…" aria-label="Buscar técnica">
+  <div id="catList"></div>
+  <p class="cap" id="catCount"></p>
+</section>
+
+<section class="sec" id="treino1" data-nav="Treino: qual categoria?" data-grp="Ferramentas" style="--c:#2b8a3e">
+  <div class="mh"><h2>🎯 Treino: em qual categoria está?</h2></div>
+  <p>Escolha a categoria (slide 4) de cada refatoração. A resposta vem das tabelas dos slides 5 a 10.</p>
+  <div id="dsList"></div>
+  <div style="margin:8px 0"><button class="ibtn" id="dsBtn">Verificar</button> <span id="dsRes"></span></div>
+</section>
+
+<section class="sec" id="treino2" data-nav="Treino: qual refatoração?" data-grp="Ferramentas" style="--c:#7048e8">
+  <div class="mh"><h2>🧩 Treino: qual refatoração resolve?</h2></div>
+  <p>Cada situação vem dos slides de exemplos (PDF 18). Escolha o nome da refatoração.</p>
+  <div id="ds2List"></div>
+  <div style="margin:8px 0"><button class="ibtn" id="ds2Btn">Verificar</button> <span id="ds2Res"></span></div>
+</section>
+
+<section class="sec" id="geral" data-nav="Revisão geral" data-grp="Fechamento" style="--c:#2f6fed">
+  <div class="mh"><h2>🧭 Revisão geral dos PDFs</h2></div>
+  <h3>As 7 categorias de relance</h3>
+  <div id="resumoTab"></div>
+  <h3>As 11 refatorações com exemplo (PDF 18)</h3>
+  <div id="exTab"></div>
+  <details class="acc"><summary>Ligações com o PDF de Bad Smells <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></summary><div>
+    <p>O slide 2 do PDF 17 diz "If it stinks, change it" (<i>se fede, mude</i>): o "cheiro" é o <b>bad smell</b> e a mudança é a <b>refatoração</b>. O PDF de Bad Smells citava algumas dessas técnicas como remédios. Abaixo está o par mais comum no livro de Fowler; <b>confira no seu PDF de Bad Smells</b> quais pares ele traz, pois estes não vêm nos PDFs de refatoração.</p>
+    <table class="t"><tr><th>Bad smell</th><th>Refatoração típica</th></tr>
+    <tr><td>Long Method</td><td>Extract Method (e Replace Method with Method Object quando há muitas variáveis locais)</td></tr>
+    <tr><td>Large Class</td><td>Extract Class (ou Extract Subclass)</td></tr>
+    <tr><td>Feature Envy</td><td>Move Method</td></tr>
+    <tr><td>Long Parameter List</td><td>Introduce Parameter Object</td></tr>
+    <tr><td>Switch Statements</td><td>Replace Conditional with Polymorphism</td></tr>
+    <tr><td>Lazy Class</td><td>Inline Class (ou Collapse Hierarchy)</td></tr>
+    <tr><td>Refused Bequest</td><td>Push Down Method/Field ou Replace Inheritance with Delegation</td></tr>
+    <tr><td>Nome que não revela propósito</td><td>Rename Method</td></tr></table>
+  </div></details>
+  <details class="acc"><summary>Capítulos do livro citados <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></summary><div>
+    <p>O PDF cita os capítulos <b>2, 6, 7, 8, 9, 10, 11 e 12</b> do livro de Fowler (1ª edição, 1999). Minha leitura: os capítulos 6 a 12 seguem a mesma ordem das 7 categorias do slide 4 (6 = composição … 12 = grandes refatorações). O PDF <u>não</u> faz essa correspondência explicitamente.</p>
+  </div></details>
+</section>
+
+<section class="sec" id="decore" data-nav="Decore isto" data-grp="Fechamento" style="--c:#12a36b">
+  <div class="mh"><h2>🧠 Decore isto</h2></div>
+  <h3>Flashcards (clique para virar)</h3>
+  <div class="fgrid" id="fcards"></div>
+  <h3>As 7 categorias (nessa ordem)</h3>
+  <ol class="quick" id="catOrder"></ol>
+  <h3>Quantas técnicas por categoria (tabelas dos slides)</h3>
+  <div id="cntTab"></div>
+  <div class="callout good"><b class="t">Macete <span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span></b>Ordem das categorias: <b>Compor → Mover → Organizar dados → Condicionais → Chamadas → Generalização → Grandes</b>. Pense em "do menor (um método) para o maior (a hierarquia inteira)".</div>
+</section>
+
+<section class="sec" id="confusos" data-nav="Não confundir" data-grp="Fechamento" style="--c:#8a3ffc">
+  <div class="mh"><h2>⚖️ Conceitos que não posso confundir</h2></div>
+  <div id="confBox"></div>
+</section>
+
+<section class="sec" id="pegadinhas" data-nav="Pegadinhas" data-grp="Fechamento" style="--c:#d6453d">
+  <div class="mh"><h2>⚠️ Possíveis pegadinhas</h2></div>
+  <div id="trapBox"></div>
+</section>
+
+<section class="sec" id="prova" data-nav="Bateria de questões" data-grp="Prova" style="--c:#c77a00">
+  <div class="mh"><h2>📝 Bateria de questões prováveis</h2></div>
+  <p>Clique na alternativa. A explicação aparece depois.</p>
+  <div class="score"><b id="sc">0 acertos / 0 respondidas</b><span id="scTot"></span><button class="ibtn" id="resetQ">Reiniciar</button></div>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<section class="sec" id="rapida" data-nav="Revisão rápida (pré-prova)" data-grp="Prova" style="--c:#12a36b">
+  <div class="mh"><h2>⚡ Revisão rápida para antes da prova</h2></div>
+  <ol class="quick" id="quickList"></ol>
+</section>
+
+<section class="sec" id="cobertura" data-nav="Conferência com os PDFs" data-grp="Prova" style="--c:#5d6779">
+  <div class="mh"><h2>🔎 Conferência: PDFs × este material</h2></div>
+  <details class="acc"><summary>PDF 17 — Refatoração (13 slides)</summary><div>
+  <table class="t"><tr><th>Slides</th><th>Conteúdo</th><th>Onde está aqui</th></tr>
+  <tr><td>1</td><td>Título: Teste de Software — Refatoração</td><td>Topo</td></tr>
+  <tr><td>2</td><td>Definição, objetivo, "If it stinks, change it" (Grandma Beck)</td><td>Módulo 0</td></tr>
+  <tr><td>3</td><td>Por que refatorar (4 razões, com bullets repetidos no slide)</td><td>Módulo 0</td></tr>
+  <tr><td>4</td><td>Classificação: 7 categorias</td><td>Módulo 1</td></tr>
+  <tr><td>5</td><td>Métodos de composição (9 técnicas)</td><td>Módulo 2</td></tr>
+  <tr><td>6</td><td>Movendo recursos entre objetos (8)</td><td>Módulo 3</td></tr>
+  <tr><td>7</td><td>Organizando dados (12)</td><td>Módulo 4</td></tr>
+  <tr><td>8</td><td>Simplificando expressões condicionais (8)</td><td>Módulo 5</td></tr>
+  <tr><td>9</td><td>Tornando as chamadas de método mais simples (13)</td><td>Módulo 6</td></tr>
+  <tr><td>10</td><td>Lidando com a generalização (12)</td><td>Módulo 7</td></tr>
+  <tr><td>11</td><td>Grandes refatorações (4 itens)</td><td>Módulo 8</td></tr>
+  <tr><td>12</td><td>Referências: Fowler (1999), caps. 2, 6–12; prof. Eduardo Figueiredo (DCC-UFMG)</td><td>Abaixo</td></tr>
+  <tr><td>13</td><td>Slide de perguntas (só imagem)</td><td>—</td></tr></table></div></details>
+  <details class="acc"><summary>PDF 18 — Exemplos de Refactoring (14 slides)</summary><div>
+  <table class="t"><tr><th>Slides</th><th>Conteúdo</th><th>Onde está aqui</th></tr>
+  <tr><td>1</td><td>Título</td><td>Topo</td></tr>
+  <tr><td>2</td><td>Extract Method</td><td>Módulo 9</td></tr>
+  <tr><td>3</td><td>Replace Method with Method Object</td><td>Módulo 9</td></tr>
+  <tr><td>4</td><td>Move Method</td><td>Módulo 10</td></tr>
+  <tr><td>5</td><td>Extract Class</td><td>Módulo 10</td></tr>
+  <tr><td>6</td><td>Inline Class</td><td>Módulo 10</td></tr>
+  <tr><td>7</td><td>Replace Conditional with Polymorphism (com código do switch)</td><td>Módulo 11</td></tr>
+  <tr><td>8</td><td>Rename Method (getinvcdtlmt → getInvoiceableCreditLimit)</td><td>Módulo 11</td></tr>
+  <tr><td>9</td><td>Introduce Parameter Object (DateRange)</td><td>Módulo 11</td></tr>
+  <tr><td>10</td><td>Push Down Method</td><td>Módulo 12</td></tr>
+  <tr><td>11</td><td>Extract Subclass</td><td>Módulo 12</td></tr>
+  <tr><td>12</td><td>Substituir herança por delegação</td><td>Módulo 12</td></tr>
+  <tr><td>13</td><td>Referências (Fowler 1999, caps. 2, 6–12; Eduardo Figueiredo, DCC/UFMG)</td><td>Abaixo</td></tr>
+  <tr><td>14</td><td>Slide de perguntas (só imagem)</td><td>—</td></tr></table>
+  <p><b>Referências dos PDFs:</b> Martin Fowler. <i>Refactoring: Improving the Design of Existing Code</i>. Addison-Wesley Professional, 1ª ed., 1999 — capítulos 2, 6, 7, 8, 9, 10, 11 e 12. Prof. Eduardo Figueiredo — DCC/UFMG.</p>
+  <p class="cap">Lacunas declaradas: o PDF 17 só traz <b>nomes</b> das técnicas (slides 5–10) e dos 4 itens de grandes refatorações; não define cada uma. Apenas 11 técnicas têm explicação (PDF 18). Os slides não mostram o passo a passo mecânico nem exemplos de código, exceto o switch do slide 7 do PDF 18. Os blocos de código e as traduções dos nomes que aparecem aqui são minhas e estão marcados como Ilustrativo.</p>
+  </div></details>
+</section>
+
+<footer>Material gerado a partir dos PDFs "Refatoração" e "Exemplos de Refactoring" — PUC Minas.</footer>
+</main>
+</div>
+
+<script>
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const N=(t,c='')=>`<div class="node ${c}">${t}</div>`;
+const AR=t=>`<div class="arrow">${t}</div>`;
+const DG=(...x)=>`<div class="dg">${x.join('')}</div>`;
+const IL=`<span class="chip" style="background:var(--warnbg);color:var(--warn)">Ilustrativo</span>`;
+
+/* ---------- helpers de desenho (réplicas dos slides) ---------- */
+const PC={g:'#c9f58a',y:'#fff59a',b:'#bfe6ff',r:'#ffc9c9',w:'#ffffff'};
+const pill=(x,y,w,p)=>{
+  if(p==='-')return `<rect class="sdash" x="${x}" y="${y}" width="${w}" height="24" rx="6"/>`;
+  if(typeof p==='object')return `<rect x="${x}" y="${y}" width="${w}" height="24" rx="6" style="fill:${PC[p.c]};stroke:#333;stroke-width:1.5"/><text class="pt" x="${x+w/2}" y="${y+16}" text-anchor="middle">${p.t}</text>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="24" rx="6" style="fill:${PC[p]};stroke:#333;stroke-width:1.5"/>`;
+};
+function bx(x,y,w,items,o){o=o||{};let py=y+12,s='';
+  items.forEach(it=>{
+    if(it==='#'){const eh=o.eh||60;s+=`<rect class="sdash" x="${x+12}" y="${py}" width="${w-24}" height="${eh}" rx="12"/>`;if(o.lab)s+=`<text x="${x+w/2}" y="${py+eh/2+4}" text-anchor="middle" style="font-size:12px">${o.lab}</text>`;py+=eh+8;}
+    else if(Array.isArray(it)){const gh=it.length*24+(it.length-1)*4+12;s+=`<rect class="sgrp" x="${x+8}" y="${py}" width="${w-16}" height="${gh}" rx="10"/>`;it.forEach((p,i)=>{s+=pill(x+14,py+6+i*28,w-28,p)});py+=gh+8;}
+    else{s+=pill(x+12,py,w-24,it);py+=32;}
+  });
+  const h=Math.max(o.h||0,py-y+4);
+  return `<rect class="sbx${o.dash?' sdb':''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`+s;
+}
+const BA=(x,y)=>`<path class="sbk" d="M${x} ${y-9} h26 v-12 l24 21 l-24 21 v-12 h-26z"/>`;
+const TA=(x1,y,x2)=>`<line class="sl" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><polygon class="sfill" points="${x2},${y} ${x2-9},${y-5} ${x2-9},${y+5}"/>`;
+const TRI=(x,y)=>`<polygon class="sbx" points="${x},${y} ${x-8},${y+14} ${x+8},${y+14}"/>`;
+const LN=(x1,y1,x2,y2)=>`<line class="sl" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--muted);stroke-width:1.5"/>`;
+const SV=(W,H,inner,lab)=>`<div class="svgbox"><svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${lab}">${inner}</svg></div>`;
+const LB=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-size:12px;fill:var(--muted)">${t}</text>`;
+
+const D={
+ extract:SV(360,175,bx(10,10,110,['g',['y','b']],{h:150})+BA(150,85)+bx(230,10,110,['g','y','b'],{h:150})+LB(65,170,'antes')+LB(285,170,'depois'),'Extract Method'),
+ mobj:SV(500,175,bx(10,10,110,[['g','y','b']],{h:150})+BA(140,85)+bx(215,10,110,['#'],{h:150,eh:100,lab:'objeto'})+TA(330,85,368)+bx(375,10,110,['g','y','b'],{h:150})+LB(65,170,'método longo')+LB(270,170,'vira objeto')+LB(430,170,'decomposto'),'Replace Method with Method Object'),
+ move:SV(560,135,bx(10,10,100,['g','b'],{h:110})+bx(120,10,100,['y'],{h:110})+BA(245,65)+bx(325,10,100,['g','-'],{h:110})+bx(435,10,100,['y','b'],{h:110}),'Move Method'),
+ eclass:SV(480,175,bx(10,10,110,['y','g','b','r'],{h:150})+BA(140,85)+bx(230,10,110,['g','r'],{h:150})+bx(350,10,110,['y','b'],{h:150}),'Extract Class'),
+ iclass:SV(560,175,bx(10,10,100,['r'],{h:150})+bx(120,10,100,['y','g','b'],{h:150})+BA(245,85)+bx(325,10,100,['y','g','b','r'],{h:150})+bx(435,10,100,[],{h:150,dash:true}),'Inline Class'),
+ poly:SV(380,185,bx(135,10,110,[{c:'g',t:'speed()'}],{h:56})+TRI(190,66)+LN(190,80,190,92)+LN(65,92,315,92)+LN(65,92,65,112)+LN(190,92,190,112)+LN(315,92,315,112)+bx(10,112,110,[{c:'g',t:'speed()'}],{h:56})+bx(135,112,110,[{c:'y',t:'speed()'}],{h:56})+bx(260,112,110,[{c:'b',t:'speed()'}],{h:56})+LB(190,180,'superclasse abstrata + 1 subclasse por case'),'Replace Conditional with Polymorphism'),
+ rename:SV(560,90,bx(10,10,190,[{c:'w',t:'getinvcdtlmt()'}],{h:60})+BA(215,40)+bx(285,10,265,[{c:'w',t:'getInvoiceableCreditLimit()'}],{h:60}),'Rename Method'),
+ param:SV(740,140,bx(10,10,310,[{c:'w',t:'invoiced(Date start, Date end)'},{c:'w',t:'received(Date start, Date end)'},{c:'w',t:'overdue(Date start, Date end)'}],{h:115})+BA(340,67)+bx(420,10,310,[{c:'w',t:'invoiced(DateRange range)'},{c:'w',t:'received(DateRange range)'},{c:'w',t:'overdue(DateRange range)'}],{h:115}),'Introduce Parameter Object'),
+ push:SV(640,205,bx(95,10,90,[{c:'g',t:'m()'}],{h:60})+TRI(140,70)+LN(140,84,140,100)+LN(50,100,230,100)+LN(50,100,50,120)+LN(140,100,140,120)+LN(230,100,230,120)+bx(10,120,80,[],{h:60})+bx(100,120,80,[],{h:60})+bx(190,120,80,[],{h:60})+BA(290,100)+bx(435,10,90,[],{h:60})+TRI(480,70)+LN(480,84,480,100)+LN(390,100,570,100)+LN(390,100,390,120)+LN(480,100,480,120)+LN(570,100,570,120)+bx(350,120,80,[{c:'g',t:'m()'}],{h:60})+bx(440,120,80,[],{h:60})+bx(530,120,80,[],{h:60})+LB(140,200,'antes: método na superclasse')+LB(480,200,'depois: só na subclasse que usa'),'Push Down Method'),
+ esub:SV(390,235,bx(10,10,110,['y','g','b','r'],{h:150})+BA(145,85)+bx(240,10,110,['y','b'],{h:84})+TRI(295,94)+LN(295,108,295,128)+bx(240,128,110,['g','r'],{h:84})+LB(65,185,'uma classe')+LB(295,230,'superclasse + subclasse'),'Extract Subclass'),
+ deleg:SV(430,215,bx(10,10,80,[],{h:70})+TRI(50,80)+LN(50,94,50,120)+bx(10,120,80,[],{h:70})+BA(115,100)+bx(200,65,80,[],{h:70})+TA(280,100,350)+bx(350,65,80,[],{h:70})+LB(50,210,'herança')+LB(315,210,'delegação (campo)'),'Substituir herança por delegação')
+};
+
+/* ---------- catálogo (slides 5 a 10 do PDF 17) ---------- */
+const CAT={
+ comp:{t:'Métodos de composição',s:5,items:[
+  ['Extract Method','Extrair método','e1'],['Inline Method','Embutir método'],['Inline Temp','Embutir variável temporária'],
+  ['Replace Temp with Query','Substituir temporária por consulta'],['Introduce Explaining Variable','Introduzir variável explicativa'],
+  ['Split Temporary Variable','Dividir variável temporária'],['Remove Assignments to Parameters','Remover atribuições a parâmetros'],
+  ['Replace Method with Method Object','Substituir método por objeto-método','e1'],['Substitute Algorithm','Trocar o algoritmo']]},
+ move:{t:'Movendo recursos entre objetos',s:6,items:[
+  ['Move Method','Mover método','e2'],['Move Field','Mover campo'],['Extract Class','Extrair classe','e2'],['Inline Class','Embutir classe','e2'],
+  ['Hide Delegate','Ocultar delegado'],['Remove Middle Man','Remover intermediário'],['Introduce Foreign Method','Introduzir método externo'],['Introduce Local Extension','Introduzir extensão local']]},
+ data:{t:'Organizando dados',s:7,items:[
+  ['Self Encapsulate Field','Auto-encapsular campo'],['Replace Data Value with Object','Trocar valor de dado por objeto'],
+  ['Change Value to Reference','Mudar valor para referência'],['Change Reference to Value','Mudar referência para valor'],
+  ['Replace Array with Object','Trocar array por objeto'],['Duplicate Observed Data','Duplicar dados observados'],
+  ['Replace Magic Number with Symbolic Constant','Trocar número mágico por constante simbólica'],['Encapsulate Field','Encapsular campo'],
+  ['Encapsulate Collection','Encapsular coleção'],['Replace Record with Data Class','Trocar registro por classe de dados'],
+  ['Replace Type Code with Class','Trocar código de tipo por classe'],['Replace Subclass with Fields','Trocar subclasse por campos']]},
+ cond:{t:'Simplificando expressões condicionais',s:8,items:[
+  ['Decompose Conditional','Decompor condicional'],['Consolidate Conditional Expression','Consolidar expressão condicional'],
+  ['Consolidate Duplicate Conditional Fragments','Consolidar fragmentos condicionais duplicados'],['Remove Control Flag','Remover flag de controle'],
+  ['Replace Nested Conditional with Guard Clauses','Trocar condicional aninhada por cláusulas de guarda'],
+  ['Replace Conditional with Polymorphism','Trocar condicional por polimorfismo','e3'],['Introduce Null Object','Introduzir objeto nulo'],['Introduce Assertion','Introduzir asserção']]},
+ call:{t:'Tornando as chamadas de método mais simples',s:9,items:[
+  ['Rename Method','Renomear método','e3'],['Add Parameter','Adicionar parâmetro'],['Remove Parameter','Remover parâmetro'],
+  ['Separate Query from Modifier','Separar consulta de modificador'],['Parameterize Method','Parametrizar método'],
+  ['Replace Parameter with Explicit Methods','Trocar parâmetro por métodos explícitos'],['Preserve Whole Object','Preservar objeto inteiro'],
+  ['Replace Parameter with Method','Trocar parâmetro por método'],['Introduce Parameter Object','Introduzir objeto de parâmetros','e3'],
+  ['Remove Setting Method','Remover método set'],['Hide Method','Ocultar método'],
+  ['Replace Constructor with Factory Method','Trocar construtor por método fábrica'],['Encapsulate Downcast','Encapsular downcast']]},
+ gen:{t:'Lidando com a generalização',s:10,items:[
+  ['Pull Up Field','Subir campo'],['Pull Up Method','Subir método'],['Push Down Method','Descer método','e4'],['Push Down Field','Descer campo'],
+  ['Pull Up Constructor Body','Subir corpo do construtor'],['Extract Subclass','Extrair subclasse','e4'],['Extract Superclass','Extrair superclasse'],
+  ['Extract Interface','Extrair interface'],['Collapse Hierarchy','Colapsar hierarquia'],['Form Template Method','Formar método-modelo (template)'],
+  ['Replace Inheritance with Delegation','Trocar herança por delegação','e4'],['Replace Delegation with Inheritance','Trocar delegação por herança']]}
+};
+const catGrid=k=>`<div class="cg">${CAT[k].items.map(i=>`<div class="ci${i[2]?' ex':''}"><b>${i[0]}</b><small>${i[1]}</small>${i[2]?`<a href="#m-${i[2]}">★ tem exemplo</a>`:''}</div>`).join('')}</div><p class="cap">Réplica do slide ${CAT[k].s}: ${CAT[k].items.length} técnicas. A linha cinza é a tradução literal do nome (minha, ${IL}).</p>`;
+
+/* ---------- exemplos (PDF 18) ---------- */
+const CODE={
+ extract:[['Antes',`void printOwing() {
+  printBanner();
+  // fragmento que "pode ser agrupado":
+  System.out.println("nome: " + name);
+  System.out.println("valor: " + getOutstanding());
+}`],['Depois',`void printOwing() {
+  printBanner();
+  printDetails();            // nome explica o propósito
+}
+void printDetails() {
+  System.out.println("nome: " + name);
+  System.out.println("valor: " + getOutstanding());
+}`]],
+ mobj:[['Antes',`class Account {
+  int gamma(int input, int qty, int ytd) {
+    int a = input * qty + delta();
+    int b = input * ytd + 100;
+    if ((ytd - a) > 100) b -= 20;
+    return b - 2 * a;
+  }
+}`],['Depois',`class Gamma {                    // o método virou objeto
+  int input, qty, ytd, a, b;     // locais viraram CAMPOS
+  Gamma(int input, int qty, int ytd) { ... }
+  int compute() {
+    importantThing1();           // agora dá para decompor
+    importantThing2();
+    return b - 2 * a;
+  }
+}
+// Account.gamma(...) passa a delegar: return new Gamma(...).compute();`]],
+ poly:[['Antes (slide 7)',`double speed() {
+  switch(type) {
+    case(EUROPEAN):
+      return getBaseSpeed();
+    case(AFRICAN):
+      return getBaseSpeed()*nunCoconuts;
+    case(NORWEGIAN):
+      return getBaseSpeed()-loadFactor();
+  }}`],['Depois',`abstract class Bird {
+  abstract double speed();          // método original ABSTRATO
+}
+class European extends Bird {
+  double speed() { return getBaseSpeed(); }
+}
+class African extends Bird {
+  double speed() { return getBaseSpeed()*nunCoconuts; }
+}
+class Norwegian extends Bird {
+  double speed() { return getBaseSpeed()-loadFactor(); }
+}`]],
+ param:[['Antes (slide 9)',`invoiced(Date start, Date end)
+received(Date start, Date end)
+overdue(Date start, Date end)`],['Depois',`invoiced(DateRange range)
+received(DateRange range)
+overdue(DateRange range)
+
+class DateRange {
+  Date start, end;
+}`]],
+ deleg:[['Antes',`class Stack extends Vector {   // herda a interface TODA
+  void push(Object x) { insertElementAt(x, 0); }
+  Object pop() { ... }
+}`],['Depois',`class Stack {
+  private Vector vector = new Vector();   // campo para a superclasse
+  void push(Object x) { vector.insertElementAt(x, 0); }  // delega
+  Object pop() { ... }
+}   // relação de herança removida`]]
+};
+const codeTabs=k=>`<div class="cw"><div class="tabs">${CODE[k].map((c,i)=>`<button data-tab="${i}" class="${i?'':'on'}">${c[0]}</button>`).join('')}</div>${CODE[k].map((c,i)=>`<pre class="code tabpane ${i?'':'on'}">${esc(c[1])}</pre>`).join('')}</div>`;
+
+const EX=[
+ {id:'extract',m:'e1',t:'Extract Method',s:2,p:'Você tem um fragmento de código (parte de um método) que pode ser agrupado.',st:['Transforme o fragmento em um novo método cujo nome explica seu propósito.'],cap:'Slide 2: o trecho amarelo+azul (agrupado) passa a ser separado do resto.'},
+ {id:'mobj',m:'e1',t:'Replace Method with Method Object',s:3,p:'Você tem um método longo que usa variáveis locais de tal forma que você não pode aplicar o Extract Method.',st:['Transforme o método em seu próprio objeto.','Todas as variáveis locais se tornam campos.','Decomponha o método em outros métodos.'],cap:'Slide 3: método → objeto (tracejado) → métodos menores.'},
+ {id:'move',m:'e2',t:'Move Method',s:4,p:'Um método está usando mais recursos de outra classe do que da sua própria classe.',st:['Crie um novo método com um corpo similar na classe que mais usa.','Remova o método antigo ou transforme-o em uma delegação.'],cap:'Slide 4: o retângulo tracejado é onde o método antigo ficou (removido ou virou delegação).'},
+ {id:'eclass',m:'e2',t:'Extract Class',s:5,p:'Você tem uma classe fazendo um trabalho que deve ser feito por duas.',st:['Criar uma nova classe.','Mova os campos e métodos relevantes da classe antiga para a nova classe.'],cap:'Slide 5: uma classe vira duas, cada uma com parte dos recursos.'},
+ {id:'iclass',m:'e2',t:'Inline Class',s:6,p:'Uma classe não está fazendo muito.',st:['Mova todos os seus recursos para outra classe.','Exclua a classe vazia.'],cap:'Slide 6: a classe da esquerda esvazia e some (tracejada).'},
+ {id:'poly',m:'e3',t:'Replace Conditional with Polymorphism',s:7,p:'Você tem uma condicional que escolhe comportamento diferente dependendo do tipo.',st:['Mova cada perna da condicional para um método de substituição (override) em uma subclasse.','Torne o método original abstrato.'],cap:'Slide 7: o switch (EUROPEAN, AFRICAN, NORWEGIAN) vira superclasse + 3 subclasses.',code:true},
+ {id:'rename',m:'e3',t:'Rename Method',s:8,p:'O nome de um método não revela seu propósito.',st:['Altere o nome do método.'],cap:'Slide 8: getinvcdtlmt() → getInvoiceableCreditLimit().'},
+ {id:'param',m:'e3',t:'Introduce Parameter Object',s:9,p:'Você tem um grupo de parâmetros que naturalmente vão juntos.',st:['Substitua-os por um objeto.'],cap:'Slide 9: (Date start, Date end) → (DateRange range) em invoiced, received e overdue.',code:true},
+ {id:'push',m:'e4',t:'Push Down Method',s:10,p:'O comportamento em uma superclasse é relevante apenas para algumas de suas subclasses.',st:['Mova-o para essas subclasses.'],cap:'Slide 10: o método sai da superclasse e vai só para uma subclasse.'},
+ {id:'esub',m:'e4',t:'Extract Subclass',s:11,p:'Uma classe tem características que são usadas apenas em alguns casos.',st:['Crie uma subclasse para esse subconjunto de recursos.'],cap:'Slide 11: parte dos recursos (verde e vermelho) vai para a subclasse.'},
+ {id:'deleg',m:'e4',t:'Substituir herança por delegação (Replace Inheritance with Delegation)',s:12,p:'Uma subclasse usa apenas parte de uma interface de superclasse.',st:['Criar um campo para a superclasse.','Ajustar métodos para delegar à superclasse.','Remover a relação de herança.'],cap:'Slide 12: seta de herança vira seta de associação (campo).',code:true}
+];
+const exSimple=m=>`<table class="t"><tr><th>Refatoração (slide)</th><th>Situação</th><th>O que fazer</th></tr>${EX.filter(e=>e.m===m).map(e=>`<tr><td><b>${e.t}</b><br><small>slide ${e.s}</small></td><td>${e.p}</td><td><ol style="margin:0;padding-left:18px">${e.st.map(x=>`<li>${x}</li>`).join('')}</ol></td></tr>`).join('')}</table>`;
+const exDiagram=m=>EX.filter(e=>e.m===m).map(e=>`<h4 class="exh">${e.t} <span class="chip">PDF · slide ${e.s}</span></h4>${D[e.id]}<p class="cap">${e.cap}</p>`).join('');
+const exDeep=m=>{const l=EX.filter(e=>e.m===m&&e.code);return l.length?`<p>Código para fixar a ideia ${IL} — o PDF não traz esses trechos${m==='e3'?' (exceto o switch "antes" do slide 7 e as assinaturas do slide 9)':''}.</p>`+l.map(e=>`<h4 class="exh">${e.t}</h4>${codeTabs(e.id)}`).join(''):'';};
+
+const M=[
+{id:'o',n:0,t:'O que é refatorar e por quê',c:'#2f6fed',slides:'PDF 17 · slides 2–3',
+ one:'Mudança na estrutura interna do software sem mudar seu comportamento observável, para torná-lo mais fácil de entender e mais barato de modificar.',
+ simple:`<p><b>Refatorar</b> é arrumar o código <b>por dentro</b> sem mudar o que ele faz <b>por fora</b>. Quem usa o programa não percebe diferença; quem mantém o código percebe muito.</p>
+ <ul><li><b>Objetivo</b>: software mais <b>fácil de entender</b> e mais <b>barato de modificar</b>.</li><li><b>Quando refatorar?</b> O slide responde com uma frase de <b>Grandma Beck</b>: <i>"If it stinks, change it."</i> (Se fede, mude.)</li></ul>`,
+ analogy:`É como reorganizar a cozinha: você arruma gavetas e panelas, mas o jantar que sai dela é o mesmo. (Analogia minha.)`,
+ diagram:DG(N('Código que "fede"<br><small>(bad smell)</small>','bad'),AR('refatorar'),N('Mesma função,<br>estrutura melhor','good'))+`<p class="cap">Estrutura interna muda; comportamento observável <b>não</b>.</p>`,
+ deep:`<h3>Por que você deve refatorar? (slide 3)</h3>
+ <div class="grid">
+ <div class="rcard"><h4>1 · Melhorar o design</h4><p>Sem refatoração, a qualidade do código irá decair.</p></div>
+ <div class="rcard"><h4>2 · Facilitar o entendimento</h4><p>A refatoração torna o código mais legível.</p></div>
+ <div class="rcard"><h4>3 · Achar bugs</h4><p>Fácil de entender o código, fácil de encontrar bugs.</p></div>
+ <div class="rcard"><h4>4 · Programar mais rápido</h4><p>Essencial para o desenvolvimento ágil de software.</p></div></div>
+ <div class="callout warn"><b class="t">Nota sobre o slide 3</b>O slide repete dois bullets ("a refatoração torna seu código mais legível" e "sem refatoração, a qualidade do código irá decair"), que também aparecem como sub-itens. São apenas <b>4 razões</b>.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>Refatorar <u>não</u> adiciona funcionalidade, <u>não</u> corrige comportamento e o PDF <u>não</u> cita ganho de desempenho em execução. O foco é <b>entendimento e custo de modificar</b>.</div>
+ <div class="callout good"><b class="t">Ligação</b>"If it stinks" conecta com o PDF de <b>Bad Smells</b>: o cheiro indica onde, a refatoração é o remédio.</div>`,
+ must:['Refatoração = mudar a <b>estrutura interna</b> <u>sem</u> mudar o <b>comportamento observável</b>.','Objetivo: <b>mais fácil de entender</b> e <b>mais barato de modificar</b>.','Frase: <b>"If it stinks, change it"</b> (Grandma Beck).','4 razões: <b>design, legibilidade, bugs, velocidade</b> (ágil).'],
+ qs:[['O que a refatoração NÃO muda?','O comportamento observável do software.'],['De quem é a frase "If it stinks, change it"?','Grandma Beck.'],['Cite as 4 razões do slide 3.','Melhorar o design; tornar o software fácil de entender; ajudar a encontrar bugs; ajudar a programar mais rápido.']],
+ rev:'Refatorar = reestruturar por dentro sem mudar o comportamento; fácil de entender, barato de modificar.'},
+
+{id:'cl',n:1,t:'Classificação: as 7 categorias',c:'#7048e8',slides:'PDF 17 · slide 4',
+ one:'As refatorações são agrupadas em 7 categorias: composição, mover recursos, organizar dados, condicionais, chamadas de método, generalização e grandes refatorações.',
+ simple:`<p>Existem muitas técnicas de refatoração. Para não se perder, o PDF as organiza em <b>7 famílias</b>, na ordem dos slides:</p>
+ <ol><li>Métodos de composição</li><li>Movendo recursos entre objetos</li><li>Organizando dados</li><li>Simplificando expressões condicionais</li><li>Tornando as chamadas de método mais simples</li><li>Lidando com a generalização</li><li>Grandes refatorações</li></ol>`,
+ analogy:`Como as seções de uma biblioteca: antes de procurar o livro, você escolhe a prateleira. Aqui: antes de escolher a técnica, escolha a família. (Analogia minha.)`,
+ diagram:`<div class="grid">
+ <div class="rcard"><h4>1 · Composição</h4><p>9 técnicas · slide 5</p></div><div class="rcard"><h4>2 · Mover recursos</h4><p>8 técnicas · slide 6</p></div>
+ <div class="rcard"><h4>3 · Organizar dados</h4><p>12 técnicas · slide 7</p></div><div class="rcard"><h4>4 · Condicionais</h4><p>8 técnicas · slide 8</p></div>
+ <div class="rcard"><h4>5 · Chamadas de método</h4><p>13 técnicas · slide 9</p></div><div class="rcard"><h4>6 · Generalização</h4><p>12 técnicas · slide 10</p></div>
+ <div class="rcard"><h4>7 · Grandes refatorações</h4><p>4 itens (sem tabela) · slide 11</p></div></div>
+ <p class="cap">Contagens feitas por mim a partir das tabelas dos slides.</p>`,
+ deep:`<div class="callout key"><b class="t">Estrutura do PDF</b>O slide 4 lista as categorias; cada categoria seguinte (slides 5 a 11) mostra uma tabela só com <b>nomes</b> de técnicas. O PDF dos exemplos detalha <b>11</b> delas.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>"Grandes refatorações" é a única categoria <b>sem tabela de técnicas</b>: o slide 11 traz 4 itens em frases (módulo 8).</div>
+ <p>${IL} Pelos nomes: as primeiras categorias mexem em <b>pedaços pequenos</b> (métodos, campos, dados) e as últimas em <b>estruturas maiores</b> (hierarquias, grandes mudanças).</p>`,
+ must:['<b>7 categorias</b>, na ordem: composição, mover recursos, organizar dados, condicionais, chamadas de método, generalização, grandes refatorações.','Slides 5 a 10 = tabelas de nomes; slide 11 = grandes refatorações.'],
+ qs:[['Quantas categorias o slide 4 lista?','Sete.'],['Qual categoria não tem tabela?','Grandes refatorações (só 4 itens em frases).']],
+ rev:'7 famílias: compor, mover, dados, condicionais, chamadas, generalização, grandes.'},
+
+{id:'co',n:2,t:'Métodos de composição',c:'#d6336c',slides:'PDF 17 · slide 5',
+ one:'Nove técnicas para montar e desmontar métodos: Extract Method, Inline Method, Inline Temp, Replace Temp with Query, Introduce Explaining Variable, Split Temporary Variable, Remove Assignments to Parameters, Replace Method with Method Object, Substitute Algorithm.',
+ simple:`<p>Esta família trata de <b>como um método é composto</b>: quebrar métodos grandes, juntar pequenos demais, arrumar variáveis temporárias. O slide só lista os <b>nomes</b>.</p><p>Duas delas têm explicação no PDF 18 (módulo 9): <b>Extract Method</b> e <b>Replace Method with Method Object</b>.</p>`,
+ analogy:`Como editar um texto: separar um parágrafo longo em dois, ou juntar frases curtas demais. (Analogia minha.)`,
+ diagram:catGrid('comp'),
+ deep:`<div class="callout key"><b class="t">O que dá para afirmar só pelos slides</b>Extract Method e Replace Method with Method Object: veja o módulo 9. As outras 7 aparecem <b>apenas como nome</b>.</div>
+ <div class="callout good"><b class="t">Padrões nos nomes ${IL}</b>Pares de nomes que parecem opostos: <b>Extract Method × Inline Method</b>. Três nomes falam de <b>variáveis temporárias</b> (Inline Temp, Replace Temp with Query, Split Temporary Variable). Leitura pelos nomes; o PDF não explica.</div>`,
+ must:['9 técnicas de composição.','Só duas têm exemplo: <b>Extract Method</b> e <b>Replace Method with Method Object</b>.','Substitute Algorithm também é desta categoria.'],
+ qs:[['Extract Method é de qual categoria?','Métodos de composição.'],['Quantas técnicas há nesse slide?','Nove.']],
+ rev:'Composição = 9 técnicas; destaque: Extract Method e Method Object.'},
+
+{id:'mv',n:3,t:'Movendo recursos entre objetos',c:'#0b7285',slides:'PDF 17 · slide 6',
+ one:'Oito técnicas: Move Method, Move Field, Extract Class, Inline Class, Hide Delegate, Remove Middle Man, Introduce Foreign Method, Introduce Local Extension.',
+ simple:`<p>Esta família decide <b>qual classe é dona de qual recurso</b> (método ou campo): mover, dividir uma classe em duas, fundir uma classe pequena.</p><p>Três têm explicação no PDF 18 (módulo 10): <b>Move Method</b>, <b>Extract Class</b> e <b>Inline Class</b>.</p>`,
+ analogy:`Mudar objetos de cômodo: o que é do quarto vai para o quarto. (Analogia minha.)`,
+ diagram:catGrid('move'),
+ deep:`<div class="callout trap"><b class="t">Pegadinha</b><b>Extract Class</b> e <b>Inline Class</b> estão <u>aqui</u> (Movendo recursos) e não em "Generalização". Também <b>Move Field</b> está aqui, junto com Move Method.</div>
+ <div class="callout good"><b class="t">Padrões nos nomes ${IL}</b>Pares aparentemente opostos: <b>Extract Class × Inline Class</b> e <b>Hide Delegate × Remove Middle Man</b>. O PDF só confirma o primeiro par nos exemplos.</div>`,
+ must:['8 técnicas; <b>Move Method, Move Field, Extract Class, Inline Class</b> são as quatro primeiras.','Com exemplo no PDF 18: <b>Move Method, Extract Class, Inline Class</b>.','Hide Delegate, Remove Middle Man, Introduce Foreign Method e Introduce Local Extension: só nomes.'],
+ qs:[['Extract Class está em qual categoria?','Movendo recursos entre objetos.'],['Quantas técnicas há no slide 6?','Oito.']],
+ rev:'Mover recursos = 8 técnicas; Extract/Inline Class moram aqui.'},
+
+{id:'da',n:4,t:'Organizando dados',c:'#f08c00',slides:'PDF 17 · slide 7',
+ one:'Doze técnicas sobre campos, valores, referências, coleções e códigos de tipo.',
+ simple:`<p>Esta família arruma <b>como os dados são representados</b>: encapsular campos, trocar valores por objetos, trocar números mágicos por constantes, tratar coleções.</p><p>Nenhuma delas tem exemplo no PDF 18: o slide traz só os <b>nomes</b>.</p>`,
+ analogy:`Etiquetar e guardar caixas em vez de deixar coisas soltas pela casa. (Analogia minha.)`,
+ diagram:catGrid('data'),
+ deep:`<div class="callout key"><b class="t">Maior parte são "Replace … with …"</b>Oito dos doze nomes são "Replace X with Y" (6) ou "Encapsulate X" (2). ${IL} Contagem minha a partir da tabela.</div>
+ <div class="callout trap"><b class="t">Pegadinha de nomes parecidos</b><b>Self Encapsulate Field</b> × <b>Encapsulate Field</b>; <b>Change Value to Reference</b> × <b>Change Reference to Value</b> (nomes quase espelhados). Atenção à direção da troca.</div>`,
+ must:['12 técnicas.','Inclui <b>Replace Magic Number with Symbolic Constant</b>, <b>Encapsulate Collection</b>, <b>Replace Type Code with Class</b>, <b>Replace Subclass with Fields</b>.','Sem exemplos no PDF 18.'],
+ qs:[['Replace Magic Number with Symbolic Constant está em qual categoria?','Organizando dados.'],['Replace Subclass with Fields é de qual categoria?','Organizando dados (e não Generalização).']],
+ rev:'Dados = 12 técnicas sobre campos, valores, coleções e tipos; só nomes.'},
+
+{id:'cd',n:5,t:'Simplificando expressões condicionais',c:'#c2255c',slides:'PDF 17 · slide 8',
+ one:'Oito técnicas: Decompose Conditional, Consolidate Conditional Expression, Consolidate Duplicate Conditional Fragments, Remove Control Flag, Replace Nested Conditional with Guard Clauses, Replace Conditional with Polymorphism, Introduce Null Object, Introduce Assertion.',
+ simple:`<p>Esta família deixa os <b>if/switch</b> mais simples de ler: decompor, consolidar, usar cláusulas de guarda, trocar por polimorfismo.</p><p>A única com exemplo no PDF 18 é <b>Replace Conditional with Polymorphism</b> (módulo 11).</p>`,
+ analogy:`Reescrever uma regra cheia de "se… senão…" como uma lista clara de casos. (Analogia minha.)`,
+ diagram:catGrid('cond'),
+ deep:`<div class="callout trap"><b class="t">Pegadinha</b><b>Replace Conditional with Polymorphism</b> pertence a <u>Condicionais</u> (slide 8), embora o resultado crie <b>subclasses</b> (por isso lembra Generalização).</div>
+ <div class="callout good"><b class="t">Ligação</b>Pelo nome, <b>Introduce Null Object</b> e <b>Introduce Assertion</b> também ficam aqui. O PDF não explica.</div>`,
+ must:['8 técnicas.','<b>Replace Conditional with Polymorphism</b> é desta categoria (com exemplo).','<b>Guard Clauses</b>, <b>Null Object</b> e <b>Assertion</b> também.'],
+ qs:[['Em qual categoria está Replace Conditional with Polymorphism?','Simplificando expressões condicionais.'],['Introduce Null Object está em qual categoria?','Simplificando expressões condicionais.']],
+ rev:'Condicionais = 8 técnicas; polimorfismo no lugar do switch tem exemplo.'},
+
+{id:'ch',n:6,t:'Tornando as chamadas de método mais simples',c:'#2b8a3e',slides:'PDF 17 · slide 9',
+ one:'Treze técnicas sobre nomes, parâmetros, construtores e visibilidade de métodos.',
+ simple:`<p>Esta família melhora <b>como os métodos são chamados</b>: nomes claros, menos ou melhores parâmetros, métodos ocultos, construtores trocados por fábricas.</p><p>Com exemplo no PDF 18 (módulo 11): <b>Rename Method</b> e <b>Introduce Parameter Object</b>.</p>`,
+ analogy:`Melhorar a "tomada" de um aparelho: quanto mais simples de plugar, menos erro. (Analogia minha.)`,
+ diagram:catGrid('call'),
+ deep:`<div class="callout key"><b class="t">É a maior tabela</b>Com <b>13 técnicas</b>, é a categoria com mais itens. O slide mostra Rename Method, Add Parameter e Remove Parameter na primeira linha.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b><b>Rename Method</b> e <b>Introduce Parameter Object</b> estão em <u>chamadas de método</u>, não em composição nem dados. <b>Hide Method</b> também está aqui, não em "Movendo recursos".</div>
+ <div class="callout good"><b class="t">Padrões nos nomes ${IL}</b>Par aparentemente oposto: <b>Add Parameter × Remove Parameter</b>.</div>`,
+ must:['13 técnicas.','Exemplos no PDF 18: <b>Rename Method</b> e <b>Introduce Parameter Object</b>.','Inclui <b>Replace Constructor with Factory Method</b>, <b>Hide Method</b>, <b>Encapsulate Downcast</b>.'],
+ qs:[['Em qual categoria está Introduce Parameter Object?','Tornando as chamadas de método mais simples.'],['Qual categoria tem mais técnicas?','Chamadas de método (13).']],
+ rev:'Chamadas = 13 técnicas (maior tabela); Rename e Parameter Object têm exemplo.'},
+
+{id:'ge',n:7,t:'Lidando com a generalização',c:'#5f3dc4',slides:'PDF 17 · slide 10',
+ one:'Doze técnicas sobre heranças: subir e descer recursos, extrair subclasse/superclasse/interface, colapsar hierarquia, trocar herança por delegação e vice-versa.',
+ simple:`<p>Esta família mexe na <b>hierarquia de classes</b>: onde cada método ou campo deve morar (superclasse ou subclasse) e se vale a pena usar herança.</p><p>Com exemplo no PDF 18 (módulo 12): <b>Push Down Method</b>, <b>Extract Subclass</b> e <b>Replace Inheritance with Delegation</b>.</p>`,
+ analogy:`Numa árvore genealógica: o que todos os filhos têm sobe para o pai; o que só um filho usa desce para ele. (Analogia minha.)`,
+ diagram:catGrid('gen'),
+ deep:`<div class="callout trap"><b class="t">Pegadinha</b>Os nomes aparentemente espelhados confundem: <b>Pull Up</b> (subir) × <b>Push Down</b> (descer); <b>Extract Subclass</b> × <b>Extract Superclass</b>; <b>Replace Inheritance with Delegation</b> × <b>Replace Delegation with Inheritance</b>. ${IL}</div>
+ <div class="callout key"><b class="t">Outros itens</b><b>Pull Up Constructor Body</b>, <b>Extract Interface</b>, <b>Collapse Hierarchy</b> e <b>Form Template Method</b> só aparecem como nomes.</div>`,
+ must:['12 técnicas.','<b>Pull Up</b> (Field, Method, Constructor Body) e <b>Push Down</b> (Method, Field).','<b>Extract</b> Subclass / Superclass / Interface.','<b>Replace Inheritance with Delegation</b> e <b>Replace Delegation with Inheritance</b>.'],
+ qs:[['Push Down Method está em qual categoria?','Lidando com a generalização.'],['Quais as duas técnicas de troca herança ↔ delegação?','Replace Inheritance with Delegation e Replace Delegation with Inheritance.']],
+ rev:'Generalização = 12 técnicas sobre hierarquia; Pull Up/Push Down, Extract, Collapse, Delegation.'},
+
+{id:'gr',n:8,t:'Grandes refatorações',c:'#e8590c',slides:'PDF 17 · slide 11',
+ one:'Quatro itens: separar a herança, converter design processual em objetos, domínio separado da apresentação e extrair hierarquia.',
+ simple:`<p>"Grandes refatorações" são <b>mudanças de maior escala</b>, não uma única técnica pequena. O slide só traz <b>4 frases</b>, sem detalhes:</p>
+ <ul><li>Separar a herança</li><li>Converter design processual em objetos</li><li>Domínio separado da apresentação</li><li>Extrair hierarquia</li></ul>`,
+ analogy:`Em vez de trocar uma peça, é reformar um cômodo inteiro. (Analogia minha.)`,
+ diagram:DG(N('Grandes<br>refatorações','key'),AR('4 itens'),N('Separar a herança<br>Design processual → objetos<br>Domínio ≠ apresentação<br>Extrair hierarquia'))+`<p class="cap">Slide 11.</p>`,
+ deep:`<div class="callout warn"><b class="t">Lacuna do PDF</b>Os slides <b>não explicam</b> esses 4 itens. Memorize os nomes exatos.</div>
+ <div class="callout trap"><b class="t">Pegadinha</b>Não há tabela de técnicas inglesas aqui: os itens estão em português e são <b>quatro</b>.</div>
+ <div class="callout good"><b class="t">Referências do PDF</b>Fowler, <i>Refactoring</i> (1999), capítulos 2, 6, 7, 8, 9, 10, 11 e 12; Prof. Eduardo Figueiredo (DCC-UFMG).</div>`,
+ must:['4 itens: <b>separar a herança; design processual → objetos; domínio separado da apresentação; extrair hierarquia</b>.','Sem detalhes no PDF.'],
+ qs:[['Quantos itens há em Grandes Refatorações?','Quatro.'],['Cite um deles.','Ex.: Converter design processual em objetos.']],
+ rev:'Grandes refatorações: 4 itens, sem explicação no PDF.'},
+
+{id:'e1',n:9,t:'Exemplos: compor métodos',c:'#d6336c',slides:'PDF 18 · slides 2–3',
+ one:'Extract Method (fragmento agrupável vira método com nome claro) e Replace Method with Method Object (método longo com variáveis locais vira objeto).',
+ simple:exSimple('e1')+`<p><b>Quando usar cada uma?</b> Se dá para extrair o fragmento direto, use <b>Extract Method</b>. Se as <b>variáveis locais</b> atrapalham a extração, o slide 3 manda usar o <b>Method Object</b>.</p>`,
+ analogy:`Extract Method: destacar um parágrafo e dar um título a ele. Method Object: quando o parágrafo depende de muitas anotações soltas, você as coloca numa pasta própria (o objeto) e depois divide o texto. (Analogia minha.)`,
+ diagram:exDiagram('e1'),
+ deep:exDeep('e1')+`<div class="callout trap"><b class="t">Pegadinha</b>No Method Object, <b>todas as variáveis locais viram campos</b> do novo objeto. É a condição que permite decompor depois em vários métodos.</div>`,
+ must:['<b>Extract Method</b>: fragmento → novo método <b>cujo nome explica o propósito</b>.','<b>Method Object</b>: usado quando <b>variáveis locais impedem o Extract Method</b>.','No Method Object: método vira objeto; locais viram campos; depois decompõe.'],
+ qs:[['Quando aplicar Replace Method with Method Object?','Método longo cujas variáveis locais impedem o Extract Method.'],['O que acontece com as variáveis locais?','Tornam-se campos do novo objeto.']],
+ rev:'Extract Method = fragmento vira método nomeado; Method Object = método vira objeto, locais viram campos.'},
+
+{id:'e2',n:10,t:'Exemplos: mover, dividir e fundir classes',c:'#0b7285',slides:'PDF 18 · slides 4–6',
+ one:'Move Method (vai para a classe que mais usa), Extract Class (uma classe, dois trabalhos → duas classes) e Inline Class (classe que faz pouco é absorvida).',
+ simple:exSimple('e2'),
+ analogy:`Move Method: o objeto vai para o cômodo onde é mais usado. Extract Class: um funcionário com dois cargos vira dois. Inline Class: um cargo quase vazio é absorvido por outro. (Analogia minha.)`,
+ diagram:exDiagram('e2'),
+ deep:`<div class="callout key"><b class="t">Opostos</b><b>Extract Class</b> (cria classe, move recursos para ela) e <b>Inline Class</b> (move tudo para outra e exclui a classe vazia) fazem caminhos contrários. ${IL}</div>
+ <div class="callout trap"><b class="t">Pegadinha do Move Method</b>Depois de criar o método na outra classe, o antigo é <b>removido</b> <u>ou</u> mantido como <b>delegação</b> (slide 4). Não é obrigatório apagar.</div>
+ <div class="callout trap"><b class="t">Pegadinha do gatilho</b>Move Method: <i>"usa mais recursos de <b>outra</b> classe"</i>. Extract Class: <i>"trabalho que deve ser feito por <b>dois</b>"</i>. Inline Class: <i>"não está fazendo muito"</i>.</div>`,
+ must:['<b>Move Method</b>: método usa mais recursos de outra classe → novo método na classe que mais usa; remove o antigo ou delega.','<b>Extract Class</b>: classe faz trabalho de dois → nova classe + mover campos e métodos.','<b>Inline Class</b>: classe faz pouco → mover tudo e excluir a classe vazia.'],
+ qs:[['O que fazer com o método antigo no Move Method?','Remover ou transformá-lo em uma delegação.'],['Quando usar Inline Class?','Quando a classe não está fazendo muito.']],
+ rev:'Move (vai p/ quem mais usa), Extract (1→2 classes), Inline (absorve e exclui a vazia).'},
+
+{id:'e3',n:11,t:'Exemplos: condicional, nome e parâmetros',c:'#c2255c',slides:'PDF 18 · slides 7–9',
+ one:'Replace Conditional with Polymorphism (switch por tipo → subclasses), Rename Method (nome que não revela propósito) e Introduce Parameter Object (parâmetros que vão juntos → objeto).',
+ simple:exSimple('e3'),
+ analogy:`Polimorfismo: em vez de um funcionário que consulta um manual de "se for tipo X faça Y", cada tipo já sabe o que fazer. Rename: trocar etiqueta ilegível por uma clara. Parameter Object: em vez de entregar duas cartas soltas, entregar um envelope. (Analogia minha.)`,
+ diagram:exDiagram('e3'),
+ deep:exDeep('e3')+`<div class="callout trap"><b class="t">Pegadinhas</b><ul style="margin:4px 0;padding-left:18px"><li>Polimorfismo: cada <b>perna</b> (case) vira um método de <b>substituição</b> em uma subclasse; o método original fica <b>abstrato</b>.</li><li>O slide 7 escreve <span class="mono">nunCoconuts</span> (tal qual no slide).</li><li>Rename Method só <b>altera o nome</b>; Parameter Object <b>troca parâmetros por um objeto</b> (ex.: DateRange).</li></ul></div>`,
+ must:['<b>Replace Conditional with Polymorphism</b>: condicional escolhe comportamento por tipo → cada perna vai para um método sobrescrito em subclasse; método original abstrato.','<b>Rename Method</b>: nome não revela propósito → mudar o nome (getinvcdtlmt → getInvoiceableCreditLimit).','<b>Introduce Parameter Object</b>: parâmetros que vão juntos → um objeto (Date start, Date end → DateRange).'],
+ qs:[['O que fazer com o método original no polimorfismo?','Torná-lo abstrato.'],['Qual exemplo usa DateRange?','Introduce Parameter Object.']],
+ rev:'Switch→subclasses (método abstrato); Rename = só muda o nome; Parameter Object = DateRange.'},
+
+{id:'e4',n:12,t:'Exemplos: herança',c:'#5f3dc4',slides:'PDF 18 · slides 10–12',
+ one:'Push Down Method, Extract Subclass e Substituir herança por delegação.',
+ simple:exSimple('e4'),
+ analogy:`Push Down: o que só um filho usa não fica com o pai. Extract Subclass: um recurso usado em poucos casos ganha uma "filial". Herança → delegação: em vez de herdar tudo do pai e usar pouco, o objeto apenas guarda um pai dentro de si e chama o que precisa. (Analogia minha.)`,
+ diagram:exDiagram('e4'),
+ deep:exDeep('e4')+`<div class="callout key"><b class="t">Compare os três</b><table class="t"><tr><th></th><th>Gatilho</th><th>Resultado</th></tr>
+ <tr><td>Push Down Method</td><td>Superclasse tem comportamento relevante só para algumas subclasses</td><td>Move para essas subclasses</td></tr>
+ <tr><td>Extract Subclass</td><td>Classe tem características usadas só em alguns casos</td><td>Cria subclasse para o subconjunto</td></tr>
+ <tr><td>Herança → delegação</td><td>Subclasse usa só parte da interface da superclasse</td><td>Campo + delegação + remove herança</td></tr></table></div>
+ <div class="callout trap"><b class="t">Pegadinha</b>Push Down move algo que <b>já existe</b> numa superclasse para baixo; Extract Subclass <b>cria</b> a subclasse. E herança → delegação <b>remove</b> a relação de herança.</div>`,
+ must:['<b>Push Down Method</b>: relevante só para algumas subclasses → mova para elas.','<b>Extract Subclass</b>: características usadas só em alguns casos → subclasse para esse subconjunto.','<b>Herança → delegação</b>: subclasse usa parte da interface → campo para a superclasse, métodos delegam, remove a herança.'],
+ qs:[['Quais os 3 passos de herança → delegação?','Criar campo para a superclasse; ajustar métodos para delegar; remover a herança.'],['Qual a diferença entre Push Down e Extract Subclass?','Push Down move algo existente da superclasse; Extract Subclass cria uma nova subclasse para parte dos recursos de uma classe.']],
+ rev:'Push Down (move p/ subclasses), Extract Subclass (cria subclasse), Herança→Delegação (campo + delega + remove).'}
+];
+
+function renderModule(m){
+  return `<section class="module" id="m-${m.id}" data-nav="${m.n} · ${m.t}" data-grp="${m.n<9?'PDF 17 · teoria':'PDF 18 · exemplos'}" style="--c:${m.c}">
+  <div class="mh"><div class="num">${m.n}</div><h2>${m.t}</h2><span class="slidetag">${m.slides}</span>
+  <label class="done"><input type="checkbox" data-done="${m.id}"> Entendi</label></div>
+  <div class="callout key"><b class="t">Resumo do PDF</b>${m.one}</div>
+  <h3><span class="n">1</span>Em palavras simples</h3>${m.simple}
+  <div class="callout good"><b class="t">Comparação</b>${m.analogy}</div>
+  <h3><span class="n">2</span>Em imagem</h3>${m.diagram}
+  <details class="acc" ${m.id==='o'||m.id==='e1'?'open':''}><summary>3 · Aprofunde (clique para abrir)</summary><div>${m.deep}</div></details>
+  <div class="must"><h3>Eu preciso saber isso</h3><ul>${m.must.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${m.qs.map(q=>`<details class="qa"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</div>
+  <div class="review"><b>🔁 Revisão curta:</b> ${m.rev}</div></section>`;
+}
+document.getElementById('modules').innerHTML=M.map(renderModule).join('');
+
+/* abas de código */
+document.getElementById('modules').addEventListener('click',e=>{
+  const b=e.target.closest('.tabs button');if(!b)return;const box=b.closest('.cw');const i=+b.dataset.tab;
+  box.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===i));
+  box.querySelectorAll('.tabpane').forEach((x,j)=>x.classList.toggle('on',j===i));
+});
+
+/* catálogo com busca */
+const ALL=[];Object.keys(CAT).forEach(k=>CAT[k].items.forEach(i=>ALL.push({en:i[0],pt:i[1],ex:i[2],cat:CAT[k].t})));
+function drawCat(){
+  const q=document.getElementById('srch').value.trim().toLowerCase();
+  const f=ALL.filter(x=>!q||x.en.toLowerCase().includes(q)||x.pt.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q));
+  document.getElementById('catList').innerHTML=`<div class="cg">${f.map(x=>`<div class="ci${x.ex?' ex':''}"><b>${x.en}</b><small>${x.pt}</small><small>📁 ${x.cat}</small>${x.ex?`<a href="#m-${x.ex}">★ tem exemplo</a>`:''}</div>`).join('')}</div>`;
+  document.getElementById('catCount').textContent=`${f.length} de ${ALL.length} técnicas`;
+}
+document.getElementById('srch').oninput=drawCat;drawCat();
+
+/* treino 1: categoria */
+const CATS=['Métodos de composição','Movendo recursos entre objetos','Organizando dados','Simplificando expressões condicionais','Tornando as chamadas de método mais simples','Lidando com a generalização'];
+const DS=[['Inline Temp',0],['Substitute Algorithm',0],['Move Field',1],['Hide Delegate',1],['Introduce Local Extension',1],['Encapsulate Collection',2],['Replace Type Code with Class',2],['Replace Subclass with Fields',2],['Remove Control Flag',3],['Introduce Null Object',3],['Replace Conditional with Polymorphism',3],['Rename Method',4],['Replace Constructor with Factory Method',4],['Hide Method',4],['Introduce Parameter Object',4],['Pull Up Constructor Body',5],['Form Template Method',5],['Replace Inheritance with Delegation',5],['Extract Class',1],['Extract Method',0]];
+document.getElementById('dsList').innerHTML=DS.map((x,i)=>`<div class="ds" id="ds${i}"><div class="mono">${x[0]}</div><select><option value="">— categoria —</option>${CATS.map((c,j)=>`<option value="${j}">${c}</option>`).join('')}</select></div>`).join('');
+document.getElementById('dsBtn').onclick=()=>{let ok=0;DS.forEach((x,i)=>{const r=document.getElementById('ds'+i);const g=r.querySelector('select').value===String(x[1]);r.className='ds '+(g?'ok':'no');if(g)ok++});document.getElementById('dsRes').textContent=`${ok}/${DS.length} corretas`};
+
+/* treino 2: qual refatoração */
+const NAMES=['Extract Method','Replace Method with Method Object','Move Method','Extract Class','Inline Class','Replace Conditional with Polymorphism','Rename Method','Introduce Parameter Object','Push Down Method','Extract Subclass','Replace Inheritance with Delegation'];
+const DS2=[['Fragmento de código dentro de um método que pode ser agrupado.',0],['Método longo cujas variáveis locais impedem a extração direta.',1],['Método usa mais recursos de outra classe do que da sua própria.',2],['Classe fazendo um trabalho que deve ser feito por duas.',3],['Classe que não está fazendo muito.',4],['Condicional que escolhe comportamento diferente dependendo do tipo.',5],['Nome do método não revela seu propósito (getinvcdtlmt()).',6],['Grupo de parâmetros que naturalmente vão juntos (Date start, Date end).',7],['Comportamento da superclasse relevante só para algumas subclasses.',8],['Classe com características usadas apenas em alguns casos.',9],['Subclasse usa só parte da interface da superclasse.',10]];
+document.getElementById('ds2List').innerHTML=DS2.map((x,i)=>`<div class="ds" id="dt${i}"><div>${x[0]}</div><select><option value="">— refatoração —</option>${NAMES.map((c,j)=>`<option value="${j}">${c}</option>`).join('')}</select></div>`).join('');
+document.getElementById('ds2Btn').onclick=()=>{let ok=0;DS2.forEach((x,i)=>{const r=document.getElementById('dt'+i);const g=r.querySelector('select').value===String(x[1]);r.className='ds '+(g?'ok':'no');if(g)ok++});document.getElementById('ds2Res').textContent=`${ok}/${DS2.length} corretas`};
+
+/* revisão geral */
+document.getElementById('resumoTab').innerHTML=`<table class="t"><tr><th>#</th><th>Categoria (slide)</th><th>Nº de técnicas</th><th>Com exemplo no PDF 18</th></tr>
+<tr><td>1</td><td>Métodos de composição (5)</td><td>9</td><td>Extract Method, Replace Method with Method Object</td></tr>
+<tr><td>2</td><td>Movendo recursos entre objetos (6)</td><td>8</td><td>Move Method, Extract Class, Inline Class</td></tr>
+<tr><td>3</td><td>Organizando dados (7)</td><td>12</td><td>—</td></tr>
+<tr><td>4</td><td>Simplificando expressões condicionais (8)</td><td>8</td><td>Replace Conditional with Polymorphism</td></tr>
+<tr><td>5</td><td>Tornando as chamadas de método mais simples (9)</td><td>13</td><td>Rename Method, Introduce Parameter Object</td></tr>
+<tr><td>6</td><td>Lidando com a generalização (10)</td><td>12</td><td>Push Down Method, Extract Subclass, Replace Inheritance with Delegation</td></tr>
+<tr><td>7</td><td>Grandes refatorações (11)</td><td>4 itens</td><td>—</td></tr></table>`;
+document.getElementById('exTab').innerHTML=`<table class="t"><tr><th>Refatoração</th><th>Gatilho (quando)</th><th>Ação (o quê)</th></tr>
+<tr><td>Extract Method</td><td>Fragmento agrupável</td><td>Novo método com nome que explica o propósito</td></tr>
+<tr><td>Replace Method with Method Object</td><td>Método longo; locais impedem Extract Method</td><td>Método vira objeto; locais viram campos; decompor</td></tr>
+<tr><td>Move Method</td><td>Usa mais recursos de outra classe</td><td>Novo método na classe que mais usa; antigo some ou delega</td></tr>
+<tr><td>Extract Class</td><td>Classe faz trabalho de dois</td><td>Nova classe; mover campos e métodos</td></tr>
+<tr><td>Inline Class</td><td>Classe não faz muito</td><td>Mover tudo para outra; excluir a vazia</td></tr>
+<tr><td>Replace Conditional with Polymorphism</td><td>Condicional por tipo</td><td>Cada perna → override em subclasse; original abstrato</td></tr>
+<tr><td>Rename Method</td><td>Nome não revela propósito</td><td>Alterar o nome</td></tr>
+<tr><td>Introduce Parameter Object</td><td>Parâmetros que vão juntos</td><td>Substituí-los por um objeto</td></tr>
+<tr><td>Push Down Method</td><td>Relevante só p/ algumas subclasses</td><td>Mover para essas subclasses</td></tr>
+<tr><td>Extract Subclass</td><td>Características usadas só em alguns casos</td><td>Subclasse para o subconjunto</td></tr>
+<tr><td>Herança → delegação</td><td>Usa só parte da interface da superclasse</td><td>Campo; delegar; remover herança</td></tr></table>`;
+
+const FC=[['Refatoração','Mudança na estrutura interna sem mudar o comportamento observável. Objetivo: mais fácil de entender e mais barato de modificar.'],['If it stinks, change it','Frase de Grandma Beck: quando refatorar.'],['4 razões','Melhorar o design; facilitar o entendimento; achar bugs; programar mais rápido.'],['7 categorias','Composição, mover recursos, dados, condicionais, chamadas, generalização, grandes refatorações.'],['Extract Method','Fragmento agrupável → novo método com nome que explica o propósito.'],['Method Object','Método longo com locais que impedem Extract Method → vira objeto, locais viram campos, decompõe.'],['Move Method','Usa mais recursos de outra classe → novo método na classe que mais usa; remove ou delega o antigo.'],['Extract Class × Inline Class','Extract: classe faz trabalho de dois → divide. Inline: classe faz pouco → absorve e exclui.'],['Replace Conditional with Polymorphism','Condicional por tipo → override por perna em subclasse; método original abstrato.'],['Rename Method','Nome não revela propósito → alterar o nome.'],['Introduce Parameter Object','Parâmetros que vão juntos → um objeto (DateRange).'],['Push Down Method','Relevante só para algumas subclasses → mover para elas.'],['Extract Subclass','Características usadas só em alguns casos → subclasse para o subconjunto.'],['Herança → delegação','Usa parte da interface da superclasse → campo, delegar, remover herança.'],['Grandes refatorações','Separar a herança; design processual → objetos; domínio separado da apresentação; extrair hierarquia.'],['Referências','Fowler (1999), caps. 2, 6–12; Prof. Eduardo Figueiredo, DCC-UFMG.']];
+document.getElementById('fcards').innerHTML=FC.map(f=>`<div class="fc"><div class="front">${f[0]}<br><small style="font-weight:400;color:var(--muted)">clique para virar</small></div><div class="back">${f[1]}</div></div>`).join('');
+document.getElementById('fcards').addEventListener('click',e=>{const f=e.target.closest('.fc');if(f)f.classList.toggle('flip')});
+document.getElementById('catOrder').innerHTML=['Métodos de composição','Movendo recursos entre objetos','Organizando dados','Simplificando expressões condicionais','Tornando as chamadas de método mais simples','Lidando com a generalização','Grandes refatorações'].map(x=>`<li>${x}</li>`).join('');
+document.getElementById('cntTab').innerHTML=`<table class="t"><tr><th>Categoria</th><th>Técnicas</th></tr>${Object.keys(CAT).map(k=>`<tr><td>${CAT[k].t}</td><td>${CAT[k].items.length}</td></tr>`).join('')}<tr><td>Grandes refatorações</td><td>4 itens</td></tr></table><p class="cap">Contagem feita por mim a partir das tabelas dos slides (total de 62 técnicas nomeadas).</p>`;
+
+const CONF=[
+ ['Extract Method × Replace Method with Method Object','Extract Method: o fragmento pode ser extraído direto. Method Object: as variáveis locais impedem; então o método vira objeto e as locais viram campos.'],
+ ['Extract Class × Inline Class','Extract: uma classe faz trabalho de dois (divide). Inline: a classe faz pouco (absorve e exclui a vazia).'],
+ ['Move Method × Extract Class','Move Method leva UM método para a classe que mais o usa. Extract Class cria uma NOVA classe com vários campos e métodos.'],
+ ['Push Down Method × Extract Subclass','Push Down: o método já está na superclasse e vai para algumas subclasses. Extract Subclass: cria uma subclasse para um subconjunto de recursos de uma classe.'],
+ ['Herança × delegação','Na herança a subclasse recebe toda a interface. Na delegação a classe guarda um campo para a outra e chama só o que precisa.'],
+ ['Rename Method × Introduce Parameter Object','Ambos estão em "chamadas de método". Rename muda o nome. Parameter Object troca vários parâmetros por um objeto.'],
+ ['Replace Conditional with Polymorphism × Extract Subclass','Polimorfismo: o gatilho é uma condicional por tipo. Extract Subclass: o gatilho é característica usada só em alguns casos.'],
+ ['Categorias parecidas','"Movendo recursos entre objetos" (mover entre classes) × "Lidando com a generalização" (mexer na hierarquia) × "Organizando dados".']];
+document.getElementById('confBox').innerHTML=CONF.map(c=>`<details class="acc"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join('');
+const TRAPS=[
+ ['Comportamento observável','Refatoração <b>não</b> muda o comportamento observável. Se muda, não é refatoração.'],
+ ['Objetivo','Mais fácil de entender e mais barato de modificar. O PDF não cita desempenho.'],
+ ['Slide 3 repetido','Há bullets repetidos; são 4 razões: design, legibilidade, bugs, programar mais rápido.'],
+ ['7 categorias, 6 tabelas','Só 6 categorias têm tabela de técnicas (62 nomes); "Grandes refatorações" tem 4 frases.'],
+ ['Extract/Inline Class','Estão em "Movendo recursos entre objetos", não em Generalização.'],
+ ['Replace Conditional with Polymorphism','Está em "Simplificando expressões condicionais". Cria subclasses, mas não é de Generalização.'],
+ ['Rename Method / Parameter Object','Ambos em "Tornando as chamadas de método mais simples".'],
+ ['Replace Subclass with Fields','Está em "Organizando dados", embora fale de subclasses.'],
+ ['Move Method: o método antigo','Pode ser removido <u>ou</u> virar delegação.'],
+ ['Method Object','Todas as variáveis locais viram campos.'],
+ ['Polimorfismo: método original','Fica abstrato; cada perna vira override em subclasse.'],
+ ['Herança → delegação','Três passos: campo para a superclasse, delegar métodos, remover a herança.'],
+ ['Só 11 técnicas explicadas','O PDF 17 lista 62 nomes; só 11 têm explicação (PDF 18). Não invente definição das outras na prova.']];
+document.getElementById('trapBox').innerHTML=TRAPS.map(t=>`<div class="callout trap"><b class="t">${t[0]}</b>${t[1]}</div>`).join('');
+document.getElementById('quickList').innerHTML=['<b>Refatoração</b> = estrutura interna muda, comportamento observável não.','<b>Objetivo</b>: fácil de entender, barato de modificar. "If it stinks, change it" (Grandma Beck).','<b>4 razões</b>: design, legibilidade, bugs, programar mais rápido.','<b>7 categorias</b>: composição, mover recursos, dados, condicionais, chamadas, generalização, grandes.','<b>Nº de técnicas</b>: 9 · 8 · 12 · 8 · 13 · 12 · (4 itens).','<b>Extract Method</b>: fragmento → método com nome claro.','<b>Method Object</b>: locais impedem Extract → método vira objeto, locais viram campos.','<b>Move Method</b>: usa mais outra classe → move; remove ou delega o antigo.','<b>Extract Class</b> (1→2) × <b>Inline Class</b> (absorve e exclui).','<b>Polimorfismo</b>: cada perna do switch → override; método original abstrato.','<b>Rename Method</b>: só muda o nome. <b>Parameter Object</b>: (start, end) → DateRange.','<b>Push Down Method</b>: mover para as subclasses que usam. <b>Extract Subclass</b>: subclasse para subconjunto.','<b>Herança → delegação</b>: campo, delegar, remover herança.','<b>Grandes</b>: separar a herança; processual → objetos; domínio ≠ apresentação; extrair hierarquia.','<b>Referências</b>: Fowler (1999), caps. 2, 6–12; Eduardo Figueiredo (DCC-UFMG).'].map(x=>`<li>${x}</li>`).join('');
+
+/* quiz (correta no índice 0; embaralhada depois) */
+const Q=[
+ {q:'Refatoração é:',o:['Uma mudança na estrutura interna do software sem mudar seu comportamento observável','Uma mudança que adiciona novas funcionalidades','Uma mudança que reduz o tempo de execução','A correção de bugs reportados pelos usuários'],e:'Slide 2 (PDF 17).'},
+ {q:'Qual o objetivo da refatoração segundo o PDF?',o:['Tornar o software mais fácil de entender e mais barato de modificar','Tornar o software mais rápido','Reduzir o número de classes','Eliminar a necessidade de testes'],e:'Slide 2.'},
+ {q:'A frase "If it stinks, change it" é atribuída a:',o:['Grandma Beck','Martin Fowler','Eduardo Figueiredo','Cleiton Tavares'],e:'Slide 2.'},
+ {q:'Qual NÃO é uma razão para refatorar citada no slide 3?',o:['Reduzir o consumo de memória','Melhorar o design do código','Ajudar a encontrar bugs','Ajudar a programar mais rápido'],e:'Slide 3 lista design, legibilidade, bugs e velocidade de programação.'},
+ {q:'Quantas categorias de refatoração o slide 4 lista?',o:['Sete','Cinco','Seis','Nove'],e:'Slide 4.'},
+ {q:'Qual destas é uma categoria do slide 4?',o:['Organizando dados','Gerenciando requisitos','Escrevendo testes unitários','Otimizando consultas'],e:'Slide 4.'},
+ {q:'Extract Method pertence a:',o:['Métodos de composição','Movendo recursos entre objetos','Organizando dados','Lidando com a generalização'],e:'Slide 5.'},
+ {q:'Substitute Algorithm pertence a:',o:['Métodos de composição','Simplificando expressões condicionais','Organizando dados','Grandes refatorações'],e:'Slide 5.'},
+ {q:'Move Field pertence a:',o:['Movendo recursos entre objetos','Organizando dados','Lidando com a generalização','Métodos de composição'],e:'Slide 6.'},
+ {q:'Extract Class e Inline Class pertencem a:',o:['Movendo recursos entre objetos','Lidando com a generalização','Organizando dados','Métodos de composição'],e:'Slide 6.'},
+ {q:'Replace Magic Number with Symbolic Constant pertence a:',o:['Organizando dados','Simplificando expressões condicionais','Métodos de composição','Tornando as chamadas de método mais simples'],e:'Slide 7.'},
+ {q:'Replace Subclass with Fields pertence a:',o:['Organizando dados','Lidando com a generalização','Movendo recursos entre objetos','Grandes refatorações'],e:'Slide 7.'},
+ {q:'Replace Nested Conditional with Guard Clauses pertence a:',o:['Simplificando expressões condicionais','Métodos de composição','Organizando dados','Lidando com a generalização'],e:'Slide 8.'},
+ {q:'Replace Conditional with Polymorphism pertence a:',o:['Simplificando expressões condicionais','Lidando com a generalização','Organizando dados','Movendo recursos entre objetos'],e:'Slide 8.'},
+ {q:'Introduce Parameter Object pertence a:',o:['Tornando as chamadas de método mais simples','Organizando dados','Métodos de composição','Lidando com a generalização'],e:'Slide 9.'},
+ {q:'Qual categoria tem mais técnicas nos slides (13)?',o:['Tornando as chamadas de método mais simples','Organizando dados','Lidando com a generalização','Métodos de composição'],e:'Slide 9 tem 13; dados e generalização têm 12.'},
+ {q:'Pull Up Method e Push Down Method pertencem a:',o:['Lidando com a generalização','Movendo recursos entre objetos','Organizando dados','Métodos de composição'],e:'Slide 10.'},
+ {q:'Quais itens fazem parte de "Grandes Refatorações" (slide 11)?',o:['Separar a herança; converter design processual em objetos; domínio separado da apresentação; extrair hierarquia','Extract Method; Move Method; Rename Method; Inline Class','Pull Up Field; Push Down Field; Extract Interface; Collapse Hierarchy','Decompose Conditional; Introduce Null Object; Remove Control Flag; Guard Clauses'],e:'Slide 11.'},
+ {q:'Extract Method se aplica quando:',o:['Há um fragmento de código que pode ser agrupado','Um método usa mais recursos de outra classe','A superclasse tem comportamento para poucas subclasses','Uma classe não faz muito'],e:'Slide 2 (PDF 18).'},
+ {q:'Em Extract Method, o novo método deve ter:',o:['Um nome que explica seu propósito','O mesmo nome do método original','Um nome abreviado','Visibilidade pública obrigatória'],e:'Slide 2.'},
+ {q:'Replace Method with Method Object é indicado quando:',o:['O método é longo e suas variáveis locais impedem o Extract Method','O método é curto demais','O método usa recursos de outra classe','O nome do método é confuso'],e:'Slide 3.'},
+ {q:'Na Replace Method with Method Object, as variáveis locais:',o:['Tornam-se campos do novo objeto','São removidas','Viram parâmetros globais','Viram constantes'],e:'Slide 3.'},
+ {q:'Move Method se aplica quando:',o:['Um método usa mais recursos de outra classe do que da sua própria','Uma classe faz trabalho de dois','Um nome é ruim','Há parâmetros que vão juntos'],e:'Slide 4.'},
+ {q:'Depois de criar o novo método em Move Method, o método antigo:',o:['É removido ou transformado em delegação','É sempre mantido idêntico','É duplicado em todas as subclasses','É tornado abstrato'],e:'Slide 4.'},
+ {q:'Extract Class se aplica quando:',o:['Uma classe faz um trabalho que deve ser feito por duas','Uma classe não faz muito','Um nome não revela o propósito','Uma subclasse usa parte da interface'],e:'Slide 5.'},
+ {q:'Inline Class se aplica quando:',o:['Uma classe não está fazendo muito','Uma classe faz o trabalho de duas','Um método é longo','Há um switch por tipo'],e:'Slide 6.'},
+ {q:'O passo final de Inline Class é:',o:['Excluir a classe vazia','Criar uma subclasse','Renomear a classe','Criar uma interface'],e:'Slide 6.'},
+ {q:'Replace Conditional with Polymorphism se aplica quando:',o:['Uma condicional escolhe comportamento diferente dependendo do tipo','Um método tem muitos parâmetros','Uma classe tem pouco código','Há código duplicado em duas classes'],e:'Slide 7.'},
+ {q:'Em Replace Conditional with Polymorphism, o método original deve:',o:['Tornar-se abstrato, com cada perna movida para um override em subclasse','Ser apagado sem substituição','Receber mais um case','Virar atributo estático'],e:'Slide 7.'},
+ {q:'No exemplo do slide 7, os tipos do switch são:',o:['EUROPEAN, AFRICAN, NORWEGIAN','CAR, BUS, TRUCK','CIRCLE, SQUARE, TRIANGLE','ADMIN, USER, GUEST'],e:'Slide 7: método speed().'},
+ {q:'O exemplo getinvcdtlmt() → getInvoiceableCreditLimit() ilustra:',o:['Rename Method','Extract Method','Move Method','Introduce Parameter Object'],e:'Slide 8.'},
+ {q:'O exemplo invoiced(Date start, Date end) → invoiced(DateRange range) ilustra:',o:['Introduce Parameter Object','Rename Method','Extract Class','Push Down Method'],e:'Slide 9.'},
+ {q:'Push Down Method se aplica quando:',o:['O comportamento da superclasse é relevante só para algumas subclasses','A subclasse usa pouco da superclasse','A classe tem muitos parâmetros','Uma classe não faz muito'],e:'Slide 10.'},
+ {q:'Extract Subclass se aplica quando:',o:['Uma classe tem características usadas apenas em alguns casos','Todas as subclasses repetem um método','Uma subclasse usa parte da interface da superclasse','Um nome é confuso'],e:'Slide 11.'},
+ {q:'Substituir herança por delegação se aplica quando:',o:['Uma subclasse usa apenas parte de uma interface de superclasse','Uma classe faz trabalho de dois','Há condicional por tipo','Um método é longo'],e:'Slide 12.'},
+ {q:'Qual a sequência correta de passos de herança → delegação?',o:['Criar campo para a superclasse; ajustar métodos para delegar; remover a herança','Remover a herança; criar subclasse; mover métodos','Criar interface; tornar métodos abstratos; remover campos','Mover métodos para a subclasse; renomear; excluir a classe'],e:'Slide 12.'},
+ {q:'Qual par de técnicas faz caminhos opostos (pelos exemplos)?',o:['Extract Class e Inline Class','Rename Method e Move Method','Extract Method e Rename Method','Move Method e Push Down Method'],e:'Extract Class cria uma classe e move recursos; Inline Class move tudo e exclui a vazia.'},
+ {q:'Quais as referências citadas nos PDFs?',o:['Fowler, Refactoring (1999), caps. 2, 6–12; prof. Eduardo Figueiredo (DCC-UFMG)','Lanza e Marinescu (2006)','Chidamber e Kemerer (1994)','Sommerville (2016)'],e:'Slide 12 (PDF 17) e slide 13 (PDF 18).'},
+ {q:'Quantas técnicas têm exemplo no PDF 18?',o:['11','7','9','15'],e:'Slides 2 a 12.'}
+];
+Q.forEach(q=>{const ans=q.o[0];const arr=q.o.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}q.o=arr;q.a=arr.indexOf(ans)});
+let answered=0,right=0;
+function renderQuiz(){answered=0;right=0;
+  document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p class="qq">${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div class="exp"><div class="callout good"><b class="t">Explicação</b>${q.e}</div></div></div>`).join('');upd();}
+function upd(){document.getElementById('sc').textContent=`${right} acertos / ${answered} respondidas`;document.getElementById('scTot').textContent=`(de ${Q.length})`;}
+document.getElementById('quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.q');if(box.classList.contains('answered'))return;const q=Q[+box.dataset.i];const j=+b.dataset.j;box.classList.add('answered');answered++;box.querySelectorAll('.opt')[q.a].classList.add('ok');if(j===q.a)right++;else b.classList.add('no');upd();});
+document.getElementById('resetQ').onclick=renderQuiz;
+renderQuiz();
+
+/* navegação e progresso */
+const secs=[...document.querySelectorAll('[data-nav]')];let navH='<a href="#topo">⬆ Início</a>',g='';
+secs.forEach(s=>{const gr=s.dataset.grp;if(gr!==g){g=gr;navH+=`<div class="grp">${gr}</div>`}navH+=`<a href="#${s.id}" data-t="${s.id}">${s.dataset.nav}</a>`});
+const nav=document.getElementById('nav');nav.innerHTML=navH;
+document.getElementById('menuBtn').onclick=()=>nav.classList.toggle('open');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A')nav.classList.remove('open')});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.t===en.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s));}
+const keys=M.map(m=>m.id);let st={};try{st=JSON.parse(localStorage.getItem('ref-done')||'{}')}catch(e){}
+function prog(){const n=keys.filter(k=>st[k]).length;document.getElementById('pfill').style.width=(n/keys.length*100)+'%';document.getElementById('ptxt').textContent=`${n}/${keys.length}`;}
+document.querySelectorAll('input[data-done]').forEach(c=>{c.checked=!!st[c.dataset.done];c.onchange=()=>{st[c.dataset.done]=c.checked;try{localStorage.setItem('ref-done',JSON.stringify(st))}catch(e){}prog()}});
+prog();
+document.getElementById('themeBtn').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark'};
+</script>
+</body>
+</html>
