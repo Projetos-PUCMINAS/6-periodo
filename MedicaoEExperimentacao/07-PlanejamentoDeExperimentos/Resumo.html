@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula 8 — Planejamento de Experimentos (material de estudo)</title>
+<style>
+:root{--ink:#1f2430;--muted:#5d6577;--line:#dfe3ec;--bg:#fbfbfd;--accent:#2f4ba8;--soft:#eef1fa;--warm:#fff7e6;--warmline:#d9a400}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+nav#toc{padding:16px 20px;border-bottom:1px solid var(--line);background:#fff;font-size:.92rem}
+nav#toc b{display:block;margin-bottom:6px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:3px 0}
+nav#toc a:hover{color:var(--accent)}
+nav#toc .sub{color:var(--muted);margin-top:10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+main{max-width:760px;margin:0 auto;padding:28px 20px 90px}
+@media(min-width:1150px){
+  nav#toc{position:fixed;top:0;left:0;bottom:0;width:268px;overflow-y:auto;border-right:1px solid var(--line);border-bottom:0}
+  body{padding-left:268px}
+}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .1em}
+h2{font-size:1.55rem;line-height:1.25;margin:2.6em 0 .6em;padding-top:1em;border-top:2px solid var(--ink)}
+h3{font-size:1.2rem;margin:2em 0 .4em}
+h4{font-size:1.02rem;margin:1.4em 0 .2em}
+p{margin:.55em 0 .9em}
+.lead{color:var(--muted);margin-top:0}
+.src{font-size:.88rem;color:var(--muted)}
+ul,ol{padding-left:1.35em;margin:.4em 0 1em} li{margin:.3em 0}
+em.t{font-style:normal;font-weight:600}
+code{background:var(--soft);padding:.05em .35em;border-radius:4px;font-size:.92em}
+
+.ex{border-left:4px solid #9aa3b8;background:#f3f4f8;padding:.6em 1em;margin:1.1em 0;border-radius:0 8px 8px 0}
+.ex>b:first-child,.key>b:first-child,.prova>b:first-child,.aviso>b:first-child{display:block;font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.15em}
+.key{border-left:4px solid var(--accent);background:var(--soft);padding:.6em 1em;margin:1.4em 0;border-radius:0 8px 8px 0}
+.key>b:first-child{color:var(--accent)}
+.prova{border-left:4px solid var(--warmline);background:var(--warm);padding:.6em 1em;margin:1.1em 0;border-radius:0 8px 8px 0}
+.prova>b:first-child{color:#8a6700}
+.aviso{border:1px dashed #9aa3b8;padding:.5em 1em;margin:1em 0;border-radius:8px;font-size:.93rem;color:var(--muted)}
+.key p:last-child,.ex p:last-child,.prova p:last-child{margin-bottom:.2em}
+
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1em 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tw table{margin:0}
+th,td{padding:.5em .7em;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:1em 0}
+.flow .n{flex:1 1 150px;border:1.5px solid var(--accent);background:#fff;border-radius:8px;padding:.45em .65em;font-size:.9rem;text-align:center}
+.flow .n small{display:block;color:var(--muted);font-size:.78rem}
+.flow .n.s{border-style:dashed;background:var(--soft)}
+.flow .a{align-self:center;color:var(--accent);font-weight:700}
+.vflow{display:flex;flex-direction:column;gap:4px;margin:1em 0}
+.vflow .n{border:1.5px solid var(--accent);background:#fff;border-radius:8px;padding:.45em .8em;font-size:.93rem}
+.vflow .a{text-align:center;color:var(--accent);line-height:1}
+
+details.gab,details.mais{border:1px solid var(--line);border-radius:8px;background:#fff;margin:1em 0}
+details.gab>summary,details.mais>summary{cursor:pointer;padding:.6em 1em;font-weight:600}
+details.gab>div,details.mais>div{padding:0 1em .6em}
+details.gab[open]>summary,details.mais[open]>summary{border-bottom:1px solid var(--line)}
+.q li{margin:.7em 0}
+.fim{margin-top:3em;color:var(--muted);font-size:.88rem}
+@media print{nav#toc{display:none}body{padding-left:0}details>*{display:block!important}}
+</style>
+</head>
+<body>
+<nav id="toc">
+<b>Índice</b>
+<a href="#inicio">Por onde começar</a>
+<div class="sub">Parte 1</div>
+<a href="#s1">1. Que tipo de pesquisa é esta?</a>
+<div class="sub">Parte 2 · o experimento</div>
+<a href="#s2">2. A ideia do experimento e suas fases</a>
+<a href="#s3">3. Escopo: o que quero descobrir</a>
+<a href="#s4">4. Planejamento</a>
+<a href="#s5">5. Validade: o que pode me enganar</a>
+<a href="#s6">6. Operação</a>
+<a href="#s7">7. Análise e interpretação</a>
+<div class="sub">Partes 3 e 4</div>
+<a href="#s8">8. Atividade e exemplo completo</a>
+<div class="sub">Fechamento</div>
+<a href="#s9">9. Como tudo se encaixa</a>
+<a href="#s10">10. O que memorizar</a>
+<a href="#s11">11. Questões integradas</a>
+<a href="#s12">12. Conferência com os slides</a>
+</nav>
+<main>
+<h1>Aula 8 — Planejamento de Experimentos</h1>
+<p class="lead">Medição e Experimentação em Engenharia de Software · Prof. Danilo Maia</p>
+<p class="src">Fonte: os 73 slides da Aula 8. Termos, classificações e números seguem os slides. Quando uma explicação é de apoio e não está no slide, isso é dito.</p>
+
+<h2 id="inicio" style="border-top:0;margin-top:1.6em;padding-top:0">Por onde começar</h2>
+
+<h3>O problema que a aula resolve</h3>
+<p>Na engenharia de software circulam muitas opiniões: &ldquo;TDD gera menos defeitos&rdquo;, &ldquo;programar em par é melhor&rdquo;, &ldquo;esta ferramenta de revisão é mais rápida&rdquo;. A pergunta da aula é: <b>como transformar uma opinião dessas em uma pergunta que se possa responder com dados, e responder de um jeito em que dê para confiar?</b></p>
+<p>Para isso a aula tem duas partes que se encadeiam:</p>
+<ol>
+<li><b>Que tipo de estudo estou fazendo?</b> Existem várias formas de pesquisar, com graus diferentes de controle e de força da prova. Saber classificar é o primeiro passo para saber o que cada estudo pode (ou não pode) concluir.</li>
+<li><b>Como fazer, direito, o mais controlado desses estudos: o experimento?</b> Isso é o processo de experimentação, em cinco fases.</li>
+</ol>
+
+<h3>O exemplo que vamos usar o tempo todo</h3>
+<div class="ex"><b>Exemplo condutor</b>
+<p>Uma empresa quer saber se desenvolver com <em class="t">TDD</em> (escrever o teste <i>antes</i> do código) produz menos defeitos do que escrever os testes <i>depois</i> do código.</p></div>
+<p>Esse é um dos temas sugeridos na atividade do slide 69. Toda classificação e toda decisão de planejamento abaixo será aplicada a ele, para você ver como as peças se encaixam, em vez de decorá-las soltas.</p>
+
+<h3>O mapa da aula</h3>
+<div class="flow">
+<div class="n">Ideia<small>&ldquo;TDD reduz defeitos?&rdquo;</small></div><div class="a">&rarr;</div>
+<div class="n">Escopo<small>o que quero descobrir?</small></div><div class="a">&rarr;</div>
+<div class="n">Planejamento<small>como descubro, e o que pode me enganar?</small></div><div class="a">&rarr;</div>
+<div class="n">Operação<small>executar e coletar</small></div><div class="a">&rarr;</div>
+<div class="n">Análise e interpretação<small>o que os dados dizem?</small></div><div class="a">&rarr;</div>
+<div class="n">Apresentação e pacote<small>relatar</small></div>
+</div>
+<p>As partes 3 e 4 do sumário do professor são a atividade prática e a indicação de um exemplo completo no livro de Wohlin et al. (2012). A maior parte dos slides está no planejamento (incluindo as ameaças à validade) e na análise (os testes estatísticos).</p>
+<h2 id="s1">1. Que tipo de pesquisa é esta?</h2>
+<p class="src">Slides 5 a 14</p>
+
+<h3>Por que classificar pesquisas</h3>
+<p>&ldquo;Fiz uma pesquisa&rdquo; pode significar ter lido vinte artigos ou ter rodado um experimento com quarenta pessoas. São coisas muito diferentes, com conclusões de força muito diferente. Classificar a pesquisa dá um vocabulário para dizer com precisão <b>o que foi feito</b> e, por consequência, <b>o quanto se pode confiar</b> no resultado.</p>
+
+<h3>A lógica das sete categorias</h3>
+<p>O professor apresenta sete categorias. Elas não são sete jeitos de dividir a mesma coisa. Cada uma <b>responde uma pergunta diferente</b> sobre a mesma pesquisa:</p>
+<div class="tw"><table>
+<tr><th>Categoria</th><th>Pergunta que ela responde</th><th>Opções (slide 5)</th></tr>
+<tr><td>Natureza</td><td>Para que serve o resultado?</td><td>básica · aplicada</td></tr>
+<tr><td>Objetivos</td><td>O que se quer saber?</td><td>exploratória · descritiva · explicativa</td></tr>
+<tr><td>Abordagem</td><td>Que tipo de dado se usa?</td><td>qualitativa · quantitativa · mista</td></tr>
+<tr><td>Procedimentos</td><td>De onde vêm os dados e como são obtidos?</td><td>bibliográfica · documental · estudo de caso · survey · experimental (etc.)</td></tr>
+<tr><td>Tempo</td><td>Quando e quantas vezes se coleta?</td><td>transversal · longitudinal</td></tr>
+<tr><td>Controle</td><td>Quanto o pesquisador interfere na situação?</td><td>experimental · quase-experimental · não experimental</td></tr>
+<tr><td>Evidência</td><td>Quão forte é a prova que esse tipo de estudo oferece?</td><td>hierarquia de níveis</td></tr>
+</table></div>
+<p class="src">As categorias e as opções são as do slide; a formulação de cada uma como uma &ldquo;pergunta&rdquo; é minha, para organizar o raciocínio.</p>
+<p>Como as perguntas são diferentes, a resposta a uma não obriga a resposta a outra. É por isso que uma mesma pesquisa pode ser, ao mesmo tempo, aplicada, explicativa, quantitativa, experimental e transversal: ela responde cinco perguntas distintas, e cada resposta é verdadeira.</p>
+
+<h3>As sete categorias em um único estudo</h3>
+<div class="ex"><b>Estudo</b>
+<p>A empresa sorteia 40 desenvolvedores profissionais em dois grupos. Um grupo implementa uma funcionalidade com TDD; o outro, escrevendo os testes depois. Os dois recebem a mesma tarefa, na mesma linguagem. Numa única sessão, conta-se quantos defeitos aparecem nos testes de aceitação.</p></div>
+<ol>
+<li><b>Natureza: aplicada.</b> O resultado serve para resolver um problema concreto da empresa (reduzir defeitos), não para ampliar teoria.</li>
+<li><b>Objetivo: explicativa.</b> A pergunta é de causa e efeito: o TDD <i>causa</i> menos defeitos?</li>
+<li><b>Abordagem: quantitativa.</b> O dado é numérico (número de defeitos) e será tratado com estatística.</li>
+<li><b>Procedimento: experimental.</b> O pesquisador manipula uma variável (como se escreve o teste) e compara grupos.</li>
+<li><b>Tempo: transversal.</b> Os dados foram coletados em um único momento.</li>
+<li><b>Controle: experimental.</b> Há manipulação, grupos de controle e tratamento, e sorteio dos participantes.</li>
+<li><b>Evidência:</b> um experimento isolado não aparece nominalmente na hierarquia do slide. O que o slide diz é que a evidência fica mais forte quando há <i>famílias de experimentos replicados</i> ou <i>revisões sistemáticas e metanálises</i>.</li>
+</ol>
+
+<h3>Mudando as respostas, muda o estudo</h3>
+<p>Veja como o <b>mesmo tema</b> vira estudos diferentes. Cada coluna é um estudo; as linhas são as categorias. Só a resposta de cada linha muda, e é isso que mostra que são perguntas independentes.</p>
+<div class="tw"><table>
+<tr><th></th><th>A. O experimento acima</th><th>B. Questionário a muitas empresas sobre práticas de teste automatizado</th><th>C. Entender, em uma equipe acompanhada por 2 anos, que tipos de dívida técnica ela percebe</th></tr>
+<tr><td>Natureza</td><td>aplicada</td><td>aplicada</td><td>aplicada</td></tr>
+<tr><td>Objetivo</td><td>explicativa</td><td>descritiva</td><td>exploratória</td></tr>
+<tr><td>Abordagem</td><td>quantitativa</td><td>quantitativa</td><td>qualitativa</td></tr>
+<tr><td>Procedimento</td><td>experimental</td><td>survey</td><td>estudo de caso</td></tr>
+<tr><td>Tempo</td><td>transversal</td><td>transversal</td><td>longitudinal</td></tr>
+<tr><td>Controle</td><td>experimental</td><td>não experimental</td><td>não experimental</td></tr>
+</table></div>
+<p class="src">B e C usam exemplos do próprio slide (survey sobre práticas de teste, dívida técnica, equipe por 2 anos). A classificação de natureza como &ldquo;aplicada&rdquo; nas três colunas é minha, supondo que o resultado seja usado em contexto real.</p>
+
+<h3>Cada categoria por dentro</h3>
+
+<h4>Natureza: para que serve?</h4>
+<p><b>Básica</b> amplia o conhecimento teórico, sem aplicação prática imediata (ex.: modelos teóricos de qualidade de software). <b>Aplicada</b> resolve problemas concretos em um contexto específico (ex.: avaliar o impacto de CI/CD no lead time de entrega). A pista: existe uma aplicação prática imediata? Então é aplicada.</p>
+
+<h4>Objetivos: o que se quer saber?</h4>
+<p>Pense em três níveis de conhecimento sobre um assunto.</p>
+<ul>
+<li><b>Exploratória:</b> pouco se sabe do tema; busca-se familiaridade e geração de hipóteses (ex.: entender tipos de dívida técnica percebidos por times ágeis).</li>
+<li><b>Descritiva:</b> descreve características de um fenômeno ou população; responde &ldquo;como é?&rdquo; e &ldquo;quem faz o quê?&rdquo; (ex.: survey sobre práticas de testes automatizados).</li>
+<li><b>Explicativa:</b> busca relações de causa e efeito; responde &ldquo;por que acontece?&rdquo; (ex.: impacto do TDD no número de defeitos).</li>
+</ul>
+<p>A diferença decisiva: só a explicativa fala de causa e efeito. A descritiva diz como as coisas são; a exploratória ainda está descobrindo o que perguntar.</p>
+
+<h4>Abordagem: que tipo de dado?</h4>
+<p><b>Qualitativa:</b> foco em significados, percepções e processos; dados textuais (entrevistas, observações, documentos); análise por categorização, temas e narrativas. <b>Quantitativa:</b> foco em medidas numéricas e estatística; amostras maiores e instrumentos estruturados (ex.: tempo, defeitos, complexidade, esforço). <b>Mista (<i>mixed methods</i>):</b> combina as duas de forma planejada (ex.: survey + estudo de caso com entrevistas). A pista: o que sai da coleta é texto ou número?</p>
+
+<h4>Procedimentos: de onde vêm os dados?</h4>
+<ul>
+<li><b>Bibliográfica:</b> usa livros, artigos, teses e normas técnicas; serve à fundamentação teórica ou a uma revisão narrativa.</li>
+<li><b>Documental:</b> usa documentos <i>não produzidos para pesquisa</i> (código-fonte, issues, relatórios de bugs, atas).</li>
+<li><b>Estudo de caso:</b> investigação aprofundada de um ou poucos casos, em contexto real, com múltiplas fontes de evidência.</li>
+<li><b>Survey (levantamento):</b> questionários ou entrevistas estruturadas; visão ampla de práticas, percepções e características.</li>
+<li><b>Experimental:</b> manipulação de variáveis e comparação de grupos (ex.: comparar duas técnicas de desenvolvimento).</li>
+</ul>
+<p>Duas diferenças que costumam ser confundidas. <b>Bibliográfica &times; documental:</b> a primeira usa material feito para comunicar conhecimento (um artigo); a segunda usa registros que existem porque o trabalho aconteceu (uma issue, uma ata). <b>Estudo de caso &times; survey:</b> o caso vai em <i>profundidade</i> em poucos lugares; o survey vai em <i>amplitude</i>, com perguntas estruturadas a muita gente.</p>
+
+<h4>Tempo: quando se coleta?</h4>
+<p><b>Transversal:</b> coleta em um único momento, uma &ldquo;fotografia&rdquo; (ex.: survey aplicado uma vez em 2025). <b>Longitudinal:</b> coleta em vários pontos do tempo, acompanhando mudanças (ex.: estudo de caso acompanhando uma equipe por 2 anos).</p>
+
+<h4>Controle: quanto o pesquisador interfere?</h4>
+<ul>
+<li><b>Experimental:</b> manipula a variável independente, tem grupos de controle e tratamento, e faz randomização dos participantes.</li>
+<li><b>Quase-experimental:</b> há manipulação, mas sem randomização completa ou sem controle ideal. É comum em contextos industriais reais.</li>
+<li><b>Não experimental (observacional):</b> o pesquisador não manipula variáveis; observa e analisa relações existentes (ex.: estudos de caso, surveys observacionais, mineração de repositórios).</li>
+</ul>
+<p>Duas perguntas resolvem quase tudo:</p>
+<div class="flow">
+<div class="n">O pesquisador manipulou a variável independente?</div><div class="a">não &rarr;</div><div class="n s">não experimental</div>
+</div>
+<div class="flow">
+<div class="n">Manipulou. Sorteou os participantes e tem controle ideal?</div><div class="a">sim &rarr;</div><div class="n s">experimental</div><div class="a">não &rarr;</div><div class="n s">quase-experimental</div>
+</div>
+<p class="src">O fluxo acima é uma simplificação minha das definições do slide 11.</p>
+<p>A palavra &ldquo;experimental&rdquo; aparece em duas categorias. Em <i>Procedimentos</i> ela nomeia o método (manipular variáveis e comparar grupos). Em <i>Controle</i> ela nomeia o grau de controle (inclui randomizar). Na prova, veja de qual das duas a pergunta fala. Note também que estudo de caso e survey, que são procedimentos, aparecem como exemplos de controle <i>não experimental</i>.</p>
+
+<h4>Evidência: quão forte é a prova?</h4>
+<p>A ideia, inspirada na medicina baseada em evidências, é que nem todo tipo de estudo produz evidência com a mesma força. Um estudo isolado pode ter sido enviesado ou ter tido sorte; quando vários estudos bem controlados chegam ao mesmo resultado, fica mais difícil estar errado.</p>
+<ul>
+<li><b>Mais forte:</b> revisões sistemáticas e metanálises; famílias de experimentos controlados replicados.</li>
+<li><b>Intermediária:</b> estudos de caso robustos, quasi-experimentos, surveys com boa amostragem.</li>
+<li><b>Mais fraca:</b> relatos de experiência isolados; opiniões de especialistas; estudos descritivos sem grupo de comparação.</li>
+</ul>
+<div class="prova"><b>Como aparece na prova</b>
+<p>Geralmente é um cenário curto que você precisa classificar. Para cada categoria, faça a pergunta dela: &ldquo;para que serve?&rdquo;, &ldquo;o que se quer saber?&rdquo;, &ldquo;que dado sai?&rdquo;, &ldquo;de onde veio?&rdquo;, &ldquo;quando coletou?&rdquo;, &ldquo;o pesquisador manipulou e sorteou?&rdquo;. As armadilhas são as confusões acima: bibliográfica &times; documental, caso &times; survey, quase &times; não experimental.</p></div>
+
+<h3>Estratégias empíricas</h3>
+<p>O slide 14 destaca três estratégias empíricas (baseadas em dados do mundo real): <b>surveys</b>, <b>estudos de caso</b> e <b>experimentos</b>. O foco da aula é o experimento, que é a de maior controle. É dele que trata o resto do material.</p>
+
+<div class="key"><b>Para memorizar</b>
+<p>Sete categorias, sete perguntas: <b>N</b>atureza, <b>O</b>bjetivos, <b>A</b>bordagem, <b>P</b>rocedimentos, <b>T</b>empo, <b>C</b>ontrole, <b>E</b>vidência (N-O-A-P-T-C-E).</p>
+<p>Controle: manipula e sorteia = experimental; manipula sem sorteio completo = quase; só observa = não experimental.</p>
+<p>Evidência: revisões sistemáticas e famílias de experimentos replicados &gt; casos robustos, quasi-experimentos, surveys bons &gt; relatos isolados e opiniões.</p></div>
+
+<h3>Exercícios</h3>
+<ol class="q">
+<li><b>Identificação.</b> Pesquisadores analisam 2.000 issues de repositórios para descrever os tipos de falha mais frequentes, sem alterar nada. Classifique quanto a procedimento, objetivo e controle.</li>
+<li><b>Comparação.</b> Qual a diferença entre pesquisa bibliográfica e documental? E entre estudo de caso e survey?</li>
+<li><b>Cenário.</b> Uma empresa adota uma técnica nova de revisão em dois times que já existiam e compara os defeitos com os de outros dois times. Não houve sorteio. Qual o grau de controle e por quê?</li>
+<li><b>Conceito.</b> Explique, com suas palavras, por que uma pesquisa pode ser ao mesmo tempo aplicada, explicativa, quantitativa, experimental e transversal.</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> Procedimento <i>documental</i> (issues são documentos não produzidos para pesquisa); objetivo <i>descritivo</i> (descreve como é); controle <i>não experimental</i> (nada foi manipulado; é como mineração de repositórios).</p>
+<p><b>2.</b> Bibliográfica usa material publicado para comunicar conhecimento (livros, artigos); documental usa registros que existem por outro motivo (issues, atas, código). Estudo de caso é profundidade em um ou poucos casos reais, com várias fontes; survey é amplitude, com questionário estruturado.</p>
+<p><b>3.</b> Quase-experimental. Houve manipulação (a técnica foi aplicada a um grupo e não ao outro), mas faltou randomização. Não é experimental porque não houve sorteio; não é não experimental porque houve manipulação.</p>
+<p><b>4.</b> Porque cada categoria responde uma pergunta diferente: para que serve (aplicada), o que se quer saber (explicativa: causa e efeito), que tipo de dado (quantitativa), como foi feito (experimento), quando se coletou (um único momento). As respostas não se excluem.</p>
+</div></details>
+
+<h2 id="s2">2. A ideia do experimento e suas fases</h2>
+<p class="src">Slides 15 a 19 (figuras 1 a 4, de Wohlin et al., 2012)</p>
+
+<h3>A ideia central</h3>
+<p>Um experimento é uma comparação controlada. Você muda <b>de propósito uma coisa</b> (a causa que suspeita), mantém o resto igual e <b>mede o que acontece</b>. Se o resultado muda, você tem motivo para achar que foi a coisa que você mudou.</p>
+<p>Por que não apenas observar times reais que usam e não usam TDD? Porque esses times diferem em muitas outras coisas (experiência, tipo de projeto, prazo). Qualquer diferença nos defeitos poderia vir de qualquer uma delas. O experimento existe para isolar a causa.</p>
+<div class="ex"><b>No exemplo do TDD</b>
+<p>Muda-se uma coisa: como o teste é escrito (antes ou depois). Mantêm-se iguais a tarefa, a linguagem e o ambiente. Mede-se uma coisa: o número de defeitos.</p></div>
+
+<h3>Duas palavras para guardar já</h3>
+<p>O que você <b>muda e controla</b> são as <em class="t">variáveis independentes</em> (no exemplo, a forma de escrever o teste). O que você <b>mede</b> é a <em class="t">variável dependente</em> (o número de defeitos). A figura 4 do slide 19 mostra isso: as independentes entram no experimento; a dependente sai. As definições completas, com fator, tratamento e variável de controle, vêm no planejamento (item 4.3).</p>
+
+<h3>As cinco fases</h3>
+<p>Todo experimento parte de uma ideia e passa por cinco fases, em fila. Cada fase recebe o produto da anterior e entrega um produto novo, que é a entrada da seguinte.</p>
+<div class="vflow">
+<div class="n"><b>Ideia do experimento</b></div><div class="a">&darr;</div>
+<div class="n"><b>1. Escopo</b> (<i>scoping</i>): o que quero descobrir?<br>Produto: <b>goal definition</b> (definição do objetivo)</div><div class="a">&darr;</div>
+<div class="n"><b>2. Planejamento</b> (<i>planning</i>): como descubro e o que pode me enganar?<br>Produto: <b>experiment design</b> (projeto do experimento)</div><div class="a">&darr;</div>
+<div class="n"><b>3. Operação</b> (<i>operation</i>): executar e coletar.<br>Produto: <b>experiment data</b> (dados do experimento)</div><div class="a">&darr;</div>
+<div class="n"><b>4. Análise e interpretação</b>: o que os dados dizem?<br>Produto: <b>conclusions</b> (conclusões)</div><div class="a">&darr;</div>
+<div class="n"><b>5. Apresentação e pacote</b> (<i>presentation &amp; package</i>): relatar.<br>Produto: <b>experiment report</b> (relatório)</div>
+</div>
+<p>As perguntas em cada fase são o jeito que usei de resumir o papel delas; os nomes das fases e dos produtos são os da figura. Dentro de cada fase há subpassos: o planejamento tem sete, a operação tem três e a análise tem três. Cada um é um assunto a seguir.</p>
+
+<div class="prova"><b>Como aparece na prova</b>
+<p>&ldquo;O que a fase X entrega?&rdquo; ou &ldquo;qual a ordem das fases?&rdquo;. A saída de uma fase é a entrada da seguinte: design sai do planejamento e entra na operação; dados saem da operação e entram na análise.</p></div>
+
+<div class="key"><b>Para memorizar</b>
+<p>Escopo &rarr; Planejamento &rarr; Operação &rarr; Análise e interpretação &rarr; Apresentação e pacote.</p>
+<p>Produtos: goal definition &rarr; experiment design &rarr; experiment data &rarr; conclusions &rarr; experiment report.</p>
+<p>Independente: entra e é controlada. Dependente: sai e é medida.</p></div>
+
+<h3>Exercícios</h3>
+<ol class="q">
+<li><b>Identificação.</b> Associe cada produto à sua fase: <i>experiment data</i>, <i>goal definition</i>, <i>experiment report</i>, <i>experiment design</i>, <i>conclusions</i>.</li>
+<li><b>Cenário.</b> Um time compara duas ferramentas de análise estática contando alertas falsos por módulo, nos mesmos módulos e com a mesma equipe. Qual é a variável dependente e qual é a independente?</li>
+<li><b>Comparação.</b> O que a fase de planejamento entrega e o que a fase de operação entrega? Como uma alimenta a outra?</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> <i>Goal definition</i>: escopo. <i>Experiment design</i>: planejamento. <i>Experiment data</i>: operação. <i>Conclusions</i>: análise e interpretação. <i>Experiment report</i>: apresentação e pacote.</p>
+<p><b>2.</b> Dependente: número de alertas falsos por módulo (é o que se mede). Independente: qual ferramenta é usada (é o que se muda). Módulos e equipe são mantidos iguais.</p>
+<p><b>3.</b> O planejamento entrega o <i>experiment design</i>; a operação o recebe e entrega os <i>experiment data</i>, que são a entrada da análise.</p>
+</div></details>
+<h2 id="s3">3. Escopo: o que quero descobrir</h2>
+<p class="src">Slides 20 a 24 (figuras 5 a 8)</p>
+
+<h3>O problema</h3>
+<p>&ldquo;Quero estudar o TDD&rdquo; ainda não é um objetivo. Estudar o quê, sob qual ponto de vista, em que situação? Sem responder isso, não dá para planejar nada. O slide 21 resume: <b>definindo-se o objetivo (<i>goal</i>), define-se o escopo</b>. A fase de escopo transforma a ideia em uma frase precisa, a <i>goal definition</i>.</p>
+
+<h3>O template: cinco lacunas</h3>
+<p>Para garantir que nada fique de fora, o objetivo é escrito em um modelo fixo (figura 6). Cada lacuna responde uma pergunta:</p>
+<div class="tw"><table>
+<tr><th>Lacuna</th><th>Pergunta</th><th>Opções (figura 7)</th></tr>
+<tr><td><b>Analisar</b> (objeto de estudo)</td><td>O que será estudado?</td><td>Product, Process, Model, Metric, Theory</td></tr>
+<tr><td><b>com o propósito de</b></td><td>Para fazer o quê com ele?</td><td>Characterize, Monitor, Evaluate, Predict, Control, Change</td></tr>
+<tr><td><b>com respeito a</b> (foco de qualidade)</td><td>Qual característica será examinada?</td><td>Effectiveness, Cost, Reliability, Maintainability, Portability</td></tr>
+<tr><td><b>do ponto de vista de</b> (perspectiva)</td><td>Quem está olhando?</td><td>Developer, Modifier, Maintainer, Project manager, Corporate manager, Customer, User, Researcher</td></tr>
+<tr><td><b>no contexto de</b></td><td>Com quem e com o quê?</td><td>Subjects (sujeitos), Objects (objetos)</td></tr>
+</table></div>
+<p>Em português as opções são: produto, processo, modelo, métrica, teoria; caracterizar, monitorar, avaliar, prever, controlar, mudar; eficácia, custo, confiabilidade, manutenibilidade, portabilidade.</p>
+
+<h3>Um exemplo do slide e o nosso</h3>
+<div class="ex"><b>Slide 24</b>
+<p>Analisar <i>as técnicas PBR e checklist</i>, com o propósito de <i>avaliação</i>, com respeito a <i>eficácia e eficiência</i>, do ponto de vista do <i>pesquisador</i>, no contexto de <i>estudantes de mestrado e doutorado lendo documentos de requisitos</i>.</p></div>
+<div class="ex"><b>No nosso exemplo (ilustração minha)</b>
+<p>Analisar <i>TDD e testes depois do código</i> (processo), com o propósito de <i>avaliar</i>, com respeito à <i>confiabilidade (número de defeitos)</i>, do ponto de vista do <i>pesquisador</i>, no contexto de <i>desenvolvedores profissionais (sujeitos) implementando uma funcionalidade em Java (objetos)</i>.</p></div>
+
+<div class="prova"><b>Como aparece na prova</b>
+<p>Dois tipos de questão: completar o template de um cenário, ou dizer em qual lacuna entra um termo. As pegadinhas: <b>Portability</b> é foco de qualidade, não propósito; <b>Predict</b> e <b>Control</b> são propósitos; <b>Researcher</b> e <b>Project manager</b> são perspectivas. Atenção a dois &ldquo;contextos&rdquo;: o da lacuna final do template (<i>subjects/objects</i>) não é o mesmo da seleção de contexto do planejamento (item 4.1).</p></div>
+
+<div class="key"><b>Para memorizar</b>
+<p>Analisar [objeto] &middot; propósito &middot; foco de qualidade &middot; perspectiva &middot; contexto. Saída da fase: <i>goal definition</i>.</p>
+<p>Quantidades de opções: 5 objetos, 6 propósitos, 5 focos, 8 perspectivas, 2 contextos.</p></div>
+
+<h3>Exercícios</h3>
+<ol class="q">
+<li><b>Cenário.</b> Uma equipe quer avaliar se programação em par gera código mais fácil de manter, segundo o gerente de projeto, com estudantes de graduação resolvendo exercícios. Preencha o template.</li>
+<li><b>Identificação.</b> Em qual lacuna entra cada termo: <i>Portability</i>, <i>Predict</i>, <i>Researcher</i>, <i>Metric</i>, <i>Subjects</i>?</li>
+<li><b>Conceito.</b> O que significa &ldquo;definindo-se o objetivo, define-se o escopo&rdquo;?</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> Analisar programação em par e programação individual (processo), com o propósito de avaliar, com respeito à manutenibilidade, do ponto de vista do gerente de projeto, no contexto de estudantes de graduação (sujeitos) resolvendo exercícios (objetos).</p>
+<p><b>2.</b> <i>Portability</i>: foco de qualidade. <i>Predict</i>: propósito. <i>Researcher</i>: perspectiva. <i>Metric</i>: objeto de estudo. <i>Subjects</i>: contexto.</p>
+<p><b>3.</b> A fase de escopo consiste em escrever o objetivo no template; quando as cinco lacunas estão preenchidas, o escopo do experimento está definido.</p>
+</div></details>
+
+<h2 id="s4">4. Planejamento</h2>
+<p class="src">Slides 25 a 36 (figuras 9 e 10)</p>
+
+<h3>O problema</h3>
+<p>Depois que os dados forem coletados, não há como consertar um experimento mal pensado. O planejamento decide tudo <b>antes</b>, e decide de modo a evitar que o resultado seja contestado depois. Ele recebe a <i>goal definition</i> e entrega o <i>experiment design</i>, passando por sete passos em ordem (figura 9):</p>
+<div class="vflow">
+<div class="n"><b>4.1 Contexto</b>: onde e com quem vou rodar?</div>
+<div class="n"><b>4.2 Hipóteses</b>: o que espero encontrar?</div>
+<div class="n"><b>4.3 Variáveis</b>: o que mudo e o que meço?</div>
+<div class="n"><b>4.4 Sujeitos</b>: quem participa e quantos?</div>
+<div class="n"><b>4.5 Tipo de design</b>: como organizo quem faz o quê?</div>
+<div class="n"><b>4.6 Instrumentação</b>: com que materiais?</div>
+<div class="n"><b>4.7 Avaliação de validade</b>: o que pode me enganar?</div>
+</div>
+<p>As perguntas são minhas; os nomes são os do slide (<i>context selection, hypothesis formulation, variables selection, selection of subjects, choice of design type, instrumentation, validity evaluation</i>). Para decorar a ordem: C-H-V-S-D-I-V.</p>
+
+<h3>4.1 Contexto</h3>
+<p>O slide 27 lista quatro escolhas, cada uma com dois polos: <b>off-line &times; on-line</b>, <b>estudante &times; profissional</b>, <b>problema de brinquedo (<i>toy</i>) &times; problema real</b>, <b>específico &times; geral</b>. O slide só traz os pares; o sentido usual é: o experimento roda fora ou dentro do desenvolvimento real; os participantes são estudantes ou profissionais; a tarefa é simplificada ou real; os resultados valem para um contexto específico ou para um domínio geral.</p>
+<div class="ex"><b>No nosso exemplo</b><p>Profissionais, tarefa real, em contexto específico (a empresa).</p></div>
+
+<h3>4.2 Hipóteses</h3>
+<p>Você não consegue provar diretamente que o TDD reduz defeitos. O que se faz é partir da posição cética (&ldquo;não há diferença&rdquo;) e verificar se os dados a tornam difícil de sustentar. Daí as duas hipóteses:</p>
+<ul>
+<li><b>Hipótese nula (H<sub>0</sub>):</b> não há diferença ou relação real; as diferenças observadas se devem ao <b>acaso</b>. É a que o experimentador quer <b>rejeitar</b> com a maior confiança possível, ou seja, com p-valor menor que o nível de significância &alpha;, definido <b>antes</b> do experimento.</li>
+<li><b>Hipótese alternativa (H<sub>1</sub>):</b> é a aceita quando H<sub>0</sub> é rejeitada.</li>
+</ul>
+<div class="ex"><b>No nosso exemplo</b>
+<p>H<sub>0</sub>: &mu;<sub>TDD</sub> = &mu;<sub>depois</sub> (em média, os defeitos são os mesmos). H<sub>1</sub>: &mu;<sub>TDD</sub> &lt; &mu;<sub>depois</sub> (com TDD, em média, há menos defeitos).</p></div>
+<p>O slide remete à aula anterior para os tipos de erro. Para lembrar: <b>erro tipo I</b> é rejeitar H<sub>0</sub> quando ela é verdadeira (probabilidade &alpha;); <b>erro tipo II</b> é não rejeitar H<sub>0</sub> quando ela é falsa (probabilidade &beta;); o <b>poder</b> é 1 &minus; &beta;, que reaparece no item 4.4. Quando o p-valor não é menor que &alpha;, o correto é dizer que <i>não se rejeita</i> H<sub>0</sub>, e não que ela é &ldquo;aceita&rdquo; (rigor de aulas anteriores, fora destes slides).</p>
+
+<h3>4.3 Variáveis</h3>
+<p>Aqui as definições do slide 29, aplicadas ao TDD:</p>
+<ul>
+<li><b>Variável dependente (resposta):</b> o resultado medido, ligado à hipótese. De preferência <b>uma só</b>, para que a relação de causa e efeito fique clara. Pode ser medida direta ou indiretamente. <i>No exemplo: número de defeitos.</i></li>
+<li><b>Variáveis independentes:</b> as que podem afetar o resultado e que o experimentador controla. As que ele <b>manipula</b> são os <b>fatores</b>, e cada valor de um fator é um <b>tratamento</b>. As demais são mantidas <b>fixas</b>: são as <b>variáveis de controle</b>.</li>
+</ul>
+<div class="ex"><b>No nosso exemplo</b>
+<p>Fator: abordagem de teste. Tratamentos: TDD e testes depois do código (um fator, dois tratamentos). Controle: mesma tarefa, mesma linguagem, mesmo ambiente.</p></div>
+<p>A diferença a guardar: o <b>fator</b> é a pergunta (qual abordagem?); os <b>tratamentos</b> são as respostas possíveis (TDD, depois); as <b>variáveis de controle</b> são o que você deliberadamente <b>não</b> deixa variar.</p>
+
+<h3>4.4 Sujeitos e quantos participantes</h3>
+<p>Aqui se define quem participa e quantos. O slide 30 mostra uma ficha com o que registrar. O exemplo do próprio slide:</p>
+<div class="tw"><table>
+<tr><td>Número</td><td>20 participantes (10 por grupo)</td></tr>
+<tr><td>Tipo</td><td>Desenvolvedores de software profissionais</td></tr>
+<tr><td>Nível de experiência</td><td>Entre 2 e 5 anos</td></tr>
+<tr><td>Critérios de inclusão</td><td>Conhecimento prévio em testes e familiaridade com Java</td></tr>
+<tr><td>Critérios de exclusão</td><td>Quem já usou a ferramenta experimental antes</td></tr>
+<tr><td>Forma de seleção</td><td>Amostra de conveniência (voluntários elegíveis), com atribuição aleatória aos grupos</td></tr>
+<tr><td>Distribuição</td><td>Divididos igualmente entre grupo controle e experimental</td></tr>
+</table></div>
+<p>O slide faz um alerta: <b>voluntários limitam a validade externa</b>. Quem se voluntaria pode não representar os outros desenvolvedores, mesmo que depois seja sorteado entre os grupos.</p>
+
+<h4>Por que o número de participantes se calcula</h4>
+<p>Imagine tentar ouvir um sussurro numa sala barulhenta. Com poucos participantes, os dados têm muito &ldquo;ruído&rdquo; e o experimento pode <b>não enxergar uma diferença que existe</b>. A chance de enxergar uma diferença real é o <b>poder (1 &minus; &beta;)</b>. Quatro grandezas estão ligadas, e fixando três calcula-se a quarta:</p>
+<ul>
+<li>&alpha;: probabilidade de erro tipo I (em geral 0,05);</li>
+<li>poder (1 &minus; &beta;): probabilidade de detectar um efeito que existe (em geral 0,80);</li>
+<li>tamanho de efeito esperado (por exemplo, o <i>d</i> de Cohen, que mede o tamanho da diferença entre os grupos em relação à variação dos dados: 0,2 pequeno, 0,5 médio, 0,8 grande);</li>
+<li>n: participantes por grupo.</li>
+</ul>
+<p>Com &alpha; = 0,05 bicaudal, poder 0,80 e teste t para dois grupos independentes (slide 31):</p>
+<ul>
+<li>efeito médio (<i>d</i> = 0,5): cerca de <b>64 por grupo</b>;</li>
+<li>efeito grande (<i>d</i> = 0,8): cerca de <b>26 por grupo</b>;</li>
+<li>com <b>10 por grupo</b>, só se detecta com segurança um efeito <b>muito grande</b> (<i>d</i> &asymp; 1,3).</li>
+</ul>
+<p>A lógica: quanto <b>menor</b> o efeito que você quer enxergar, <b>mais</b> participantes precisa. Ferramentas citadas: G*Power; em R, <code>pwr::pwr.t.test()</code>.</p>
+<p>Repare numa tensão nos próprios slides: a ficha do slide 30 usa 10 por grupo, mas o slide 31 mostra que isso só detecta efeitos muito grandes; e o slide do teste t diz que n &ge; 20 por grupo é desejável. Na prova, justifique n pelo poder e não por número redondo.</p>
+
+<h3>4.5 Tipo de design</h3>
+<p>O design responde: como os testes são organizados e executados, quais métricas e unidades, quantos testes. Isso <b>influencia o tipo de análise estatística</b> (slide 32). Três princípios gerais resolvem três problemas diferentes:</p>
+<ul>
+<li><b>Problema: os grupos podem sair diferentes por acaso ou por escolha.</b> <em class="t">Randomização</em>, que tem <b>dois usos distintos</b>: (a) <b>seleção aleatória</b> dos participantes, que favorece a <b>validade externa</b>; (b) <b>atribuição aleatória</b> aos tratamentos, que protege a <b>validade interna</b>. No slide: os sujeitos são sorteados entre os projetistas disponíveis da empresa (a), e cada um é sorteado para usar o design orientado a objetos ou o padrão da empresa (b).</li>
+<li><b>Problema: uma característica dos participantes (ex.: experiência) pode afetar o resultado.</b> <em class="t">Bloqueio</em>: agrupam-se os participantes em blocos (com e sem experiência) e, dentro de cada bloco, sorteia-se entre os tratamentos. Assim o efeito da experiência pode ser <b>separado na análise</b>.</li>
+<li><b>Problema: números desiguais complicam a comparação.</b> <em class="t">Balanceamento</em>: mesmo número de participantes em cada tratamento e em cada bloco.</li>
+</ul>
+<p>Os cinco tipos de design do slide 34:</p>
+<ol>
+<li>um fator com dois tratamentos;</li>
+<li>um fator com mais de dois tratamentos;</li>
+<li>dois fatores com dois tratamentos cada (fatorial 2 &times; 2);</li>
+<li>mais de dois fatores, cada um com dois tratamentos;</li>
+<li><b>medidas repetidas (<i>crossover</i>):</b> cada participante aplica os dois tratamentos, em ordem sorteada. Reduz o número de participantes, mas exige controlar o efeito de aprendizado (quem já fez a tarefa uma vez a faz melhor na segunda).</li>
+</ol>
+<div class="ex"><b>No nosso exemplo</b>
+<p>Um fator, dois tratamentos. Sorteio dos 40 participantes entre os desenvolvedores disponíveis (seleção), sorteio para TDD ou depois (atribuição), blocos por experiência prévia com TDD, mesmo número em cada bloco e tratamento (balanceado). Com <i>crossover</i>, cada um faria as duas tarefas, na ordem sorteada, e seria preciso cuidar do aprendizado.</p></div>
+<p>O tipo de design reaparece na análise: ele determina que teste é adequado (item 7.5).</p>
+
+<h3>4.6 Instrumentação</h3>
+<p>O objetivo é fornecer meios para realizar e monitorar o experimento <b>sem afetar o controle</b> do próprio experimento. Três tipos (slide 35):</p>
+<ul>
+<li><b>Objetos:</b> especificação ou documentos de código (o material sobre o qual os participantes trabalham);</li>
+<li><b>Guidelines:</b> descrição do processo para os participantes, checklists e treinamentos necessários;</li>
+<li><b>Instrumentos de medição:</b> coleta de dados, formulários, ferramentas.</li>
+</ul>
+<p>Cuidado: os &ldquo;objetos&rdquo; da instrumentação são materiais usados no experimento, não o &ldquo;objeto de estudo&rdquo; do template do escopo.</p>
+
+<h3>4.7 Avaliação de validade</h3>
+<p>Último passo: perguntar &ldquo;o quão válidos os resultados são?&rdquo; e &ldquo;seria possível generalizar?&rdquo;. Ele mapeia ameaças a quatro tipos de validade. É um assunto grande e tem seção própria, a seguir.</p>
+
+<div class="prova"><b>Como aparece na prova</b>
+<p>Cenários pedem: escrever H<sub>0</sub> e H<sub>1</sub>; identificar fator, tratamento e variável de controle; dizer se o n é suficiente; diferenciar randomização, bloqueio e balanceamento; ou reconhecer um <i>crossover</i>. Para qualquer pergunta de design, procure: houve sorteio? (randomização) agrupamento por característica? (bloqueio) números iguais? (balanceamento) mesmo participante nos dois tratamentos? (<i>crossover</i>).</p></div>
+
+<div class="key"><b>Para memorizar</b>
+<p>Passos: Contexto &middot; Hipóteses &middot; Variáveis &middot; Sujeitos &middot; Design &middot; Instrumentação &middot; Validade.</p>
+<p>H<sub>0</sub>: sem diferença (acaso), a que se quer rejeitar com p &lt; &alpha; definido antes. Uma variável dependente. Fator &rarr; tratamentos; o resto fica fixo.</p>
+<p>Poder: &alpha; 0,05, poder 0,80, efeito, n. <i>d</i> = 0,5 &rarr; ~64 por grupo; <i>d</i> = 0,8 &rarr; ~26; 10 por grupo &rarr; <i>d</i> &asymp; 1,3.</p>
+<p>Randomização: seleção (externa) e atribuição (interna). Bloqueio separa o efeito de uma característica. Balanceamento iguala os números. <i>Crossover</i>: exige controlar aprendizado.</p></div>
+
+<h3>Exercícios</h3>
+<ol class="q">
+<li><b>Hipóteses.</b> Uma ferramenta nova promete reduzir o tempo médio de revisão de código. Escreva H<sub>0</sub> e H<sub>1</sub> e diga quando se rejeita H<sub>0</sub>.</li>
+<li><b>Comparação.</b> Os 40 participantes são sorteados entre os desenvolvedores da empresa e, depois, sorteados para um dos dois tratamentos. Qual validade cada sorteio favorece?</li>
+<li><b>Cenário.</b> Pretende-se detectar um efeito médio, com &alpha; = 0,05 e poder 0,80, e há 15 voluntários por grupo. Basta?</li>
+<li><b>Cenário.</b> Cada participante usa as duas ferramentas de revisão, em ordem sorteada. Que design é esse, qual a vantagem, qual o cuidado e que tipo de teste combina com ele?</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> H<sub>0</sub>: &mu;<sub>nova</sub> = &mu;<sub>atual</sub>. H<sub>1</sub>: &mu;<sub>nova</sub> &lt; &mu;<sub>atual</sub>. Rejeita-se H<sub>0</sub> quando o p-valor é menor que &alpha;, fixado antes do experimento.</p>
+<p><b>2.</b> O primeiro sorteio (escolher quem participa) é seleção aleatória e favorece a validade externa. O segundo (qual tratamento cada um recebe) é atribuição aleatória e protege a validade interna.</p>
+<p><b>3.</b> Não. Para efeito médio (<i>d</i> = 0,5) o slide indica cerca de 64 por grupo. Com 15 por grupo, só se detectam com segurança efeitos bem maiores.</p>
+<p><b>4.</b> Medidas repetidas (<i>crossover</i>). Vantagem: reduz o número de participantes. Cuidado: efeito de aprendizado (por isso a ordem é sorteada). Como os mesmos participantes aparecem nos dois tratamentos, os dados são pareados e se usam testes pareados (t pareado, Wilcoxon ou sinal; item 7.5).</p>
+</div></details>
+
+<h2 id="s5">5. Validade: o que pode me enganar</h2>
+<p class="src">Slides 36 a 43 (figuras 11 a 13)</p>
+
+<h3>O problema</h3>
+<p>Suponha que o experimento terminou e o grupo TDD teve menos defeitos. Um leitor cético pode duvidar de quatro maneiras diferentes. Cada dúvida corresponde a um tipo de validade:</p>
+<div class="tw"><table>
+<tr><th>A dúvida</th><th>Validade</th><th>Como o TDD poderia ser contestado</th></tr>
+<tr><td>&ldquo;A estatística está certa?&rdquo;</td><td><b>de conclusão</b></td><td>Só 6 pessoas por grupo, ou um teste estatístico inadequado.</td></tr>
+<tr><td>&ldquo;Foi mesmo o TDD que causou a diferença?&rdquo;</td><td><b>interna</b></td><td>O grupo TDD já tinha desenvolvedores mais experientes.</td></tr>
+<tr><td>&ldquo;Você mediu o que diz medir?&rdquo;</td><td><b>de construto</b></td><td>&ldquo;Experiência&rdquo; foi medida só por número de disciplinas cursadas.</td></tr>
+<tr><td>&ldquo;Isso vale fora do seu estudo?&rdquo;</td><td><b>externa</b></td><td>Só participaram voluntários, em laboratório.</td></tr>
+</table></div>
+<p class="src">As definições abaixo são do slide 37. A coluna da direita é ilustração minha.</p>
+
+<h3>As quatro validades, nas palavras do professor</h3>
+<ul>
+<li><b>Validade de conclusão:</b> confiabilidade da conclusão estatística sobre a relação entre tratamento e resultado, seja ela &ldquo;há diferença&rdquo; ou &ldquo;não há diferença&rdquo;: o teste é adequado, há poder suficiente e as medidas são confiáveis?</li>
+<li><b>Validade interna:</b> garante que a relação observada entre tratamento e resultado seja realmente <b>causal</b>, e não resultado de fatores não controlados ou não medidos. O tratamento deve ser a causa do efeito.</li>
+<li><b>Validade de construto:</b> relação entre <b>teoria e observação</b>. É preciso assegurar que (1) o tratamento representa corretamente o construto da causa e (2) o resultado representa corretamente o construto do efeito.</li>
+<li><b>Validade externa:</b> possibilidade de <b>generalizar</b> os resultados para além do contexto do experimento: a relação aparece em outras situações?</li>
+</ul>
+<p>A figura 11 (slide 38) mostra por que o construto é a &ldquo;ponte&rdquo;: em cima está a teoria (a causa leva ao efeito) e embaixo está o que você de fato observa (o tratamento leva ao resultado). Você só pode dizer algo sobre a teoria se o que fez e mediu representar bem a causa e o efeito dela.</p>
+<p>Duas confusões frequentes. <b>Interna &times; externa:</b> a interna olha para dentro do experimento (a causa é o tratamento?); a externa olha para fora (vale em outro lugar?). <b>Conclusão &times; interna:</b> a conclusão pergunta se a <i>análise estatística</i> está correta (inclusive quando se conclui &ldquo;não há diferença&rdquo;); a interna pergunta se a <i>causa</i> é o tratamento.</p>
+
+<h3>O que ameaça cada validade (slides 39 e 40)</h3>
+<ul>
+<li><b>Conclusão:</b> fatores que afetam a capacidade de concluir corretamente: a escolha dos testes estatísticos, o tamanho da amostra e o cuidado na implementação e na medição.</li>
+<li><b>Interna:</b> situações que podem indicar causalidade mesmo quando ela não existe. Dependem de como os sujeitos são <b>selecionados e divididos</b>, <b>tratados ou recompensados</b> e de <b>eventos externos</b>, e fazem o experimento refletir comportamentos que nada têm a ver com o tratamento.</li>
+<li><b>Construto:</b> grau em que o ambiente experimental reflete corretamente o construto em estudo. Exemplo do slide: o número de disciplinas cursadas é má medida de experiência em programação (baixa validade de construto); o número de anos de uso prático é medida mais adequada.</li>
+<li><b>Externa:</b> capacidade de generalizar além do contexto. Os três principais riscos: escolher <b>participantes inadequados</b>, conduzir em <b>ambiente impróprio</b> e realizar em <b>momento</b> que afete os resultados.</li>
+</ul>
+
+<h3>Como as decisões do planejamento protegem a validade</h3>
+<p>Algumas decisões que você já viu respondem diretamente a essas dúvidas:</p>
+<ul>
+<li>Calcular o n pelo poder (4.4) ajuda a <b>validade de conclusão</b>.</li>
+<li>Atribuição aleatória aos tratamentos (4.5) protege a <b>validade interna</b>.</li>
+<li>Seleção aleatória dos participantes (4.5) favorece a <b>validade externa</b>; voluntários a limitam (4.4).</li>
+<li>Definir bem o que significa a variável medida (4.3) é o cuidado típico da <b>validade de construto</b>, como no exemplo das disciplinas cursadas.</li>
+</ul>
+
+<h3>As listas de ameaças (Wohlin, cap. 8.8)</h3>
+<p>Nos slides 42 e 43 o professor mostra as listas do livro. Elas trazem <b>33 nomes</b>, em inglês, <b>sem explicação</b>. As explicações abaixo são de apoio, para você reconhecer cada nome em uma questão; confirme as definições formais no livro se precisar.</p>
+<p>Um jeito de reconhecer a família pelo &ldquo;cheiro&rdquo; do nome: nomes de <b>estatística e medida</b> (<i>power, assumptions, error rate, reliability, random</i>) são de conclusão; nomes sobre <b>o que acontece com pessoas e grupos ao longo do tempo</b> (<i>history, maturation, mortality, selection, rivalry</i>) são de validade interna; nomes sobre <b>conceito e medição</b> (<i>constructs, mono-, hypothesis guessing, expectancies</i>) são de construto; e as de validade externa começam todas com <b>&ldquo;Interaction of&hellip; and treatment&rdquo;</b>.</p>
+
+<details class="mais"><summary>Validade de conclusão (7 ameaças)</summary><div>
+<ul>
+<li><i>Low statistical power</i>: dados insuficientes para enxergar um efeito que existe.</li>
+<li><i>Violated assumptions of statistical tests</i>: usar um teste cujas premissas não valem.</li>
+<li><i>Fishing and the error rate</i>: &ldquo;pescar&rdquo; resultados, fazendo muitos testes até um dar significativo; o erro se acumula.</li>
+<li><i>Reliability of measures</i>: a medida é instável.</li>
+<li><i>Reliability of treatment implementation</i>: o tratamento é aplicado de formas diferentes.</li>
+<li><i>Random irrelevancies in experimental setting</i>: ruídos aleatórios no ambiente (interrupções, barulho).</li>
+<li><i>Random heterogeneity of subjects</i>: participantes muito diferentes entre si, o que espalha os resultados.</li>
+</ul></div></details>
+
+<details class="mais"><summary>Validade interna (13 ameaças)</summary><div>
+<ul>
+<li><i>History</i>: um evento externo durante o experimento altera o resultado.</li>
+<li><i>Maturation</i>: os participantes mudam com o tempo (cansaço, aprendizado).</li>
+<li><i>Testing</i>: ser testado repetidas vezes altera o desempenho.</li>
+<li><i>Instrumentation</i>: problemas no instrumento ou no material usado.</li>
+<li><i>Statistical regression</i>: valores extremos tendem a voltar para a média na medição seguinte.</li>
+<li><i>Selection</i>: os grupos já eram diferentes antes, pela forma como foram formados.</li>
+<li><i>Mortality</i>: participantes desistem durante o experimento.</li>
+<li><i>Ambiguity about direction of causal influence</i>: não está claro se A causa B ou B causa A.</li>
+<li><i>Interactions with selection</i>: a seleção interage com outro fator (ex.: grupos amadurecem de modo diferente).</li>
+<li><i>Diffusion or imitation of treatments</i>: um grupo copia ou &ldquo;vaza&rdquo; o tratamento do outro.</li>
+<li><i>Compensatory equalization of treatments</i>: alguém tenta compensar o grupo que ficou sem o tratamento.</li>
+<li><i>Compensatory rivalry</i>: o grupo sem o tratamento se esforça mais para provar valor.</li>
+<li><i>Resentful demoralization</i>: o grupo sem o tratamento se desmotiva e rende menos.</li>
+</ul></div></details>
+
+<details class="mais"><summary>Validade de construto (10 ameaças)</summary><div>
+<ul>
+<li><i>Inadequate preoperational explication of constructs</i>: o conceito não foi bem definido antes de ser medido.</li>
+<li><i>Mono-operation bias</i>: apenas uma variável, caso ou tratamento representa o conceito.</li>
+<li><i>Mono-method bias</i>: um único método de medição, com o viés que ele carrega.</li>
+<li><i>Confounding constructs and levels of constructs</i>: misturar conceitos, ou níveis diferentes do mesmo conceito.</li>
+<li><i>Interaction of different treatments</i>: o participante recebe vários tratamentos e eles se influenciam.</li>
+<li><i>Interaction of testing and treatment</i>: ser avaliado muda a reação ao tratamento.</li>
+<li><i>Restricted generalizability across constructs</i>: melhorar em um aspecto pode piorar outro que não foi medido.</li>
+<li><i>Hypothesis guessing</i>: os participantes adivinham a hipótese e agem de acordo.</li>
+<li><i>Evaluation apprehension</i>: o medo de ser avaliado muda o comportamento.</li>
+<li><i>Experimenter expectancies</i>: o que o pesquisador espera influencia o resultado.</li>
+</ul></div></details>
+
+<details class="mais"><summary>Validade externa (3 ameaças)</summary><div>
+<ul>
+<li><i>Interaction of selection and treatment</i>: os participantes escolhidos não representam a população-alvo.</li>
+<li><i>Interaction of setting and treatment</i>: o ambiente do experimento não é o do mundo real.</li>
+<li><i>Interaction of history and treatment</i>: o momento em que foi feito influencia o resultado.</li>
+</ul>
+<p>Elas casam com os três riscos do slide 40 (participantes, ambiente, momento). Essa associação é minha.</p></div></details>
+
+<div class="prova"><b>Como aparece na prova</b>
+<p>Cenário curto e pergunta &ldquo;que validade foi ameaçada?&rdquo; ou &ldquo;que ameaça é essa?&rdquo;. Procure o que deu errado: a estatística (conclusão), a causa (interna), a medida (construto) ou a generalização (externa). Cuidado com nomes quase iguais: <i>Interactions with selection</i> é <b>interna</b>; <i>Interaction of selection and treatment</i> é <b>externa</b>.</p></div>
+
+<div class="key"><b>Para memorizar</b>
+<p>Conclusão = estatística. Interna = causa. Construto = teoria &harr; medida. Externa = generalização.</p>
+<p>Riscos da externa: participantes inadequados, ambiente impróprio, momento que afete os resultados.</p>
+<p>Listas: 7 de conclusão, 13 internas, 10 de construto, 3 externas.</p></div>
+
+<h3>Exercícios</h3>
+<ol class="q">
+<li><b>Identificação.</b> Que validade cada situação ameaça? (a) Participantes do grupo de controle descobrem o tratamento e passam a imitá-lo. (b) O experimento tem 6 participantes por grupo. (c) &ldquo;Experiência&rdquo; foi medida só pelo número de disciplinas cursadas. (d) Só participaram voluntários entusiasmados com o tema.</li>
+<li><b>Comparação.</b> Diferencie validade interna de validade externa, e validade de conclusão de validade interna.</li>
+<li><b>Comparação.</b> <i>Interactions with selection</i> e <i>Interaction of selection and treatment</i> são a mesma ameaça?</li>
+<li><b>Conexão.</b> Para cada medida, diga que validade ela ajuda: sortear quem participa; sortear o tratamento de cada um; calcular o n pelo poder.</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> (a) Interna: é <i>diffusion or imitation of treatments</i>. (b) Conclusão: é <i>low statistical power</i>. (c) Construto: o exemplo do slide 40. (d) Externa: voluntários limitam a generalização (slide 30).</p>
+<p><b>2.</b> Interna: a relação é causal, ou há outra explicação dentro do experimento? Externa: o resultado vale fora do experimento? Conclusão: a análise estatística é confiável (teste, n, medidas)? Interna: o tratamento é a causa?</p>
+<p><b>3.</b> Não. A primeira é interna (a seleção interage com outro fator dentro do experimento); a segunda é externa (os participantes escolhidos não representam a população).</p>
+<p><b>4.</b> Sortear quem participa: externa. Sortear o tratamento: interna. Calcular o n: conclusão.</p>
+</div></details>
+<h2 id="s6">6. Operação</h2>
+<p class="src">Slides 44 a 48 (figura 14)</p>
+
+<h3>O problema</h3>
+<p>Com o projeto pronto, é hora de executar. A operação recebe o <i>experiment design</i> e entrega os <i>experiment data</i>. O desafio é executar o que foi planejado sem estragar o planejamento. São três etapas:</p>
+<ol>
+<li><b>Preparação.</b> <i>Comprometer os participantes</i>: obter consentimento, tratar resultados sensíveis, definir recompensas, ser transparente. E resolver as preocupações com a instrumentação (item 4.6).</li>
+<li><b>Execução.</b> <i>Coleta de dados</i> e cuidado com o <i>ambiente</i>: o experimento não deve afetar o ambiente que, por sua vez, afetaria o próprio experimento, de maneira circular.</li>
+<li><b>Validação de dados.</b> Verificar que os dados são <b>íntegros</b>, que as métricas <b>fazem sentido</b>, que houve <b>participação responsável</b> dos participantes e fazer uma <b>revisão da condução</b> do experimento.</li>
+</ol>
+<p>A lógica da ordem: primeiro se garante que as pessoas e os materiais estão prontos, depois se coleta, e só então se confere se o que foi coletado merece entrar na análise.</p>
+<div class="prova"><b>Como aparece na prova</b>
+<p>&ldquo;Em que etapa&hellip;?&rdquo;: consentimento e transparência &rarr; preparação; coleta e ambiente circular &rarr; execução; integridade, métricas com sentido, participação responsável e revisão &rarr; validação de dados. Não confunda <b>validação de dados</b> (operação: os dados coletados estão corretos?) com <b>avaliação de validade</b> (planejamento: que ameaças o estudo corre?).</p></div>
+<div class="key"><b>Para memorizar</b><p>Preparação &rarr; Execução &rarr; Validação de dados. Saída: <i>experiment data</i>.</p></div>
+
+<h3>Exercícios</h3>
+<ol class="q">
+<li><b>Identificação.</b> Em que etapa entram: (a) o termo de consentimento; (b) a coleta dos dados; (c) a checagem de que as métricas fazem sentido?</li>
+<li><b>Comparação.</b> Diferencie validação de dados e avaliação de validade.</li>
+<li><b>Cenário.</b> Na análise inicial, você nota que vários participantes pularam o checklist do experimento. Que etapa deveria ter detectado isso?</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> (a) Preparação. (b) Execução. (c) Validação de dados.</p>
+<p><b>2.</b> Validação de dados é uma etapa da operação e confere os dados coletados. Avaliação de validade é um passo do planejamento e antecipa as ameaças à validade (conclusão, interna, construto, externa).</p>
+<p><b>3.</b> A validação de dados (participação responsável dos participantes e revisão da condução do experimento).</p>
+</div></details>
+
+<h2 id="s7">7. Análise e interpretação</h2>
+<p class="src">Slides 49 a 67 (figura 15)</p>
+
+<h3>O problema</h3>
+<p>Você tem uma planilha de dados e precisa responder: a diferença entre os grupos é real ou acaso? A análise recebe os <i>experiment data</i> e entrega as <i>conclusions</i>, em três tarefas: olhar os dados, limpá-los e testar a hipótese.</p>
+
+<h3>7.1 Estatística descritiva</h3>
+<p>Trata da apresentação e do processamento numérico de um conjunto de dados. Serve para ter uma ideia de <b>como os dados estão distribuídos</b> e, <b>antes dos testes de hipótese</b>, compreender sua natureza e identificar pontos anormais ou falsos, os <i>outliers</i>. Os quatro itens do slide:</p>
+<ul>
+<li>medida de <b>tendência central</b>: em que ponto da escala os dados estão;</li>
+<li>medidas de <b>dispersão</b>: quão concentrados ou espalhados estão;</li>
+<li>medidas de <b>associação</b> (correlação);</li>
+<li><b>visualização gráfica</b> (sites citados: data-to-viz.com, datavizcatalogue.com, academy.datawrapper.de, storytellingwithdata.com).</li>
+</ul>
+
+<h3>7.2 Redução do conjunto de dados</h3>
+<p>Depois de olhar os dados, limpa-se o conjunto: redução de ruído, avaliação de <i>outliers</i>, tratamento de banco de dados muito grande e <b>remoção de dados inválidos, mas também de dados válidos que não agregam valor</b>. Note: reduzir não é só descartar dado &ldquo;errado&rdquo;.</p>
+
+<h3>7.3 Teste de hipótese</h3>
+<p>Aqui se volta à H<sub>0</sub> (item 4.2). O objetivo do teste é verificar se é possível <b>rejeitar a hipótese nula</b> com base em uma amostra, com um determinado nível de significância. A questão prática é: <b>qual teste usar?</b> A resposta depende da forma dos seus dados, e os testes se dividem em dois grandes grupos:</p>
+<ul>
+<li><b>Paramétricos:</b> baseados em um modelo com <b>distribuição específica</b>; em geral assumem parâmetros normalmente distribuídos e exigem medida <b>ao menos em escala de intervalo</b>. Se isso não for possível, em geral não se usa teste paramétrico.</li>
+<li><b>Não paramétricos:</b> fazem só suposições muito gerais; são <b>mais gerais</b> que os paramétricos.</li>
+</ul>
+<p>A escolha entre eles pesa dois fatores: <b>aplicabilidade</b> (o teste pode ser usado nos meus dados?) e <b>força</b> (quão bem ele detecta diferenças). Pense assim: um teste paramétrico é uma ferramenta sob medida para dados bem comportados e, quando os dados cooperam, é mais forte (mais poder). O não paramétrico serve para mais situações, ao custo de menos poder quando os dados seriam normais (é o que as desvantagens listadas nos slides de Mann-Whitney, Wilcoxon e Kruskal-Wallis dizem).</p>
+
+<h3>7.4 Como escolher o teste</h3>
+<p>O slide 57 dá quatro perguntas, <b>nesta ordem</b>. Cada uma elimina opções:</p>
+<ol>
+<li><b>Qual a escala da variável?</b> Nominal (categorias, contagens): <b>&chi;<sup>2</sup></b>. Ordinal: <b>não paramétrico</b>. Intervalo ou razão: siga. (As escalas são as da aula anterior; a lógica é que o paramétrico exige ao menos intervalo.)</li>
+<li><b>Os dados são pareados ou independentes?</b> Pareados: o <b>mesmo participante</b> aparece nos dois tratamentos (como no <i>crossover</i>). Independentes: grupos de pessoas diferentes (como TDD &times; depois com 40 pessoas sorteadas).</li>
+<li><b>Quantos grupos?</b> Dois, ou três ou mais.</li>
+<li><b>As premissas valem?</b> Normalidade (teste de <b>Shapiro-Wilk</b> e gráfico <b>Q-Q</b>) e variâncias (<b>Levene</b>).</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Situação</th><th>Premissas atendidas</th><th>Premissas violadas</th></tr>
+<tr><td>2 grupos independentes</td><td>t de Welch</td><td>Mann-Whitney</td></tr>
+<tr><td>2 medidas pareadas</td><td>t pareado</td><td>Wilcoxon (ou sinal)</td></tr>
+<tr><td>3+ grupos independentes</td><td>ANOVA + post-hoc</td><td>Kruskal-Wallis + post-hoc</td></tr>
+<tr><td>Frequências (categorias)</td><td colspan="2">&chi;<sup>2</sup> (exato de Fisher se esperados &lt; 5)</td></tr>
+</table></div>
+<p>Quando se fazem <b>vários testes</b> ou <b>comparações post-hoc</b> (as que localizam <i>quais</i> grupos diferem, depois de ANOVA ou Kruskal-Wallis), deve-se <b>corrigir o &alpha;</b> (Holm ou Bonferroni). Isso responde à ameaça <i>fishing and the error rate</i> (item 5).</p>
+<p>O slide não cobre três ou mais medidas pareadas.</p>
+<div class="ex"><b>No nosso exemplo</b>
+<p>40 desenvolvedores sorteados em dois grupos (independentes), tempo ou defeitos como variável quantitativa. Se normalidade e variâncias valem: t de Welch. Se não: Mann-Whitney.</p></div>
+
+<h3>7.5 Os testes, um a um</h3>
+<p>Os slides 58 a 66 usam o mesmo formato para cada teste. O que se compara é <b>para quê</b> serve, <b>o que exige</b> e <b>onde falha</b>.</p>
+<div class="tw"><table>
+<tr><th>Teste</th><th>Para quê (estrutura)</th><th>Pré-requisitos</th><th>Pontos fortes</th><th>Limitações</th></tr>
+<tr><td><b>t (Student)</b><br>paramétrico</td><td>Comparar médias de 2 grupos independentes (1 fator, 2 tratamentos)</td><td>Resposta quantitativa; observações independentes; ~normal em cada grupo; variâncias homogêneas (senão, t de Welch); n &ge; 20 por grupo desejável</td><td>Alta potência; fácil interpretação</td><td>Sensível à não normalidade e a outliers; só 2 grupos</td></tr>
+<tr><td><b>Mann-Whitney U</b><br>não paramétrico</td><td>Comparar 2 grupos independentes sem assumir normalidade (alternativa ao t)</td><td>Dados ordinais ou quantitativos; independentes; distribuições de formato semelhante</td><td>Robusto a dados assimétricos; poucas premissas</td><td>Menor poder se os dados são normais; analisa postos, não médias</td></tr>
+<tr><td><b>F-test</b><br>paramétrico</td><td>Comparar <b>variâncias</b> de 2 grupos</td><td>Quantitativa; independentes; populações normais</td><td>Simples para checar homogeneidade de variâncias</td><td>Extremamente sensível à falta de normalidade</td></tr>
+<tr><td><b>t pareado</b><br>paramétrico</td><td>Comparar 2 medições do mesmo indivíduo ou objeto</td><td>Quantitativa; pareamento correto; diferenças ~normais</td><td>Reduz variabilidade; maior poder</td><td>Exige correspondência entre as observações</td></tr>
+<tr><td><b>Wilcoxon</b><br>não paramétrico</td><td>Alternativa ao t pareado</td><td>Pareadas; ao menos ordinais; diferenças ~simétricas</td><td>Não exige normalidade; considera a magnitude das diferenças</td><td>Menos poder que o t pareado quando a normalidade vale</td></tr>
+<tr><td><b>Sinal (Sign)</b><br>não paramétrico</td><td>Comparar pareados usando só o sinal das diferenças (mais simples que Wilcoxon)</td><td>Pareados; ordinal ou superior; não requer normalidade nem simetria</td><td>Extremamente robusto; pouquíssimas premissas</td><td>Menor poder entre os pareados; ignora a magnitude</td></tr>
+<tr><td><b>ANOVA</b><br>paramétrico</td><td>Comparar médias de 3 ou mais tratamentos; 1 ou mais fatores (com 1 fator e 2 níveis equivale ao t)</td><td>Quantitativa; independentes; resíduos ~normais; variâncias homogêneas</td><td>Várias comparações ao mesmo tempo; avalia interações entre fatores</td><td>Precisa de post-hoc para localizar diferenças; sensível a violações severas</td></tr>
+<tr><td><b>Kruskal-Wallis</b><br>não paramétrico</td><td>Alternativa à ANOVA: 1 fator com 3 ou mais tratamentos independentes</td><td>Ordinais ou quantitativos; independentes; formato de distribuição semelhante</td><td>Poucas premissas; adequado a dados não normais</td><td>Menos poder que a ANOVA em dados normais; requer post-hoc</td></tr>
+<tr><td><b>Qui-quadrado (&chi;<sup>2</sup>)</b><br>não paramétrico</td><td>Associação entre variáveis categóricas (dados em frequências)</td><td>Frequências absolutas; independentes; esperado &ge; 5 na maioria das células</td><td>Não requer normalidade; muito usado em dados categóricos</td><td>Não mede a intensidade da associação; sensível a frequências muito pequenas</td></tr>
+</table></div>
+<p>Dois atalhos de memória. <b>Pares:</b> t &harr; Mann-Whitney; t pareado &harr; Wilcoxon (ou sinal); ANOVA &harr; Kruskal-Wallis. <b>Confusões:</b> Mann-Whitney é para grupos <i>independentes</i> e Wilcoxon para <i>pareados</i>; o F-test compara <i>variâncias</i>, não médias; entre os pareados o poder cai do t pareado para o Wilcoxon e para o sinal.</p>
+<p>O slide 56 também descreve a ANOVA como família de testes para delineamentos com um fator de mais de dois níveis, um fator com variável de bloqueio, fatorial e aninhado (<i>nested</i>); e o &chi;<sup>2</sup> como família para dados em frequências.</p>
+
+<h3>7.6 Tamanho de efeito e como relatar</h3>
+<p>O p-valor diz <b>se há</b> diferença; o tamanho de efeito diz <b>quão grande</b> ela é. Com amostras muito grandes até diferenças minúsculas dão p pequeno, e por isso os dois precisam andar juntos. Três medidas (slide 67):</p>
+<ul>
+<li><b><i>d</i> de Cohen</b> (paramétrico): diferença entre as médias dividida pelo desvio padrão combinado. Referência: 0,2 pequeno; 0,5 médio; 0,8 grande.</li>
+<li><b>&Acirc;<sub>12</sub> de Vargha-Delaney</b> (não paramétrico, muito usado em Engenharia de Software): probabilidade de uma observação do grupo A ser maior que uma do grupo B. 0,5 = sem efeito; 0,56 pequeno; 0,64 médio; 0,71 grande.</li>
+<li><b>&delta; de Cliff:</b> a mesma ideia na escala de &minus;1 a 1, com <b>&delta; = 2&Acirc;<sub>12</sub> &minus; 1</b>. Por exemplo, &Acirc;<sub>12</sub> = 0,64 dá &delta; = 0,28.</li>
+</ul>
+<p>Ao relatar: <b>p-valor, tamanho de efeito e intervalo de confiança, juntos</b>. A combinação natural é teste paramétrico com <i>d</i>, e teste não paramétrico com &Acirc;<sub>12</sub> ou &delta; (essa combinação é uma leitura minha; o slide 69 pede &ldquo;teste estatístico e medida de tamanho de efeito&rdquo;).</p>
+
+<div class="prova"><b>Como aparece na prova</b>
+<p>Um cenário descreve os dados e pede o teste. Percorra as quatro perguntas na ordem: escala, pareado ou independente, número de grupos, premissas. Outras questões comparam testes parecidos (Mann-Whitney &times; Wilcoxon, Wilcoxon &times; sinal, ANOVA &times; Kruskal-Wallis) ou pedem para interpretar &Acirc;<sub>12</sub>/&delta;/<i>d</i>.</p></div>
+
+<div class="key"><b>Para memorizar</b>
+<p>Análise: descritiva &rarr; redução &rarr; teste de hipótese.</p>
+<p>Escolha: escala &rarr; pareado/independente &rarr; nº de grupos &rarr; premissas (Shapiro-Wilk e Q-Q para normalidade; Levene para variâncias). Corrigir &alpha; em vários testes (Holm, Bonferroni).</p>
+<p>Efeito: <i>d</i> 0,2/0,5/0,8 &middot; &Acirc;<sub>12</sub> 0,5/0,56/0,64/0,71 &middot; &delta; = 2&Acirc;<sub>12</sub> &minus; 1. Relatar p + efeito + IC.</p></div>
+
+<h3>Exercícios</h3>
+<ol class="q">
+<li><b>Escolha do teste.</b> Qual teste usar em cada caso? (a) Dois grupos de pessoas diferentes, tempo de correção com cauda longa e muitos <i>outliers</i>. (b) 30 desenvolvedores usam as duas ferramentas, diferenças aproximadamente normais. (c) Três técnicas, três grupos diferentes, dados normais e variâncias iguais. (d) Contagem de pessoas por categoria de satisfação.</li>
+<li><b>Comparação.</b> Qual a diferença entre Mann-Whitney e Wilcoxon? Entre Wilcoxon e o teste do sinal? Entre o teste t e o F-test?</li>
+<li><b>Interpretação.</b> Um experimento com amostra enorme dá p = 0,03 e <i>d</i> = 0,1. O que dizer?</li>
+<li><b>Cálculo.</b> &Acirc;<sub>12</sub> = 0,64: que efeito é e quanto vale &delta;? E se forem feitas cinco comparações post-hoc, o que fazer com o &alpha;?</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> (a) Mann-Whitney: 2 grupos independentes, premissas violadas. (b) t pareado: dados pareados, premissas atendidas. (c) ANOVA + post-hoc: 3 grupos independentes, premissas atendidas. (d) &chi;<sup>2</sup> (exato de Fisher se os esperados forem &lt; 5): dados em frequências.</p>
+<p><b>2.</b> Mann-Whitney: grupos independentes (alternativa ao t). Wilcoxon: dados pareados (alternativa ao t pareado). Wilcoxon considera a magnitude das diferenças; o sinal usa só o sinal, ignora a magnitude e tem o menor poder entre os pareados. O t compara médias; o F-test compara variâncias.</p>
+<p><b>3.</b> Há diferença estatisticamente detectável, mas o efeito é menor que o limiar de pequeno (0,2). O p-valor só diz que há diferença; deve-se relatar p, tamanho de efeito e intervalo de confiança juntos.</p>
+<p><b>4.</b> Efeito médio; &delta; = 2 &times; 0,64 &minus; 1 = 0,28. Com várias comparações post-hoc, corrige-se o &alpha; (Holm ou Bonferroni).</p>
+</div></details>
+
+<h2 id="s8">8. Atividade e exemplo completo</h2>
+<p class="src">Slides 68 a 73</p>
+
+<h3>A atividade</h3>
+<p>Em grupos de 3 a 4 pessoas, planejar um experimento sobre um destes temas (ou outro): <b>TDD &times; testes depois do código</b>; <b>programação em par &times; individual</b>; <b>duas ferramentas de revisão de código</b>. Tempo: 25 minutos em grupo mais 10 de socialização. Os sete itens pedidos reaparecem em cada seção que você estudou:</p>
+<ol>
+<li>Objetivo no template (seção 3).</li>
+<li>Hipóteses H<sub>0</sub> e H<sub>1</sub> em notação formal (4.2).</li>
+<li>Variáveis: dependente, fatores e tratamentos, variáveis de controle (4.3).</li>
+<li>Participantes: quem, quantos (justificados pelo poder) e como serão selecionados (4.4).</li>
+<li>Design: tipo, randomização, bloqueio e balanceamento (4.5).</li>
+<li>Três ameaças à validade, <b>de tipos diferentes</b>, e como mitigá-las (seção 5).</li>
+<li>Análise prevista: teste estatístico e medida de tamanho de efeito (7.4 a 7.6).</li>
+</ol>
+<details class="mais"><summary>Uma resolução ilustrativa com TDD (minha, não vem do slide)</summary><div>
+<ol>
+<li><b>Objetivo:</b> analisar TDD e testes depois do código, com o propósito de avaliar, com respeito à confiabilidade (defeitos), do ponto de vista do pesquisador, no contexto de desenvolvedores profissionais (sujeitos) implementando uma funcionalidade em Java (objetos).</li>
+<li><b>Hipóteses:</b> H<sub>0</sub>: &mu;<sub>TDD</sub> = &mu;<sub>depois</sub>; H<sub>1</sub>: &mu;<sub>TDD</sub> &lt; &mu;<sub>depois</sub>.</li>
+<li><b>Variáveis:</b> dependente: número de defeitos nos testes de aceitação. Fator: abordagem de teste; tratamentos: TDD e depois. Controle: mesma tarefa, linguagem, ambiente e tempo.</li>
+<li><b>Participantes:</b> profissionais com 2 a 5 anos e conhecimento de testes e de Java; excluir quem já praticou TDD sistematicamente. Para efeito grande (<i>d</i> = 0,8), &alpha; = 0,05 e poder 0,80: cerca de 26 por grupo. Seleção por conveniência, com atribuição aleatória.</li>
+<li><b>Design:</b> um fator, dois tratamentos; atribuição aleatória; blocos por experiência prévia com TDD, sorteando dentro de cada bloco; balanceado.</li>
+<li><b>Ameaças:</b> conclusão (baixo poder &rarr; calcular o n); interna (<i>mortality</i> &rarr; acompanhar desistências); externa (voluntários &rarr; declarar a limitação).</li>
+<li><b>Análise:</b> checar normalidade (Shapiro-Wilk, Q-Q) e variâncias (Levene). Se valerem: t de Welch e <i>d</i> de Cohen. Se não: Mann-Whitney e &Acirc;<sub>12</sub> (ou &delta;). Relatar p, efeito e intervalo de confiança.</li>
+</ol></div></details>
+
+<h3>O exemplo completo e a bibliografia</h3>
+<p>O slide 71 não traz o exemplo: apenas remete ao <b>Cap. 12</b> de WOHLIN et al., <i>Experimentation in software engineering</i> (Springer, 2012). A lista de ameaças à validade vem do <b>cap. 8.8</b> do mesmo livro. A bibliografia básica inclui Fenton e Bieman (<i>Software metrics</i>), Wohlin et al., Juristo e Moreno (<i>Basics of software engineering experimentation</i>), o periódico <i>Empirical Software Engineering</i> e Pressman e Maxim (<i>Engenharia de software</i>, 9. ed.). A complementar inclui Bussab e Morettin, Juristo, Laird e Brennan, Sommerville (10. ed.), Devore, o <i>IEEE Transactions on Software Engineering</i> e Jones.</p>
+
+<h2 id="s9">9. Como tudo se encaixa</h2>
+<p>Até aqui cada assunto foi estudado separado. Veja agora a mesma história de ponta a ponta, com o TDD:</p>
+<div class="vflow">
+<div class="n"><b>Classificar</b>: aplicada, explicativa, quantitativa, experimental (procedimento e controle), transversal.</div><div class="a">&darr;</div>
+<div class="n"><b>Escopo</b>: analisar TDD e testes depois, avaliar, confiabilidade, pesquisador, profissionais.</div><div class="a">&darr;</div>
+<div class="n"><b>Planejamento</b>: H<sub>0</sub>/H<sub>1</sub> &rarr; variáveis (defeitos; fator = abordagem) &rarr; sujeitos e n (poder) &rarr; design (randomização, bloqueio, balanceamento) &rarr; instrumentação &rarr; validade.</div><div class="a">&darr;</div>
+<div class="n"><b>Operação</b>: consentimento &rarr; coleta &rarr; validação dos dados.</div><div class="a">&darr;</div>
+<div class="n"><b>Análise</b>: descritiva &rarr; redução &rarr; teste (escolhido pela escala, pareamento, grupos e premissas) &rarr; tamanho de efeito.</div>
+</div>
+<p>E como as decisões de uma etapa influenciam as outras:</p>
+<div class="tw"><table>
+<tr><th>Decisão</th><th>Onde</th><th>Consequência adiante</th></tr>
+<tr><td>Calcular n pelo poder</td><td>Planejamento (sujeitos)</td><td>Protege a validade de conclusão</td></tr>
+<tr><td>Atribuição aleatória</td><td>Planejamento (design)</td><td>Protege a validade interna</td></tr>
+<tr><td>Seleção aleatória; evitar só voluntários</td><td>Planejamento (sujeitos e design)</td><td>Favorece a validade externa</td></tr>
+<tr><td>Tipo de design (independente, <i>crossover</i>, 3+ tratamentos)</td><td>Planejamento (design)</td><td>Define o teste: independentes, pareados ou ANOVA/Kruskal-Wallis</td></tr>
+<tr><td>Hipótese nula e &alpha; fixados antes</td><td>Planejamento (hipóteses)</td><td>É o que o teste de hipótese rejeita ou não</td></tr>
+<tr><td>Consentimento e instrumentação</td><td>Operação (preparação)</td><td>Condições para coletar sem alterar o experimento</td></tr>
+</table></div>
+
+<h2 id="s10">10. O que memorizar</h2>
+<p>Só depois de entender a lógica faz sentido memorizar. Estas são as listas que precisam estar na ponta da língua.</p>
+<h3>Listas e ordens</h3>
+<ul>
+<li><b>Sete categorias de pesquisa:</b> Natureza, Objetivos, Abordagem, Procedimentos, Tempo, Controle, Evidência.</li>
+<li><b>Três estratégias empíricas:</b> surveys, estudos de caso, experimentos.</li>
+<li><b>Cinco fases:</b> Escopo, Planejamento, Operação, Análise e interpretação, Apresentação e pacote. Produtos: goal definition, experiment design, experiment data, conclusions, experiment report.</li>
+<li><b>Template do objetivo:</b> Analisar / com o propósito de / com respeito a / do ponto de vista de / no contexto de.</li>
+<li><b>Sete passos do planejamento:</b> Contexto, Hipóteses, Variáveis, Sujeitos, Design, Instrumentação, Validade.</li>
+<li><b>Três princípios de design:</b> randomização (seleção/atribuição), bloqueio, balanceamento. <b>Cinco tipos de design</b>, incluindo <i>crossover</i>.</li>
+<li><b>Três instrumentações:</b> objetos, guidelines, instrumentos de medição.</li>
+<li><b>Quatro validades:</b> conclusão, interna, construto, externa.</li>
+<li><b>Operação:</b> preparação, execução, validação de dados. <b>Análise:</b> descritiva, redução, teste de hipótese.</li>
+</ul>
+<h3>Números e fórmulas</h3>
+<ul>
+<li>&alpha; = 0,05; poder = 1 &minus; &beta; = 0,80. <i>d</i> = 0,5 &rarr; ~64 por grupo; <i>d</i> = 0,8 &rarr; ~26 por grupo; 10 por grupo &rarr; <i>d</i> &asymp; 1,3. Ferramentas: G*Power, <code>pwr::pwr.t.test()</code>.</li>
+<li><i>d</i> de Cohen: 0,2 / 0,5 / 0,8. &Acirc;<sub>12</sub>: 0,5 (sem efeito) / 0,56 / 0,64 / 0,71. &delta; = 2&Acirc;<sub>12</sub> &minus; 1.</li>
+<li>&chi;<sup>2</sup>: esperados &ge; 5; senão, Fisher exato. Teste t: n &ge; 20 por grupo desejável.</li>
+</ul>
+<h3>Confusões que mais derrubam</h3>
+<ul>
+<li><b>Randomização tem dois usos:</b> seleção (externa) e atribuição (interna). Voluntários limitam a externa mesmo com atribuição aleatória.</li>
+<li><b>Fator</b> (variável manipulada) &times; <b>tratamento</b> (cada valor) &times; <b>variável de controle</b> (mantida fixa).</li>
+<li><b>Bloqueio</b> (agrupar por característica e sortear dentro) &times; <b>balanceamento</b> (mesmo n em cada tratamento/bloco).</li>
+<li><b>&ldquo;Contexto&rdquo;</b> do template (<i>subjects/objects</i>) &times; <b>seleção de contexto</b> do planejamento (off/on-line etc.). <b>Objetos</b> da instrumentação &times; <b>objeto de estudo</b> do escopo.</li>
+<li><b>Validação de dados</b> (operação) &times; <b>avaliação de validade</b> (planejamento).</li>
+<li><b>Mann-Whitney</b> (independentes) &times; <b>Wilcoxon</b> (pareados). <b>Wilcoxon</b> (considera magnitude) &times; <b>sinal</b> (só o sinal; menor poder). <b>t</b> (médias) &times; <b>F</b> (variâncias). ANOVA com 1 fator e 2 níveis = t.</li>
+<li><b>p-valor</b> (há diferença?) &times; <b>tamanho de efeito</b> (quão grande?). Em vários testes, corrigir o &alpha;.</li>
+<li><b>Quase-experimental</b> tem manipulação; falta randomização completa. <b>Bibliográfica</b> (publicado) &times; <b>documental</b> (registros não feitos para pesquisa).</li>
+<li><b>Validade de conclusão</b> vale também para &ldquo;não há diferença&rdquo;. <i>Interactions with selection</i> (interna) &times; <i>Interaction of selection and treatment</i> (externa).</li>
+<li>A atividade pede três ameaças de <b>tipos diferentes</b>. Redução de dados inclui remover dados <b>válidos</b> sem valor.</li>
+</ul>
+
+<h2 id="s11">11. Questões integradas</h2>
+<p>Estas misturam assuntos, como uma prova faria. Tente responder antes de abrir o gabarito.</p>
+<ol class="q">
+<li>Uma pesquisa reúne 12 experimentos controlados replicados sobre TDD, de grupos diferentes, e os combina. Qual o nível de evidência? Qual o procedimento do estudo original de cada experimento?</li>
+<li>Um grupo de pesquisa quer saber se a nova ferramenta de revisão melhora a qualidade das revisões. Escreva o objetivo no template, de qualquer ponto de vista razoável, e indique a variável dependente.</li>
+<li>Em um experimento, os participantes de um dos grupos ficam sabendo que o outro grupo recebeu uma ferramenta nova e passam a trabalhar com mais afinco. Que ameaça é essa, de que validade, e em que passo do planejamento ela deveria ter sido considerada?</li>
+<li>Um estudo com 10 participantes por grupo conclui &ldquo;não há diferença&rdquo; entre dois métodos. Que validade está em risco e por quê? O que o slide diz sobre esse número de participantes?</li>
+<li>Para comparar três técnicas de inspeção, em três grupos diferentes de desenvolvedores, você verifica normalidade (Shapiro-Wilk, Q-Q) e variâncias (Levene) e encontra normalidade violada. Qual o teste, o que fazer depois dele e que medida de efeito faz sentido?</li>
+<li>Diferencie, usando o TDD, bloqueio, balanceamento e randomização.</li>
+</ol>
+<details class="gab"><summary>Respostas comentadas</summary><div>
+<p><b>1.</b> Revisão que combina experimentos: evidência mais forte (famílias de experimentos controlados replicados; revisões sistemáticas e metanálises). Cada experimento original tem procedimento experimental.</p>
+<p><b>2.</b> Por exemplo: analisar a nova ferramenta de revisão e a atual (produto ou processo), com o propósito de avaliar, com respeito à eficácia, do ponto de vista do pesquisador, no contexto de desenvolvedores (sujeitos) revisando código (objetos). A variável dependente deve ser uma só, por exemplo o número de defeitos encontrados na revisão.</p>
+<p><b>3.</b> Compensatory rivalry (o grupo que ficou sem o tratamento se esforça mais), ameaça à validade <b>interna</b>. Deveria ter sido considerada no passo 4.7 (avaliação de validade), com mitigação (por exemplo, manter os grupos sem contato).</p>
+<p><b>4.</b> Validade de conclusão (baixo poder estatístico): com 10 por grupo só se detecta com segurança um efeito muito grande (<i>d</i> &asymp; 1,3); um efeito menor pode existir sem ser detectado. A validade de conclusão cobre inclusive o caso &ldquo;não há diferença&rdquo;.</p>
+<p><b>5.</b> Kruskal-Wallis, seguido de comparações post-hoc com &alpha; corrigido (Holm ou Bonferroni). Medida de efeito não paramétrica: &Acirc;<sub>12</sub> ou &delta; de Cliff.</p>
+<p><b>6.</b> Randomização: sortear quem participa (seleção) e qual abordagem cada um usa (atribuição). Bloqueio: separar os participantes em com e sem experiência prévia com TDD e sortear dentro de cada bloco, para poder separar o efeito da experiência na análise. Balanceamento: mesmo número de pessoas em cada tratamento e em cada bloco.</p>
+</div></details>
+
+<h2 id="s12">12. Conferência com os slides</h2>
+<p>Cada bloco do PDF e onde está neste material:</p>
+<ul>
+<li>Slides 5 a 12 (sete categorias): seção 1. Slide 14 (estratégias empíricas): seção 1.</li>
+<li>Slides 15 a 19 (processo e variáveis): seção 2, e 4.3.</li>
+<li>Slides 20 a 24 (escopo): seção 3.</li>
+<li>Slides 25 a 27 (planejamento, contexto): 4 e 4.1. Slides 28 e 29 (hipóteses, variáveis): 4.2 e 4.3. Slides 30 e 31 (sujeitos e poder): 4.4. Slides 32 a 34 (design): 4.5. Slide 35 (instrumentação): 4.6. Slide 36 (validade): 4.7.</li>
+<li>Slides 37 a 43 (validades, ameaças, listas de Wohlin): seção 5.</li>
+<li>Slides 44 a 48 (operação): seção 6.</li>
+<li>Slides 49 a 53 (descritiva e redução): 7.1 e 7.2. Slides 54 a 57 (testes e escolha): 7.3 e 7.4. Slides 58 a 66 (testes um a um): 7.5. Slide 67 (efeito): 7.6.</li>
+<li>Slides 68 e 69 (atividade), 70 e 71 (exemplo completo), 72 e 73 (bibliografia): seção 8.</li>
+</ul>
+<div class="aviso"><b>O que é de apoio e não vem dos slides</b>
+<p>As perguntas que resumem cada categoria e cada fase; os exemplos (TDD, tabela comparativa A/B/C, resoluções); as explicações em português dos 33 nomes de ameaças (os slides trazem só os nomes); o sentido dos polos do contexto (off-line/on-line etc.); a lembrança dos erros tipo I e II e o cuidado de dizer &ldquo;não rejeitamos H<sub>0</sub>&rdquo;, que vêm de aulas anteriores; as associações entre decisões de planejamento e validades, e entre teste e medida de efeito. Se o professor deu outra explicação em sala, vale a dele.</p></div>
+<p class="fim">Fim do material.</p>
+</main>
+</body>
+</html>

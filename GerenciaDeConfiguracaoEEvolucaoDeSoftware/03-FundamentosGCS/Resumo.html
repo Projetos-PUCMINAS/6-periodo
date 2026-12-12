@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Fundamentos da GCS (PDF 1)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#conceito">1. Origem e definições<span class="tag">slides 5–28 · base</span></a><a href="#qualidade">2. GCS e qualidade<span class="tag">slides 29–33 · base</span></a><a href="#pilares">3. Os 3 pilares<span class="tag">slides 34–41 · alta</span></a><a href="#evolucao">4. Evolução da GCS<span class="tag">slides 42–54 · complementar</span></a><a href="#fluxo">5. Fluxo e atividades<span class="tag">slides 54–64 · alta</span></a><a href="#swebok">6. Os 7 tópicos SWEBOK<span class="tag">slides 65–100 · alta</span></a><a href="#beneficios">7. 10 benefícios<span class="tag">slides 101–105</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Fundamentos da Gerência de Configuração</h1>
+<p class="sub">Aula escrita baseada no PDF <b>1_fundamentos_gcs</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>1_fundamentos_gcs</b>. É a base da matéria: quase tudo dos PDFs seguintes (identificação, controle, auditoria, versões) parte daqui. Leia na ordem, faça o treinamento e só depois abra o gabarito.</p>
+<ul><li><span class="src">slide 22</span> = número <b>impresso</b> no slide do PDF (o PDF traz 2 slides por página).</li>
+<li><b>Quadro roxo</b> = explicação didática minha (não está nos slides). <b>Quadro vermelho</b> = como o assunto pode virar questão. <b>Quadro amarelo</b> = detalhe ou dúvida a conferir.</li>
+<li>Prioridade: <b>alta</b> = seções 3, 4 e 5; <b>base</b> = 1 e 2; <b>complementar</b> = 6.</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>A Gerência de Configuração (GC) existe para <b>identificar, controlar, registrar e verificar</b> o que compõe um sistema ao longo do tempo. Ela se apoia em 3 pilares (suporte, controle, serviço), tem um fluxo de trabalho, 4 atividades clássicas, 6 atividades do SWEBOK, ferramentas em 3 níveis e 10 benefícios.</div>
+
+<h2 class="sec" id="conceito">1. Origem, conceito e definições</h2>
+<p><span class="src">slides 5–28</span></p>
+<h3>Em palavras simples</h3>
+<p>Gerência de Configuração é a <b>organização e o gerenciamento dos elementos que compõem um sistema</b> <span class="src">slide 8</span>. "Configuração" vem da ideia de <i>dar forma</i> e de <i>ajustar opções ou parâmetros</i> de um programa ou equipamento <span class="src">slides 5–7</span>.</p>
+<h3>Evolução histórica: a padronização</h3>
+<p>A GC surgiu da necessidade humana de <b>produzir cópias quase idênticas</b> de produtos tangíveis e intangíveis; o conceito de "quase idêntico" variou em precisão ao longo da história <span class="src">slide 9</span>. A <b>padronização</b> é uma atividade central da GC e sempre esteve ligada à coordenação e à eficiência <span class="src">slide 12</span>.</p>
+<div class="tw"><table><tr><th>Época</th><th>Exemplo do professor</th><th>Slide</th></tr><tr><td>210 a.C.</td><td>Pontas de flechas dos guerreiros de terracota variavam de menos de 1 cm até 0,22 mm, mas eram consideradas idênticas para o período</td><td>10</td></tr><tr><td>Guerras Púnicas (264–146 a.C.)</td><td>Componentes substituíveis de quilhas de navios cartagineses (Museu de Marsala, Itália), que atendiam aos critérios de substituição da época</td><td>11</td></tr><tr><td>Mundo antigo</td><td>Calendário solar egípcio de 365 dias (prever inundações do Nilo); calendário lunissolar babilônico de 354 dias, usado com um calendário administrativo de 360 dias (fins fiscais e astronômicos)</td><td>14–15</td></tr><tr><td>Revolução Industrial</td><td>Padronização dos trilhos ferroviários nos EUA, adotada como padrão em 1886</td><td>16</td></tr><tr><td>Século XX</td><td>Grandes incêndios (Baltimore, 1904) levaram a acoplamentos de mangueiras padronizados</td><td>17</td></tr><tr><td>Século XXI</td><td>Cópias exatas de software: containers Docker, máquinas virtuais na nuvem e lojas de aplicativos garantem que todos recebam versões idênticas</td><td>18</td></tr></table></div>
+
+<h3>Definições formais</h3>
+<ul><li><b>Sistema:</b> combinação de elementos interativos organizados para atingir um ou mais propósitos específicos <span class="src">slide 19</span>.</li>
+<li><b>Configuração de um sistema</b> tem duas leituras no material: (1) as <b>características funcionais e físicas</b> de hardware ou software, estabelecidas na documentação técnica ou presentes no produto final <span class="src">slide 20</span>; (2) o <b>conjunto de versões específicas</b> de hardware, firmware ou software, combinadas segundo procedimentos definidos para atender a um objetivo particular <span class="src">slide 21</span>.</li>
+<li><b>Gerência de configuração</b> é a disciplina que <b>identifica a configuração de um sistema em pontos distintos no tempo</b> <span class="src">slide 22</span>.</li>
+<li><b>GCS (SCM):</b> disciplina voltada ao gerenciamento da <b>evolução</b> de sistemas computacionais, em todas as fases do ciclo de vida <span class="src">slide 23</span>. É processo de apoio que beneficia gerência de projetos, desenvolvimento, manutenção, garantia de qualidade, clientes e usuários <span class="src">slide 24</span>.</li>
+<li><b>Definição SWEBOK</b> (disciplina que aplica direção técnica e administrativa e supervisão para): <b>1)</b> identificar e documentar as características funcionais e físicas de um item de configuração; <b>2)</b> controlar alterações nelas; <b>3)</b> registrar e relatar o processamento e o status de implementação das mudanças; <b>4)</b> verificar a conformidade com os requisitos especificados <span class="src">slides 25–26</span>.</li>
+<li>Em outras palavras: é a <b>arte de identificar, organizar e controlar modificações</b> no software construído por uma equipe <span class="src">slide 27</span>. O objetivo é <b>maximizar a produtividade minimizando erros</b> <span class="src">slide 28</span>.</li></ul>
+<div class="box did"><b class="t">Explicação didática</b>As 4 verbos da definição SWEBOK são a cola de todo o curso: <b>identificar → controlar → registrar/relatar → verificar</b>. Mais adiante eles viram, na ordem, identificação de configuração, controle, contabilidade de status e auditoria.</div>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>Completar a definição formal pela lista de 4 ações; ou trocar "identifica a configuração em pontos distintos no tempo" por algo parecido ("em um único ponto"). Também: o objetivo da GCS é maximizar produtividade <i>minimizando erros</i>.</div>
+
+<div class="rev"><b>Revisão:</b> GC = organizar e gerenciar os elementos de um sistema; surgiu da necessidade de cópias quase idênticas (padronização); define configuração em pontos distintos no tempo; SWEBOK: identificar, controlar, registrar/relatar, verificar conformidade.</div>
+
+<h2 class="sec" id="qualidade">2. GCS e Garantia de Qualidade de Software (SQA)</h2>
+<p><span class="src">slides 29–33</span></p>
+<ul><li>A GCS está <b>intimamente relacionada</b> à Garantia de Qualidade de Software (SQA) <span class="src">slide 29</span>.</li>
+<li><b>SQA:</b> garantir que produtos e processos atendam aos requisitos especificados; planejar, executar e realizar atividades relacionadas à qualidade; incorporar confiança na qualidade por meio delas <span class="src">slide 30</span>.</li>
+<li>As atividades de GCS <b>contribuem diretamente</b> para os objetivos da SQA; em alguns projetos, requisitos específicos de qualidade <b>determinam</b> certas atividades de GCS <span class="src">slide 31</span>. (Relação nos dois sentidos.)</li>
+<li>Muitas organizações ainda têm dificuldade de entregar produtos confiáveis e usáveis dentro do orçamento e do prazo <span class="src">slide 32</span>. A GCS dá meios de gerenciar os processos de forma <b>estruturada, ordenada e produtiva</b>, cobre todas as áreas do ciclo de vida e impacta <b>dados e processos</b> <span class="src">slide 33</span>.</li></ul>
+<div class="rev"><b>Revisão:</b> GCS e SQA se ajudam: GCS contribui para os objetivos da qualidade; requisitos de qualidade podem exigir atividades de GCS.</div>
+
+<h2 class="sec" id="pilares">3. Os 3 pilares da GCS</h2>
+<p><span class="src">slides 34–41</span> Como disciplina de engenharia, a GCS oferece 3 pilares: <b>suporte, controle e serviço</b> <span class="src">slide 35</span>.</p>
+<div class="tw"><table><tr><th>Pilar</th><th>O que é</th><th>Slide</th></tr><tr><td><b>1. Suporte</b></td><td>A GCS apoia diretamente: engenheiros e desenvolvedores, o programa em si, a corporação e, em alguns casos, o cliente</td><td>36</td></tr><tr><td><b>2. Controle</b></td><td>A GCS gerencia e controla: especificações, documentos e desenhos; requisitos e ferramentas; software e outros itens entregáveis</td><td>37</td></tr><tr><td><b>3. Serviço</b></td><td>A GC atua como provedora de serviços: (1) apoiar pessoas; (2) gerenciar dados; (3) garantir que a equipe de GCS esteja bem treinada com recursos (orçamento e ferramentas), mantenha equilíbrio entre controle e suporte ajustado a cada programa e seja flexível para mudanças nas demandas de desenvolvedores, clientes, programas e da empresa</td><td>38–41</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>Pense em três perguntas: <b>quem eu ajudo?</b> (suporte), <b>o que eu guardo sob regra?</b> (controle), <b>como minha equipe se mantém capaz?</b> (serviço). O "equilíbrio entre controle e suporte" é a pegadinha: GC sem suporte vira burocracia; sem controle vira bagunça.</div>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>Associar uma frase ao pilar (ex.: "gerencia especificações, documentos e requisitos" = controle; "equipe bem treinada e flexível" = serviço; "apoia desenvolvedores, o programa, a corporação" = suporte).</div>
+
+<div class="rev"><b>Revisão:</b> Suporte (a quem apoia) · Controle (o que gerencia) · Serviço (apoiar pessoas, gerenciar dados, equipe treinada, equilíbrio e flexibilidade).</div>
+
+<h2 class="sec" id="evolucao">4. Evolução da GCS no desenvolvimento de software</h2>
+<p><span class="src">slides 42–54</span></p>
+<ul><li>O <b>processo</b> de GCS não mudou significativamente nas últimas décadas, mas o <b>ambiente</b> em que opera mudou muito e deve continuar mudando <span class="src">slides 42–43</span>.</li>
+<li>Migrou-se de <b>mainframes centralizados</b> (poucas linguagens, como COBOL e FORTRAN) para ambientes <b>descentralizados, em rede e baseados na Web</b>, com milhares de dispositivos, centenas de pacotes de software e dezenas de linguagens <span class="src">slides 44–46</span>.</li>
+<li>Os maiores impactos na GCS foram nas <b>ferramentas automatizadas</b> e nos <b>sistemas de bibliotecas</b> sobre os quais operam <span class="src">slide 48</span>.</li>
+<li><b>Até a década de 1990</b>, o foco era quase todo <b>controle de versões</b>, com poucas opções de fornecedores <span class="src">slide 49</span>.</li>
+<li>Hoje há centenas de ferramentas, do controle de versão simples a soluções que gerenciam e monitoram todo o ambiente de desenvolvimento e produção <span class="src">slide 51</span>.</li>
+<li><b>Ponto-chave:</b> o processo é basicamente imutável; <b>só os elementos gerenciados mudam</b> <span class="src">slides 52–53</span>.</li></ul>
+<h3>Ferramentas de controle de versão dos anos 1990 <span class="src">slide 50</span></h3>
+<div class="tw"><table><tr><th>Ferramenta</th><th>O que o slide diz</th></tr><tr><td><b>SCCS</b> (Source Code Control System)</td><td>Criado nos anos 1970; uma das primeiras ferramentas de controle de versão, com funcionalidades básicas de controle de alterações</td></tr><tr><td><b>RCS</b> (Revision Control System)</td><td>Desenvolvido em 1982; muito usado até os anos 1990; controle de arquivos individuais, sem bom suporte a projetos colaborativos grandes</td></tr><tr><td><b>CVS</b> (Concurrent Versions System)</td><td>Surgiu no fim dos anos 1980; amplamente adotado nos anos 1990</td></tr><tr><td><b>PVCS</b> (Polytron Version Control System)</td><td>Ferramenta comercial popular nos anos 1990; controle de versão e gerenciamento de mudanças em ambientes corporativos</td></tr><tr><td><b>ClearCase</b></td><td>Da Atria Software (depois IBM); robusta, ganhou espaço nos anos 1990</td></tr><tr><td><b>VSS</b> (Visual SourceSafe)</td><td>Da Microsoft, anos 1990; integrada ao ecossistema Windows, usada em projetos .NET e Visual Studio</td></tr></table></div>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>"O processo de GC mudou radicalmente" é falso: o processo é basicamente imutável; mudam as ferramentas e os elementos gerenciados. Também: associar RCS a arquivos individuais e VSS à Microsoft.</div>
+
+<div class="rev"><b>Revisão:</b> Processo estável, ambiente muda; até 1990 foco em controle de versão (SCCS, RCS, CVS, PVCS, ClearCase, VSS); hoje centenas de ferramentas.</div>
+
+<h2 class="sec" id="fluxo">5. Fluxo de trabalho e atividades da GCS</h2>
+<p><span class="src">slides 54–64</span> A GCS engloba as tarefas diárias de uma organização, no desenvolvimento ou na manutenção <span class="src">slide 54</span>.</p>
+<h3>Fluxo de trabalho (ciclo)</h3>
+<div class="flow"><span>1. Identificar mudança</span><i>→</i><span>2. Controlar mudança</span><i>→</i><span>3. Analisar implementação</span><i>→</i><span>Publicar/implantar</span><i>→</i><span>4. Reportar mudança</span></div>
+<p>Ao longo do ciclo de vida, as mudanças são <b>identificadas, controladas e gerenciadas</b> <span class="src">slide 55</span>. A etapa 3 (analisar implementação) serve para <b>garantir que a mudança esteja sendo implementada adequadamente</b> <span class="src">slide 56</span>.</p>
+<h3>As 4 atividades clássicas <span class="src">slides 57–62</span></h3>
+<div class="tw"><table><tr><th>Atividade</th><th>O que faz</th><th>Slide</th></tr><tr><td><b>1. Controle de versão</b></td><td>Controla as diversas versões dos componentes; garante que alterações de desenvolvedores diferentes não interfiram umas nas outras</td><td>58</td></tr><tr><td><b>2. Construção de sistema</b></td><td>Reúne componentes, dados e bibliotecas, compilando e ligando para criar um sistema executável</td><td>59</td></tr><tr><td><b>3. Gerenciamento de mudanças</b></td><td>Mantém controle das solicitações de mudança de clientes e desenvolvedores no software entregue; elabora custos e impactos; decide se e quando implementar</td><td>60</td></tr><tr><td><b>4. Gerenciamento de lançamentos (releases)</b></td><td>Prepara o software para lançamento externo e acompanha as versões lançadas para uso do cliente</td><td>61</td></tr></table></div>
+
+<p>No diagrama do slide 62: controle de versão gera <i>versões de componentes</i> → construção gera <i>versões de sistema</i> → gerenciamento de lançamentos gera <i>lançamentos do sistema</i>; o gerenciamento de mudanças recebe <i>propostas de mudança</i>.</p>
+<h3>As 6 atividades de GCS (SWEBOK) <span class="src">slides 63–64</span></h3>
+<ol><li>O gerenciamento e o planejamento do processo de GCS</li><li>A identificação de configurações de software</li><li>O controle de configurações de software</li><li>A contabilidade do status de configurações de software</li><li>A auditoria de configurações de software</li><li>O gerenciamento e entrega de versões de software</li></ol>
+
+<div class="box warn"><b class="t">Atenção: duas listas diferentes</b>O PDF traz <b>4 atividades</b> (controle de versão, construção, mudanças, lançamentos; slide 57) e <b>6 atividades</b> do SWEBOK (slides 63–64). Não são a mesma lista. Ao estudar, guarde de qual slide vem cada lista.</div>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>Dada a descrição ("reúne componentes, compila e liga"), dar o nome da atividade. Ou distinguir "contabilidade de status" (registrar e reportar) de "auditoria" (exame independente).</div>
+
+<div class="rev"><b>Revisão:</b> Fluxo: identificar → controlar → analisar implementação → reportar. 4 atividades: versão, construção, mudanças, lançamentos. 6 do SWEBOK: planejamento, identificação, controle, contabilidade, auditoria, lançamento e entrega.</div>
+
+<h2 class="sec" id="swebok">6. Área de conhecimento do SWEBOK: os 7 tópicos</h2>
+<p><span class="src">slides 65–90</span> A GCS se relaciona a <b>todas</b> as outras áreas da Engenharia de Software (requisitos, projeto, construção, teste, manutenção, processo, gerenciamento, qualidade, entre outras, <span class="src">slide 66</span>), porque seu objeto é o <b>artefato</b> produzido e usado em todo o processo <span class="src">slide 67</span>.</p>
+<div class="tw"><table><tr><th>#</th><th>Tópico</th><th>Em uma frase</th><th>Slide</th></tr><tr><td>1</td><td><b>Gerenciamento do processo de GCS</b></td><td>Controla a evolução e a integridade do produto: identifica elementos, gerencia e controla mudanças, verifica, registra e reporta. Exige planejamento cuidadoso, gerenciamento eficiente e compreensão do contexto organizacional e das restrições</td><td>70–73</td></tr><tr><td>2</td><td><b>Identificação de configuração</b></td><td>Identifica os itens a controlar, estabelece esquemas de identificação para itens e versões e define ferramentas e técnicas. <b>Base para as outras atividades</b></td><td>74</td></tr><tr><td>3</td><td><b>Controle de configuração</b></td><td>Gerencia mudanças no ciclo de vida: processo para decidir quais mudanças fazer, autoridade para aprovar, suporte à implementação, desvios formais e isenções. Gera informação para medir tráfego de mudanças, impacto (breakage) e retrabalho</td><td>75–78</td></tr><tr><td>4</td><td><b>Contabilidade do status (SCSA)</b></td><td>Registrar e reportar as informações necessárias para gerenciar a configuração com eficácia</td><td>79</td></tr><tr><td>5</td><td><b>Auditoria de configuração</b></td><td>Exame <b>independente</b> de produto(s) para avaliar conformidade com especificações, padrões, acordos contratuais ou outros critérios</td><td>80–86</td></tr><tr><td>6</td><td><b>Gerenciamento de lançamento e entrega</b></td><td>"Versão" = distribuição de um item de configuração para fora do ambiente de desenvolvimento (interna ou para clientes); pode ser preciso recriar versões e empacotar os materiais corretos; bibliotecas têm papel crucial</td><td>87–89</td></tr><tr><td>7</td><td><b>Ferramentas de GCS</b></td><td>Classificadas em 3 categorias (abaixo)</td><td>90</td></tr></table></div>
+
+<h3>Detalhes da auditoria <span class="src">slides 80–86</span></h3>
+<ul><li>Feita por <b>processo bem definido</b>, com papéis e responsabilidades diferentes para os auditores; cada auditoria deve ser planejada com cuidado e pode exigir várias pessoas em pouco tempo <span class="src">slides 81–82</span>. Ferramentas de apoio ajudam; auditorias informais podem ocorrer em pontos-chave do ciclo de vida <span class="src">slide 83</span>.</li>
+<li>Determina até que ponto um item satisfaz as características <b>funcionais e físicas</b> requeridas <span class="src">slide 84</span>.</li>
+<li>Duas auditorias formais podem ser exigidas por contratos de software crítico: <b>FCA</b> (Auditoria de Configuração Funcional: requisitos funcionais atendidos?) e <b>PCA</b> (Auditoria de Configuração Física: o produto corresponde às especificações físicas documentadas?) <span class="src">slide 85</span>. A conclusão bem-sucedida pode ser pré-requisito para estabelecer a <b>baseline</b> do produto <span class="src">slide 86</span>.</li></ul>
+<h3>As 3 categorias de ferramentas <span class="src">slides 90–100</span></h3>
+<div class="tw"><table><tr><th>Categoria</th><th>Para quem</th><th>O que inclui</th></tr><tr><td><b>Suporte individual</b> <span class="src">92–96</span></td><td>Organizações pequenas ou grupos sem variações complexas nos produtos</td><td>Controle de versão (rastreia e armazena itens como código-fonte e documentação externa); compilação e construção (compila e liga um executável; as mais avançadas fazem verificações de qualidade, testes de regressão e relatórios); controle de mudanças (solicitações de mudança e notificações de eventos, como mudança de status ou alcance de marcos)</td></tr><tr><td><b>Suporte a projetos</b> <span class="src">97–98</span></td><td>Organizações de médio a grande porte, com variantes de produtos e desenvolvimento paralelo, mas sem requisitos de certificação</td><td>Gestão de espaços de trabalho para equipes e integradores, com suporte a ambientes de desenvolvimento distribuídos</td></tr><tr><td><b>Suporte a processos organizacionais</b> <span class="src">99–100</span></td><td>Organizações com processos formais, incluindo requisitos de certificação</td><td>Automatizam partes de processos organizacionais; gerenciam fluxos de trabalho, papéis e responsabilidades (exemplo do slide: IBM Engineering Workflow Management)</td></tr></table></div>
+
+<div class="box did"><b class="t">Explicação didática</b>Os tópicos 2 a 5 são uma esteira: <b>identifico</b> o que existe → <b>controlo</b> as mudanças → <b>registro</b> o status → <b>audito</b> se bate com o que foi pedido. Já as ferramentas crescem em escala: indivíduo → projeto → organização.</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>FCA = <i>funcional</i> (requisitos); PCA = <i>física</i> (especificações físicas documentadas). Contabilidade do status <b>não</b> é auditoria: uma registra e reporta, a outra é exame independente. Ferramentas de suporte a projetos são para organizações <i>sem</i> requisitos de certificação; as de processos organizacionais atendem quem tem esses requisitos.</div>
+
+<div class="rev"><b>Revisão:</b> 7 tópicos do SWEBOK; identificação é a base; auditoria é independente (FCA e PCA; pré-requisito da baseline); 3 categorias de ferramentas: individual, projetos, processos organizacionais.</div>
+
+<h2 class="sec" id="beneficios">7. Os 10 benefícios da GCS</h2>
+<p><span class="src">slides 101–105</span> Beneficiam desenvolvedores, testadores, gerentes de projeto, profissionais de QA e clientes <span class="src">slide 101</span>.</p>
+<ol><li>Organiza e mantém a integridade do software</li><li>Ajuda no gerenciamento de ativos e rastreamento de mudanças</li><li>Garante configurações compatíveis e implementações corretas</li><li>Facilita rastreabilidade desde requisitos até o produto final</li><li>Reduz custos de manutenção e riscos legais</li><li>Melhora conformidade com padrões e requisitos do cliente</li><li>Proporciona ambiente estável e mensurável para desenvolvimento</li><li>Facilita auditorias, geração de relatórios e comunicação entre equipes</li><li>Permite reproduzir condições de produção e identificar responsabilidades</li><li>Contribui para melhorias contínuas e entrega de software de alta qualidade</li></ol>
+
+<div class="box did"><b class="t">Como memorizar</b>Agrupe: <b>integridade e controle</b> (1, 2, 3), <b>rastreabilidade e custo</b> (4, 5, 6), <b>ambiente e comunicação</b> (7, 8), <b>reprodução e qualidade</b> (9, 10).</div>
+
+<div class="rev"><b>Revisão:</b> 10 benefícios, para devs, testadores, gerentes, QA e clientes; palavras-chave: integridade, rastreabilidade, custos e riscos legais, auditoria, reprodução de produção.</div>
+
+<h2 class="sec" id="resumo">8. Revisão relâmpago</h2>
+<ul><li><b>GC:</b> organizar e gerenciar os elementos do sistema; identifica a configuração em pontos distintos no tempo.</li><li><b>SWEBOK:</b> identificar/documentar, controlar alterações, registrar/relatar, verificar conformidade.</li><li><b>3 pilares:</b> suporte · controle · serviço.</li><li><b>Processo imutável;</b> ferramentas e elementos mudam. Até os anos 1990, foco em controle de versão.</li><li><b>Fluxo:</b> identificar → controlar → analisar implementação → reportar.</li><li><b>4 atividades:</b> controle de versão · construção · mudanças · lançamentos. <b>6 do SWEBOK:</b> planejamento, identificação, controle, contabilidade, auditoria, lançamento/entrega.</li><li><b>Auditoria:</b> exame independente; FCA (funcional) e PCA (física); pode ser pré-requisito da baseline.</li><li><b>Ferramentas:</b> individual · projetos · processos organizacionais.</li><li><b>10 benefícios:</b> integridade, rastreabilidade, custos e riscos legais, auditoria, reprodução, qualidade.</li></ul>
+
+<h2 class="sec" id="treino">9. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">10. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">11. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">12. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>Duas listas de atividades:</b> 4 clássicas (slide 57) e 6 do SWEBOK (slides 63–64). Use a do slide pedido.</li><li><b>Slides 19–22:</b> a "configuração de um sistema" aparece com duas definições (características funcionais e físicas; conjunto de versões específicas). As duas são do professor.</li><li><b>Fluxo de trabalho (slides 55–56):</b> a posição exata das caixas no diagrama não sai do texto; a sequência 1→4 segue a numeração do slide. Confira a imagem se a questão cobrar a ordem.</li><li><b>Exemplos históricos (slides 10–18)</b> são contexto; é improvável cobrar datas exatas, mas as de 1886 (trilhos) e 1904 (Baltimore) estão no slide.</li><li><b>Slide 12 e 53:</b> "padronização" e "processo" são os pontos que o professor destaca.</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 1_fundamentos_gcs (SWEBOK v3 cap. 9; Sommerville; Pressman, conforme a bibliografia do próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "Segundo o material, a Gerência de Configuração é a disciplina que:", "o": ["Escreve o código-fonte do sistema", "Identifica a configuração de um sistema em pontos distintos no tempo", "Substitui a equipe de testes", "Define apenas o orçamento do projeto", "Cuida exclusivamente de hardware"], "a": 1, "e": "Slide 22. A GC se refere à organização e ao gerenciamento dos elementos que compõem um sistema (slide 8)."}, {"lv": "Básica", "t": "Quais são os 3 pilares da GCS?", "o": ["Suporte, controle e serviço", "Planejamento, execução e encerramento", "Identificação, auditoria e entrega", "Versão, build e release", "Custo, prazo e escopo"], "a": 0, "e": "Slide 35: suporte, controle e serviço."}, {"lv": "Básica", "t": "Qual pilar da GCS trata de gerenciar especificações, documentos, desenhos, requisitos, ferramentas e itens entregáveis?", "o": ["Suporte", "Serviço", "Controle", "Auditoria", "Contabilidade"], "a": 2, "e": "Slide 37: controle. O suporte (36) apoia desenvolvedores, o programa, a corporação e o cliente; o serviço (38–41) apoia pessoas, dados e a equipe de GCS."}, {"lv": "Básica", "t": "Qual a atividade da GCS que reúne componentes, dados e bibliotecas, compilando e ligando para criar um sistema executável?", "o": ["Controle de versão", "Gerenciamento de mudanças", "Gerenciamento de lançamentos", "Construção de sistema", "Auditoria"], "a": 3, "e": "Slide 59: construção de sistema."}, {"lv": "Básica", "t": "Até a década de 1990, o foco da GCS estava quase inteiramente em:", "o": ["Auditoria física", "Controle de versões", "Containers Docker", "Lojas de aplicativos", "Máquinas virtuais na nuvem"], "a": 1, "e": "Slide 49. Docker, VMs na nuvem e lojas de aplicativos aparecem como padronização do século XXI (slide 18)."}, {"lv": "Intermediária", "t": "Sobre a evolução da GCS, é correto afirmar:", "o": ["O processo mudou radicalmente, mas os elementos gerenciados são os mesmos", "O processo é basicamente imutável; só mudam os elementos gerenciados e o ambiente", "A GCS deixou de existir com os métodos ágeis", "Hoje só existem ferramentas de controle de versão simples", "Os mainframes continuam sendo o ambiente predominante"], "a": 1, "e": "Slides 42–43 e 52: o processo não muda; mudam os elementos gerenciados e o ambiente (descentralizado, em rede, baseado na Web)."}, {"lv": "Intermediária", "t": "Sobre a auditoria de configuração de software, considere:\nI. É um exame independente que avalia conformidade com especificações, padrões, acordos contratuais ou outros critérios.\nII. A FCA avalia se os requisitos funcionais foram atendidos.\nIII. A PCA verifica se o produto corresponde às especificações físicas documentadas.\nIV. Sua conclusão bem-sucedida nunca tem relação com a baseline.\nEstão corretas:", "o": ["Apenas I e II", "Apenas I, II e III", "Apenas II e IV", "Apenas III e IV", "I, II, III e IV"], "a": 1, "e": "I (slide 80), II e III (85) estão corretas. IV é falsa: o slide 86 diz que a conclusão pode ser pré-requisito para estabelecer a baseline do produto."}, {"lv": "Intermediária", "t": "Uma organização pequena, sem variações complexas nos produtos, precisa rastrear código-fonte, compilar e gerenciar solicitações de mudança. Que categoria de ferramentas de GCS é indicada?", "o": ["Suporte a processos organizacionais", "Suporte a projetos", "Suporte individual", "Nenhuma, pois GCS é só para grandes empresas", "Somente ferramentas de auditoria"], "a": 2, "e": "Slides 92–96: ferramentas de suporte individual (controle de versão, compilação e construção, controle de mudanças) são adequadas a organizações pequenas ou grupos sem variações complexas."}, {"lv": "Intermediária", "t": "Qual alternativa liga corretamente a categoria de ferramenta ao perfil de organização?", "o": ["Suporte a projetos: organizações com requisitos de certificação", "Suporte a processos organizacionais: organizações com processos formais, incluindo certificação", "Suporte individual: organizações de grande porte com desenvolvimento paralelo", "Suporte a projetos: apenas grupos de uma pessoa", "Suporte a processos organizacionais: apenas equipes pequenas sem processo"], "a": 1, "e": "Slides 97–100: projetos = médio a grande porte, variantes e desenvolvimento paralelo, sem certificação; processos organizacionais = processos formais, com certificação."}, {"lv": "Intermediária", "t": "Qual tópico da área de conhecimento de GCS fornece a base para as outras atividades?", "o": ["Auditoria de configuração", "Contabilidade do status", "Identificação de configuração", "Gerenciamento de lançamento", "Ferramentas de GCS"], "a": 2, "e": "Slide 74: a identificação de configuração (itens a controlar, esquemas de identificação, ferramentas e técnicas) fornece a base para as outras atividades."}, {"lv": "Intermediária", "t": "Qual par de atividades é corretamente descrito?", "o": ["Contabilidade do status: exame independente de conformidade", "Auditoria: registrar e reportar informações de configuração", "Contabilidade do status: registrar e reportar as informações necessárias para gerenciar a configuração; auditoria: exame independente de conformidade", "Controle: apenas definir esquemas de nomeação", "Identificação: aprovar desvios formais"], "a": 2, "e": "Slides 79 (contabilidade do status) e 80 (auditoria). Aprovar mudanças e tratar desvios é o controle (76–77)."}, {"lv": "Avançada", "t": "I. As atividades de GCS contribuem diretamente para os objetivos da Garantia de Qualidade de Software.\nPORQUE\nII. Em alguns contextos de projeto, requisitos específicos de qualidade determinam certas atividades de GCS.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 1, "e": "Slide 31: as duas são verdadeiras e descrevem a relação nos dois sentidos, mas II não explica I (II é o sentido inverso da relação)."}, {"lv": "Avançada", "t": "I. O processo de GCS mudou muito nas últimas décadas.\nPORQUE\nII. As ferramentas automatizadas e os sistemas de bibliotecas tiveram os impactos mais significativos na GCS.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 2, "e": "A I é falsa: o processo não mudou significativamente (slide 42) e é basicamente imutável (52). A II é verdadeira (slide 48)."}, {"lv": "Avançada", "t": "Uma equipe quer garantir que uma mudança já aprovada esteja sendo implementada adequadamente. Em qual etapa do fluxo de trabalho do gerenciamento de configuração isso se encaixa?", "o": ["1. Identificar mudança", "2. Controlar mudança", "3. Analisar implementação", "4. Reportar mudança", "Nenhuma das etapas"], "a": 2, "e": "Slide 56: a análise da implementação serve para garantir que a mudança esteja sendo implementada adequadamente."}, {"lv": "Avançada", "t": "Segundo o material, as informações derivadas do controle de configuração de software são úteis para medir:", "o": ["Apenas o número de desenvolvedores", "O tráfego de mudanças, o impacto de alterações (breakage) e aspectos de retrabalho", "Somente o custo do hardware", "A idade dos mainframes", "O número de linhas de COBOL"], "a": 1, "e": "Slide 78. O controle envolve decidir quais mudanças fazer, a autoridade para aprovar, suporte à implementação, desvios formais e isenções (slides 76–77)."}, {"lv": "Avançada", "t": "Sobre o gerenciamento de lançamento e entrega, o material afirma que \"versão\" no contexto da GCS refere-se a:", "o": ["Qualquer commit no repositório local", "A distribuição de um item de configuração para fora do ambiente de desenvolvimento, incluindo versões internas e distribuições a clientes", "Somente a versão final entregue ao cliente", "A documentação interna do projeto", "O backup diário do servidor"], "a": 1, "e": "Slide 87. Quando há versões para plataformas ou capacidades distintas, pode ser preciso recriar versões específicas e empacotar os materiais corretos (88); as bibliotecas têm papel crucial (89)."}, {"lv": "Avançada", "t": "Qual conjunto corresponde às 6 atividades de GCS do SWEBOK listadas no material?", "o": ["Planejamento do processo, identificação, controle, contabilidade do status, auditoria e gerenciamento/entrega de versões", "Controle de versão, construção, mudanças e lançamentos (apenas 4)", "Análise, projeto, codificação, teste, implantação e manutenção", "Suporte, controle, serviço, auditoria, build e release", "Alpha, beta, RC, release, correções e patches"], "a": 0, "e": "Slides 63–64. A B é a lista das 4 atividades clássicas (slide 57); a C é um ciclo de desenvolvimento; a D mistura os pilares; a E são estágios de versão (outra aula)."}];
+var KEY="estudo1";
+var GROUPS=[["Teoria (slides)", ["Origem, conceito e definições (5–28)", "GCS e qualidade (29–33)", "3 pilares (34–41)", "Evolução da GCS e ferramentas dos anos 1990 (42–54)", "Fluxo e atividades (54–64)", "7 tópicos do SWEBOK, auditoria FCA/PCA (65–90)", "Categorias de ferramentas (90–100)", "10 benefícios (101–105)"]], ["Memorização", ["Definição SWEBOK (4 ações)", "3 pilares e o que cada um faz", "4 atividades e 6 atividades", "FCA × PCA", "3 categorias de ferramentas e perfil de cada", "10 benefícios"]], ["Exercícios", ["Questões 1–5", "Questões 6–10", "Questões 11–16", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

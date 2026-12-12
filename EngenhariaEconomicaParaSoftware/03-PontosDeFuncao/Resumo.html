@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APF na Prática: Estudo de Caso e Exercícios — Guia de Estudo</title>
+<style>
+:root{
+  --bg:#f5f4fb;
+  --panel:#ffffff;
+  --ink:#211b34;
+  --ink-soft:#544d6b;
+  --brand:#5b3a91;
+  --brand-2:#7a53b8;
+  --brand-soft:#ede6f8;
+  --gold:#e0a92d;
+  --gold-soft:#fdf3dd;
+  --green:#1f8a5f;
+  --green-soft:#e4f6ee;
+  --red:#c23b3b;
+  --red-soft:#fbe7e7;
+  --purple:#a1467a;
+  --purple-soft:#f7e6f1;
+  --border:#e4dff0;
+  --radius:16px;
+  --shadow:0 4px 18px rgba(91,58,145,.09);
+  --maxw:900px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#171226; --panel:#1e1832; --ink:#f0edf9; --ink-soft:#b7abcf;
+    --brand:#b598e8; --brand-2:#9873d1; --brand-soft:#2b2247; --gold:#f0c25a; --gold-soft:#2c2513;
+    --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+    --purple:#e0a1c8; --purple-soft:#3a2436; --border:#332a4d; --shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171226; --panel:#1e1832; --ink:#f0edf9; --ink-soft:#b7abcf;
+  --brand:#b598e8; --brand-2:#9873d1; --brand-soft:#2b2247; --gold:#f0c25a; --gold-soft:#2c2513;
+  --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+  --purple:#e0a1c8; --purple-soft:#3a2436; --border:#332a4d; --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;
+  scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));
+}
+img,svg{max-width:100%;}
+::selection{background:var(--gold-soft);}
+
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:var(--brand); color:#fff;
+  padding:env(safe-area-inset-top,0px) 0 0 0;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.topbar-inner{
+  max-width:var(--maxw); margin:0 auto; padding:10px 16px;
+  display:flex; align-items:center; gap:10px; justify-content:space-between;
+}
+.brandline{display:flex; flex-direction:column; line-height:1.2;}
+.brandline b{font-size:14px;}
+.brandline span{font-size:11px; opacity:.85;}
+.progress-wrap{flex:1; max-width:160px; height:6px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin:0 8px;}
+.progress-bar{height:100%; width:0%; background:var(--gold); transition:width .3s;}
+.icon-btn{
+  background:rgba(255,255,255,.15); border:none; color:#fff; border-radius:10px;
+  width:34px; height:34px; font-size:16px; cursor:pointer; flex:none;
+}
+.icon-btn:active{transform:scale(.94);}
+
+.navstrip{
+  overflow-x:auto; white-space:nowrap; background:var(--brand-2);
+  -webkit-overflow-scrolling:touch;
+}
+.navstrip::-webkit-scrollbar{display:none;}
+.navstrip-inner{display:inline-flex; gap:6px; padding:8px 12px; max-width:var(--maxw); margin:0 auto;}
+.navchip{
+  display:inline-block; padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.12);
+  color:#fff; font-size:12.5px; text-decoration:none; white-space:nowrap; border:1px solid rgba(255,255,255,.18);
+}
+.navchip.done{background:var(--gold); color:#402d00; font-weight:700; border-color:transparent;}
+
+main{max-width:var(--maxw); margin:0 auto; padding:18px 14px 70px;}
+section.block{
+  scroll-margin-top:120px;
+  margin-bottom:34px;
+}
+.block-head{
+  display:flex; align-items:center; gap:10px; margin-bottom:6px;
+}
+.block-num{
+  background:var(--brand); color:#fff; font-weight:800; font-size:13px;
+  width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex:none;
+}
+.block-head h2{margin:0; font-size:19px; color:var(--brand);}
+.block-sub{color:var(--ink-soft); font-size:13.5px; margin:0 0 14px 40px;}
+
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.card h3{margin-top:0; font-size:16px; color:var(--brand);}
+.card h4{font-size:14.5px; color:var(--brand-2); margin:14px 0 6px;}
+.card p{margin:6px 0;}
+.lead{font-size:15.5px;}
+.small{font-size:12.5px; color:var(--ink-soft);}
+
+.tag{
+  display:inline-block; font-size:11px; font-weight:700; letter-spacing:.02em;
+  padding:3px 9px; border-radius:99px; margin:0 6px 6px 0; text-transform:uppercase;
+}
+.tag.simple{background:var(--green-soft); color:var(--green);}
+.tag.deep{background:var(--brand-soft); color:var(--brand-2);}
+.tag.exam{background:var(--gold-soft); color:#8a6800;}
+.tag.warn{background:var(--red-soft); color:var(--red);}
+.tag.confuse{background:var(--purple-soft); color:var(--purple);}
+
+.box{border-radius:14px; padding:14px 14px; margin:12px 0; border:1px solid transparent;}
+.box b.box-title{display:block; margin-bottom:6px; font-size:13.5px;}
+.box.simple{background:var(--green-soft); border-color:#bfe8d4;}
+.box.deep{background:var(--brand-soft); border-color:#d5c3ef;}
+.box.exam{background:var(--gold-soft); border-color:#f0dca0;}
+.box.warn{background:var(--red-soft); border-color:#f0c4c4;}
+.box.confuse{background:var(--purple-soft); border-color:#e8c3db;}
+.box.why{background:var(--bg); border-color:var(--border);}
+
+details.acc{
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  margin:10px 0; overflow:hidden;
+}
+details.acc>summary{
+  list-style:none; cursor:pointer; padding:13px 14px; font-weight:700; font-size:14.5px;
+  display:flex; align-items:center; gap:8px; color:var(--brand); user-select:none;
+}
+details.acc>summary::-webkit-details-marker{display:none;}
+details.acc>summary::before{
+  content:"▸"; display:inline-block; transition:transform .18s; color:var(--gold); font-size:13px;
+}
+details.acc[open]>summary::before{transform:rotate(90deg);}
+details.acc .acc-body{padding:0 14px 14px; font-size:14.5px;}
+details.acc .acc-body p{margin:6px 0;}
+
+.tbl-wrap{overflow-x:auto; border-radius:12px; border:1px solid var(--border);}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:420px;}
+table th{background:var(--brand); color:#fff; text-align:left; padding:9px 10px; font-size:12.5px;}
+table td{padding:9px 10px; border-top:1px solid var(--border); vertical-align:top;}
+table tr:nth-child(even) td{background:var(--bg);}
+
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0; justify-content:center;}
+.flow-step{
+  background:var(--brand-soft); border:1.5px solid var(--brand-2); color:var(--brand);
+  border-radius:12px; padding:9px 12px; font-size:12.5px; font-weight:700; text-align:center; min-width:88px;
+}
+.flow-step.gold{background:var(--gold-soft); border-color:var(--gold); color:#8a6800;}
+.flow-step.green{background:var(--green-soft); border-color:var(--green); color:var(--green);}
+.flow-step.red{background:var(--red-soft); border-color:var(--red); color:var(--red);}
+.flow-arrow{color:var(--ink-soft); font-size:18px; font-weight:700;}
+.flow-vert{flex-direction:column; align-items:stretch;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+@media (max-width:520px){.grid2{grid-template-columns:1fr;}}
+.mini-card{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:13px;}
+.mini-card b{color:var(--brand);}
+
+.recall{
+  background:var(--panel); border:2px solid var(--brand); border-radius:14px; padding:14px; margin:16px 0;
+}
+.recall b.recall-title{color:var(--brand); font-size:14px; display:flex; align-items:center; gap:6px;}
+.recall ul{margin:8px 0 0; padding-left:20px; font-size:13.5px;}
+.recall li{margin-bottom:5px;}
+
+.quiz{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin:12px 0;}
+.quiz p.q{font-weight:700; font-size:14px; margin:0 0 10px;}
+.quiz .opts{display:flex; flex-direction:column; gap:7px;}
+.opt-btn{
+  text-align:left; background:var(--bg); border:1.5px solid var(--border); border-radius:10px;
+  padding:9px 11px; font-size:13.5px; cursor:pointer; color:var(--ink); font-family:inherit;
+}
+.opt-btn:active{transform:scale(.99);}
+.opt-btn.correct{background:var(--green-soft); border-color:var(--green); font-weight:700;}
+.opt-btn.wrong{background:var(--red-soft); border-color:var(--red);}
+.opt-btn[disabled]{cursor:default;}
+.feedback{margin-top:9px; font-size:13px; padding:8px 10px; border-radius:8px; display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:var(--green-soft); color:var(--green);}
+.feedback.bad{background:var(--red-soft); color:var(--red);}
+
+.block-review{
+  background:var(--brand); color:#fff; border-radius:14px; padding:14px 16px; margin-top:14px;
+}
+.block-review b{display:block; margin-bottom:6px; font-size:13.5px; color:var(--gold);}
+.block-review p{margin:4px 0; font-size:13.5px;}
+
+.tabbar{display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; -webkit-overflow-scrolling:touch;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tabbtn{
+  flex:none; background:var(--panel); border:1px solid var(--border); color:var(--ink-soft);
+  padding:9px 13px; border-radius:99px; font-size:13px; font-weight:700; cursor:pointer;
+}
+.tabbtn.active{background:var(--brand); color:#fff; border-color:var(--brand);}
+.tabpane{display:none;}
+.tabpane.active{display:block;}
+
+.timeline{border-left:3px solid var(--brand-2); margin-left:8px; padding-left:16px;}
+.tl-item{position:relative; margin-bottom:16px;}
+.tl-item::before{
+  content:""; position:absolute; left:-21.5px; top:4px; width:11px; height:11px; border-radius:50%;
+  background:var(--gold); border:2px solid var(--brand);
+}
+.tl-item h4{margin:0 0 4px;}
+
+footer.credits{text-align:center; color:var(--ink-soft); font-size:12px; padding:20px 14px 40px;}
+
+.fab{
+  position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:60;
+  background:var(--gold); color:#402d00; border:none; width:46px; height:46px; border-radius:50%;
+  font-size:18px; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer;
+}
+
+h1.title{font-size:22px; color:var(--brand); margin:6px 0 2px;}
+.subtitle{color:var(--ink-soft); font-size:14px; margin:0 0 18px;}
+hr.sep{border:none; border-top:1px dashed var(--border); margin:22px 0;}
+sup{font-size:70%;}
+.calc-line{font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin:5px 0;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandline">
+      <b>🧮 APF na Prática</b>
+      <span>Estudo de Caso e Exercícios</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <button class="icon-btn" id="themeBtn" title="Alternar tema" onclick="toggleTheme()">🌓</button>
+  </div>
+  <div class="navstrip">
+    <div class="navstrip-inner" id="navstripInner">
+      <a class="navchip" data-target="intro" href="#intro">Início</a>
+      <a class="navchip" data-target="b1" href="#b1">1. Precificação</a>
+      <a class="navchip" data-target="b2" href="#b2">2. Escopo/Fronteira</a>
+      <a class="navchip" data-target="b3" href="#b3">3. Funções de Dados</a>
+      <a class="navchip" data-target="b4" href="#b4">4. Transacionais</a>
+      <a class="navchip" data-target="b5" href="#b5">5. Ajuste e Custo</a>
+      <a class="navchip" data-target="b6" href="#b6">6. Estudo de Caso</a>
+      <a class="navchip" data-target="b7" href="#b7">7. Exercícios</a>
+      <a class="navchip" data-target="final" href="#final">🏁 Revisão Final</a>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section class="block" id="intro">
+  <h1 class="title">Bem-vindo(a) 👋</h1>
+  <p class="subtitle">Engenharia Econômica para Software — APF na Prática: Estudo de Caso e Exercícios</p>
+  <div class="card">
+    <h3>Sobre este guia</h3>
+    <p class="lead">Este guia cobre <b>apenas</b> os quatro materiais mais recentes: <i>Aula 5 – Pontos de Função</i>, <i>Aula 6 – Pontos de Função (exemplos)</i>, o <i>Estudo de Caso — Sistema de Controle de Ponto</i> e a <i>Lista 2 com Gabarito</i>. É a continuação prática da Análise de Pontos de Função: menos teoria nova, mais <b>exemplos resolvidos passo a passo</b> — exatamente o que cai na prova.</p>
+    <div class="grid2">
+      <div class="mini-card"><b>🟢 Verde "Simples"</b><br>a ideia em linguagem do dia a dia.</div>
+      <div class="mini-card"><b>🔵 Azul "Aprofundando"</b><br>o nível técnico cobrado na prova.</div>
+      <div class="mini-card"><b>🟡 Dourado "Cai na prova"</b><br>o que é essencial memorizar.</div>
+      <div class="mini-card"><b>🟣 Roxo "Não confunda"</b><br>conceitos parecidos que se misturam.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Mapa deste guia</h3>
+    <div class="flow flow-vert" style="align-items:stretch">
+      <div class="flow-step gold">1. Planejamento de Projetos e Precificação de Software</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">2. Escopo da Contagem e Fronteira da Aplicação (revisitado)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">3. Funções de Dados — exemplo de cálculo completo</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">4. Funções Transacionais — EE, SE, CE na prática</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">5. Fator de Ajuste + Esforço, Prazo e Custo (exemplo completo)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">6. Estudo de Caso: Sistema de Controle de Ponto</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step red">7. Lista de Exercícios Resolvidos (com gabarito)</div>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 1 ===================== -->
+<section class="block" id="b1">
+  <div class="block-head"><div class="block-num">1</div><h2>Planejamento de Projetos e Precificação</h2></div>
+  <p class="block-sub">Antes da APF: como o preço de um software é formado (Aula 5)</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Antes de disputar um contrato, uma empresa precisa saber quanto vai <b>custar</b> desenvolver o software, para então decidir quanto vai <b>cobrar</b> do cliente. Isso parece simples, mas envolve muito mais do que somar salários.</p>
+  </div>
+
+  <div class="card">
+    <h3>Ponto de partida: estimar os custos</h3>
+    <span class="tag deep">Aprofundando</span>
+    <div class="flow">
+      <div class="flow-step gold">Estabelecer o esforço necessário por atividade</div>
+      <div class="flow-arrow">➜</div>
+      <div class="flow-step">Calcular o custo total das atividades</div>
+      <div class="flow-arrow">➜</div>
+      <div class="flow-step red">Calcular o preço proposto ao cliente</div>
+    </div>
+    <div class="box exam"><b class="box-title">🟡 Cai na prova</b>Quando se estima o custo do esforço, <b>não</b> se deve simplesmente multiplicar o salário das pessoas pelo tempo gasto. É preciso incluir também os <b>custos gerais da organização</b> (espaço de escritório, administração etc.), rateados proporcionalmente entre os projetos.</div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Os 3 parâmetros principais para calcular custos de um projeto</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — DECORAR</span>
+      <div class="grid2">
+        <div class="mini-card"><b>Custos de esforço</b><br>Salários dos engenheiros de software e gerentes</div>
+        <div class="mini-card"><b>Custos de hardware e software</b><br>Inclui manutenção de hardware e suporte de software</div>
+        <div class="mini-card"><b>Custos de viagem e treinamento</b></div>
+      </div>
+      <p>Na maioria dos projetos, o <b>maior custo é o de esforço</b>. Por isso, deve-se estimar o esforço total (em <b>pessoas-mês</b>) necessário, fazer a melhor estimativa possível e depois <b>adicionar uma contingência</b> (tempo e esforço extras), caso a estimativa inicial tenha sido otimista.</p>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>Precificação de Software: preço ≠ custo + lucro (na prática)</h3>
+    <span class="tag deep">Aprofundando</span>
+    <p>Em teoria, preço = custo de desenvolvimento + lucro. Na prática, a relação é mais complexa — envolve preocupações organizacionais, riscos do projeto e o tipo de contrato usado.</p>
+    <h4>Fatores que fazem o preço variar (além do custo puro)</h4>
+    <div class="tbl-wrap"><table>
+      <tr><th>Fator</th><th>Como influencia o preço</th></tr>
+      <tr><td>Termos contratuais</td><td>Se o cliente deixa o desenvolvedor manter a propriedade do código-fonte (reuso em outros projetos), o preço cobrado pode ser reduzido</td></tr>
+      <tr><td>Incerteza da estimativa de custos</td><td>Se a organização não tem certeza da estimativa, pode aumentar o preço com uma contingência além do lucro normal</td></tr>
+      <tr><td>Saúde financeira</td><td>Empresas com problemas financeiros podem baixar o preço para fechar contrato — fluxo de caixa importa mais que lucro em momentos difíceis</td></tr>
+      <tr><td>Oportunidade de mercado</td><td>Cotar um preço baixo para entrar em um novo segmento, aceitando lucro baixo em troca de experiência/reputação</td></tr>
+      <tr><td>Volatilidade de requisitos</td><td>Se requisitos tendem a mudar, o preço inicial pode ser reduzido para ganhar o contrato — cobrando mais depois pelas mudanças</td></tr>
+    </table></div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ A Crise do Software (Pressman, 2006)</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova</span>
+      <p>Pressman identificou os principais sintomas da crise do software:</p>
+      <ul>
+        <li>A produtividade não tem acompanhado a demanda por serviços;</li>
+        <li>A qualidade do software, em alguns sistemas, não é adequada;</li>
+        <li><b>As estimativas de prazo e custo são frequentemente imprecisas.</b></li>
+      </ul>
+      <p>Este último sintoma está ligado a um dos principais problemas da indústria: a <b>falta de previsibilidade</b> de custo e prazo de projetos de software.</p>
+      <h4>Consequências da falta de previsibilidade</h4>
+      <div class="grid2">
+        <div class="mini-card">Conflitos entre gerente e equipe</div>
+        <div class="mini-card">Baixa autoestima da equipe</div>
+        <div class="mini-card">Entrega de software de baixa qualidade</div>
+        <div class="mini-card">Perda de imagem da organização</div>
+        <div class="mini-card">Cancelamento do projeto</div>
+      </div>
+      <div class="box why"><b class="box-title">💡 Por isso a APF importa</b>É justamente para reduzir essa imprevisibilidade que se investe em processos de estimativas efetivos — como a Análise de Pontos de Função — melhorando a previsibilidade de custo, prazo e esforço.</div>
+    </div>
+  </details>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Não basta multiplicar salário × tempo: é preciso incluir custos gerais da organização.</li>
+      <li>3 parâmetros de custo: esforço (o maior), hardware/software, viagem/treinamento.</li>
+      <li>Precificação real ≠ custo + lucro simples: depende de termos contratuais, incerteza, saúde financeira, oportunidade de mercado, volatilidade de requisitos.</li>
+      <li>Crise do software (Pressman, 2006): baixa produtividade, baixa qualidade, estimativas imprecisas — gerando falta de previsibilidade.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Segundo a aula, qual é geralmente o maior componente de custo em um projeto de software?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Custos de hardware</button>
+      <button class="opt-btn" data-correct="true">Custos de esforço (salários)</button>
+      <button class="opt-btn" data-correct="false">Custos de viagem e treinamento</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Por que uma empresa com problemas financeiros pode optar por baixar o preço de uma proposta, segundo a tabela de precificação?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Porque a lei exige preços baixos nesse caso</button>
+      <button class="opt-btn" data-correct="true">Porque o fluxo de caixa é mais importante que o lucro em períodos econômicos difíceis</button>
+      <button class="opt-btn" data-correct="false">Porque assim ela paga menos impostos</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 2 ===================== -->
+<section class="block" id="b2">
+  <div class="block-head"><div class="block-num">2</div><h2>Escopo da Contagem e Fronteira da Aplicação</h2></div>
+  <p class="block-sub">Revisitando o conceito mais cobrado da APF, com um exemplo novo (Aula 5)</p>
+
+  <div class="card">
+    <h3>Os 5 objetivos da APF (reforçando)</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="grid2">
+      <div class="mini-card">Determinar o tamanho do produto a partir de suas funcionalidades, como medida consistente entre projetos/organizações</div>
+      <div class="mini-card">Medir o tamanho para avaliar produtividade e qualidade do desenvolvimento</div>
+      <div class="mini-card">Determinar o tamanho para estimar custo e recursos (desenvolvimento, melhoria, manutenção)</div>
+      <div class="mini-card">Obter informações para normalizar dados e comparar softwares entre si</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Exemplo: separando RH do Financeiro</h3>
+    <span class="tag deep">Aprofundando</span>
+    <p>Se o propósito é delimitar o escopo de um <b>sistema de RH</b>, separando-o do <b>Financeiro</b>, o foco da contagem recai sobre o RH — mesmo que se possam referenciar informações do Financeiro (que fica <b>externo</b> ao escopo).</p>
+    <p>Como a <b>visão do usuário</b> é que RH e Financeiro são áreas com funcionalidades distintas, o Financeiro <b>não pertence</b> ao escopo do sistema de RH que está sendo contado.</p>
+    <div class="grid2">
+      <div class="mini-card"><b>Onde estão os dados do sistema de RH?</b><br>No <b>ALI</b> (Arquivo Lógico Interno) — estão dentro da fronteira.</div>
+      <div class="mini-card"><b>Onde estão os dados do sistema Financeiro?</b><br>No <b>AIE</b> (Arquivo de Interface Externa) — são externos à fronteira do sistema desenvolvido, mas referenciados por ele.</div>
+    </div>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: Escopo × Fronteira</b>
+    <b>Fronteira da aplicação</b> = a interface conceitual entre a aplicação e os usuários externos — define o que é <i>externo</i> à aplicação.<br>
+    <b>Escopo</b> = o conjunto (ou subconjunto) de software de tamanho conhecido que será medido — delimita <i>tudo aquilo que não faz parte</i> do sistema a ser desenvolvido.<br>
+    Na prática: a fronteira é a "linha no mapa"; o escopo é "o que você decidiu incluir dentro dessa linha".
+  </div>
+
+  <div class="card">
+    <h3>As 5 informações que devem ser identificadas e contadas</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="grid2">
+      <div class="mini-card"><b>AIE</b> — Arquivo de Interface Externa</div>
+      <div class="mini-card"><b>ALI</b> — Arquivo Lógico Interno</div>
+      <div class="mini-card"><b>CE</b> — Consulta Externa</div>
+      <div class="mini-card"><b>EE</b> — Entrada Externa</div>
+      <div class="mini-card"><b>SE</b> — Saída Externa</div>
+    </div>
+    <p class="small">As duas primeiras (AIE, ALI) são <b>Funções de Dados</b>; as três últimas (CE, EE, SE) são <b>Funções de Transação</b>.</p>
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>A fronteira define o que é externo; o escopo define o que será medido (o que está "dentro do subconjunto conhecido").</li>
+      <li>No exemplo RH × Financeiro: dados de RH → ALI; dados do Financeiro (referenciados, mas mantidos fora) → AIE.</li>
+      <li>5 elementos a contar: ALI, AIE (dados) + EE, SE, CE (transações).</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No exemplo do sistema de RH que referencia dados do Financeiro, como são classificados os dados do Financeiro?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">ALI, pois são mantidos dentro do sistema de RH</button>
+      <button class="opt-btn" data-correct="true">AIE, pois são apenas referenciados e mantidos fora da fronteira do sistema de RH</button>
+      <button class="opt-btn" data-correct="false">EE, pois entram dados no sistema</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 3 ===================== -->
+<section class="block" id="b3">
+  <div class="block-head"><div class="block-num">3</div><h2>Funções de Dados — Exemplo de Cálculo Completo</h2></div>
+  <p class="block-sub">ALI, AIE, DER/ID e RLR/RL na prática (Aula 5 e 6)</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Contar uma Função de Dados é como preencher uma ficha: primeiro você identifica "quem" é o dado (ALI ou AIE), depois conta "quantos campos" ele tem (DER) e "quantos subgrupos" existem dentro dele (RLR), e finalmente descobre a complexidade e o peso em pontos.</p>
+  </div>
+
+  <div class="card">
+    <h3>Vocabulário: sinônimos usados nas aulas</h3>
+    <span class="tag warn">Atenção aos nomes alternativos</span>
+    <div class="grid2">
+      <div class="mini-card"><b>DER</b> = ID (item de dado) = "Tipo de Dado" (TD)</div>
+      <div class="mini-card"><b>RLR</b> = RL (registro lógico) = "Tipo de Registro" (TR)</div>
+    </div>
+    <p class="small">Por padrão, <b>todo ALI ou AIE contém pelo menos 1 RL/RLR</b>. Os campos/atributos únicos (não repetidos) dentro de um ALI/AIE — incluindo chaves estrangeiras mantidas no arquivo — são os itens de dados (ID/DER), e cada um deve ser contado uma única vez.</p>
+  </div>
+
+  <div class="card">
+    <h3>📋 Exemplo completo (Sistema de Controle de Ponto)</h3>
+    <span class="tag exam">Cai na prova — modelo de tabela</span>
+    <p>Este é o formato exato de tabela usado para contar Funções de Dados:</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Descrição</th><th>Tipo</th><th>TD (DER)</th><th>TR (RLR)</th><th>Complexidade</th><th>Pontos</th></tr>
+      <tr><td>Pessoa (do Controle de Segurança)</td><td>AIE</td><td>4</td><td>1</td><td>Baixa</td><td>5</td></tr>
+      <tr><td>Apontamento</td><td>ALI</td><td>4</td><td>1</td><td>Baixa</td><td>7</td></tr>
+      <tr><td>Justificativa</td><td>ALI</td><td>3</td><td>1</td><td>Baixa</td><td>7</td></tr>
+    </table></div>
+    <p class="small"><b>Legenda:</b> Pessoa (AIE) contém matrícula, nome, senha criptografada e tipo (gerente/trabalhador) — referenciada de outra aplicação (Controle de Segurança). Apontamento (ALI) contém matrícula, data, horário de entrada, horário de saída. Justificativa (ALI) contém matrícula, data, texto.</p>
+  </div>
+
+  <details class="acc" open>
+    <summary>▸ Por que "Baixa"? Mostrando a tabela de complexidade em ação</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>Tabela de Complexidade das Funções de Dados (TD × TR, também vista como DER × RLR):</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>TR (RLR) \ TD (DER)</th><th>&lt; 20</th><th>20 – 50</th><th>&gt; 50</th></tr>
+        <tr><td>1</td><td>Baixa</td><td>Baixa</td><td>Média</td></tr>
+        <tr><td>2 – 5</td><td>Baixa</td><td>Média</td><td>Alta</td></tr>
+        <tr><td>&gt; 5</td><td>Média</td><td>Alta</td><td>Alta</td></tr>
+      </table></div>
+      <p>Aplicando ao exemplo: "Pessoa" tem TD=4, TR=1 → cruzando linha "1" com coluna "&lt;20" → <b>Baixa</b>. O mesmo raciocínio vale para Apontamento e Justificativa.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Convertendo complexidade em Pontos de Função (pesos)</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — DECORAR esta tabela</span>
+      <div class="tbl-wrap"><table>
+        <tr><th>Complexidade</th><th>ALI</th><th>AIE</th></tr>
+        <tr><td>Baixa</td><td>7</td><td>5</td></tr>
+        <tr><td>Média</td><td>10</td><td>7</td></tr>
+        <tr><td>Alta</td><td>15</td><td>10</td></tr>
+      </table></div>
+      <p>Por isso: Pessoa (AIE, Baixa) = <b>5</b> pontos; Apontamento (ALI, Baixa) = <b>7</b> pontos; Justificativa (ALI, Baixa) = <b>7</b> pontos.</p>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>🧮 Consolidando: a fórmula "ADD"</h3>
+    <span class="tag exam">Cai na prova — fórmula-chave</span>
+    <p>O total de pontos de função <b>não ajustados</b> das Funções de Dados (e, depois, somado às Transacionais) recebe o nome de <b>ADD</b>. Fórmula geral (juntando dados + transações):</p>
+    <div class="box exam">
+      <p style="text-align:center; font-size:15px; font-weight:800;">ADD = (ALI × peso) + (AIE × peso) + (EE × peso) + (SE × peso) + (CE × peso)</p>
+    </div>
+    <p class="small">Ou seja: para cada tipo de função encontrada, multiplique a <b>quantidade</b> pelo <b>peso</b> correspondente à complexidade, e some tudo.</p>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Exemplos de contagem de DER: quando 1 campo pode ser 1 ou 4 DERs</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p><b>Exemplo 1 (granularidade):</b> A Aplicação A identifica um endereço como: rua, cidade, estado e CEP separadamente → <b>4 DERs</b>. A Aplicação B vê o mesmo endereço como um único bloco de dados → <b>1 DER</b>.</p>
+      <p><b>Exemplo 2 (compartilhamento entre aplicações):</b> A Aplicação X mantém/referencia um ALI com CPF, Nome, Rua, Caixa Postal, Cidade, Estado e CEP → <b>7 DERs</b>. A Aplicação Z mantém/referencia apenas Nome, Cidade e Estado desse mesmo dado → <b>3 DERs</b>.</p>
+      <div class="box why"><b class="box-title">💡 O porquê</b>A contagem de DER depende de <b>como cada aplicação específica usa o dado</b> — não existe uma resposta universal "esse dado sempre vale X DERs". O que importa é a visão do usuário daquela aplicação em particular.</div>
+    </div>
+  </details>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>DER=ID=TD (campos); RLR=RL=TR (subgrupos). Todo ALI/AIE tem no mínimo 1 RLR.</li>
+      <li>Complexidade cruza TD × TR numa tabela 3×3 (Baixa/Média/Alta).</li>
+      <li>Pesos: ALI (7/10/15) e AIE (5/7/10), conforme complexidade Baixa/Média/Alta.</li>
+      <li>A contagem de DER depende da visão/granularidade de cada aplicação específica — pode variar entre sistemas para o "mesmo" dado do mundo real.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No exemplo do Sistema de Controle de Ponto, por que "Pessoa" foi classificada como AIE, e não ALI?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Porque tem poucos atributos</button>
+      <button class="opt-btn" data-correct="true">Porque pertence a outra aplicação (Controle de Segurança) e é apenas referenciada pelo Controle de Ponto</button>
+      <button class="opt-btn" data-correct="false">Porque é uma tabela de banco de dados</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Um ALI com TD (DER) = 15 e TR (RLR) = 3 tem qual complexidade, e qual seu peso em pontos?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Baixa, 7 pontos</button>
+      <button class="opt-btn" data-correct="true">Média, 10 pontos</button>
+      <button class="opt-btn" data-correct="false">Alta, 15 pontos</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 4 ===================== -->
+<section class="block" id="b4">
+  <div class="block-head"><div class="block-num">4</div><h2>Funções Transacionais na Prática</h2></div>
+  <p class="block-sub">EE, SE e CE com exemplos reais (Aula 6)</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Toda vez que o usuário faz algo que "atravessa a fronteira" do sistema — clica em salvar, pede um relatório, faz uma busca — isso é uma função transacional. A pergunta que decide o tipo é sempre: <b>o que essa ação faz de mais importante?</b></p>
+  </div>
+
+  <div class="card">
+    <h3>Exemplos concretos de cada tipo</h3>
+    <span class="tag exam">Cai na prova</span>
+    <div class="grid2">
+      <div class="mini-card"><b>EE — Entrada Externa</b><br>Janela que permite adicionar, excluir ou alterar registros em um arquivo lógico (ex.: 4 operações = 4 EEs, cada uma Complexidade Baixa = 3 pontos). Nomes típicos: incluir, alterar, excluir, editar, registrar, gravar, carregar.</div>
+      <div class="mini-card"><b>SE — Saída Externa</b><br>Relatório de cartão de crédito com totalização (Complexidade Baixa = 4 pontos). Também: relatórios que atualizam arquivos, consultas com cálculos ou dados derivados.</div>
+      <div class="mini-card"><b>CE — Consulta Externa</b><br>Consulta de Restituição de IR — sem cálculo, só recuperação (Complexidade Baixa = 3 pontos). Também: drop-downs dinâmicos, menus dinâmicos.</div>
+    </div>
+  </div>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Pegadinha: múltiplas formas do "mesmo" relatório</b>
+    Se você identificar <b>múltiplas formas de apresentação</b> de um relatório a partir de um mesmo processamento específico (ex.: o mesmo relatório em PDF e em tela), conte apenas <b>1 SE</b> — não uma para cada formato.
+  </div>
+
+  <div class="box warn">
+    <b class="box-title">⚠️ Ajuda on-line não é SE</b>
+    Informações de ajuda on-line (help) devem ser contadas como <b>CE</b> (Consulta Externa), nunca como SE — mesmo que "pareçam" uma saída de informação.
+  </div>
+
+  <details class="acc">
+    <summary>▸ Conceito: o que é um "Processo Elementar"?</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p><b>Processo Elementar</b> = a menor quantidade de atividade com significado para o usuário final. Inclusão, alteração, consulta e exclusão são os mais comuns.</p>
+      <p><b>Atenção:</b> regras de negócio podem alterar um registro. Um único rótulo como <i>"Alterar dados"</i> pode, na verdade, contemplar vários processos de negócio distintos por trás — é preciso investigar o que realmente acontece, não só o nome do botão.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Conceito: o que é "Informação de Controle"?</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p><b>Informação de Controle</b> = dados que influenciam <b>um processo elementar</b> da aplicação, especificando o quê, quando ou como os dados devem ser processados (são parâmetros, não o "conteúdo" em si).</p>
+      <div class="grid2">
+        <div class="mini-card"><b>O quê:</b> um campo especifica que o cálculo da parcela deve considerar só o valor vencido ou o valor corrigido com juros/multa</div>
+        <div class="mini-card"><b>Quando:</b> uma enquete tem fechamento automático definido pela data de encerramento</div>
+        <div class="mini-card"><b>Como:</b> ao comprar uma passagem, o cliente escolhe receber a confirmação por e-mail, SMS ou fax</div>
+      </div>
+      <p class="small">Exemplo clássico: em uma loja virtual, a <b>forma de pagamento</b> é uma informação de controle — determina <i>como</i> o processo ocorrerá (boleto, débito, cartão), e cada forma tem um tratamento diferenciado.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ 📐 A tabela mais detalhada: Lógica de Processamento × Tipo de Transação</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — a tabela mais completa para diferenciar EE/SE/CE</span>
+      <p>Esta tabela mostra, para cada um dos 13 "tipos de lógica de processamento", se cada tipo de transação <b>Pode</b>, <b>Deve</b> ou <b>Não</b> realizá-la (* = ao menos uma dessas lógicas precisa estar presente para qualificar a transação):</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Lógica de Processamento</th><th>EE</th><th>SE</th><th>CE</th></tr>
+        <tr><td>1. Realização de validações</td><td>Pode</td><td>Pode</td><td>Pode</td></tr>
+        <tr><td>2. Cálculos e fórmulas matemáticas</td><td>Pode</td><td><b>Deve*</b></td><td><b>Não</b></td></tr>
+        <tr><td>3. Conversão de equivalência entre montantes</td><td>Pode</td><td>Pode</td><td>Pode</td></tr>
+        <tr><td>4. Comparar múltiplos conjuntos de dados não filtrados</td><td>Pode</td><td>Pode</td><td>Pode</td></tr>
+        <tr><td>5. Analisar condições para determinar qual se aplica</td><td>Pode</td><td>Pode</td><td>Pode</td></tr>
+        <tr><td>6. Um ou mais ALI são atualizados</td><td><b>Deve*</b></td><td><b>Deve*</b></td><td><b>Não</b></td></tr>
+        <tr><td>7. Um ou mais ALI/AIE são referenciados</td><td>Pode</td><td>Pode</td><td>Deve</td></tr>
+        <tr><td>8. Dados/informações de controle são recuperados</td><td>Pode</td><td>Pode</td><td>Deve</td></tr>
+        <tr><td>9. Dados derivados são criados</td><td>Pode</td><td><b>Deve*</b></td><td><b>Não</b></td></tr>
+        <tr><td>10. O comportamento do sistema é alterado</td><td><b>Deve*</b></td><td><b>Deve*</b></td><td><b>Não</b></td></tr>
+        <tr><td>11. Preparar/apresentar informação fora da fronteira</td><td>Pode</td><td>Deve</td><td>Deve</td></tr>
+        <tr><td>12. Aceitar dados que entram na fronteira</td><td>Deve</td><td>Pode</td><td>Pode</td></tr>
+        <tr><td>13. Dados são ordenados/organizados</td><td>Pode</td><td>Pode</td><td>Pode</td></tr>
+      </table></div>
+      <div class="box exam"><b class="box-title">🟡 A regra de ouro para diferenciar SE de CE</b>Se a transação tem <b>cálculo/fórmula (#2)</b>, <b>cria dados derivados (#9)</b>, <b>atualiza um ALI (#6)</b> ou <b>altera o comportamento do sistema (#10)</b> → é <b>SE</b>. Se nenhuma dessas 4 lógicas está presente → é <b>CE</b>.</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>Relacionamento entre Intenção Primária e Tipo de Transação</h3>
+    <span class="tag deep">Aprofundando</span>
+    <div class="tbl-wrap"><table>
+      <tr><th>Função</th><th>EE</th><th>SE</th><th>CE</th></tr>
+      <tr><td>Alterar o comportamento da aplicação</td><td>IP</td><td>F</td><td>N/A</td></tr>
+      <tr><td>Manter um ou mais ALIs</td><td>IP</td><td>F</td><td>N/A</td></tr>
+      <tr><td>Apresentar informações ao usuário</td><td>F</td><td>IP</td><td>IP</td></tr>
+    </table></div>
+    <p class="small"><b>IP</b> = intenção primária do tipo de função. <b>F</b> = função que às vezes está presente, mas não é a intenção primária. <b>N/A</b> = esse tipo de função não pode executar essa função.</p>
+  </div>
+
+  <div class="card">
+    <h3>Pesos das Funções Transacionais (tabela final)</h3>
+    <span class="tag exam">Cai na prova — DECORAR</span>
+    <div class="tbl-wrap"><table>
+      <tr><th>Complexidade</th><th>EE</th><th>SE</th><th>CE</th></tr>
+      <tr><td>Baixa</td><td>3</td><td>4</td><td>3</td></tr>
+      <tr><td>Média</td><td>4</td><td>5</td><td>4</td></tr>
+      <tr><td>Alta</td><td>6</td><td>7</td><td>6</td></tr>
+    </table></div>
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>EE: incluir/alterar/excluir (mantém ALI ou altera comportamento). SE: apresenta com processamento lógico (cálculo/dado derivado). CE: apresenta sem processamento lógico (só recupera).</li>
+      <li>Ajuda on-line = sempre CE, nunca SE.</li>
+      <li>Múltiplas formas de um mesmo relatório = conta como 1 único SE.</li>
+      <li>Processo Elementar = menor unidade com significado para o usuário. Informação de Controle = parâmetro que diz "o quê/quando/como" processar.</li>
+      <li>A lógica de processamento (cálculo, dado derivado, atualização de ALI, mudança de comportamento) é o critério mais confiável para diferenciar SE de CE.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Uma tela de ajuda on-line (help) de um sistema deve ser contada como qual tipo de função?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">SE (Saída Externa)</button>
+      <button class="opt-btn" data-correct="true">CE (Consulta Externa)</button>
+      <button class="opt-btn" data-correct="false">EE (Entrada Externa)</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Se um mesmo processamento gera um relatório que pode ser visualizado em tela OU exportado em PDF, quantas SEs devem ser contadas?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Apenas 1 SE</button>
+      <button class="opt-btn" data-correct="false">2 SEs, uma para cada formato</button>
+      <button class="opt-btn" data-correct="false">Nenhuma, isso é uma CE</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Qual das lógicas de processamento a seguir é EXCLUSIVA de EE (ou seja, o único tipo que "Deve" possuí-la para se qualificar)?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="true">Aceitar dados que entram na fronteira da aplicação</button>
+      <button class="opt-btn" data-correct="false">Realizar validações</button>
+      <button class="opt-btn" data-correct="false">Ordenar dados</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="block-review">
+    <b>🔁 Revisão rápida (Blocos 1 a 4)</b>
+    <p>Antes de contar Pontos de Função, é preciso entender que o preço de um software envolve muito mais que custo + lucro (contratos, incerteza, saúde financeira, mercado, requisitos). A crise do software (Pressman) mostra por que a previsibilidade de custo/prazo é crítica — e é aí que a APF entra. Escopo e Fronteira definem o que conta; Funções de Dados (ALI/AIE) e Transacionais (EE/SE/CE) são contadas com base em tabelas de complexidade, sempre pensando na visão do usuário.</p>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 5 ===================== -->
+<section class="block" id="b5">
+  <div class="block-head"><div class="block-num">5</div><h2>Fator de Ajuste, Esforço, Prazo e Custo</h2></div>
+  <p class="block-sub">Do PF Não Ajustado até o R$ final — um exemplo do início ao fim (Aula 6)</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Depois de contar todas as funções, falta um último ajuste fino (o Fator de Ajuste) — e então os Pontos de Função viram números que todo gerente entende: horas, dias e reais.</p>
+  </div>
+
+  <div class="card">
+    <h3>🧾 Exemplo do início ao fim: Cadastro de Clientes</h3>
+    <span class="tag exam">Cai na prova — exemplo modelo completo</span>
+    <p><i>"Calcule os pontos de função para um sistema que mantém um Cadastro de Clientes onde é possível tirar uma listagem por ordem alfabética e exportar o cadastro para outro sistema através de um arquivo texto."</i></p>
+    <h4>Passo 1 — Identificação das funções</h4>
+    <div class="grid2">
+      <div class="mini-card">ALI = 1 (Arquivo de Clientes)</div>
+      <div class="mini-card">AIE = 0</div>
+      <div class="mini-card">EE = 1 (Processo de inclusão)</div>
+      <div class="mini-card">SE = 1 (Listagem por ordem alfabética)</div>
+      <div class="mini-card">CE = 1 (Exportação de arquivo texto)</div>
+    </div>
+    <p class="small">Neste exemplo, considera-se que <b>todos os tipos de função têm complexidade Baixa</b>.</p>
+
+    <h4>Passo 2 — Calcular ADD (PF Não Ajustado)</h4>
+    <div class="calc-line">ADD = ALI×7 + AIE×5 + EE×3 + SE×4 + CE×3</div>
+    <div class="calc-line">ADD = 1×7 + 0×5 + 1×3 + 1×4 + 1×3</div>
+    <div class="calc-line"><b>ADD = 17 (Pontos de Função Não Ajustados)</b></div>
+
+    <h4>Passo 3 — Calcular o Fator de Ajuste (VAF)</h4>
+    <p class="small">Suponha que a soma dos níveis de influência das 14 características gerais do sistema (TDI) tenha dado 45:</p>
+    <div class="calc-line">VAF = (TDI × 0,01) + 0,65</div>
+    <div class="calc-line">VAF = (45 × 0,01) + 0,65 = 0,45 + 0,65</div>
+    <div class="calc-line"><b>VAF = 1,1 (Fator de Ajuste)</b></div>
+
+    <h4>Passo 4 — Calcular o AFP (PF Ajustado)</h4>
+    <div class="calc-line">AFP = ADD × VAF</div>
+    <div class="calc-line">AFP = 17 × 1,1</div>
+    <div class="calc-line"><b>AFP = 18,7 Pontos de Função Ajustados</b></div>
+
+    <h4>Passo 5 — Estimar Esforço, Prazo e Custo</h4>
+    <p class="small">Premissas do exemplo: produtividade média = 10 horas/PF; jornada de trabalho = 6 horas/dia; equipe = 4 pessoas; valor da hora de trabalho = R$ 25,00.</p>
+    <div class="calc-line">Esforço = Produtividade (h/PF) × Tamanho (PF) = 10 × 18,7</div>
+    <div class="calc-line"><b>Esforço = 187 horas</b></div>
+    <div class="calc-line">Prazo = Esforço / (nº pessoas × horas por dia) = 187 / (4 × 6)</div>
+    <div class="calc-line"><b>Prazo ≈ 7,8 dias</b></div>
+    <div class="calc-line">Custo = Esforço (h) × valor da hora = 187 × 25</div>
+    <div class="calc-line"><b>Custo = R$ 4.675,00</b></div>
+  </div>
+
+  <div class="box exam">
+    <b class="box-title">🟡 As 3 fórmulas de aplicação da APF — DECORAR</b>
+    <p><b>Produtividade no desenvolvimento</b> = Horas por PF (H/PF)</p>
+    <p><b>Esforço de desenvolvimento</b> = Produtividade (H/PF) × Tamanho (PF)</p>
+    <p><b>Custo de software</b> = Tamanho (PF) × Custo (R$/PF)</p>
+    <p class="small">Repare no paralelo com a estimativa por Linhas de Código vista anteriormente (Esforço = LOC/produtividade, Custo = LOC×custo unitário) — a lógica é a mesma, só troca "LOC" por "PF".</p>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Outras aplicações práticas da APF</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <div class="grid2">
+        <div class="mini-card"><b>Taxa de produção de software</b><br>PF / Mês ; PF / Ano</div>
+        <div class="mini-card"><b>Taxa de manutenção de software</b><br>PF de manutenção / PF do aplicativo</div>
+      </div>
+      <p class="small">Essas taxas ajudam a comparar a produtividade de diferentes equipes/projetos ao longo do tempo, sempre usando Pontos de Função como unidade comum (independente de tecnologia).</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Um segundo exemplo de Fator de Ajuste (TDI = 34)</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>Em outro sistema, apurou-se o nível de influência das 14 características gerais, somando <b>TDI = 34</b>:</p>
+      <div class="calc-line">VAF = (34 × 0,01) + 0,65 = 0,34 + 0,65</div>
+      <div class="calc-line"><b>VAF = 0,99</b></div>
+      <div class="box why"><b class="box-title">💡 Reparo importante</b>Quando o VAF é próximo de <b>1,0</b> (nem muito acima, nem muito abaixo), significa que o Fator de Ajuste quase não altera o PF Não Ajustado — o sistema tem uma influência "mediana" das características gerais.</div>
+    </div>
+  </details>
+
+  <div class="box confuse">
+    <b class="box-title">🟣 Não confunda: ADD × AFP × VAF</b>
+    <b>ADD</b> = soma dos Pontos de Função <b>Não Ajustados</b> (dados + transações, antes do ajuste).<br>
+    <b>VAF</b> = o Fator de Ajuste em si (o multiplicador, calculado a partir do TDI).<br>
+    <b>AFP</b> = o resultado final: PF <b>Ajustado</b> = ADD × VAF.
+  </div>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Fórmula do Fator de Ajuste: VAF = (TDI × 0,01) + 0,65.</li>
+      <li>Fórmula final: AFP = ADD × VAF.</li>
+      <li>Esforço = Produtividade (h/PF) × Tamanho (PF). Custo = Tamanho (PF) × Custo (R$/PF). Prazo = Esforço / (pessoas × horas/dia).</li>
+      <li>Exemplo completo: ADD=17 → VAF=1,1 → AFP=18,7 → Esforço=187h → Prazo≈7,8 dias → Custo=R$4.675,00.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">Se ADD = 20 e o TDI (soma dos níveis de influência) = 30, qual é o AFP (PF Ajustado)?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">18,0</button>
+      <button class="opt-btn" data-correct="true">19,0</button>
+      <button class="opt-btn" data-correct="false">20,95</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Como se calcula o Esforço de desenvolvimento a partir dos Pontos de Função?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Esforço = Tamanho (PF) × Custo (R$/PF)</button>
+      <button class="opt-btn" data-correct="true">Esforço = Produtividade (H/PF) × Tamanho (PF)</button>
+      <button class="opt-btn" data-correct="false">Esforço = TDI × 0,01</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 6 ===================== -->
+<section class="block" id="b6">
+  <div class="block-head"><div class="block-num">6</div><h2>Estudo de Caso: Sistema de Controle de Ponto</h2></div>
+  <p class="block-sub">Um exemplo completo e realista de contagem de APF, do requisito ao resultado final</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Este é o exemplo "oficial" mais completo do curso: um pequeno sistema onde o <b>trabalhador</b> registra entrada/saída, e o <b>gerente</b> acompanha a presença de todos. Vamos ver a documentação completa e, no final, a contagem de Pontos de Função.</p>
+  </div>
+
+  <div class="card">
+    <h3>📄 A documentação completa de um sistema (para fins de APF)</h3>
+    <span class="tag exam">Cai na prova — o que compõe a documentação</span>
+    <div class="grid2">
+      <div class="mini-card">Descrição do sistema</div>
+      <div class="mini-card">Lista de atores</div>
+      <div class="mini-card">Lista de casos de uso</div>
+      <div class="mini-card">Especificação dos casos de uso</div>
+      <div class="mini-card">Diagrama de classes</div>
+      <div class="mini-card">Diagrama de entidades e relacionamentos</div>
+      <div class="mini-card">Identificação e classificação das funcionalidades</div>
+      <div class="mini-card">Sumário da contagem de PF não ajustados</div>
+    </div>
+  </div>
+
+  <details class="acc" open>
+    <summary>▸ Descrição do Sistema e Atores</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p>Em um Sistema de Controle de Pontos, um trabalhador registra suas entradas e saídas do ambiente de trabalho. Se esquecer de fazê-lo, justifica a ocorrência. Ele pode acompanhar sua presença com os totais de horas trabalhadas em um período. Cada trabalhador só acessa suas próprias informações. O gerente pode emitir um relatório com a presença de todos os funcionários.</p>
+      <p><b>Atores:</b> Trabalhador e Gerente.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Casos de Uso Identificados</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <ol>
+        <li>Registrar presença (caso de uso base)</li>
+        <li>Registrar justificativa (caso de uso de <b>extensão</b> de "Registrar presença")</li>
+        <li>Acompanhar presença (caso de uso base)</li>
+        <li>Emitir relatório de presenças (caso de uso base)</li>
+        <li>Efetuar login (caso de uso base)</li>
+      </ol>
+      <p class="small">O Trabalhador interage com: Efetuar login, Acompanhar presença, Registrar presença (que pode se estender para Registrar justificativa). O Gerente interage com: Efetuar login e Emitir relatório de presenças.</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Especificação resumida dos casos de uso</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p><b>Registrar Presença</b> (ator: Trabalhador): permite inserir, excluir ou alterar informações de entrada/saída em uma data. O trabalhador escolhe data atual ou passada; para datas passadas, deve informar horário e justificativa. Possui fluxos de exceção para evitar: entrada sem saída anterior (E3), exclusão inconsistente (E4), sobreposição de horários (E5), falta de justificativa (E6).</p>
+      <p><b>Registrar Justificativa</b> (chamado por extensão de Registrar Presença): abre uma tela para o trabalhador digitar livremente um texto de justificativa.</p>
+      <p><b>Acompanhar Presença</b> (ator: Trabalhador): mostra os registros de apontamento e justificativas entre duas datas escolhidas, com o total de horas do período.</p>
+      <p><b>Emitir Relatório de Presença</b> (ator: Gerente): mostra, para todos os trabalhadores, matrícula, nome, total de horas e número de justificativas em um período; permite imprimir o relatório.</p>
+      <p><b>Efetuar Login</b> (atores: Trabalhador e Gerente): usuário informa matrícula/senha; o sistema valida cadastro e senha, e libera as opções conforme o tipo de usuário (trabalhador ou gerente).</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Diagrama de Classes e Modelo de Entidades e Relacionamentos</summary>
+    <div class="acc-body">
+      <span class="tag deep">Aprofundando</span>
+      <p><b>Classes:</b> <i>Pessoa</i> (senha, nome, tipo — vem de outra aplicação, "Controle de Segurança") 1—0..* <i>Ponto</i> (data, horário de entrada, horário de saída) via relação "Bate"; e 1—0..* <i>Justificativa</i> (data, justificativa) via relação "Documenta".</p>
+      <p><b>Modelo físico (ER):</b> a classe Justificativa foi mapeada em <b>duas tabelas</b>: <i>Justificativa</i> (matrícula, data) e <i>Linhas</i> (matrícula, data, linha, texto) — decisão motivada pelo banco de dados não suportar campos do tipo <i>memo</i> (texto de tamanho indefinido), já que o usuário pode escrever uma justificativa de tamanho arbitrário.</p>
+      <div class="box why"><b class="box-title">💡 Por que isso importa para a contagem de PF</b>Mesmo sendo <b>duas tabelas físicas</b> (Justificativa + Linhas), do ponto de vista da APF isso continua sendo <b>um único ALI lógico</b> — reforçando a regra "arquivo lógico ≠ tabela física".</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <h3>📊 Tabela final: Planilha de Contagem de Pontos de Função</h3>
+    <span class="tag exam">Cai na prova — resultado final memorável: 50 PF</span>
+    <div class="tbl-wrap"><table>
+      <tr><th>Nome da Função</th><th>Tipo</th><th>TD</th><th>AR/TR</th><th>Complexidade</th><th>Contribuição</th></tr>
+      <tr><td>Pessoa (do Controle de Segurança)</td><td>AIE</td><td>4</td><td>1</td><td>Baixa</td><td>5</td></tr>
+      <tr><td>Apontamento</td><td>ALI</td><td>4</td><td>1</td><td>Baixa</td><td>7</td></tr>
+      <tr><td>Justificativa</td><td>ALI</td><td>3</td><td>1</td><td>Baixa</td><td>7</td></tr>
+      <tr><td>Login</td><td>SE</td><td>4</td><td>1</td><td>Baixa</td><td>4</td></tr>
+      <tr><td>Registro de Ponto</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+      <tr><td>Consulta Apontamento Diário</td><td>CE</td><td>5</td><td>1</td><td>Baixa</td><td>3</td></tr>
+      <tr><td>Apontamento c/ Justificativa</td><td>EE</td><td>5</td><td>2</td><td>Média</td><td>4</td></tr>
+      <tr><td>Exclusão de Apontamento</td><td>EE</td><td>2</td><td>2</td><td>Baixa</td><td>3</td></tr>
+      <tr><td>Alteração de Apontamento</td><td>EE</td><td>5</td><td>2</td><td>Média</td><td>4</td></tr>
+      <tr><td>Acompanhar Presença</td><td>SE</td><td>10</td><td>3</td><td>Média</td><td>5</td></tr>
+      <tr><td>Emitir Relatório de Presença</td><td>SE</td><td>9</td><td>3</td><td>Média</td><td>5</td></tr>
+      <tr><td colspan="5" style="text-align:right"><b>Total de Pontos de Função</b></td><td><b>50</b></td></tr>
+    </table></div>
+    <p class="small"><b>Legenda:</b> TD = quantidade de tipos de dado (DERs); AR = quantidade de arquivos referenciados; TR = quantidade de tipos de registro (RLRs).</p>
+    <div class="box exam"><b class="box-title">🟡 Note o "Login" classificado como SE</b>Embora "Login" pareça uma simples validação, aqui foi classificado como <b>SE</b> — porque, além de verificar a senha, ele determina quais opções o usuário verá (altera o comportamento da aplicação conforme o tipo de usuário), o que é uma lógica de processamento típica de SE.</div>
+  </div>
+
+  <details class="acc">
+    <summary>▸ Questões para Fixação (do material original)</summary>
+    <div class="acc-body">
+      <span class="tag deep">Perguntas para reflexão — respondidas nos blocos anteriores</span>
+      <ol>
+        <li>Quais são os objetivos da análise de pontos de função? <i>(ver Bloco 2)</i></li>
+        <li>Cite dois benefícios da análise de pontos de função. <i>(ver Bloco 1 e "Decore Isto")</i></li>
+        <li>Uma aplicação em C++ com 1232 PF: quantos PF terá a mesma aplicação em VB 6.0 + Oracle + RUP? <b>A mesma quantidade de PF</b> — porque a APF é independente de tecnologia/linguagem/metodologia; o que muda é o esforço/produtividade para implementá-los, não o tamanho funcional.</li>
+        <li>Defina visão do usuário. <i>(ver guia anterior: descrição das funções do negócio, na linguagem do usuário, aprovada por ele)</i></li>
+        <li>Dois exemplos de documentos que representem a visão do usuário: história de usuário, especificação de casos de uso, protótipos de interface, proposta de projeto.</li>
+        <li>Diferença entre estimativa e medição: <b>estimativa</b> é uma previsão feita antes de os requisitos estarem completamente definidos (aproximação); <b>medição</b> é a contagem real feita a partir de requisitos completos e documentados — só é possível medir de fato quando a especificação está fechada.</li>
+        <li>Importância dos requisitos para a APF: sem requisitos claros não há como identificar corretamente ALIs, AIEs e transações; o desenvolvedor tem papel de ajudar a esclarecer e formalizar os requisitos junto ao usuário, mas a contagem deve refletir a <b>visão do usuário</b>, não a solução técnica.</li>
+        <li>3 tipos de contagem: Projeto de Desenvolvimento, Projeto de Manutenção, Aplicação já Instalada — vistos em detalhe no guia anterior (fórmulas DFP, EFP, AFP).</li>
+        <li>Escopo da contagem × Fronteira da aplicação: <i>(ver Bloco 2 deste guia)</i>.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>O Sistema de Controle de Ponto totaliza <b>50 Pontos de Função Não Ajustados</b>.</li>
+      <li>3 Funções de Dados (Pessoa=AIE, Apontamento=ALI, Justificativa=ALI) + 8 Funções Transacionais.</li>
+      <li>Duas tabelas físicas (Justificativa + Linhas) podem representar um único ALI lógico.</li>
+      <li>A contagem de PF é <b>independente de linguagem/tecnologia/metodologia</b> — 1232 PF em C++ continuam sendo 1232 PF em VB6+Oracle+RUP.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No Estudo de Caso, quantos Pontos de Função Não Ajustados o Sistema de Controle de Ponto totalizou?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">31</button>
+      <button class="opt-btn" data-correct="true">50</button>
+      <button class="opt-btn" data-correct="false">85</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Uma aplicação foi dimensionada em 1232 PF quando desenvolvida em C++. Se a mesma aplicação for reescrita em VB 6.0 com Oracle e metodologia RUP, quantos PF ela terá?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Menos PF, pois VB é mais produtivo</button>
+      <button class="opt-btn" data-correct="true">1232 PF — o tamanho funcional não muda, pois a APF é independente de tecnologia</button>
+      <button class="opt-btn" data-correct="false">Mais PF, pois Oracle exige mais funções</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Por que a classe "Justificativa" foi mapeada em duas tabelas físicas (Justificativa e Linhas), mas continua sendo um único ALI?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Porque a APF exige sempre duas tabelas por ALI</button>
+      <button class="opt-btn" data-correct="true">Porque "arquivo lógico" é um conceito conceitual/de negócio, não uma tabela física — a divisão física foi só uma decisão técnica do banco de dados</button>
+      <button class="opt-btn" data-correct="false">Porque Justificativa é, na verdade, um AIE</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ===================== BLOCO 7 ===================== -->
+<section class="block" id="b7">
+  <div class="block-head"><div class="block-num">7</div><h2>Lista de Exercícios Resolvidos</h2></div>
+  <p class="block-sub">Lista 2 com Gabarito — o formato mais próximo da prova</p>
+
+  <div class="card">
+    <span class="tag simple">Simples</span>
+    <p class="lead">Esta lista tem valor real de prova: um exercício dissertativo completo (modelo ER de um empório) e quatro questões de múltipla escolha adaptadas de bancas reais (FCC, IBFC). Resolva mentalmente antes de ver a resposta.</p>
+  </div>
+
+  <details class="acc" open>
+    <summary>▸ Questão 1 — Sistema de Controle de Estoque (Fornecedor/Produto/Contato)</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — exercício dissertativo completo</span>
+      <p><b>Contexto:</b> um empório de produtos artesanais quer digitalizar o controle de estoque. Modelo ER: <b>Fornecedor</b> (Número, CNPJ, Razão Social) 1—N <b>Fornecedor-Produto</b> (Número, Código, Timestamp) N—1 <b>Produto</b> (Código, Descrição, Observações); e Fornecedor 1—N <b>Contato</b> (CPF, Nome, Telefone).</p>
+      <p><b>Requisitos:</b> CRUD de Fornecedor; CRUD de Contato (associado a Fornecedor); Listagem de Fornecedores e seus Contatos; Pesquisa de Contato por Fornecedor (por Razão Social ou CNPJ, retorna total de contatos); CRUD de Produto; Pesquisa de Produto por Fornecedor (retorna total de produtos).</p>
+
+      <h4>a) Pontos de Função Não Ajustados</h4>
+      <p><b>Funções de Dados:</b></p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Descrição</th><th>Tipo</th><th>DER/TD</th><th>RLR/TR</th><th>Complexidade</th><th>PF</th></tr>
+        <tr><td>Fornecedor</td><td>ALI</td><td>3</td><td>1</td><td>Baixa</td><td>7</td></tr>
+        <tr><td>Produto</td><td>ALI</td><td>3</td><td>1</td><td>Baixa</td><td>7</td></tr>
+        <tr><td>Contato</td><td>ALI</td><td>3</td><td>1</td><td>Baixa</td><td>7</td></tr>
+        <tr><td colspan="5" style="text-align:right"><b>Subtotal Dados</b></td><td><b>21</b></td></tr>
+      </table></div>
+      <p><b>Funções Transacionais:</b></p>
+      <div class="tbl-wrap"><table>
+        <tr><th>Descrição</th><th>Tipo</th><th>DER/TD</th><th>ALR/AR</th><th>Complexidade</th><th>PF</th></tr>
+        <tr><td>Inserir Fornecedor</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Alterar Fornecedor</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Excluir Fornecedor</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Inserir Contato</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Alterar Contato</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Excluir Contato</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Inserir Produto</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Alterar Produto</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Excluir Produto</td><td>EE</td><td>3</td><td>1</td><td>Baixa</td><td>3</td></tr>
+        <tr><td>Associar Fornecedor ao Produto</td><td>EE</td><td>3</td><td>3</td><td>Média</td><td>4</td></tr>
+        <tr><td>Listagem de Fornecedor e seus Contatos</td><td>CE</td><td>6</td><td>2</td><td>Média</td><td>4</td></tr>
+        <tr><td>Pesquisa Contato por Fornecedor</td><td>SE</td><td>6</td><td>2</td><td>Média</td><td>5</td></tr>
+        <tr><td>Pesquisa Produto por Fornecedor</td><td>SE</td><td>6</td><td>2 ou 3*</td><td>Média</td><td>5</td></tr>
+        <tr><td colspan="5" style="text-align:right"><b>Subtotal Transações</b></td><td><b>45</b></td></tr>
+      </table></div>
+      <p class="small">*Depende de considerar ou não o relacionamento Fornecedor-Produto como um arquivo referenciado à parte.</p>
+      <div class="box exam"><b class="box-title">🟡 Resultado</b><b>Ponto de Função Não Ajustado (ADD) = 21 + 45 = 66 PF</b></div>
+
+      <h4>b) Fator de Ajuste (considerando influência média = 3 para todos os 14 itens)</h4>
+      <div class="calc-line">TOTAL_INFLUÊNCIA (TDI) = 14 × 3 = 42</div>
+      <div class="calc-line">FATOR_AJUSTE (VAF) = (42 × 0,01) + 0,65 = 1,07</div>
+      <div class="calc-line">TOTAL_PF_AJUSTADO = 66 × 1,07 = <b>70,62 PF</b></div>
+
+      <div class="box confuse"><b class="box-title">🟣 Note as duas SE/CE de "Pesquisa"</b>Repare que "Pesquisa Contato por Fornecedor" e "Pesquisa Produto por Fornecedor" são <b>SE</b> (não CE) — porque ambas <i>totalizam</i> a quantidade de itens recuperados (contatos ou produtos), o que é um processamento lógico (cálculo/contagem), não uma simples recuperação. Já "Listagem de Fornecedor e seus Contatos" é <b>CE</b> — porque apenas lista os dados, sem totalizar nada.</div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Questão 2 [FCC – PGE AM] — Contagem direta de PF brutos</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — questão de banca real</span>
+      <p><b>Dados:</b> 3 ALI baixa (7) · 2 AIE média (7) · 1 SE média (5) · 2 SE alta (7) · 1 CE média (4) · 1 CE alta (6) · 3 EE média (4) · 1 EE alta (6).</p>
+      <div class="calc-line">3×7 + 2×7 + 1×5 + 2×7 + 1×4 + 1×6 + 3×4 + 1×6</div>
+      <div class="calc-line">= 21 + 14 + 5 + 14 + 4 + 6 + 12 + 6</div>
+      <div class="calc-line"><b>= 82 Pontos de Função</b></div>
+      <div class="box exam"><b class="box-title">🟡 Resposta: b) 82</b>Dica de prova: organize sempre os dados em uma tabela mental (tipo × complexidade × peso × quantidade) antes de somar — é fácil errar a conta "de cabeça" com tantos valores.</div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Questão 3 — Afirmativas sobre estimativas de esforço</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova — questão de "julgue os itens"</span>
+      <p><b>I.</b> A APF converte requisitos funcionais em valores numéricos que, após ajustados à capacidade da empresa, representam o esforço necessário. <b>(Verdadeiro — é exatamente a lógica de Esforço = Produtividade × Tamanho vista no Bloco 5)</b></p>
+      <p><b>II.</b> A análise de pontos de caso de uso é baseada na APF, envolvendo atores, casos de uso e fatores técnicos/ambientais. <b>(Verdadeiro)</b></p>
+      <p><b>III.</b> APF e Pontos de Caso de Uso são, a princípio, independentes da linguagem/tecnologia usada. <b>(Verdadeiro — é o pilar central da APF)</b></p>
+      <p><b>IV.</b> Uma diferença entre as duas técnicas é que a APF usa linhas de código (SLOC), enquanto a de Casos de Uso não. <b>(FALSO — a APF nunca usa SLOC; essa é justamente a técnica concorrente/mais antiga, vista no guia anterior)</b></p>
+      <div class="box exam"><b class="box-title">🟡 Resposta: a) I, II e III, apenas</b></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Questão 4 [IBFC – EBSERH 2022] — Características da APF</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova</span>
+      <p>(1) Utiliza-se de estimativas. <b>(Aplica-se)</b><br>
+      (2) É independente da tecnologia utilizada. <b>(Aplica-se)</b><br>
+      (3) Baseia-se na visão do usuário. <b>(Aplica-se)</b><br>
+      (4) Somente permite o cálculo de forma manual. <b>(NÃO se aplica — a contagem pode ser apoiada por ferramentas/software, não é exclusivamente manual)</b></p>
+      <div class="box exam"><b class="box-title">🟡 Resposta: a) Somente são aplicados o 1, 2 e 3</b></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>▸ Questão 5 — Métricas de qualidade de software</summary>
+    <div class="acc-body">
+      <span class="tag exam">Cai na prova</span>
+      <p>Alternativas sobre o que uma métrica de <b>qualidade</b> de software mede:</p>
+      <p>a) Tempo gasto por ponto de função — <i>isso é produtividade, não qualidade.</i></p>
+      <p>b) Tempo gasto para desenvolver o software — <i>isso é esforço/prazo, não qualidade.</i></p>
+      <p>c) Quantidade de linhas de código — <i>isso é tamanho (LOC), não qualidade.</i></p>
+      <p>d) Reforçar testes de aceitação — <i>testes são uma atividade, não uma métrica de qualidade em si.</i></p>
+      <p>e) Estimativa de quanto o software se adequa às exigências implícitas e explícitas do cliente — <i>esta é a definição central de qualidade de software (alinhada à ISO 9126/25010).</i></p>
+      <div class="box exam"><b class="box-title">🟡 Resposta: e)</b></div>
+    </div>
+  </details>
+
+  <div class="recall">
+    <b class="recall-title">✅ Eu preciso saber isso</b>
+    <ul>
+      <li>Sempre organize a contagem em tabela (tipo × complexidade × peso × quantidade) antes de somar.</li>
+      <li>Uma transação que <b>totaliza/conta</b> itens recuperados (ex.: "retorna o total de X") é <b>SE</b>, não CE — o cálculo do total é a "lógica de processamento" que qualifica.</li>
+      <li>APF nunca usa SLOC (linhas de código) — essa é uma marca registrada de técnicas mais antigas (estimativa por LOC).</li>
+      <li>A contagem de PF pode ser apoiada por ferramentas — não é "somente manual".</li>
+      <li>Qualidade de software = adequação às exigências implícitas e explícitas do cliente.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-quiz>
+    <p class="q">No exercício do empório (Questão 1), qual foi o total de Pontos de Função Ajustados?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">66 PF</button>
+      <button class="opt-btn" data-correct="true">70,62 PF</button>
+      <button class="opt-btn" data-correct="false">82 PF</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">Por que "Pesquisa Contato por Fornecedor" foi classificada como SE, e não CE, no exercício do empório?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Porque toda pesquisa é sempre SE</button>
+      <button class="opt-btn" data-correct="true">Porque o relatório exibe o total de contatos recuperados, o que é um processamento lógico (cálculo)</button>
+      <button class="opt-btn" data-correct="false">Porque envolve mais de uma tabela</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz" data-quiz>
+    <p class="q">É correto afirmar que a Análise de Pontos de Função só pode ser calculada manualmente?</p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="false">Sim, é uma exigência do IFPUG</button>
+      <button class="opt-btn" data-correct="true">Não — a contagem pode ser apoiada por ferramentas de software</button>
+      <button class="opt-btn" data-correct="false">Sim, pois envolve apenas julgamento humano subjetivo</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="block-review">
+    <b>🔁 Revisão rápida (Blocos 5 a 7)</b>
+    <p>Depois de contar as funções, o Fator de Ajuste (VAF) refina o resultado (AFP = ADD × VAF), e daí se chega a Esforço, Prazo e Custo reais. O Estudo de Caso do Controle de Ponto (50 PF) e o exercício do Empório (66→70,62 PF) mostram esse processo do início ao fim. Nas questões de múltipla escolha, os erros mais comuns giram em torno de confundir SE com CE quando há totalização/cálculo, e achar que a APF depende de tecnologia ou é só manual — ambas ideias erradas.</p>
+  </div>
+</section>
+
+<hr class="sep">
+<!-- ===================== REVISÃO FINAL ===================== -->
+<section class="block" id="final">
+  <div class="block-head"><div class="block-num">🏁</div><h2>Revisão Final</h2></div>
+  <p class="block-sub">Tudo o que você precisa antes da prova, em um só lugar</p>
+
+  <div class="tabbar" id="tabbar">
+    <button class="tabbtn active" data-tab="geral">📋 Revisão Geral</button>
+    <button class="tabbtn" data-tab="decore">🧠 Decore Isto</button>
+    <button class="tabbtn" data-tab="confunda">🟣 Não Confunda</button>
+    <button class="tabbtn" data-tab="pegadinhas">🪤 Pegadinhas</button>
+    <button class="tabbtn" data-tab="questoes">📝 Banco de Questões</button>
+    <button class="tabbtn" data-tab="relampago">⚡ Revisão Relâmpago</button>
+  </div>
+
+  <!-- TAB: REVISÃO GERAL -->
+  <div class="tabpane active" id="tab-geral">
+    <div class="card">
+      <h3>Mapa geral do conteúdo</h3>
+      <div class="flow flow-vert" style="align-items:stretch">
+        <div class="flow-step gold">1. Precificação de Software (custos, crise do software)</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step">2. Escopo/Fronteira (revisitado com exemplo RH×Financeiro)</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step">3. Funções de Dados (exemplo completo) + 4. Funções Transacionais (lógica de processamento)</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step">5. Fator de Ajuste + Esforço/Prazo/Custo (exemplo do início ao fim)</div>
+        <div class="flow-arrow" style="text-align:center">⬇</div>
+        <div class="flow-step red">6. Estudo de Caso (Controle de Ponto, 50 PF) + 7. Exercícios resolvidos (Lista 2)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>A linha do raciocínio deste guia</h3>
+      <p>Antes de aplicar a APF, é preciso entender <b>por que</b> ela existe: a precificação de software é complexa, e a "crise do software" mostra as consequências de estimativas ruins. A APF resolve isso medindo o <b>tamanho funcional</b> (Escopo/Fronteira → Funções de Dados → Funções Transacionais → Fator de Ajuste), e esse tamanho vira <b>esforço, prazo e custo</b> reais através de fórmulas simples. Os exemplos completos (Controle de Ponto, Empório, Cadastro de Clientes) mostram esse processo do requisito ao número final — e são o modelo mais próximo do que cai na prova.</p>
+    </div>
+
+    <div class="card">
+      <h3>🧮 Todas as fórmulas deste guia, num só lugar</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Fórmula</th><th>O que calcula</th></tr>
+        <tr><td>ADD = Σ (quantidade × peso) de cada tipo de função</td><td>Pontos de Função Não Ajustados (dados + transações)</td></tr>
+        <tr><td>VAF = (TDI × 0,01) + 0,65</td><td>Fator de Ajuste, a partir da soma dos 14 níveis de influência (TDI)</td></tr>
+        <tr><td>AFP = ADD × VAF</td><td>Pontos de Função Ajustados (resultado final da contagem)</td></tr>
+        <tr><td>Produtividade = Horas / PF</td><td>Quanto tempo, em média, um PF exige para ser desenvolvido</td></tr>
+        <tr><td>Esforço = Produtividade (H/PF) × Tamanho (PF)</td><td>Esforço total em horas</td></tr>
+        <tr><td>Prazo = Esforço / (nº pessoas × horas por dia)</td><td>Prazo estimado em dias</td></tr>
+        <tr><td>Custo = Tamanho (PF) × Custo (R$/PF)</td><td>Custo total do projeto</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- TAB: DECORE ISTO -->
+  <div class="tabpane" id="tab-decore">
+    <div class="card">
+      <h3>🧠 Números que caem direto na prova</h3>
+      <div class="grid2">
+        <div class="mini-card"><b>50 PF</b> — total do Estudo de Caso Controle de Ponto</div>
+        <div class="mini-card"><b>66 → 70,62 PF</b> — exercício do Empório (não ajustado → ajustado)</div>
+        <div class="mini-card"><b>82 PF</b> — resposta da Questão 2 (FCC)</div>
+        <div class="mini-card"><b>17 → 18,7 PF</b> — exemplo do Cadastro de Clientes</div>
+        <div class="mini-card"><b>187h / 7,8 dias / R$4.675</b> — esforço/prazo/custo do exemplo do Cadastro de Clientes</div>
+        <div class="mini-card"><b>3</b> parâmetros de custo de projeto (esforço, hardware/software, viagem/treinamento)</div>
+        <div class="mini-card"><b>3</b> sintomas da crise do software (Pressman, 2006)</div>
+        <div class="mini-card"><b>13</b> tipos de lógica de processamento (tabela EE/SE/CE)</div>
+        <div class="mini-card"><b>8</b> itens na documentação padrão de um estudo de caso de APF</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Sequência de cálculo da APF, ponta a ponta</h3>
+      <p>Escopo/Fronteira → Identificar ALI/AIE/EE/SE/CE → Classificar complexidade (tabelas DER×RLR) → Calcular ADD (Não Ajustado) → Somar TDI (14 características) → Calcular VAF → Calcular AFP (Ajustado) → Aplicar Produtividade para obter Esforço/Prazo/Custo.</p>
+    </div>
+    <div class="card">
+      <h3>Frases-chave para memorizar</h3>
+      <ul>
+        <li>"As estimativas de prazo e custo são frequentemente imprecisas" — sintoma da crise do software (Pressman).</li>
+        <li>"Um AIE contado para uma aplicação deverá ser um ALI em outra" — regra de ouro do ALI/AIE.</li>
+        <li>"A ajuda on-line deve ser contada como CE, e não SE."</li>
+        <li>"Múltiplas formas de um mesmo relatório = contar apenas 1 SE."</li>
+        <li>Fórmula: AFP = ADD × VAF.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB: NÃO CONFUNDA -->
+  <div class="tabpane" id="tab-confunda">
+    <div class="box confuse"><b class="box-title">Escopo × Fronteira</b>Fronteira = a linha conceitual entre o sistema e o mundo externo. Escopo = o que foi decidido incluir na contagem (dentro dessa linha).</div>
+    <div class="box confuse"><b class="box-title">ADD × VAF × AFP</b>ADD = PF Não Ajustado (soma bruta). VAF = o multiplicador (Fator de Ajuste). AFP = PF Ajustado = ADD × VAF (o resultado final).</div>
+    <div class="box confuse"><b class="box-title">SE × CE, quando há "totalização"</b>Se a transação retorna/exibe um <b>total</b> (soma, contagem) de itens recuperados, isso é processamento lógico → é <b>SE</b>. Uma simples listagem sem totais → é <b>CE</b>.</div>
+    <div class="box confuse"><b class="box-title">Estimativa × Medição</b>Estimativa = previsão feita com requisitos ainda incompletos (aproximação). Medição = contagem real, feita quando os requisitos estão fechados/documentados.</div>
+    <div class="box confuse"><b class="box-title">Arquivo lógico × Tabela física</b>Um ALI pode ser implementado em várias tabelas físicas (ex.: Justificativa + Linhas) e continuar sendo um único ALI do ponto de vista funcional — a contagem de PF segue a visão lógica/de negócio, não o esquema físico do banco.</div>
+    <div class="box confuse"><b class="box-title">DER (dado) × Ocorrência do dado</b>Um conjunto de valores repetidos do mesmo tipo (ex.: vários telefones) conta como <b>1 único DER</b> — não se contam múltiplas ocorrências.</div>
+  </div>
+
+  <!-- TAB: PEGADINHAS -->
+  <div class="tabpane" id="tab-pegadinhas">
+    <div class="box warn"><b class="box-title">🪤 Achar que a APF usa linhas de código (SLOC)</b>Nunca usa — essa é uma pegadinha clássica de prova (Questão 3, item IV). A APF é sempre baseada em funcionalidades, nunca em código.</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que a APF só pode ser calculada manualmente</b>Falso — existem ferramentas de apoio à contagem (Questão 4, item 4).</div>
+    <div class="box warn"><b class="box-title">🪤 Confundir "login" com uma simples EE</b>No Estudo de Caso, "Login" foi classificado como <b>SE</b> — porque, além de validar, ele determina/altera quais opções aparecem para o usuário (lógica de processamento tipo #10, "altera o comportamento do sistema").</div>
+    <div class="box warn"><b class="box-title">🪤 Trocar de tecnologia acha que muda o tamanho em PF</b>Reescrever o mesmo sistema em outra linguagem/banco/metodologia NÃO muda a contagem de Pontos de Função — o tamanho funcional é o mesmo (só muda o esforço/produtividade).</div>
+    <div class="box warn"><b class="box-title">🪤 Ajuda on-line contada como SE</b>Sempre CE, nunca SE — mesmo "parecendo" uma saída de informação.</div>
+    <div class="box warn"><b class="box-title">🪤 Pesquisa/relatório que soma ou totaliza classificado como CE</b>Se há totalização, contagem ou qualquer cálculo, vira SE (ver Questão 1 do exercício do Empório).</div>
+    <div class="box warn"><b class="box-title">🪤 Achar que VAF sempre aumenta o PF</b>Se o TDI for baixo (poucas características influentes), o VAF pode ficar abaixo de 1,0, <b>reduzindo</b> o PF Não Ajustado — o fator de ajuste corrige em ±35%, para cima ou para baixo.</div>
+  </div>
+
+  <!-- TAB: QUESTÕES -->
+  <div class="tabpane" id="tab-questoes">
+    <p class="small">Clique em "Ver resposta" para revelar o gabarito e a explicação.</p>
+    <div id="examBank"></div>
+  </div>
+
+  <!-- TAB: REVISÃO RELÂMPAGO -->
+  <div class="tabpane" id="tab-relampago">
+    <div class="card">
+      <h3>⚡ 3 minutos antes da prova</h3>
+      <ul>
+        <li><b>Precificação de software</b> não é só custo+lucro: depende de contratos, incerteza, saúde financeira, mercado e volatilidade de requisitos.</li>
+        <li><b>Crise do software</b> (Pressman): baixa produtividade, baixa qualidade, estimativas imprecisas → falta de previsibilidade.</li>
+        <li><b>Fronteira</b> = limite conceitual; <b>Escopo</b> = o que foi incluído na contagem.</li>
+        <li>ALI (mantido dentro) × AIE (referenciado, mantido em outra aplicação — todo AIE de uma é ALI de outra).</li>
+        <li>DER=ID=TD (campo); RLR=RL=TR (subgrupo). Todo ALI/AIE tem no mínimo 1 RLR.</li>
+        <li>Pesos ALI: 7/10/15 (Baixa/Média/Alta). Pesos AIE: 5/7/10.</li>
+        <li>EE (entra, mantém ALI/altera comportamento) × SE (sai, com cálculo/dado derivado/atualiza ALI/altera comportamento) × CE (sai, só recupera).</li>
+        <li>Pesos EE: 3/4/6. Pesos SE: 4/5/7. Pesos CE: 3/4/6.</li>
+        <li>Ajuda on-line = sempre CE. Múltiplas formas do mesmo relatório = 1 único SE. Totalização/contagem em uma pesquisa = vira SE.</li>
+        <li>ADD = soma dos PF Não Ajustados. VAF = (TDI × 0,01) + 0,65. AFP = ADD × VAF.</li>
+        <li>Esforço = Produtividade(H/PF) × Tamanho(PF). Custo = Tamanho(PF) × Custo(R$/PF). Prazo = Esforço / (pessoas × h/dia).</li>
+        <li>Estudo de Caso Controle de Ponto = <b>50 PF</b> não ajustados.</li>
+        <li>A APF é <b>independente de tecnologia</b> — reescrever em outra linguagem não muda o PF.</li>
+        <li>APF nunca usa SLOC. Pode ser apoiada por ferramentas (não é só manual).</li>
+        <li>Qualidade de software = adequação às exigências implícitas e explícitas do cliente.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Checklist final — marque mentalmente</h3>
+      <div class="grid2">
+        <div class="mini-card">☑ Sei os 3 parâmetros de custo de projeto</div>
+        <div class="mini-card">☑ Sei os sintomas da crise do software</div>
+        <div class="mini-card">☑ Sei diferenciar Escopo e Fronteira com um exemplo</div>
+        <div class="mini-card">☑ Sei montar a tabela de contagem de Funções de Dados</div>
+        <div class="mini-card">☑ Sei usar a tabela de lógica de processamento para diferenciar SE/CE</div>
+        <div class="mini-card">☑ Sei calcular VAF e AFP a partir do TDI</div>
+        <div class="mini-card">☑ Sei calcular Esforço, Prazo e Custo a partir do PF</div>
+        <div class="mini-card">☑ Sei o resultado final do Estudo de Caso (50 PF)</div>
+        <div class="mini-card">☑ Resolvi mentalmente as 5 questões da Lista 2</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="credits">
+  Material de estudo gerado a partir da Aula 5 (Pontos de Função), Aula 6 (Pontos de Função — exemplos), Estudo de Caso (Sistema de Controle de Ponto) e Lista 2 com Gabarito — disciplina "Engenharia Econômica para Software" (Profa. Michelle Hanne Soares de Andrade — PUC Minas). Uso pessoal de estudo.
+</footer>
+
+</main>
+
+<button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleTheme(){
+  const r=document.documentElement;
+  const cur=r.getAttribute('data-theme');
+  r.setAttribute('data-theme', cur==='dark' ? 'light' : 'dark');
+}
+
+/* ---------- quiz click handling ---------- */
+document.querySelectorAll('.quiz[data-quiz]').forEach(function(quiz){
+  const btns = quiz.querySelectorAll('.opt-btn');
+  const fb = quiz.querySelector('.feedback');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(quiz.dataset.answered) return;
+      quiz.dataset.answered = "1";
+      const isCorrect = btn.dataset.correct === "true";
+      btns.forEach(function(b){
+        b.disabled = true;
+        if(b.dataset.correct === "true"){ b.classList.add('correct'); }
+        else if(b===btn){ b.classList.add('wrong'); }
+      });
+      fb.textContent = isCorrect ? "✅ Correto! Muito bem." : "❌ Não é essa. A opção certa está destacada em verde.";
+      fb.classList.add('show', isCorrect ? 'ok' : 'bad');
+      updateProgress();
+    });
+  });
+});
+
+/* ---------- final tabs ---------- */
+document.querySelectorAll('.tabbtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- exam question bank ---------- */
+const examBank = [
+  {
+    q: "Por que não se deve calcular o custo de um projeto apenas multiplicando salários pelo tempo gasto?",
+    opts: [
+      "Porque salários não são um custo relevante",
+      "Porque é preciso incluir também os custos gerais da organização (espaço, administração etc.), rateados proporcionalmente",
+      "Porque o cliente sempre paga um valor fixo, independente do custo"
+    ],
+    correct: 1,
+    exp: "O cálculo de custos precisa considerar os custos gerais da organização (overhead), somados proporcionalmente aos custos de cada profissional envolvido no projeto."
+  },
+  {
+    q: "Segundo Pressman (2006), qual NÃO é um sintoma da crise do software?",
+    opts: [
+      "A produtividade não acompanha a demanda por serviços",
+      "As estimativas de prazo e custo são frequentemente imprecisas",
+      "O preço do hardware está sempre em queda"
+    ],
+    correct: 2,
+    exp: "Os sintomas citados são: produtividade não acompanha a demanda, qualidade inadequada em alguns sistemas, e estimativas de prazo/custo frequentemente imprecisas. O preço de hardware não é um dos sintomas citados."
+  },
+  {
+    q: "No exemplo do sistema de RH que referencia dados do Financeiro, por que os dados do Financeiro são um AIE, e não um ALI?",
+    opts: [
+      "Porque são mantidos dentro da fronteira de outra aplicação (o Financeiro), apenas referenciados pelo RH",
+      "Porque têm poucos atributos",
+      "Porque nunca são usados pelo sistema de RH"
+    ],
+    correct: 0,
+    exp: "AIE = dado referenciado pela aplicação, mas mantido dentro da fronteira de outra aplicação. Como o Financeiro mantém seus próprios dados e o RH apenas os referencia, são AIE para o RH."
+  },
+  {
+    q: "Uma janela permite incluir, alterar e excluir registros de um arquivo lógico. Quantas Entradas Externas (EE) isso representa, tipicamente?",
+    opts: ["1 EE (a janela inteira)", "3 EE (uma para cada operação: incluir, alterar, excluir)", "0 EE, pois é uma única tela"],
+    correct: 1,
+    exp: "Cada processo elementar distinto (incluir, alterar, excluir) é contado como uma EE separada, mesmo que compartilhem a mesma janela/tela."
+  },
+  {
+    q: "Qual lógica de processamento é EXCLUSIVA (obrigatória) da Entrada Externa (EE), não podendo ser realizada por SE nem CE?",
+    opts: ["Realizar validações", "Aceitar dados que entram na fronteira da aplicação", "Ordenar dados"],
+    correct: 1,
+    exp: "Segundo a tabela de lógica de processamento, 'aceitar dados que entram na fronteira' é uma lógica que a EE Deve possuir, enquanto SE e CE apenas Podem possuí-la de forma secundária."
+  },
+  {
+    q: "Como se calcula o Fator de Ajuste (VAF) a partir do TDI (soma dos níveis de influência)?",
+    opts: ["VAF = TDI / 14", "VAF = (TDI × 0,01) + 0,65", "VAF = TDI × 0,35"],
+    correct: 1,
+    exp: "A fórmula oficial é VAF = (TDI × 0,01) + 0,65, o que faz o fator variar entre 0,65 (TDI=0) e 1,35 (TDI=70), ou seja, ±35% sobre o valor não ajustado."
+  },
+  {
+    q: "No Estudo de Caso do Sistema de Controle de Ponto, qual foi o total de Pontos de Função Não Ajustados?",
+    opts: ["17 PF", "50 PF", "85 PF"],
+    correct: 1,
+    exp: "A soma de todas as Funções de Dados (Pessoa, Apontamento, Justificativa) e Transacionais (Login, Registro de Ponto, Consultas, Alterações, Acompanhar Presença, Emitir Relatório) resulta em 50 Pontos de Função."
+  },
+  {
+    q: "No exercício do Empório (Questão 1 da Lista 2), qual foi o total de PF Não Ajustados antes de aplicar o Fator de Ajuste?",
+    opts: ["50 PF", "66 PF", "70,62 PF"],
+    correct: 1,
+    exp: "21 PF de Funções de Dados (Fornecedor, Produto, Contato) + 45 PF de Funções Transacionais = 66 PF Não Ajustados. Depois de aplicar o VAF de 1,07, chega-se a 70,62 PF Ajustados."
+  },
+  {
+    q: "Uma aplicação tem 3 ALI de complexidade baixa (peso 7), 2 AIE de complexidade média (peso 7), e mais uma série de transações somando 47 pontos adicionais. Qual o raciocínio correto para o total?",
+    opts: [
+      "Somar (3×7) + (2×7) + 47, respeitando o peso específico de cada item pela sua própria complexidade",
+      "Multiplicar todos os pesos entre si",
+      "Ignorar as Funções de Dados e contar só as Transacionais"
+    ],
+    correct: 0,
+    exp: "A contagem de PF Não Ajustados sempre soma (quantidade × peso específico de complexidade) de cada função, seja ela de dados ou transacional — nunca se multiplicam pesos entre si."
+  },
+  {
+    q: "Por que reescrever um sistema de C++ (1232 PF) em VB 6.0 com Oracle e RUP não muda a contagem de Pontos de Função?",
+    opts: [
+      "Porque o IFPUG proíbe recontar sistemas já medidos",
+      "Porque a APF mede o tamanho funcional sob a visão do usuário, independentemente da tecnologia/linguagem/metodologia usada",
+      "Porque VB e C++ têm exatamente o mesmo número de linhas de código"
+    ],
+    correct: 1,
+    exp: "A independência de tecnologia é um pilar da APF: o que muda com a tecnologia é o esforço/produtividade para implementar os PF, não a quantidade de PF em si."
+  },
+  {
+    q: "Qual fórmula relaciona Esforço, Produtividade e Tamanho em Pontos de Função?",
+    opts: ["Esforço = Tamanho (PF) / Produtividade (H/PF)", "Esforço = Produtividade (H/PF) × Tamanho (PF)", "Esforço = Produtividade + Tamanho"],
+    correct: 1,
+    exp: "Esforço (em horas) = Produtividade (horas por PF) multiplicado pelo Tamanho (em PF) do sistema — a mesma lógica de 'taxa × quantidade' usada em LOC."
+  },
+  {
+    q: "Segundo a Lista 2 (Questão 5), o que uma métrica de qualidade de software busca estimar?",
+    opts: [
+      "O tempo gasto por ponto de função",
+      "O quanto o software se adequa às exigências implícitas e explícitas do cliente",
+      "A quantidade de linhas de código produzidas"
+    ],
+    correct: 1,
+    exp: "Métricas de qualidade avaliam a adequação do software às necessidades explícitas (documentadas) e implícitas (esperadas, mas não formalmente ditas) do cliente."
+  }
+];
+
+const bankEl = document.getElementById('examBank');
+examBank.forEach(function(item, idx){
+  const wrap = document.createElement('details');
+  wrap.className = 'acc';
+  const summary = document.createElement('summary');
+  summary.textContent = (idx+1) + '. ' + item.q;
+  wrap.appendChild(summary);
+  const body = document.createElement('div');
+  body.className = 'acc-body';
+
+  const optsList = document.createElement('div');
+  optsList.style.margin = '6px 0 10px';
+  item.opts.forEach(function(opt, i){
+    const p = document.createElement('p');
+    p.style.margin = '4px 0';
+    p.style.fontSize = '13.5px';
+    p.innerHTML = '<b>' + String.fromCharCode(65+i) + ')</b> ' + opt;
+    optsList.appendChild(p);
+  });
+  body.appendChild(optsList);
+
+  const revealBtn = document.createElement('button');
+  revealBtn.className = 'opt-btn';
+  revealBtn.style.fontWeight = '700';
+  revealBtn.textContent = '👁️ Ver resposta e explicação';
+  const ansBox = document.createElement('div');
+  ansBox.className = 'box exam';
+  ansBox.style.display = 'none';
+  ansBox.innerHTML = '<b class="box-title">✅ Resposta: ' + String.fromCharCode(65+item.correct) + ') ' + item.opts[item.correct] + '</b>' + item.exp;
+  revealBtn.addEventListener('click', function(){
+    ansBox.style.display = ansBox.style.display === 'none' ? 'block' : 'none';
+  });
+  body.appendChild(revealBtn);
+  body.appendChild(ansBox);
+  wrap.appendChild(body);
+  bankEl.appendChild(wrap);
+});
+
+/* ---------- progress bar + nav highlighting ---------- */
+const totalQuizzes = document.querySelectorAll('.quiz[data-quiz]').length;
+function updateProgress(){
+  const answered = document.querySelectorAll('.quiz[data-quiz][data-answered]').length;
+  const pct = totalQuizzes ? Math.round((answered/totalQuizzes)*100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+updateProgress();
+
+const sections = document.querySelectorAll('section.block');
+const chips = document.querySelectorAll('.navchip');
+const navstripInner = document.getElementById('navstripInner');
+const navstrip = navstripInner ? navstripInner.parentElement : null;
+
+function centerChipHorizontally(chip){
+  if(!navstrip || !chip) return;
+  const target = chip.offsetLeft - (navstrip.clientWidth / 2) + (chip.clientWidth / 2);
+  navstrip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+}
+
+const io = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    const chip = document.querySelector('.navchip[data-target="'+entry.target.id+'"]');
+    if(!chip) return;
+    if(entry.isIntersecting){
+      chips.forEach(c=>c.classList.remove('done'));
+      chip.classList.add('done');
+      centerChipHorizontally(chip);
+    }
+  });
+},{rootMargin:"-40% 0px -55% 0px", threshold:0});
+sections.forEach(s=>io.observe(s));
+
+chips.forEach(function(chip){
+  chip.addEventListener('click', function(e){
+    const id = chip.getAttribute('data-target');
+    const el = document.getElementById(id);
+    if(el){
+      e.preventDefault();
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 92;
+      window.scrollTo({top: y, behavior:'smooth'});
+    }
+  });
+});
+</script>
+</body>
+</html>

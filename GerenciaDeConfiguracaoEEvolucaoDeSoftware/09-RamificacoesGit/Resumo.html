@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Git: Ramificações (PDF 7)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#ponteiros">1. Branch, HEAD, checkout<span class="tag">slides 4–37 · máxima</span></a><a href="#merge">2. Merge e conflitos<span class="tag">slides 38–83 · máxima</span></a><a href="#gerenciamento">3. Gerenciar branches<span class="tag">slides 84–94 · alta</span></a><a href="#workflows">4. Workflows<span class="tag">slides 95–130 · máxima</span></a><a href="#remotas">5. Ramificações remotas<span class="tag">slides 131–154 · alta</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Git: ramificações, merge e workflows</h1>
+<p class="sub">Aula escrita baseada no PDF <b>7_ramificações_git</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>7_ramificacoes_git</b>. Leia na ordem, faça o treinamento e só então abra o gabarito.</p>
+<ul><li><span class="src">slide 20</span> = número <b>impresso</b> no slide (2 slides por página do PDF).</li>
+<li><b>Quadro roxo</b> = explicação didática minha. <b>Vermelho</b> = como vira questão. <b>Amarelo</b> = detalhe a conferir.</li>
+<li>Prioridade: <b>máxima</b> = seções 1, 2 e 4 (ponteiros, merge e workflows); <b>alta</b> = 3 e 5.</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>No Git, uma <b>branch é só um ponteiro móvel para um commit</b>, e o <b>HEAD</b> aponta para a branch ativa. Por isso criar branch é instantâneo e barato. Tudo o mais (merge, workflows, remotas) é mover ponteiros e combinar linhas de desenvolvimento.</div>
+
+<h2 class="sec" id="ponteiros">1. Branching: branch, HEAD e checkout</h2>
+<p><span class="src">slides 4–37</span></p>
+<ul><li><b>Branching</b> = criar uma linha de desenvolvimento separada da linha principal (<b>mainline</b>, geralmente <code>master</code> ou <code>main</code>) <span class="src">slide 5</span>. Permite trabalhar em funcionalidades ou correções de forma <b>isolada</b>, sem afetar o código principal que pode estar em produção <span class="src">slide 6</span>.</li><li>O Git se destaca pela abordagem <b>leve e eficiente</b>; em outros VCS, criar branch pode ser pesado e demorado, pois pode exigir <b>nova cópia do código-fonte</b> <span class="src">slides 7–8</span>. No Git, branches são <b>ponteiros para commits</b>: criação quase instantânea, sem consumo significativo de disco <span class="src">slide 9</span>.</li><li>O Git guarda <b>snapshots</b> do projeto completo a cada commit; cada commit é uma "foto" do repositório <span class="src">slide 10</span>.</li></ul>
+
+<h3>O objeto commit <span class="src">slides 11–19</span></h3>
+<ul><li>O commit contém <b>metadados</b> (autor, mensagem etc.) e um <b>ponteiro</b> para o snapshot do conteúdo preparado <span class="src">slide 12</span>. Cada commit aponta para sua tree e para o commit anterior (<code>parent</code>); o primeiro commit tem parent <b>null</b> (slide 11).</li><li>Visualizar: <code>git show</code> ou <code>git log -s --pretty=raw &lt;commit&gt;</code> <span class="src">slides 13–14</span>.</li></ul>
+
+<div class="tw"><table><tr><th>Campo</th><th>Significado</th><th>Slide</th></tr><tr><td><b>tree</b></td><td>SHA-1 do objeto que representa o conteúdo de um diretório em um momento específico</td><td>15</td></tr><tr><td><b>parent</b></td><td>SHA-1 do(s) commit(s) anterior(es); pode ter <b>um ou mais pais</b> (commits de merge); o primeiro commit é a "raiz"</td><td>16</td></tr><tr><td><b>author</b></td><td>Pessoa responsável pela alteração, e data</td><td>17</td></tr><tr><td><b>committer</b></td><td>Pessoa que criou o commit, e data; <b>pode ser diferente do autor</b></td><td>17</td></tr><tr><td>mensagem</td><td>Descrição do commit</td><td>17</td></tr></table></div>
+
+<p>Exemplo (slides 18–19): um commit inicial com 3 arquivos cria 3 <b>blobs</b> (README.md, LICENSE.md, test.rb), 1 <b>tree</b> que os lista e 1 <b>commit</b> que aponta para a tree (parent null).</p>
+<h3>Como funciona uma branch <span class="src">slides 20–27</span></h3>
+<ul><li><b>Branch = ponteiro móvel para um commit.</b> Ao iniciar um repositório você está na principal (ex.: <code>main</code>); a cada novo commit, o ponteiro se move para o commit mais recente <span class="src">slide 20</span>.</li><li>Criar: <code>git branch &lt;nome&gt;</code> (ex.: <code>git branch develop</code>): cria um novo ponteiro para o <b>commit atual</b>, sem copiar arquivos <span class="src">slides 21–22</span>.</li><li><b>HEAD:</b> ponteiro especial que indica em qual branch você está; aponta para a branch local ativa <span class="src">slides 23–24</span>. O <code>git branch</code> cria a branch mas <b>não muda</b> para ela; o HEAD continua na atual <span class="src">slide 25</span>.</li><li>Ver o HEAD: <code>git log --oneline --decorate</code> <span class="src">slides 26–27</span>.</li></ul>
+
+<h3>Trocar de branch: git checkout <span class="src">slides 28–37</span></h3>
+<ul><li><code>git checkout &lt;nome&gt;</code> move o HEAD para a branch indicada <span class="src">slides 28–29</span>. Logo depois de criar a branch, HEAD, <code>develop</code> e <code>main</code> apontam para o mesmo commit <span class="src">slide 31</span>.</li><li>Um novo commit em <code>develop</code> move o HEAD e a branch <code>develop</code> para frente; <code>main</code> continua no commit anterior <span class="src">slide 32</span>.</li><li><code>git checkout main</code> move o HEAD de volta e <b>reverte os arquivos do diretório de trabalho</b> ao snapshot apontado por <code>main</code>; desfaz o trabalho feito em <code>develop</code> (para quem olha o diretório), permitindo seguir em outra direção <span class="src">slides 33–35</span>.</li><li>Commits em cada branch ficam <b>isolados</b>; é possível alternar entre elas e <b>mesclá-las</b> <span class="src">slides 36–37</span>.</li></ul>
+
+<div class="box did"><b class="t">Explicação didática</b>Pense em uma etiqueta adesiva (branch) colada em um commit, e num marcador "você está aqui" (HEAD) colado em uma etiqueta. <code>git branch</code> cola uma etiqueta nova; <code>git checkout</code> move o "você está aqui". Commitar move a etiqueta em que você está.</div>
+
+<div class="box exam"><b class="t">Na prova</b>"Branch cria cópia do código" é falso: é um ponteiro. <code>git branch x</code> <b>não troca</b> de branch; <code>git checkout x</code> troca; <code>git checkout -b x</code> faz as duas coisas. Committer pode ser diferente de author. Commit de merge tem 2 ou mais pais.</div>
+
+<div class="rev"><b>Revisão:</b> Branch = ponteiro móvel para commit; HEAD = branch ativa; branch cria, checkout troca; checkout reescreve o diretório de trabalho; commit tem tree, parent(s), author, committer, mensagem.</div>
+
+<h2 class="sec" id="merge">2. Mesclagem de ramos (merge)</h2>
+<p><span class="src">slides 38–83</span> O PDF usa um fluxo real: trabalho na <code>main</code> (C1, C2, C3), branch <code>iss53</code> para uma issue, interrupção por um <code>hotfix</code> urgente <span class="src">slides 39–41</span>.</p>
+<h3>Passo a passo do exemplo</h3>
+<ol class="steps">
+<li><code>git checkout -b iss53</code>: cria a branch e já troca para ela; equivale a <code>git branch iss53</code> + <code>git checkout iss53</code> <span class="src">slides 42–43</span>. Commit em iss53 move iss53 e o HEAD (C4) <span class="src">slide 44</span>.</li>
+<li>Chega um problema urgente: <code>git checkout main</code> restaura o diretório de trabalho ao estado anterior ao trabalho da issue 53 <span class="src">slides 45–46</span>. <b>Ao trocar de branch, o Git redefine o diretório de trabalho</b> para o último commit dessa branch, adicionando, removendo e modificando arquivos automaticamente <span class="src">slide 47</span>.</li>
+<li><code>git checkout -b hotfix</code> e commit da correção (C5) <span class="src">slides 48–49</span>.</li>
+<li>Testar e <b>mesclar</b> o hotfix na main: voltar para <code>main</code> e executar <code>git merge hotfix</code> <span class="src">slides 50–52</span>.</li>
+<li>A saída mostra <b>Fast-forward</b> <span class="src">slide 53</span>: C5 (hotfix) está <b>diretamente à frente</b> de C3 (main); quando o commit mesclado pode ser alcançado seguindo o histórico do commit atual, o Git só <b>move o ponteiro para frente</b>, pois não há trabalho divergente <span class="src">slides 54–55</span>.</li>
+<li>Apagar o hotfix: <code>git branch -d hotfix</code> <span class="src">slides 56–57</span>.</li>
+<li>Voltar à issue: <code>git checkout iss53</code> e novo commit (C6) <span class="src">slides 58–59</span>. O trabalho do hotfix <b>não está</b> em iss53; para tê-lo, <code>git merge main</code> dentro de iss53, ou esperar e integrar quando iss53 voltar para main <span class="src">slides 60–61</span>.</li>
+<li>Issue pronta: <code>git checkout main</code> e <code>git merge iss53</code> <span class="src">slides 62–64</span>. Aqui a saída é <b>Merge made by the 'recursive' strategy</b>, e não fast-forward.</li>
+<li>Fechar a issue no sistema de rastreamento e apagar a branch: <code>git branch -d iss53</code> <span class="src">slides 67–68</span>.</li>
+</ol>
+<h3>Fast-forward × merge de três vias</h3>
+<div class="tw"><table><tr><th></th><th>Fast-forward</th><th>Merge de três vias</th></tr><tr><td>Quando</td><td>Não há trabalho divergente: o commit mesclado está à frente na mesma linha (55)</td><td>O histórico diverge em algum ponto anterior (65)</td></tr><tr><td>O que o Git faz</td><td>Só <b>move o ponteiro</b> para frente</td><td>Usa os <b>dois snapshots</b> das branches e o <b>ancestral comum</b> para criar um novo snapshot da fusão (66), registrado em um novo commit (C7) de merge</td></tr><tr><td>Exemplo do slide</td><td><code>git merge hotfix</code> (52–53)</td><td><code>git merge iss53</code> (64–66)</td></tr></table></div>
+
+<h3>Conflitos de mesclagem <span class="src">slides 69–83</span></h3>
+<ul><li>Se a <b>mesma parte do mesmo arquivo</b> foi alterada de formas diferentes nas duas branches, o Git não consegue mesclar de forma tranquila <span class="src">slides 69–70</span>. Saída: <code>CONFLICT (content): Merge conflict in index.html</code> e <code>Automatic merge failed; fix conflicts and then commit the result</code> <span class="src">slide 71</span>.</li><li>O Git <b>não criou</b> o commit de merge: pausou o processo enquanto você resolve <span class="src">slide 72</span>. Para ver os arquivos não mesclados: <code>git status</code> lista como <b>unmerged paths</b> (<i>both modified</i>) <span class="src">slides 73–75</span>.</li><li>O Git insere <b>marcadores</b> no arquivo; você abre e resolve manualmente <span class="src">slide 76</span>. <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> até <code>=======</code> é a versão da <b>branch atual</b> (a que você estava ao rodar o merge, no exemplo <code>main</code>); de <code>=======</code> até <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; iss53</code> é a versão da branch sendo mesclada <span class="src">slides 77–79</span>.</li><li>Resolver: <b>escolher uma das versões</b> ou <b>mesclar o conteúdo você mesmo</b>; as linhas <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> devem ser <b>totalmente removidas</b> <span class="src">slides 80–82</span>.</li><li>Depois, <code>git add &lt;arquivo&gt;</code> em cada arquivo resolvido: levar à staging <b>marca o conflito como resolvido</b> <span class="src">slide 83</span>. O slide 73 lembra que, em seguida, é preciso <code>git commit</code> para concluir.</li></ul>
+
+<div class="box did"><b class="t">Explicação didática</b>Fast-forward é "andar na fila": a main só avança até onde a hotfix já chegou. Merge de três vias é "juntar dois caminhos que se separaram": o Git olha o ponto onde se separaram (ancestral comum) e as duas pontas.</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>Conflito só ocorre quando <b>a mesma parte do mesmo arquivo</b> mudou nas duas branches. Em um conflito o merge <b>pausa</b>. Parte de cima do marcador (<code>HEAD</code>) = branch onde você está; parte de baixo = a mesclada. <code>git add</code> marca como resolvido; os marcadores precisam ser removidos à mão. Para mesclar, você deve estar na branch que <b>recebe</b> as mudanças (<code>checkout main</code> antes de <code>merge hotfix</code>).</div>
+
+<div class="rev"><b>Revisão:</b> merge: checkout na destino e git merge origem; fast-forward só move ponteiro; three-way usa ancestral comum e cria commit de merge; conflito = mesma região alterada; resolver, git add, commit.</div>
+
+<h2 class="sec" id="gerenciamento">3. Gerenciamento de ramificações</h2>
+<p><span class="src">slides 84–94</span></p>
+<div class="tw"><table><tr><th>Tarefa</th><th>Comando</th><th>Detalhe</th><th>Slide</th></tr><tr><td>Listar</td><td><code>git branch</code></td><td>O branch atual é marcado com <code>*</code> (apontado pelo HEAD)</td><td>85</td></tr><tr><td>Último commit de cada branch</td><td><code>git branch -v</code></td><td>Mostra hash e mensagem do último commit</td><td>86</td></tr><tr><td>Já mesclados</td><td><code>git branch --merged</code></td><td>Branches cujos commits já foram incorporados à branch atual; <b>podem ser excluídos com segurança</b></td><td>87</td></tr><tr><td>Ainda não mesclados</td><td><code>git branch --no-merged</code></td><td>Branches com trabalho não mesclado</td><td>88</td></tr><tr><td>Excluir</td><td><code>git branch -d &lt;nome&gt;</code></td><td>Falha se a branch tem trabalho não mesclado ("not fully merged")</td><td>89</td></tr><tr><td>Forçar exclusão</td><td><code>git branch -D &lt;nome&gt;</code></td><td>Para ter certeza de que quer deletar mesmo assim</td><td>89</td></tr><tr><td>Renomear (local)</td><td><code>git branch --move &lt;antigo&gt; &lt;novo&gt;</code></td><td>Ex.: <code>git branch --move testing test</code></td><td>90</td></tr></table></div>
+
+<h3>Renomear branch compartilhada: 3 passos <span class="src">slides 90–93</span></h3>
+<ol class="steps"><li>Renomear localmente: <code>git branch --move testing test</code>.</li><li>Enviar o nome novo: <code>git push --set-upstream origin test</code>.</li><li>Excluir o nome antigo no remoto: <code>git push origin --delete testing</code>.</li></ol>
+<p><b>Renomear a ramificação principal</b> (ex.: <code>master</code> → <code>main</code>) pode quebrar integrações, serviços, utilitários e scripts de build/release; antes, consulte colaboradores e atualize as referências ao nome antigo <span class="src">slide 94</span>. Passos: <code>git branch --move master main</code>; <code>git push --set-upstream origin main</code>; <code>git push origin --delete master</code>.</p>
+<div class="box exam"><b class="t">Pegadinha</b><code>-d</code> é a exclusão <b>segura</b> (recusa branch não mesclada); <code>-D</code> <b>força</b>. Renomear no remoto não existe como comando único: são 3 passos.</div>
+
+<div class="rev"><b>Revisão:</b> branch, -v, --merged, --no-merged, -d × -D, --move + push --set-upstream + push --delete.</div>
+
+<h2 class="sec" id="workflows">4. Fluxos de trabalho com ramificações (branching workflows)</h2>
+<p><span class="src">slides 95–130</span></p>
+<ul><li><b>Branching workflows:</b> a maneira como desenvolvedores organizam e usam branches para facilitar o desenvolvimento <span class="src">slide 96</span>; estabelecem convenções para colaborar com eficiência, isolando partes do projeto e mantendo o controle de versões <span class="src">slide 97</span>.</li><li><b>Objetivo:</b> vários desenvolvedores trabalham ao mesmo tempo em recursos, correções ou experimentos, <b>sem interferir</b> no código principal nem no trabalho dos outros; o trabalho pronto é integrado de volta <span class="src">slides 98–99</span>. Vantagens: controle de versões, colaboração entre equipes e gestão de <b>diferentes níveis de estabilidade</b> <span class="src">slide 100</span>.</li></ul>
+
+<h3>Ramificações de longa duração (long-running branches) <span class="src">slides 101–113</span></h3>
+<ul><li>Branches que permanecem ativos por muito tempo; são pontos de referência para o código em diferentes estágios, e o código vai sendo <b>estabilizado</b> até a produção <span class="src">slides 101–103</span>. Ideia: algumas branches principais <b>sempre ativas</b> e outras menores, chamadas <b>topic branches</b> ou <b>feature branches</b>, criadas e mescladas na hora certa <span class="src">slides 103–104</span>.</li></ul>
+
+<div class="tw"><table><tr><th>Branch</th><th>Papel</th><th>Slide</th></tr><tr><td><b>main</b> / master (produção)</td><td>Código em produção ou pronto para lançar; a <b>mais estável</b>; só recebe código que passou por todos os testes e revisões</td><td>105</td></tr><tr><td><b>develop</b></td><td>Código em testes e revisões, ainda não pronto para lançar; intermediária onde as funcionalidades das feature branches são integradas; quando estável, é mesclada na main; é onde se faz a maior parte do trabalho</td><td>106–109</td></tr></table></div>
+
+<p><b>Exemplo</b> <span class="src">slide 110</span>: (1) cria-se um feature branch a partir do develop; (2) ao concluir, mescla-se de volta no develop; (3) periodicamente o develop é mesclado no master quando estável; (4) bug em produção: cria-se um <b>hotfix</b> a partir do master, corrige-se e mescla-se em <b>ambos</b> master e develop. <b>Vantagens</b> <span class="src">slides 111–113</span>: isolar produção, desenvolvimento e teste (controle mais rígido do que é liberado); mudanças independentes sem afetar a estabilidade da principal; equipes colaboram em funcionalidades separadas ao mesmo tempo.</p>
+<h3>Os workflows citados <span class="src">slide 114</span></h3>
+<div class="tw"><table><tr><th>Workflow</th><th>Características</th><th>Slides</th></tr><tr><td><b>Topic branch</b></td><td>Branch de <b>curta duração</b> para uma única funcionalidade ou tarefa; como criar e mesclar é rápido e leve, é comum usar para pequenos recursos e correções de bug, mesclando depois na principal. Vantagens: várias ideias ao mesmo tempo sem misturar mudanças; controle granular de revisão e mesclagem (mudanças isoladas e mais fáceis de revisar)</td><td>115–119</td></tr><tr><td><b>Git Flow</b></td><td>Proposto por <b>Vincent Driessen em 2010</b>; mais estruturado, com <b>múltiplas branches de longa duração</b>; comum em projetos de larga escala em que os estágios do ciclo de vida precisam ficar isolados. Principais: <b>main</b> (produção) e <b>develop</b> (mais recente, funcionalidades integradas). Auxiliares: <b>feature</b> (de develop, novas funcionalidades), <b>release</b> (de develop, prepara nova versão), <b>hotfix</b> (de master, corrige bug em produção)</td><td>120–123</td></tr><tr><td><b>GitHub Flow</b></td><td>Mais simples, comum em projetos no GitHub; branch por funcionalidade e <b>pull requests</b> para mesclar na main. Etapas: 1) criar branch a partir da main; 2) commits e desenvolvimento; 3) abrir pull request quando pronto para revisão; 4) mesclar na main após a aprovação</td><td>124–126</td></tr><tr><td><b>Trunk-based</b></td><td>Todos trabalham <b>diretamente na branch principal</b> (trunk: main ou master); mudanças integradas com frequência; <b>sem branches de longa duração</b>; usado em ciclos curtos com código frequentemente integrado e implantado; exige <b>testes contínuos e integração contínua (CI)</b> para o código não quebrar</td><td>127–129</td></tr></table></div>
+
+<p>Escolher o workflow certo depende do <b>tamanho do projeto, da equipe e da complexidade</b> do desenvolvimento <span class="src">slide 130</span>.</p>
+<div class="tw"><table><tr><th>Critério</th><th>Git Flow</th><th>GitHub Flow</th><th>Trunk-based</th></tr><tr><td>Branches de longa duração</td><td>Sim (main e develop)</td><td>Não: só a main; branches por feature</td><td>Não</td></tr><tr><td>Complexidade</td><td>Alta, mais estruturado</td><td>Simples</td><td>Mínima, mas exige CI e testes contínuos</td></tr><tr><td>Revisão</td><td>—</td><td>Pull request</td><td>—</td></tr><tr><td>Perfil de projeto</td><td>Larga escala, ciclos de vida isolados</td><td>Projetos hospedados no GitHub</td><td>Ciclos curtos, integração e deploy frequentes</td></tr></table></div>
+
+<p style="font-size:.85em;opacity:.8">A linha "Complexidade" e a linha "Perfil" resumem o que está nos slides; a comparação em colunas é organização minha.</p>
+<div class="box did"><b class="t">Explicação didática</b>Os fluxos vão da <b>mais estrutura</b> à <b>mais velocidade</b>: Git Flow (muitas branches e etapas para controlar versões) → GitHub Flow (feature + pull request + main) → Trunk-based (todos na main, protegida por testes automáticos).</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>Hotfix, no Git Flow, nasce da <b>main/master</b> e volta para <b>master e develop</b> (slides 110, 122). <b>release</b> e <b>feature</b> nascem do <b>develop</b>. O trunk-based <b>não</b> tem branches de longa duração. Pull request é o centro do GitHub Flow. Git Flow = Vincent Driessen, 2010.</div>
+
+<div class="rev"><b>Revisão:</b> long-running: main (estável) e develop (integração); topic/feature = curta duração; Git Flow (main, develop, feature, release, hotfix); GitHub Flow (branch + PR + main); trunk-based (tudo na main + CI).</div>
+
+<h2 class="sec" id="remotas">5. Ramificações remotas</h2>
+<p><span class="src">slides 131–154</span></p>
+<ul><li><b>Branches remotos</b> são referências (ponteiros) para o estado dos branches nos repositórios remotos: a versão mais recente do branch no servidor, mas <b>somente leitura</b> no seu repositório local <span class="src">slide 132</span>. Exemplo típico: <code>origin/main</code> <span class="src">slide 133</span>.</li><li>Ao <b>clonar</b>, o Git: nomeia o repositório como <b>origin</b>; busca todos os dados; cria um ponteiro para a <code>main</code> do remoto e o chama <code>origin/main</code>; e cria sua <code>main</code> local apontando para o mesmo commit <span class="src">slides 134–136</span>.</li><li>Listar as remotas: <code>git branch -r</code> (ex.: <code>origin/develop</code>, <code>origin/feature/feature-x</code>, <code>origin/hotfix/hotfix-1.2.1</code>, <code>origin/main</code>, <code>origin/release/1.2.0</code>) <span class="src">slides 137–138</span>. Mais informações: <code>git remote show &lt;remote&gt;</code>, que mostra branches rastreados e a relação com as locais (pull/push) <span class="src">slides 139–140</span>.</li></ul>
+
+<h3>Divergência e sincronização <span class="src">slides 141–148</span></h3>
+<ul><li>Se você commita na <code>main</code> local e outra pessoa dá push no remoto, os históricos <b>divergem</b>; enquanto você ficar sem contato com o servidor, seu ponteiro <code>origin/main</code> <b>não se move</b> <span class="src">slides 141–142</span>.</li><li><code>git fetch &lt;remoto&gt;</code>: atualiza os branches remotos locais (baixa as alterações) <b>sem modificar seus arquivos de trabalho</b> <span class="src">slides 144–145</span>.</li><li><code>git pull &lt;remoto&gt; &lt;branch&gt;</code>: <b>fetch + merge</b>; baixa as alterações e tenta integrá-las à branch local atual (ex.: <code>git pull origin main</code>) <span class="src">slides 146–147</span>.</li><li>Ao mesclar ou testar localmente, você mantém o trabalho isolado até ter certeza de que pode compartilhar <span class="src">slide 148</span>.</li></ul>
+
+<h3>Compartilhar, excluir e rastrear <span class="src">slides 149–154</span></h3>
+<ul><li><b>Compartilhar</b> branch local: <code>git push &lt;remoto&gt; &lt;branch&gt;</code> (ex.: <code>git push origin hotfix</code>), que cria a branch correspondente no servidor <span class="src">slides 149–150</span>.</li><li><b>Excluir</b> no remoto (por exemplo, depois da fusão): <code>git push &lt;remoto&gt; --delete &lt;branch&gt;</code> <span class="src">slide 151</span>.</li><li><b>Tracking branch:</b> branch local que <b>rastreia</b> uma remota, com relação direta com ela; com isso <code>git pull</code> e <code>git push</code> ficam simplificados porque o Git já sabe com qual remota sincronizar <span class="src">slides 153–154</span>.</li></ul>
+
+<div class="box exam"><b class="t">Na prova</b><code>origin/main</code> é somente leitura e só muda com fetch/pull/push. <b>fetch</b> não mexe nos arquivos de trabalho; <b>pull</b> = fetch + merge. Excluir branch remota: <code>git push origin --delete nome</code>.</div>
+
+<div class="rev"><b>Revisão:</b> origin = nome padrão do remoto do clone; origin/main = ponteiro somente leitura; fetch × pull; push cria branch remota; --delete exclui; tracking branch.</div>
+
+<h2 class="sec" id="resumo">6. Revisão relâmpago</h2>
+<ul><li><b>Branch</b> = ponteiro móvel para commit; <b>HEAD</b> = branch ativa; <code>git branch</code> cria, <code>git checkout</code> troca, <code>checkout -b</code> faz os dois.</li><li><b>Commit:</b> tree, parent(s), author, committer, mensagem; merge tem 2+ pais; primeiro commit tem parent null.</li><li><b>Merge:</b> fast-forward move ponteiro; três vias usa ancestral comum e cria commit de merge; conflito pausa e exige edição, <code>git add</code> e commit.</li><li><b>Gerenciar:</b> <code>branch -v</code>, <code>--merged</code>, <code>--no-merged</code>, <code>-d</code> × <code>-D</code>, renomear (3 passos).</li><li><b>Workflows:</b> long-running (main e develop), topic, Git Flow (2010, Driessen), GitHub Flow (PR), trunk-based (CI).</li><li><b>Remotas:</b> origin/main somente leitura; fetch × pull; push cria/exclui branch; tracking branch.</li></ul>
+
+<h2 class="sec" id="treino">7. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">8. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">9. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">10. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>Numeração dos workflows (slides 114 e 120–127):</b> a lista do slide 114 numera 1 Topic Branch, 2 Git Flow, 3 GitHub Flow, 4 Trunk-Based; os títulos seguintes numeram Topic = 1, Git Flow = 3, GitHub Flow = 4 e Trunk = 5. É erro de numeração; o conteúdo é o mesmo.</li><li><b>Mensagens de commit (slides 49, 59, 86):</b> aparecem como <code>(fix): ...</code> e <code>(feat) ...</code>, fora do padrão Conventional Commits do PDF 6, que usa <code>fix: ...</code>.</li><li><b>"Switched to a new branch main" (slides 46, 51, 63):</b> o texto da saída diz "new branch", mas <code>git checkout main</code> só troca para uma branch existente. Erro de transcrição no slide.</li><li><b>master × main:</b> os slides misturam os dois nomes para a principal (ex.: slide 26 usa <code>master</code>; slide 27, <code>main</code>).</li><li><b>Slides 152–153:</b> o título "Rastreamento de ramificações remotas" aparece com o texto do comando <code>git push &lt;remoto&gt; --delete &lt;branch&gt;</code> repetido (provável cópia do slide 151); o conteúdo sobre tracking branch está no 154.</li><li><b>Slides 123 e 126</b> são diagramas (exemplo de Git Flow e etapas do GitHub Flow); o texto extraído traz apenas rótulos de commits e tags (v0.1, v1.0, v1.0-rc.1 etc.). Não há detalhe adicional além do que está nos slides vizinhos.</li><li><b>Slide 73:</b> o texto diz "fix conflicts and run git commit"; o slide 83 só cita o <code>git add</code>. O commit final após o <code>git add</code> é o que conclui o merge.</li><li><b>Comandos de remotos</b> (add, fetch, push, show, rename, remove) também aparecem no PDF 6; aqui o foco são as branches remotas.</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 7_ramificações_git (Pro Git, Chacon e Straub, cap. 1 e 2; Sommerville cap. 25; SWEBOK v3 cap. 6, conforme o próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "No Git, uma branch é:", "o": ["Uma cópia completa do código-fonte", "Um ponteiro móvel para um commit", "Um arquivo de configuração", "Uma tag anotada", "Um servidor remoto"], "a": 1, "e": "Slides 9 e 20."}, {"lv": "Básica", "t": "Para que serve o ponteiro HEAD?", "o": ["Aponta para o primeiro commit do projeto", "Indica em qual branch você está; aponta para a branch local ativa", "Aponta para a branch remota", "Guarda o autor do commit", "Marca tags de release"], "a": 1, "e": "Slide 24."}, {"lv": "Básica", "t": "Qual comando cria uma branch <b>e</b> já troca para ela?", "o": ["git branch nome", "git checkout nome", "git checkout -b nome", "git merge nome", "git push nome"], "a": 2, "e": "Slide 42. Equivale a git branch + git checkout (43)."}, {"lv": "Básica", "t": "O que o comando <code>git branch develop</code> faz com o HEAD?", "o": ["Move o HEAD para develop", "Cria a branch e <b>não</b> muda o HEAD; ele continua na branch atual", "Apaga a develop", "Mescla a develop na main", "Envia a develop para o remoto"], "a": 1, "e": "Slide 25."}, {"lv": "Básica", "t": "Em um merge <i>fast-forward</i>, o que o Git faz?", "o": ["Cria um novo commit de merge com três vias", "Move o ponteiro para frente, porque não há trabalho divergente", "Apaga a branch mesclada", "Resolve conflitos automaticamente", "Envia o merge ao remoto"], "a": 1, "e": "Slide 55."}, {"lv": "Intermediária", "t": "Quando o merge exige uma fusão de três vias?", "o": ["Quando a branch já foi excluída", "Quando o histórico diverge em algum ponto anterior, usando o ancestral comum e os dois snapshots", "Quando o commit mesclado está diretamente à frente", "Sempre que houver mais de 3 commits", "Somente em branches remotas"], "a": 1, "e": "Slides 65–66."}, {"lv": "Intermediária", "t": "Sobre o objeto commit, considere:\nI. Tem um ponteiro (tree) para o snapshot do conteúdo.\nII. Pode ter um ou mais pais; o primeiro commit é a raiz.\nIII. O committer pode ser diferente do author.\nIV. O commit guarda uma cópia do código-fonte inteiro dentro de si, sem ponteiros.\nEstão corretas:", "o": ["Apenas I e II", "I, II e III", "Apenas III e IV", "I, II, III e IV", "Apenas I"], "a": 1, "e": "Slides 12, 16 e 17. IV é falsa: o commit aponta para a tree."}, {"lv": "Intermediária", "t": "Em um arquivo com conflito, o bloco entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> e <code>=======</code> representa:", "o": ["A versão da branch que está sendo mesclada", "A versão da branch onde você está (HEAD)", "O ancestral comum", "O commit anterior ao merge", "Um comentário do Git"], "a": 1, "e": "Slide 78. A parte abaixo de ======= é a da branch mesclada (79)."}, {"lv": "Intermediária", "t": "Após resolver um conflito em <code>index.html</code>, qual é o passo para marcá-lo como resolvido?", "o": ["git branch -d index.html", "git add index.html", "git checkout index.html", "git push index.html", "git fetch"], "a": 1, "e": "Slide 83. Também é preciso remover os marcadores (82) e fazer o commit."}, {"lv": "Intermediária", "t": "Qual comando lista os branches já mesclados na branch atual (que podem ser excluídos com segurança)?", "o": ["git branch -v", "git branch --merged", "git branch --no-merged", "git branch -D", "git branch -r"], "a": 1, "e": "Slide 87."}, {"lv": "Intermediária", "t": "A tentativa de <code>git branch -d test</code> falha com \"not fully merged\". Como forçar a exclusão?", "o": ["git branch -d --force test", "git branch -D test", "git checkout test", "git merge test", "Não é possível"], "a": 1, "e": "Slide 89."}, {"lv": "Avançada", "t": "I. No Git Flow, um hotfix deve ser mesclado tanto na master quanto na develop.\nPORQUE\nII. O hotfix é criado a partir da master para corrigir um bug em produção, e a correção também precisa estar na linha de desenvolvimento.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slides 110 e 122. Os slides dizem que o hotfix é mesclado em ambos; a justificativa da II é a leitura lógica (a correção não pode se perder em develop)."}, {"lv": "Avançada", "t": "I. No trunk-based workflow não existem branches de longa duração.\nPORQUE\nII. Todos os desenvolvedores integram frequentemente na branch principal, o que exige testes contínuos e integração contínua.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slides 127–129."}, {"lv": "Avançada", "t": "Qual alternativa descreve corretamente o GitHub Flow?", "o": ["Usa main, develop, release e hotfix de longa duração", "Cria branch a partir da main por funcionalidade, abre pull request e mescla na main após aprovação", "Todos trabalham direto na main sem revisão", "Só usa tags anotadas", "Exige uma branch por desenvolvedor, sem merge"], "a": 1, "e": "Slides 124–125."}, {"lv": "Avançada", "t": "Qual alternativa associa corretamente os branches do Git Flow à sua origem?", "o": ["feature e release saem de develop; hotfix sai de master", "feature sai de master; hotfix sai de develop", "release sai de feature; hotfix sai de release", "Todos saem de develop", "Todos saem de master"], "a": 0, "e": "Slide 122."}, {"lv": "Avançada", "t": "O que acontece com <code>origin/main</code> quando você faz commits na main local e outra pessoa dá push no remoto?", "o": ["Avança sozinho para o novo commit", "Não se move enquanto você ficar sem contato com o servidor; os históricos divergem", "É apagado", "Vira uma branch local", "Mescla automaticamente"], "a": 1, "e": "Slide 142. Só atualiza com fetch ou pull."}, {"lv": "Avançada", "t": "Qual a diferença entre <code>git fetch</code> e <code>git pull</code>?", "o": ["Não há diferença", "O fetch baixa as alterações sem modificar seus arquivos de trabalho; o pull é fetch + merge na branch atual", "O pull só atualiza tags", "O fetch envia alterações ao servidor", "O fetch resolve conflitos automaticamente"], "a": 1, "e": "Slides 144 e 146."}, {"lv": "Avançada", "t": "Quais são os passos para renomear uma branch já enviada ao remoto?", "o": ["Apenas git branch --move", "git branch --move antigo novo; git push --set-upstream origin novo; git push origin --delete antigo", "git push origin --rename", "git checkout -b novo; git merge", "git branch -D antigo"], "a": 1, "e": "Slide 93."}];
+var KEY="estudo7";
+var GROUPS=[["Teoria (slides)", ["Branching e ponteiros (4–37)", "Commit object (11–19)", "Merge: fast-forward e três vias (38–68)", "Conflitos (69–83)", "Gerenciamento de branches (84–94)", "Long-running e topic branches (95–119)", "Git Flow, GitHub Flow, Trunk-based (120–130)", "Ramificações remotas (131–154)"]], ["Memorização", ["Branch = ponteiro; HEAD", "checkout -b", "Fast-forward × três vias", "Marcadores de conflito", "-d × -D", "Origem de feature, release e hotfix", "fetch × pull"]], ["Exercícios", ["Questões 1–5", "Questões 6–11", "Questões 12–19", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

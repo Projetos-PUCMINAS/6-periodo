@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tendência Central e Teste de Hipótese</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: leitura em coluna única estreita, navegação fixa por assunto, ferramentas interativas em painéis. */
+:root{
+  --bg:#f4f6f7; --surface:#ffffff; --surface2:#eaeff1; --ink:#13232b; --muted:#53656e; --line:#d2dce0;
+  --accent:#0b6b78; --accent-soft:#d9eef0; --accent-ink:#ffffff;
+  --ok:#1d7a4b; --ok-soft:#dcf1e5; --warn:#a85a00; --warn-soft:#fbead2; --bad:#b0262f; --bad-soft:#f9dde0;
+  --key:#3a4aa8; --key-soft:#e1e5f8; --code-bg:#eef2f4;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1f; --surface:#16252c; --surface2:#1d3039; --ink:#e6eef1; --muted:#9cb0b8; --line:#2c424c;
+  --accent:#4fc3d0; --accent-soft:#12383e; --accent-ink:#06191c;
+  --ok:#59d08c; --ok-soft:#14342444; --warn:#f0a85a; --warn-soft:#3b2a12; --bad:#ff8088; --bad-soft:#3d1a1e;
+  --key:#9fabff; --key-soft:#1d2349; --code-bg:#112027; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1f; --surface:#16252c; --surface2:#1d3039; --ink:#e6eef1; --muted:#9cb0b8; --line:#2c424c;
+  --accent:#4fc3d0; --accent-soft:#12383e; --accent-ink:#06191c;
+  --ok:#59d08c; --ok-soft:#143424; --warn:#f0a85a; --warn-soft:#3b2a12; --bad:#ff8088; --bad-soft:#3d1a1e;
+  --key:#9fabff; --key-soft:#1d2349; --code-bg:#112027; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.2;margin:0}
+p{margin:0 0 .8em}
+code,.mono{font-family:var(--mono);font-size:.9em}
+code{background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--surface);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 0}
+.nav{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.82rem;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--surface2)}
+.nav a:hover{background:var(--accent-soft)}
+.btn{font:inherit;font-size:.85rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.prog{height:4px;background:var(--surface2)}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+/* hero */
+.hero{padding:36px 0 12px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+.hero h1{font-family:var(--serif);font-size:clamp(1.9rem,5vw,2.8rem);font-weight:700}
+.hero p.sub{color:var(--muted);max-width:60ch;margin-top:10px}
+
+/* sections */
+section.topic{margin-top:56px}
+.topic-head{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:2px solid var(--ink);margin-bottom:20px}
+.topic-head .tag{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.topic-head h2{font-family:var(--serif);font-size:clamp(1.5rem,4vw,2.1rem)}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.block>h3{font-size:1.2rem;margin-bottom:4px}
+.block .lead{color:var(--muted);margin-bottom:14px}
+h4{font-size:.95rem;margin:16px 0 6px}
+.simple{background:var(--accent-soft);border-radius:8px;padding:12px 14px;margin:10px 0}
+.simple b.lbl{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+
+/* callouts */
+.co{border-radius:8px;padding:10px 14px;margin:12px 0;border:1px solid transparent}
+.co b.lbl{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.co.key{background:var(--key-soft);border-color:var(--key)} .co.key b.lbl{color:var(--key)}
+.co.warn{background:var(--warn-soft);border-color:var(--warn)} .co.warn b.lbl{color:var(--warn)}
+.co.trap{background:var(--bad-soft);border-color:var(--bad)} .co.trap b.lbl{color:var(--bad)}
+.co.ok{background:var(--ok-soft);border-color:var(--ok)} .co.ok b.lbl{color:var(--ok)}
+.co p:last-child{margin:0}
+
+.formula{font-family:var(--mono);font-size:clamp(1rem,3.4vw,1.25rem);background:var(--code-bg);border:1px solid var(--line);
+  border-radius:8px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.formula small{font-family:var(--font);color:var(--muted);font-size:.78rem;display:block;white-space:normal;margin-top:4px}
+
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid>*{min-width:0}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.card h4{margin:0 0 4px}
+.card .big{font-family:var(--mono);font-weight:700;font-size:1.4rem;color:var(--accent)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface2);margin-right:4px}
+.pill.b{background:var(--ok-soft);color:var(--ok)} .pill.m{background:var(--warn-soft);color:var(--warn)} .pill.a{background:var(--bad-soft);color:var(--bad)}
+
+/* tables */
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface2);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+.mx td.B{background:var(--ok-soft);color:var(--ok);font-weight:700;text-align:center}
+.mx td.M{background:var(--warn-soft);color:var(--warn);font-weight:700;text-align:center}
+.mx td.A{background:var(--bad-soft);color:var(--bad);font-weight:700;text-align:center}
+.mx th.rl{background:var(--surface2);text-transform:none;letter-spacing:0;font-size:.9rem}
+.risk td:first-child{font-family:var(--mono);font-weight:700}
+.r1{background:var(--ok-soft)} .r2{background:var(--warn-soft)} .r3{background:var(--bad-soft)} .r4{background:var(--bad-soft);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0;counter-reset:s}
+.step{flex:1 1 140px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative;font-size:.9rem}
+.step b{display:block;color:var(--accent)}
+.step::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;z-index:1;background:var(--surface);border-radius:50%;width:16px;text-align:center;line-height:16px;font-size:.8rem}
+.step:last-child::after{display:none}
+@media (max-width:560px){.step::after{content:"↓";right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%)}.flow{gap:16px}}
+
+/* accordions */
+details{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--surface)}
+details>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--accent);transition:transform .15s;flex:none}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.in{padding:2px 14px 12px}
+details.qa>summary{font-weight:500}
+details.qa .in{background:var(--ok-soft);border-radius:0 0 8px 8px;padding-top:8px}
+
+/* eu preciso saber */
+.know{border:2px solid var(--accent);border-radius:12px;padding:16px;margin:20px 0;background:var(--surface)}
+.know h3{color:var(--accent);font-size:1.05rem;margin-bottom:8px}
+.know ul{margin:0 0 10px;padding-left:20px}
+.know li{margin-bottom:4px}
+.done{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600;font-size:.9rem;cursor:pointer}
+.done input{width:20px;height:20px;accent-color:var(--accent)}
+.rev{background:var(--surface2);border-radius:12px;padding:14px 16px;margin:20px 0}
+.rev h3{font-size:1rem;margin-bottom:6px}
+.rev ul{margin:0;padding-left:20px}
+
+/* tools */
+.tool{background:var(--surface2);border-radius:10px;padding:14px;margin:14px 0}
+.tool h4{margin:0 0 8px;font-size:1rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.row label{display:flex;flex-direction:column;font-size:.78rem;font-weight:600;color:var(--muted);gap:3px;min-width:0}
+input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:96px;max-width:100%}
+select{width:auto;min-width:110px}
+.out{margin-top:10px;font-family:var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto}
+.out b{color:var(--accent)}
+.out .good{color:var(--ok)} .out .bad{color:var(--bad)}
+.tool table input{width:70px}
+
+/* svg */
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:10px 0}
+.svgbox svg{display:block;min-width:460px;max-width:100%;height:auto;margin:0 auto}
+svg text{font-family:var(--font);fill:var(--ink);font-size:13px}
+svg .nd{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+svg .dc{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+svg .ed{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg .ar{fill:var(--muted)}
+svg .lb{fill:var(--accent);font-weight:700;font-size:12px}
+svg .nn{fill:var(--bad);font-weight:700;font-size:11px;font-family:var(--mono)}
+
+/* map */
+.map{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.map a{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.map a:hover{border-color:var(--accent)}
+.map b{display:block;color:var(--accent)}
+.map small{color:var(--muted)}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;background:var(--surface)}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .qn{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.opt{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;border-radius:8px;margin:6px 0;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.expl{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--surface2);font-size:.92rem}
+.score{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;width:fit-content;margin:12px auto 0;font-weight:700;font-size:.9rem;z-index:20}
+
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.two>*{min-width:0}
+.vs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.vs h4{margin:0 0 6px;color:var(--accent)}
+ul.tight{margin:4px 0;padding-left:20px} ul.tight li{margin-bottom:3px}
+.chk li{list-style:none;margin-left:-20px}
+.chk li::before{content:"✓ ";color:var(--ok);font-weight:700}
+footer{margin-top:48px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.tool input[type=text]{width:100%}
+#dSvg,#hSvg{min-width:0;width:100%}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="top-in">
+  <nav class="nav" aria-label="Seções">
+    <a href="#mapa">Mapa</a><a href="#ctr">1 · Tendência central</a><a href="#disp">2 · Dispersão</a><a href="#disc">3 · V.a. discretas</a><a href="#cont">4 · V.a. contínuas</a><a href="#ht">5 · Teste de hipótese</a>
+    <a href="#geral">Revisão geral</a><a href="#decore">Decore</a><a href="#confunde">Não confunda</a><a href="#pegadinhas">Pegadinhas</a><a href="#bateria">Questões</a><a href="#rapida">Revisão rápida</a><a href="#cobertura">Cobertura</a>
+  </nav>
+  <button class="btn" id="themeBtn" type="button" aria-label="Alternar tema">Tema</button>
+</div><div class="prog"><i id="progBar"></i></div></div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Medição e Experimentação em Eng. de Software · Aula 7</div>
+  <h1>Tendência Central, Variáveis Aleatórias e Teste de Hipótese</h1>
+  <p class="sub">Material de estudo baseado somente no PDF da aula (Prof. Danilo Maia, PUC Minas, out/2026). Cada bloco vai do simples ao nível de prova. Abra os quadros recolhíveis quando quiser se aprofundar e use as calculadoras para ver os conceitos funcionando.</p>
+</header>
+
+<section id="mapa" class="topic">
+  <div class="topic-head"><span class="tag">Visão geral</span><h2>Mapa da aula</h2></div>
+  <div class="map">
+    <a href="#ctr"><b>1 · Tendência central</b>Qual é o valor “típico” dos dados?<br><small>média · mediana · moda</small></a>
+    <a href="#disp"><b>2 · Dispersão</b>O quanto os dados se espalham?<br><small>SQ · variância · desvio padrão · erro padrão</small></a>
+    <a href="#disc"><b>3 · V.a. discretas</b>Probabilidade de valores contáveis.<br><small>uniforme · Bernoulli · binomial · Poisson</small></a>
+    <a href="#cont"><b>4 · V.a. contínuas</b>Densidade e área sob a curva.<br><small>uniforme · exponencial · normal</small></a>
+    <a href="#ht"><b>5 · Teste de hipótese</b>Decidir com base em evidência.<br><small>H0/H1 · valor crítico · p-valor · erros I e II</small></a>
+  </div>
+  <div class="block" style="margin-top:14px">
+    <h3>Como os assuntos se conectam</h3>
+    <div class="flow">
+      <div class="step"><b>Descrever</b>Média, mediana e moda resumem; dispersão mostra o espalhamento.</div>
+      <div class="step"><b>Modelar</b>Variáveis aleatórias dão a probabilidade de cada resultado.</div>
+      <div class="step"><b>Distribuição da estatística</b>O erro padrão mede a variação de x̄; a normal e a t descrevem o teste.</div>
+      <div class="step"><b>Decidir</b>O teste de hipótese usa tudo isso para rejeitar ou não H0.</div>
+    </div>
+  </div>
+  <div class="tool"><h4>Seu progresso</h4><p id="progTxt" style="margin:0">Marque “Entendi este bloco” ao final de cada bloco.</p></div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="ctr" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 1</span><h2>Medidas de Tendência Central</h2></div>
+
+  <div class="block">
+    <h3>1.1 · Média</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>É o “ponto de equilíbrio” dos dados: some tudo e divida pela quantidade. É a medida de tendência central <b>mais usada</b>, mas é <b>sensível a valores extremos</b>.</div>
+    <div class="two">
+      <div class="vs"><h4>Média da população</h4><p>Média de <b>todos</b> os indivíduos da população.</p><div class="formula">µ = (1/N) Σ xᵢ &nbsp;(i = 1 a N)</div></div>
+      <div class="vs"><h4>Média amostral</h4><p>Média de um <b>conjunto de dados de amostra</b>.</p><div class="formula">x̄ = (1/n) Σ xᵢ &nbsp;(i = 1 a n)</div></div>
+    </div>
+    <div class="co key"><b class="lbl">Memorize</b><p>População: <b>µ</b> e <b>N</b> (letras gregas/maiúscula). Amostra: <b>x̄</b> e <b>n</b>. A fórmula é a mesma; muda o conjunto de dados.</p></div>
+
+    <h4>Duas variações da média</h4>
+    <div class="two">
+      <div class="vs"><h4>Média ponderada</h4><p>Faz com que alguns valores influenciem mais a média do que outros.</p><div class="formula">µ = Σ wᵢxᵢ / Σ wᵢ<small>wᵢ = peso do valor xᵢ, com i de 1 a G (G grupos).</small></div>
+        <details><summary>Exemplo meu (não está no PDF)</summary><div class="in">Notas 6 (peso 2) e 8 (peso 3): (2·6 + 3·8)/(2+3) = 36/5 = <b>7,2</b>. A média simples seria 7,0; o peso maior puxa para 8.</div></details></div>
+      <div class="vs"><h4>Média aparada</h4><p>Descarta uma porcentagem dos valores extremos (ex.: <b>5% em cada ponta</b>) antes de calcular a média. <b>Reduz a sensibilidade a outliers.</b></p></div>
+    </div>
+    <div class="co trap"><b class="lbl">Confusão comum</b><p>Média <b>aparada</b> descarta valores extremos. Média <b>ponderada</b> dá pesos diferentes. Uma lida com outliers; a outra com importância relativa.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>1.2 · Mediana e moda</h3>
+    <div class="grid">
+      <div class="card"><h4>Mediana</h4>Valor que divide os dados <b>ordenados</b> de modo que o mesmo número de observações fique nos dois lados.<ul class="tight"><li><b>Ímpar:</b> o valor central.</li><li><b>Par:</b> a média dos dois valores centrais.</li></ul></div>
+      <div class="card"><h4>Moda</h4>Observação que acontece com <b>maior frequência</b>.<ul class="tight"><li>Pode haver <b>mais de uma</b> (bimodal, multimodal).</li><li>Pode <b>não haver</b> (todos com a mesma frequência).</li></ul></div>
+    </div>
+    <div class="flow">
+      <div class="step"><b>Mediana, passo 1</b>Ordene os dados</div>
+      <div class="step"><b>Passo 2</b>Quantidade ímpar? Pegue o do meio.</div>
+      <div class="step"><b>Passo 3</b>Quantidade par? Média dos dois do meio.</div>
+    </div>
+    <div class="co warn"><b class="lbl">Por que a mediana resiste a extremos? (exemplo meu)</b><p>Dados 10, 11, 12, 13, 100: média = 29,2, mediana = 12. O valor 100 arrasta a média, mas a mediana continua no meio. Isso ilustra por que a média é “sensível a valores extremos”, como diz o slide.</p></div>
+    <div class="tool"><h4>Calculadora: tendência central e dispersão</h4>
+      <p class="lead" style="margin:0 0 8px">Digite números separados por vírgula ou espaço. O conjunto inicial é um exemplo meu.</p>
+      <div class="row"><label style="flex:1 1 260px">Dados<input type="text" id="dsIn" value="2, 4, 4, 4, 5, 5, 7, 9" style="width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></label>
+        <label>Aparar (% em cada ponta)<input type="number" id="dsTrim" value="0" min="0" max="49"></label></div>
+      <div class="out" id="dsOut"></div></div>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Média: a mais usada, sensível a extremos. µ (população, N) × x̄ (amostra, n).</li>
+      <li>Ponderada: Σ wx / Σ w. Aparada: corta % das pontas.</li>
+      <li>Mediana: ímpar = central; par = média dos dois centrais.</li>
+      <li>Moda: mais frequente; pode ser várias ou nenhuma.</li>
+    </ul>
+    <details class="qa"><summary>1) Qual a mediana de 3, 9, 5, 7?</summary><div class="in">Ordenados: 3, 5, 7, 9. Quantidade par: (5 + 7)/2 = 6.</div></details>
+    <details class="qa"><summary>2) Qual medida reduz o efeito de outliers por descartar as pontas?</summary><div class="in">A média aparada.</div></details>
+    <details class="qa"><summary>3) Um conjunto em que todos os valores aparecem uma vez tem moda?</summary><div class="in">Não: todos com a mesma frequência significa nenhuma moda.</div></details>
+    <label class="done"><input type="checkbox" data-done="1"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Tendência central</h3><ul><li>Média = equilíbrio, mas sofre com extremos.</li><li>Mediana = meio. Moda = mais frequente.</li><li>Ponderada = pesos. Aparada = corta pontas.</li></ul></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="disp" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 2</span><h2>Medidas de Dispersão</h2></div>
+
+  <div class="block">
+    <h3>2.1 · Soma de quadrados (SQ)</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>Para cada dado, veja a que distância ele está da média, eleve ao quadrado (para os desvios positivos e negativos não se cancelarem) e some tudo.</div>
+    <div class="formula">SQ<sub>pop</sub> = Σ (xᵢ − µ)² &nbsp;ou&nbsp; Σ xᵢ² − (Σ xᵢ)² / N</div>
+    <p>Se for da amostra, <b>troque µ por x̄ e N por n</b>.</p>
+    <div class="co ok"><b class="lbl">Dica (exemplo meu)</b><p>Para dados 2, 4, 4, 4, 5, 5, 7, 9: pela 1ª forma, 9+1+1+1+0+0+4+16 = 32. Pela 2ª forma, Σx² = 232 e (Σx)²/N = 1600/8 = 200, então 232 − 200 = 32. As duas formas dão o mesmo valor.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>2.2 · Variância e desvio padrão</h3>
+    <div class="grid">
+      <div class="card"><h4>Variância</h4>Média dos desvios ao quadrado entre as observações e a média.</div>
+      <div class="card"><h4>Desvio padrão</h4>Raiz quadrada da variância. Tem as <b>mesmas unidades</b> dos dados originais (a variância não).</div>
+    </div>
+    <div class="tw"><table><tr><th></th><th>População</th><th>Amostra</th></tr>
+      <tr><td><b>Variância</b></td><td class="mono">σ² = (1/N) Σ (xᵢ − µ)²</td><td class="mono">s² = (1/(n−1)) Σ (xᵢ − x̄)²</td></tr>
+      <tr><td><b>Desvio padrão</b></td><td class="mono">σ = √[(1/N) Σ (xᵢ − µ)²]</td><td class="mono">s = √[(1/(n−1)) Σ (xᵢ − x̄)²]</td></tr></table></div>
+    <div class="co key"><b class="lbl">Por que n − 1? (correção de Bessel)</b><p>Na amostra, divide-se por <b>n − 1</b> porque a média x̄ é <b>estimada a partir dos próprios dados</b>.</p></div>
+    <div class="co trap"><b class="lbl">Pegadinha</b><p>População: divide por <b>N</b> e usa <b>µ</b>. Amostra: divide por <b>n − 1</b> e usa <b>x̄</b>. Trocar os divisores é o erro mais comum.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>2.3 · Erro padrão da média</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>Se você repetisse a amostragem várias vezes, cada amostra daria um x̄ diferente. O erro padrão diz o quanto esses x̄ variam. Amostras maiores variam menos.</div>
+    <div class="co key"><b class="lbl">Definição</b><p>Desvio padrão da distribuição de x̄ para amostras de tamanho n.</p></div>
+    <div class="grid">
+      <div class="card"><h4>σ conhecido</h4><div class="formula">σ<sub>x̄</sub> = σ / √n</div></div>
+      <div class="card"><h4>σ desconhecido (estimado)</h4><div class="formula">s<sub>x̄</sub> = s / √n</div></div>
+    </div>
+    <div class="co trap"><b class="lbl">Confusão comum: desvio padrão × erro padrão</b><p><b>Desvio padrão (s ou σ)</b> mede a dispersão dos <b>dados</b>. <b>Erro padrão (s/√n ou σ/√n)</b> mede a dispersão da <b>média amostral</b>. O erro padrão aparece no denominador da estatística t do teste de hipótese (bloco 5).</p></div>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>SQ = Σ(x − média)² = Σx² − (Σx)²/N.</li>
+      <li>σ² divide por N; s² divide por n − 1 (Bessel).</li>
+      <li>Desvio padrão = √variância, mesma unidade dos dados.</li>
+      <li>Erro padrão: σ/√n (σ conhecido) ou s/√n (estimado).</li>
+    </ul>
+    <details class="qa"><summary>1) σ = 10 e n = 25. Qual o erro padrão da média?</summary><div class="in">10/√25 = 10/5 = 2.</div></details>
+    <details class="qa"><summary>2) Por que a variância amostral usa n − 1?</summary><div class="in">Porque x̄ é estimada a partir dos próprios dados (correção de Bessel).</div></details>
+    <details class="qa"><summary>3) Qual medida tem as mesmas unidades dos dados: variância ou desvio padrão?</summary><div class="in">Desvio padrão.</div></details>
+    <label class="done"><input type="checkbox" data-done="2"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Dispersão</h3><ul><li>SQ → variância → desvio padrão → erro padrão.</li><li>População N, amostra n − 1.</li><li>Erro padrão = desvio / √n.</li></ul></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="disc" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 3</span><h2>Variáveis Aleatórias Discretas</h2></div>
+
+  <div class="block">
+    <h3>3.1 · Visão rápida das quatro distribuições</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>Uma variável aleatória discreta assume valores “contáveis” (0, 1, 2…). Cada distribuição é uma “receita” que diz a probabilidade de cada valor.</div>
+    <div class="tw"><table><tr><th>Distribuição</th><th>Quando pensar nela</th><th>Fórmula de P(X = k)</th></tr>
+      <tr><td><b>Uniforme discreta</b></td><td>k valores, todos igualmente prováveis</td><td class="mono">1/k</td></tr>
+      <tr><td><b>Bernoulli</b></td><td>Um ensaio, só 0 ou 1</td><td class="mono">p(0) = 1 − p · p(1) = p</td></tr>
+      <tr><td><b>Binomial</b></td><td>n ensaios de Bernoulli independentes, mesmo p</td><td class="mono">C(n,k) pᵏ qⁿ⁻ᵏ</td></tr>
+      <tr><td><b>Poisson</b></td><td>Ocorrências em um intervalo, com média λ</td><td class="mono">e⁻λ λᵏ / k!</td></tr></table></div>
+  </div>
+
+  <div class="block">
+    <h3>3.2 · Uniforme discreta</h3>
+    <div class="co key"><b class="lbl">Definição</b><p>X assume x₁ &lt; x₂ &lt; … &lt; xₖ e tem distribuição uniforme se, e somente se, <b>P(X = xᵢ) = p(xᵢ) = 1/k</b> para todo i = 1, …, k.</p></div>
+    <div class="formula">F(xᵢ) = P(X ≤ xᵢ) = Σ (1/k) = i / k<small>Função de distribuição acumulada nos pontos xᵢ (soma de i parcelas de 1/k).</small></div>
+    <div class="co ok"><b class="lbl">Exemplo meu</b><p>Um dado justo (k = 6): P(X = xᵢ) = 1/6 para cada face. F(x₄) = 4/6.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>3.3 · Bernoulli</h3>
+    <div class="co key"><b class="lbl">Definição</b><p>X assume apenas os valores <b>0 e 1</b>, com p(0) = P(X = 0) = <b>1 − p</b> e p(1) = P(X = 1) = <b>p</b>.</p></div>
+    <div class="formula" style="white-space:pre-wrap">F(x) = 0,    se x &lt; 0
+       1 − p, se 0 ≤ x &lt; 1
+       1,    se x ≥ 1</div>
+    <div class="simple"><b class="lbl">Leitura da f.d.a.</b>A acumulada é uma “escada”: vale 0 antes de 0; vale 1 − p entre 0 e 1 (só o valor 0 foi acumulado); vale 1 de 1 em diante.</div>
+  </div>
+
+  <div class="block">
+    <h3>3.4 · Binomial</h3>
+    <div class="co key"><b class="lbl">Experimento binomial: 3 condições</b>
+      <ul class="tight"><li><b>(a)</b> consiste em <b>n ensaios de Bernoulli</b>;</li><li><b>(b)</b> os ensaios são <b>independentes</b>;</li><li><b>(c)</b> a probabilidade de sucesso em cada ensaio é sempre a mesma, <b>p</b>, com 0 &lt; p &lt; 1.</li></ul></div>
+    <div class="formula">b(k; n, p) = P(X = k | n, p) = C(n, k) · pᵏ · qⁿ⁻ᵏ , &nbsp;k = 0, 1, …, n<small>q = 1 − p é a probabilidade de fracasso. X = número de sucessos.</small></div>
+    <div class="flow">
+      <div class="step"><b>pᵏ</b>k sucessos</div>
+      <div class="step"><b>qⁿ⁻ᵏ</b>os n − k fracassos restantes</div>
+      <div class="step"><b>C(n, k)</b>de quantas maneiras os k sucessos podem estar entre os n ensaios</div>
+    </div>
+    <div class="co ok"><b class="lbl">Exemplo meu (n = 3, p = 0,5)</b><p>P(X = 2) = C(3,2) · 0,5² · 0,5¹ = 3 · 0,25 · 0,5 = <b>0,375</b>.</p></div>
+    <div class="co warn"><b class="lbl">Relação</b><p>Bernoulli é a binomial com <b>n = 1</b> (um único ensaio).</p></div>
+  </div>
+
+  <div class="block">
+    <h3>3.5 · Poisson</h3>
+    <div class="co key"><b class="lbl">Definição</b><p>Sendo λ &gt; 0 o <b>número médio de ocorrências no intervalo</b>, a probabilidade de exatamente k ocorrências (k = 0, 1, 2, …) é:</p></div>
+    <div class="formula">p(k; λ) = P(X = k) = e<sup>−λ</sup> λᵏ / k!</div>
+    <div class="co key"><b class="lbl">Memorize</b><p>Na Poisson, <b>E(X) = Var(X) = λ</b>: a média e a variância são iguais.</p></div>
+    <div class="co ok"><b class="lbl">Exemplo meu (λ = 2)</b><p>P(X = 0) = e⁻² ≈ 0,135 · P(X = 1) = 2e⁻² ≈ 0,271 · P(X = 2) = (4/2)e⁻² ≈ 0,271.</p></div>
+
+    <div class="tool"><h4>Explorador de distribuições</h4>
+      <div class="row">
+        <label>Distribuição<select id="dSel">
+          <option value="ud">Uniforme discreta</option><option value="be">Bernoulli</option><option value="bi" selected>Binomial</option><option value="po">Poisson</option>
+          <option value="uc">Uniforme contínua</option><option value="ex">Exponencial</option><option value="no">Normal</option></select></label>
+        <label id="dP1l">n<input type="number" id="dP1" value="3" step="any"></label>
+        <label id="dP2l">p<input type="number" id="dP2" value="0.5" step="any"></label>
+        <label id="dXl">k<input type="number" id="dX" value="2" step="any"></label>
+      </div>
+      <div class="svgbox"><svg id="dSvg" viewBox="0 0 560 230" role="img" aria-label="Gráfico da distribuição"></svg></div>
+      <div class="out" id="dOut"></div>
+      <p class="lead" style="margin:6px 0 0"><small>Funciona para as 7 distribuições da aula. Os blocos 3 e 4 usam a mesma ferramenta.</small></p></div>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Uniforme discreta: P = 1/k; F(xᵢ) = i/k.</li>
+      <li>Bernoulli: valores 0 e 1; p(1) = p, p(0) = 1 − p.</li>
+      <li>Binomial: n ensaios Bernoulli independentes com p constante; C(n,k) pᵏ qⁿ⁻ᵏ.</li>
+      <li>Poisson: λ = média de ocorrências; E(X) = Var(X) = λ.</li>
+    </ul>
+    <details class="qa"><summary>1) Dado justo: qual a probabilidade de cada face?</summary><div class="in">1/6 (uniforme discreta com k = 6).</div></details>
+    <details class="qa"><summary>2) Bernoulli com p = 0,3. Quanto vale P(X = 0)?</summary><div class="in">1 − p = 0,7.</div></details>
+    <details class="qa"><summary>3) Quais as 3 condições do experimento binomial?</summary><div class="in">n ensaios de Bernoulli, independentes, com mesma probabilidade de sucesso p (0 &lt; p &lt; 1).</div></details>
+    <details class="qa"><summary>4) Em qual distribuição média e variância são iguais?</summary><div class="in">Poisson (E(X) = Var(X) = λ).</div></details>
+    <label class="done"><input type="checkbox" data-done="3"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Discretas</h3><ul><li>Uniforme: tudo igual. Bernoulli: um ensaio. Binomial: n ensaios. Poisson: contagem com média λ.</li><li>Binomial precisa de independência e p constante.</li></ul></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="cont" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 4</span><h2>Variáveis Aleatórias Contínuas</h2></div>
+
+  <div class="block">
+    <h3>4.1 · Densidade de probabilidade</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>Na variável contínua, a curva f(x) é uma “densidade”. A probabilidade aparece como <b>área sob a curva</b>. Toda a área vale 1, como o total de probabilidade.</div>
+    <div class="co key"><b class="lbl">Propriedade fundamental</b><p>A integral de uma f.d.p. sobre todo o domínio é <b>igual a 1</b>, para qualquer distribuição contínua.</p></div>
+    <div class="formula">f(x) ≥ 0 &nbsp;e&nbsp; ∫ f(x) dx = 1 &nbsp;(de −∞ a +∞)</div>
+    <div class="co ok"><b class="lbl">Observação minha</b><p>A f.d.a. é F(x) = P(X ≤ x) = ∫ f(u) du de −∞ até x. Por isso a probabilidade entre dois valores é a diferença de F: P(a &lt; X ≤ b) = F(b) − F(a).</p></div>
+    <div class="tw"><table><tr><th></th><th>Discreta</th><th>Contínua</th></tr>
+      <tr><td><b>Função</b></td><td>Função de probabilidade p(x)</td><td>Densidade f(x) (f.d.p.)</td></tr>
+      <tr><td><b>Acumulada</b></td><td>Soma de p até x</td><td>Integral de f até x</td></tr>
+      <tr><td><b>Total</b></td><td>Soma = 1</td><td>Integral = 1</td></tr></table></div>
+  </div>
+
+  <div class="block">
+    <h3>4.2 · Uniforme contínua</h3>
+    <div class="co key"><b class="lbl">Definição</b><p>X tem distribuição uniforme no intervalo [α, β] se sua f.d.p. é:</p></div>
+    <div class="formula" style="white-space:pre-wrap">f(x; α, β) = 1/(β − α),  α ≤ x ≤ β
+              0,          caso contrário</div>
+    <div class="formula" style="white-space:pre-wrap">F(x) = 0,              x &lt; α
+       (x − α)/(β − α), α ≤ x &lt; β
+       1,              x ≥ β</div>
+    <div class="simple"><b class="lbl">Leitura</b>A densidade é um retângulo de altura 1/(β − α) e base (β − α): a área é 1. A acumulada sobe em reta de 0 a 1 entre α e β.</div>
+    <div class="co ok"><b class="lbl">Exemplo meu (α = 2, β = 6)</b><p>f = 1/4 = 0,25 dentro do intervalo. F(3) = (3 − 2)/4 = 0,25 · F(5) = 0,75.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>4.3 · Exponencial</h3>
+    <div class="co key"><b class="lbl">Definição (β &gt; 0 é a média)</b></div>
+    <div class="formula" style="white-space:pre-wrap">f(t; β) = (1/β) e^(−t/β),  t ≥ 0
+          0,               t &lt; 0</div>
+    <div class="formula" style="white-space:pre-wrap">F(t) = 0,            t &lt; 0
+       1 − e^(−t/β),  t ≥ 0</div>
+    <div class="co trap"><b class="lbl">Pegadinha de notação</b><p>No slide, β é a <b>média</b> (e aparece em 1/β e em t/β). Não confunda com a taxa λ de outras convenções nem com o λ da Poisson.</p></div>
+    <div class="co ok"><b class="lbl">Exemplo meu (β = 1)</b><p>F(1) = 1 − e⁻¹ ≈ <b>0,632</b>. A figura 7 do slide usa β = 1.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>4.4 · Normal</h3>
+    <div class="co key"><b class="lbl">Definição</b><p>X tem distribuição normal com parâmetros µ e σ² (−∞ &lt; µ &lt; +∞ e 0 &lt; σ² &lt; ∞) se sua densidade é:</p></div>
+    <div class="formula">f(x; µ, σ²) = [1 / (σ√(2π))] · e<sup>−(x−µ)²/(2σ²)</sup> , &nbsp;−∞ &lt; x &lt; ∞</div>
+    <div class="formula">F(y) = P(X ≤ y) = ∫ f(x; µ, σ²) dx &nbsp;(de −∞ até y), y ∈ ℝ</div>
+    <div class="grid">
+      <div class="card"><h4>Parâmetros</h4>µ = centro (média) · σ = desvio padrão (σ² = variância).</div>
+      <div class="card"><h4>Forma</h4>Curva em sino, simétrica em torno de µ, com um único pico.</div>
+    </div>
+    <div class="co ok"><b class="lbl">Pergunta do slide: relação entre média, mediana e moda na normal?</b><p><b>As três são iguais a µ</b>, pois a distribuição normal é simétrica em torno de µ e tem um único pico.</p></div>
+    <div class="co warn"><b class="lbl">Conexão com o bloco 1</b><p>Em dados assimétricos a média se afasta da mediana. Na normal, que é simétrica, os três centros coincidem.</p></div>
+    <p class="lead">Teste as curvas no <a href="#dSel">explorador de distribuições</a> (escolha Uniforme contínua, Exponencial ou Normal).</p>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>f(x) ≥ 0 e ∫ f = 1 para qualquer distribuição contínua.</li>
+      <li>Uniforme [α, β]: f = 1/(β − α); F = (x − α)/(β − α).</li>
+      <li>Exponencial: f = (1/β)e^(−t/β); F = 1 − e^(−t/β); β é a média.</li>
+      <li>Normal: sino simétrico; média = mediana = moda = µ.</li>
+    </ul>
+    <details class="qa"><summary>1) Qual o valor de f numa uniforme em [0, 10]?</summary><div class="in">1/(10 − 0) = 0,1.</div></details>
+    <details class="qa"><summary>2) F(t) da exponencial com β = 2 em t = 2?</summary><div class="in">1 − e^(−2/2) = 1 − e⁻¹ ≈ 0,632.</div></details>
+    <details class="qa"><summary>3) Por que média = mediana = moda na normal?</summary><div class="in">Simétrica em torno de µ e com um único pico.</div></details>
+    <label class="done"><input type="checkbox" data-done="4"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Contínuas</h3><ul><li>Área sob a curva = probabilidade; área total = 1.</li><li>Uniforme: retângulo. Exponencial: cai com t. Normal: sino em µ.</li></ul></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="ht" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 5</span><h2>Teste de Hipótese Estatística</h2></div>
+
+  <div class="block">
+    <h3>5.1 · H0 e H1</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>É como um julgamento. H0 é a “presunção de inocência” (nada mudou). H1 é o que a acusação quer provar. Só se condena (rejeita H0) se as provas (dados) forem fortes o bastante.</div>
+    <div class="two">
+      <div class="vs"><h4>Hipótese nula (H0)</h4>Afirmação de “nenhum efeito”, “nenhuma diferença” ou do status quo. É a hipótese que o teste coloca à prova.</div>
+      <div class="vs"><h4>Hipótese alternativa (H1 ou Ha)</h4>Afirmação que o pesquisador deseja evidenciar. Só é adotada se os dados trouxerem evidência suficiente contra H0.</div>
+    </div>
+    <h4>Regras de escrita</h4>
+    <div class="grid">
+      <div class="card"><h4>1</h4>Falam de <b>parâmetros da população</b> (µ, σ², p, ρ), <b>nunca</b> de estatísticas da amostra (x̄, s).</div>
+      <div class="card"><h4>2</h4>São <b>mutuamente exclusivas</b>: não podem ser verdadeiras ao mesmo tempo.</div>
+      <div class="card"><h4>3</h4>A <b>igualdade</b> (=, ≤ ou ≥) fica <b>sempre em H0</b>.</div>
+      <div class="card"><h4>4</h4>São definidas <b>antes de olhar os dados</b>.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>5.2 · As três formas de escrever</h3>
+    <div class="tw"><table><tr><th>Teste</th><th>H0</th><th>H1</th><th>Região de rejeição</th></tr>
+      <tr><td><b>Bicaudal</b></td><td class="mono">µ = µ0</td><td class="mono">µ ≠ µ0</td><td>Nas duas caudas</td></tr>
+      <tr><td><b>Unicaudal à direita</b></td><td class="mono">µ ≤ µ0</td><td class="mono">µ &gt; µ0</td><td>Cauda direita</td></tr>
+      <tr><td><b>Unicaudal à esquerda</b></td><td class="mono">µ ≥ µ0</td><td class="mono">µ &lt; µ0</td><td>Cauda esquerda</td></tr></table></div>
+    <div class="co key"><b class="lbl">Truque</b><p>O sinal de H1 “aponta” para a cauda de rejeição: <b>≠</b> nas duas caudas, <b>&gt;</b> à direita, <b>&lt;</b> à esquerda.</p></div>
+    <h4>Exemplo de Eng. de Software: API com tempo médio histórico de 200 ms</h4>
+    <div class="tw"><table><tr><th>Pergunta</th><th>H0</th><th>H1</th><th>Teste</th></tr>
+      <tr><td>O tempo médio mudou?</td><td class="mono">µ = 200</td><td class="mono">µ ≠ 200</td><td>bicaudal</td></tr>
+      <tr><td>A nova versão ficou mais rápida?</td><td class="mono">µ ≥ 200</td><td class="mono">µ &lt; 200</td><td>à esquerda</td></tr>
+      <tr><td>A nova versão ficou mais lenta?</td><td class="mono">µ ≤ 200</td><td class="mono">µ &gt; 200</td><td>à direita</td></tr></table></div>
+    <div class="co trap"><b class="lbl">Pegadinha</b><p>“Mais rápida” significa <b>menor</b> tempo, então H1 usa <b>&lt;</b>. A direção vem da <b>pergunta</b>, e não do resultado da amostra.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>5.3 · Formas incomuns, mas permitidas</h3>
+    <details><summary>Ver as 7 formas</summary><div class="in">
+      <ol class="tight">
+        <li><b>Igualdade simples em H0 num teste unicaudal:</b> H0: µ = 200, H1: µ &lt; 200. Muito comum em livros. O teste é calculado no ponto de fronteira µ0 = 200, o caso mais desfavorável; a decisão é a mesma de H0: µ ≥ 200.</li>
+        <li><b>Hipótese escrita como diferença:</b> H0: µ1 − µ2 = 0 ⇔ H0: µ1 = µ2.</li>
+        <li><b>Diferença diferente de zero (efeito mínimo relevante):</b> H0: µA − µB ≤ 10 ms, H1: µA − µB &gt; 10 ms. Pergunta: “A versão B é mais de 10 ms mais rápida que a A?”</li>
+        <li><b>Razão em vez de diferença (teste F para variâncias):</b> H0: σ1²/σ2² = 1, H1: σ1²/σ2² ≠ 1.</li>
+        <li><b>Outros parâmetros além da média:</b> H0: p ≤ 0,05 (proporção de builds com falha); H0: ρ = 0 (correlação).</li>
+        <li><b>Mais de dois grupos (ANOVA):</b> H0: µ1 = µ2 = µ3, H1: pelo menos uma média é diferente.</li>
+        <li><b>Teste de equivalência (papéis invertidos):</b> H0: |µA − µB| ≥ δ, H1: |µA − µB| &lt; δ. Usado para mostrar que uma refatoração não alterou o desempenho. A “igualdade prática” é o que se quer provar, por isso vai para H1.</li>
+      </ol></div></details>
+
+    <h3 style="margin-top:18px">5.4 · Formas incorretas</h3>
+    <div class="tw"><table><tr><th>Incorreto</th><th>Problema</th><th>Correto</th></tr>
+      <tr><td class="mono">H0: x̄ = 200</td><td>Hipótese sobre a amostra</td><td class="mono">H0: µ = 200</td></tr>
+      <tr><td class="mono">H1: µ = 200</td><td>Igualdade na alternativa</td><td class="mono">H0: µ = 200</td></tr>
+      <tr><td class="mono">H0: µ ≤ 200, H1: µ &gt; 210</td><td>Lacuna entre 200 e 210</td><td class="mono">H1: µ &gt; 200</td></tr>
+      <tr><td class="mono">H1: µ1 ≠ µ2 ≠ µ3</td><td>Não é a negação de H0</td><td>“pelo menos uma difere”</td></tr>
+      <tr><td>“Aceitamos H0”</td><td>Ausência de evidência</td><td>“Não rejeitamos H0”</td></tr></table></div>
+    <div class="co trap"><b class="lbl">Atenção</b><p>Escolher a direção do teste <b>depois</b> de ver os dados dobra, na prática, a chance de erro tipo I.</p></div>
+    <div class="co warn"><b class="lbl">Exceção importante</b><p>O teste de equivalência (forma 7) inverte os papéis: a igualdade prática vai em H1. A regra “igualdade em H0” vale para os testes comuns.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>5.5 · Dois métodos de decisão</h3>
+    <p class="lead">Os dois levam <b>sempre à mesma decisão</b>. Ambos usam a estatística de teste:</p>
+    <div class="formula">t<sub>calc</sub> = (X̄ − µ0) / (s / √n) &nbsp;, &nbsp;gl = n − 1<small>Teste t para uma amostra. O denominador é o erro padrão da média.</small></div>
+    <div class="two">
+      <div class="vs"><h4>Método do valor crítico</h4>
+        <p><b>Quando usar:</b> sem software (cálculo manual, provas); para visualizar regiões de rejeição; teste didático/teórico.</p>
+        <p><b>Vantagem:</b> reforça a compreensão conceitual.</p>
+        <p><b>Limitação:</b> exige tabela t e definição prévia de α.</p></div>
+      <div class="vs"><h4>Método do p-valor</h4>
+        <p><b>Quando usar:</b> com software (R, Python, Excel, SPSS); para a probabilidade exata associada ao tcalc; para expressar a força da evidência contra H0.</p>
+        <p><b>Vantagem:</b> medida contínua de evidência.</p>
+        <p><b>Limitação:</b> requer software ou tabela que calcule o p-valor.</p></div>
+    </div>
+
+    <h4>Valor crítico: entradas</h4>
+    <div class="flow">
+      <div class="step"><b>1</b>α (ex.: 0,05)</div>
+      <div class="step"><b>2</b>Tipo: unicaudal ou bicaudal</div>
+      <div class="step"><b>3</b>gl = n − 1</div>
+      <div class="step"><b>4</b>tcalc</div>
+      <div class="step"><b>5</b>tcrit da tabela t</div>
+    </div>
+    <div class="tw"><table><tr><th>Teste</th><th>tcrit</th><th>Rejeita H0 se…</th></tr>
+      <tr><td>Bicaudal (µ ≠ µ0)</td><td class="mono">t<sub>α/2, gl</sub></td><td class="mono">|tcalc| &gt; t<sub>α/2, gl</sub></td></tr>
+      <tr><td>À direita (µ &gt; µ0)</td><td class="mono">t<sub>α, gl</sub></td><td class="mono">tcalc &gt; t<sub>α, gl</sub></td></tr>
+      <tr><td>À esquerda (µ &lt; µ0)</td><td class="mono">t<sub>α, gl</sub></td><td class="mono">tcalc &lt; −t<sub>α, gl</sub></td></tr></table></div>
+    <p><small>t<sub>α, gl</sub> é o valor que deixa área α na cauda superior da distribuição t de Student. Caso contrário, não rejeita H0.</small></p>
+    <div class="co ok"><b class="lbl">Exemplo do slide (bicaudal, α = 0,05, gl = 15)</b><p>tcalc = 2,00 e tcrit = t<sub>0,025; 15</sub> = 2,131 ⇒ |2,00| ≤ 2,131 ⇒ <b>não rejeita H0</b>.</p></div>
+
+    <h4>P-valor: entradas e decisão</h4>
+    <div class="flow">
+      <div class="step"><b>1</b>tcalc</div><div class="step"><b>2</b>gl = n − 1</div><div class="step"><b>3</b>Tipo: uni ou bicaudal</div><div class="step"><b>4</b>Software ou tabela para o p</div>
+    </div>
+    <div class="co key"><b class="lbl">O que é o p-valor</b><p>Probabilidade de obter uma estatística de teste <b>tão ou mais extrema</b> que a observada, <b>na direção de H1</b>, <b>assumindo H0 verdadeira</b>. Em testes bicaudais, é o <b>dobro</b> da área de cauda acima de |tcalc|.</p></div>
+    <div class="formula">p &lt; α ⇒ rejeita H0 &nbsp;|&nbsp; p ≥ α ⇒ não rejeita H0</div>
+    <div class="co ok"><b class="lbl">Mesmo exemplo (bicaudal, α = 0,05, gl = 15)</b><p>tcalc = 2,00, p ≈ 0,064 ⇒ p ≥ α ⇒ <b>não rejeita H0</b>. Mesma decisão do valor crítico.</p></div>
+    <div class="co trap"><b class="lbl">Pegadinha</b><p>“p ≥ α não rejeita” inclui o caso p = α. O p-valor <b>não</b> é a probabilidade de H0 ser verdadeira: é a probabilidade dos dados (ou mais extremos) se H0 fosse verdadeira.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>5.6 · Como ler o gráfico (p-valor × significância)</h3>
+    <p class="lead">O slide usa a normal padrão Z; na t a leitura é a mesma (caudas um pouco mais pesadas, com tcalc e tcrit no lugar de zcalc e zcrit).</p>
+    <ul class="tight">
+      <li><b>Curva:</b> distribuição da estatística supondo H0 verdadeira. Área total = 1.</li>
+      <li><b>Região de rejeição (hachurada):</b> área = α, fixada <b>antes</b> do teste. Começa em zcrit (bicaudal, α = 0,05: ±1,96, com α/2 = 0,025 em cada cauda).</li>
+      <li><b>zcalc:</b> valor calculado com os dados.</li>
+      <li><b>p-valor (azul):</b> área além de zcalc (nas duas caudas, se bicaudal).</li>
+    </ul>
+    <div class="formula">área azul &lt; área hachurada ⇔ p &lt; α ⇔ |zcalc| &gt; zcrit ⇒ rejeita H0</div>
+    <div class="tw"><table><tr><th>Caso do slide</th><th>Cálculo</th><th>Decisão</th></tr>
+      <tr><td><b>1</b> · Bicaudal, zcalc = 2,50</td><td>p = 2 × P(Z &gt; 2,50) = 2 × 0,0062 = 0,0124</td><td>0,0124 &lt; 0,05 ⇒ <b>rejeita</b></td></tr>
+      <tr><td><b>2</b> · Bicaudal, zcalc = 1,50</td><td>p = 2 × P(Z &gt; 1,50) = 2 × 0,0668 = 0,1336</td><td>0,1336 ≥ 0,05 ⇒ <b>não rejeita</b></td></tr>
+      <tr><td><b>3a</b> · Unicaudal à direita, zcalc = 1,80 (zcrit = 1,645)</td><td>p = P(Z &gt; 1,80) = 0,0359</td><td>0,0359 &lt; 0,05 ⇒ <b>rejeita</b></td></tr>
+      <tr><td><b>3b</b> · Bicaudal, zcalc = 1,80 (zcrit = 1,96)</td><td>p = 2 × 0,0359 = 0,0719</td><td>0,0719 ≥ 0,05 ⇒ <b>não rejeita</b></td></tr></table></div>
+    <div class="co trap"><b class="lbl">Lição do caso 3</b><p>Com o <b>mesmo dado</b> (zcalc = 1,80), a decisão muda conforme H1. Por isso a direção do teste deve ser definida <b>antes</b> da coleta.</p></div>
+
+    <div class="tool"><h4>Teste de hipótese interativo</h4>
+      <p class="lead" style="margin:0 0 8px">Escolha um caso do slide ou digite a sua estatística. O gráfico mostra a região de rejeição (hachurada) e a área do p-valor (azul).</p>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn" data-pre="c1" type="button">Caso 1</button><button class="btn" data-pre="c2" type="button">Caso 2</button>
+        <button class="btn" data-pre="c3a" type="button">Caso 3 uni.</button><button class="btn" data-pre="c3b" type="button">Caso 3 bi.</button>
+        <button class="btn" data-pre="ex" type="button">Exemplo t (gl 15)</button></div>
+      <div class="row">
+        <label>Distribuição<select id="hDist"><option value="z">Z (normal padrão)</option><option value="t">t de Student</option></select></label>
+        <label>Estatística<input type="number" id="hStat" value="2.5" step="0.01"></label>
+        <label>gl (só t)<input type="number" id="hGl" value="15" min="1"></label>
+        <label>Teste<select id="hTail"><option value="two">Bicaudal</option><option value="right">À direita</option><option value="left">À esquerda</option></select></label>
+        <label>α<input type="number" id="hAlpha" value="0.05" step="0.01" min="0.001" max="0.5"></label>
+      </div>
+      <div class="svgbox"><svg id="hSvg" viewBox="0 0 560 230" role="img" aria-label="Distribuição com região de rejeição e p-valor"></svg></div>
+      <div class="out" id="hOut"></div></div>
+
+    <div class="tool"><h4>Calcule a estatística t (amostra → tcalc)</h4>
+      <div class="row">
+        <label>x̄<input type="number" id="aX" value="210" step="any"></label><label>µ0<input type="number" id="aM" value="200" step="any"></label>
+        <label>s<input type="number" id="aS" value="20" step="any"></label><label>n<input type="number" id="aN" value="16" min="2"></label>
+        <button class="btn primary" id="aGo" type="button">Usar no teste acima</button></div>
+      <div class="out" id="aOut"></div>
+      <p class="lead" style="margin:6px 0 0"><small>Valores iniciais inventados por mim para reproduzir o exemplo do slide (tcalc = 2,00 e gl = 15).</small></p></div>
+  </div>
+
+  <div class="block">
+    <h3>5.7 · Tipos de erro</h3>
+    <div class="tw"><table class="mx"><tr><th class="rl">Decisão ↓ / Realidade →</th><th class="c">H0 verdadeira</th><th class="c">H0 falsa</th></tr>
+      <tr><th class="rl">Não rejeitar H0</th><td class="B">Decisão correta (1 − α)</td><td class="A">Erro tipo II (β)</td></tr>
+      <tr><th class="rl">Rejeitar H0</th><td class="A">Erro tipo I (α)</td><td class="B">Decisão correta (1 − β)</td></tr></table></div>
+    <div class="grid">
+      <div class="card"><h4>Erro tipo I (α)</h4>Rejeitar H0 quando ela é verdadeira. <b>Nível de significância</b> = probabilidade máxima permissível de cometer o erro tipo I = α.</div>
+      <div class="card"><h4>Erro tipo II (β)</h4>Não rejeitar H0 quando ela é falsa. <b>Poder do teste = 1 − β</b>: probabilidade de rejeitar H0 quando H1 é verdadeira.</div>
+      <div class="card"><h4>Nível de confiança</h4><b>1 − α</b>. Ex.: α = 0,05 corresponde a um intervalo de confiança de 95%.</div>
+    </div>
+    <div class="co key"><b class="lbl">Relação entre os erros</b><ul class="tight"><li>O decisor quer minimizar os <b>dois</b> erros.</li><li>Reduzir os dois ao mesmo tempo exige <b>aumentar o tamanho da amostra</b> (com aumento de custos).</li><li>Para o <b>mesmo tamanho de amostra</b>, quando a probabilidade do erro I diminui, a do erro II <b>aumenta</b>, e vice-versa.</li></ul></div>
+    <div class="co warn"><b class="lbl">Nota do slide</b><p>O valor do poder é difícil (e às vezes impossível) de encontrar na maioria dos casos.</p></div>
+    <div class="co trap"><b class="lbl">Macete (observação minha)</b><p>Erro <b>I</b> = alarme falso (condenou um inocente). Erro <b>II</b> = deixou o culpado passar. A numeração segue a ordem em que os erros aparecem na tabela: H0 verdadeira antes de H0 falsa.</p></div>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>H0 contém a igualdade e fala de parâmetros; H1 é o que se quer evidenciar. Definir antes dos dados.</li>
+      <li>Bicaudal: ≠. Direita: &gt;. Esquerda: &lt;.</li>
+      <li>tcalc = (x̄ − µ0)/(s/√n); gl = n − 1.</li>
+      <li>Valor crítico: rejeita se tcalc cair na região de rejeição. P-valor: rejeita se p &lt; α.</li>
+      <li>Nunca “aceitar H0”: “não rejeitar H0”.</li>
+      <li>Erro I = α; erro II = β; poder = 1 − β; confiança = 1 − α.</li>
+    </ul>
+    <details class="qa"><summary>1) “A nova versão ficou mais lenta?” (média histórica 200 ms). Escreva H0, H1 e o tipo.</summary><div class="in">H0: µ ≤ 200 · H1: µ &gt; 200 · unicaudal à direita.</div></details>
+    <details class="qa"><summary>2) Bicaudal, α = 0,05, tcalc = 2,00, tcrit = 2,131. Decisão?</summary><div class="in">|2,00| ≤ 2,131: não rejeita H0.</div></details>
+    <details class="qa"><summary>3) Bicaudal, zcalc = 2,50, P(Z &gt; 2,50) = 0,0062. Qual o p e a decisão?</summary><div class="in">p = 0,0124 &lt; 0,05: rejeita H0.</div></details>
+    <details class="qa"><summary>4) Qual erro é medido por α?</summary><div class="in">Erro tipo I (rejeitar H0 verdadeira).</div></details>
+    <details class="qa"><summary>5) Como reduzir os dois erros ao mesmo tempo?</summary><div class="in">Aumentando o tamanho da amostra (com mais custo).</div></details>
+    <label class="done"><input type="checkbox" data-done="5"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Teste de hipótese</h3><ul><li>Escreva H0/H1 primeiro, pela pergunta, com a igualdade em H0.</li><li>Calcule tcalc e compare com tcrit, ou ache p e compare com α.</li><li>Conclua com “rejeita” ou “não rejeita” H0.</li><li>α = erro I; β = erro II; poder = 1 − β.</li></ul></div>
+</section>
+
+<section id="geral" class="topic">
+  <div class="topic-head"><span class="tag">Fechamento</span><h2>Revisão geral da aula</h2></div>
+  <div class="grid">
+    <div class="card"><h4>Tendência central</h4>Média (µ, x̄, ponderada, aparada), mediana e moda.</div>
+    <div class="card"><h4>Dispersão</h4>SQ, variância (N ou n − 1), desvio padrão, erro padrão (σ/√n ou s/√n).</div>
+    <div class="card"><h4>Discretas</h4>Uniforme (1/k), Bernoulli, Binomial b(n,p), Poisson (E = Var = λ).</div>
+    <div class="card"><h4>Contínuas</h4>∫f = 1; uniforme [α, β], exponencial (β = média), normal (µ, σ²).</div>
+    <div class="card"><h4>Teste de hipótese</h4>H0/H1, valor crítico, p-valor, erros I e II, α, β, poder.</div>
+  </div>
+</section>
+
+<section id="decore" class="topic">
+  <div class="topic-head"><span class="tag">Memorização</span><h2>Decore isto</h2></div>
+  <div class="grid">
+    <div class="card"><h4>Média e dispersão</h4><div class="mono">µ = (1/N) Σ xᵢ<br>x̄ = (1/n) Σ xᵢ<br>µ = Σ wx / Σ w<br>σ² = Σ(x−µ)² / N<br>s² = Σ(x−x̄)² / (n−1)<br>σx̄ = σ/√n · sx̄ = s/√n</div></div>
+    <div class="card"><h4>Discretas</h4><div class="mono">Unif: P = 1/k, F = i/k<br>Bern: p(1)=p, p(0)=1−p<br>Binom: C(n,k) pᵏ qⁿ⁻ᵏ<br>Poisson: e⁻λ λᵏ / k!<br>Poisson: E(X)=Var(X)=λ</div></div>
+    <div class="card"><h4>Contínuas</h4><div class="mono">∫ f(x) dx = 1<br>Unif: f = 1/(β−α)<br>Unif: F = (x−α)/(β−α)<br>Exp: f = (1/β) e^(−t/β)<br>Exp: F = 1 − e^(−t/β)<br>Normal: µ=mediana=moda</div></div>
+    <div class="card"><h4>Teste</h4><div class="mono">tcalc = (x̄ − µ0)/(s/√n)<br>gl = n − 1<br>p &lt; α → rejeita<br>|tcalc| &gt; tα/2 → rejeita (bi)</div></div>
+    <div class="card"><h4>Erros</h4>Tipo I = α<br>Tipo II = β<br>Poder = 1 − β<br>Confiança = 1 − α</div>
+    <div class="card"><h4>Números do slide</h4>zcrit bicaudal 0,05: ±1,96<br>zcrit unicaudal 0,05: 1,645<br>t0,025; 15 = 2,131<br>p ≈ 0,064 para t = 2,00 (gl 15)</div>
+  </div>
+</section>
+
+<section id="confunde" class="topic">
+  <div class="topic-head"><span class="tag">Atenção</span><h2>Conceitos que não posso confundir</h2></div>
+  <div class="tw"><table><tr><th>Par</th><th>Diferença</th></tr>
+    <tr><td><b>µ</b> × <b>x̄</b></td><td>Média da população × média da amostra.</td></tr>
+    <tr><td>Média <b>ponderada</b> × <b>aparada</b></td><td>Pesos diferentes × descarta extremos.</td></tr>
+    <tr><td><b>σ²</b> × <b>s²</b></td><td>Divide por N, usa µ × divide por n − 1, usa x̄.</td></tr>
+    <tr><td><b>Variância</b> × <b>desvio padrão</b></td><td>Unidade ao quadrado × mesma unidade dos dados.</td></tr>
+    <tr><td><b>Desvio padrão</b> × <b>erro padrão</b></td><td>Dispersão dos dados × dispersão da média amostral (÷ √n).</td></tr>
+    <tr><td><b>Binomial</b> × <b>Poisson</b></td><td>n ensaios fixos com p × ocorrências em um intervalo com média λ.</td></tr>
+    <tr><td><b>Probabilidade (discreta)</b> × <b>densidade (contínua)</b></td><td>Soma = 1 × integral = 1.</td></tr>
+    <tr><td><b>H0</b> × <b>H1</b></td><td>Status quo, com igualdade × o que se quer evidenciar.</td></tr>
+    <tr><td><b>Valor crítico</b> × <b>p-valor</b></td><td>Compara estatística com limite × compara probabilidade com α. Mesma decisão.</td></tr>
+    <tr><td><b>α</b> × <b>p-valor</b></td><td>α é fixado antes (área da região de rejeição) × p vem dos dados (área além de tcalc).</td></tr>
+    <tr><td><b>Erro tipo I</b> × <b>tipo II</b></td><td>Rejeitar H0 verdadeira (α) × não rejeitar H0 falsa (β).</td></tr>
+    <tr><td><b>Poder</b> × <b>confiança</b></td><td>1 − β × 1 − α.</td></tr>
+    <tr><td><b>Unicaudal</b> × <b>bicaudal</b></td><td>tcrit tα, p simples × tα/2, p dobrado.</td></tr></table></div>
+</section>
+
+<section id="pegadinhas" class="topic">
+  <div class="topic-head"><span class="tag">Cuidado</span><h2>Possíveis pegadinhas</h2></div>
+  <div class="grid">
+    <div class="co trap"><b class="lbl">1</b><p>A média é sensível a extremos; a mediana não.</p></div>
+    <div class="co trap"><b class="lbl">2</b><p>Mediana com quantidade par: média dos dois centrais.</p></div>
+    <div class="co trap"><b class="lbl">3</b><p>Pode não haver moda, ou haver várias.</p></div>
+    <div class="co trap"><b class="lbl">4</b><p>Variância amostral divide por n − 1, não por n.</p></div>
+    <div class="co trap"><b class="lbl">5</b><p>Erro padrão é s/√n (da média), diferente do desvio padrão s.</p></div>
+    <div class="co trap"><b class="lbl">6</b><p>Poisson: média = variância = λ.</p></div>
+    <div class="co trap"><b class="lbl">7</b><p>Binomial exige ensaios independentes e p constante.</p></div>
+    <div class="co trap"><b class="lbl">8</b><p>Na exponencial do slide, β é a média.</p></div>
+    <div class="co trap"><b class="lbl">9</b><p>Normal: média = mediana = moda = µ.</p></div>
+    <div class="co trap"><b class="lbl">10</b><p>H0 e H1 falam de parâmetros (µ), nunca de x̄.</p></div>
+    <div class="co trap"><b class="lbl">11</b><p>Igualdade sempre em H0 (exceto teste de equivalência).</p></div>
+    <div class="co trap"><b class="lbl">12</b><p>Nunca “aceitamos H0”: “não rejeitamos H0”.</p></div>
+    <div class="co trap"><b class="lbl">13</b><p>No bicaudal, p é o dobro da área de cauda.</p></div>
+    <div class="co trap"><b class="lbl">14</b><p>Mesmo dado, decisão diferente em uni e bicaudal (caso 3).</p></div>
+    <div class="co trap"><b class="lbl">15</b><p>Escolher a direção após ver os dados dobra, na prática, o erro tipo I.</p></div>
+    <div class="co trap"><b class="lbl">16</b><p>Reduzir α, com a mesma amostra, aumenta β.</p></div>
+  </div>
+</section>
+
+<section id="bateria" class="topic">
+  <div class="topic-head"><span class="tag">Treino</span><h2>Bateria de questões prováveis</h2></div>
+  <p class="lead" style="color:var(--muted)">Clique numa alternativa para ver a correção e a explicação.</p>
+  <div id="quiz"></div>
+  <div class="score" id="score">Acertos: 0 / 0</div>
+  <div style="text-align:center;margin-top:12px"><button class="btn" id="quizReset" type="button">Refazer bateria</button></div>
+</section>
+
+<section id="rapida" class="topic">
+  <div class="topic-head"><span class="tag">Última leitura</span><h2>Revisão rápida pré-prova</h2></div>
+  <div class="block"><ul class="tight chk">
+    <li>Média sensível a extremos; mediana (par = média dos 2 centrais); moda pode ser várias ou nenhuma. Ponderada = pesos; aparada = corta pontas.</li>
+    <li>σ² = Σ(x − µ)²/N; s² = Σ(x − x̄)²/(n − 1); desvio = √variância; erro padrão = σ/√n ou s/√n.</li>
+    <li>Unif. discreta 1/k · Bernoulli p e 1 − p · Binomial C(n,k)pᵏqⁿ⁻ᵏ · Poisson e⁻λλᵏ/k! com E = Var = λ.</li>
+    <li>Contínuas: ∫f = 1. Uniforme 1/(β − α). Exponencial com β = média. Normal: média = mediana = moda = µ.</li>
+    <li>H0 com igualdade, sobre parâmetros, definida antes; H1 aponta a cauda (≠, &gt;, &lt;).</li>
+    <li>tcalc = (x̄ − µ0)/(s/√n), gl = n − 1. Crítico: |t| &gt; tα/2 (bi), t &gt; tα (dir.), t &lt; −tα (esq.). P-valor: p &lt; α rejeita.</li>
+    <li>Exemplo: t = 2,00, gl 15: tcrit 2,131 e p ≈ 0,064 → não rejeita.</li>
+    <li>Erro I = α; erro II = β; poder = 1 − β; confiança = 1 − α; mais amostra reduz os dois.</li>
+  </ul></div>
+</section>
+
+<section id="cobertura" class="topic">
+  <div class="topic-head"><span class="tag">Conferência</span><h2>Cobertura em relação ao PDF</h2></div>
+  <details><summary>Ver a conferência slide a slide</summary><div class="in">
+    <div class="tw"><table><tr><th>Conteúdo do PDF (slides)</th><th>Onde está</th></tr>
+      <tr><td>Sumário (2–3, 8, 13, 22, 35)</td><td>Mapa da aula</td></tr>
+      <tr><td>Média da população, amostral, ponderada, aparada (4–5)</td><td>1.1</td></tr>
+      <tr><td>Mediana e moda (6–7)</td><td>1.2</td></tr>
+      <tr><td>SQ, variância, desvio padrão, erro padrão (9–12)</td><td>2.1 a 2.3</td></tr>
+      <tr><td>Uniforme discreta, Bernoulli, Binomial, Poisson e figuras 1 a 4 (14–21)</td><td>3.1 a 3.5 e explorador</td></tr>
+      <tr><td>f.d.p., uniforme, exponencial, normal e figuras 5 a 9 (23–33)</td><td>4.1 a 4.4 e explorador</td></tr>
+      <tr><td>Pergunta média/mediana/moda na normal (34)</td><td>4.4</td></tr>
+      <tr><td>H0 e H1, regras (36)</td><td>5.1</td></tr>
+      <tr><td>Três formas e exemplo da API (37–38)</td><td>5.2</td></tr>
+      <tr><td>Formas incomuns (39–40) e incorretas (41)</td><td>5.3 e 5.4</td></tr>
+      <tr><td>Valor crítico (42–44) e p-valor (45–47)</td><td>5.5</td></tr>
+      <tr><td>Leitura do gráfico e casos 1 a 3 (48–51)</td><td>5.6 e teste interativo</td></tr>
+      <tr><td>Tipos de erros, α, β, poder, confiança (52–54)</td><td>5.7</td></tr>
+      <tr><td>Bibliografia (55–56)</td><td>Não é conteúdo de prova</td></tr></table></div>
+    <p><small>Conteúdo marcado como “exemplo meu” ou “observação minha” é acréscimo didático calculado a partir das fórmulas do PDF. As figuras do PDF foram substituídas por gráficos interativos que desenham as mesmas distribuições.</small></p>
+  </div></details>
+  <footer>Fonte: Aula 7 · Prof. Danilo Maia · PUC Minas.</footer>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  var NS='http://www.w3.org/2000/svg';
+
+  /* theme + progress */
+  $('#themeBtn').addEventListener('click',function(){
+    var r=document.documentElement,cur=r.getAttribute('data-theme');
+    if(!cur)cur=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+    var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);store('a7theme',n);
+  });
+  var st=store('a7theme');if(st)document.documentElement.setAttribute('data-theme',st);
+  var checks=[].slice.call(document.querySelectorAll('[data-done]'));
+  function prog(){
+    var n=checks.filter(function(c){return c.checked}).length;
+    $('#progBar').style.width=(n/checks.length*100)+'%';
+    $('#progTxt').textContent=n+' de '+checks.length+' blocos marcados como entendidos.';
+  }
+  checks.forEach(function(c){
+    c.checked=store('a7done'+c.dataset.done)==='1';
+    c.addEventListener('change',function(){store('a7done'+c.dataset.done,c.checked?'1':'0');prog()});
+  });prog();
+
+  /* ---------- math helpers ---------- */
+  function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x);
+    var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+  function cdfZ(z){return 0.5*(1+erf(z/Math.SQRT2))}
+  function pdfZ(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)}
+  function lgamma(z){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+    var y=z,x=z,tmp=x+5.5;tmp-=(x+0.5)*Math.log(tmp);var ser=1.000000000190015;
+    for(var j=0;j<6;j++){y+=1;ser+=c[j]/y}return -tmp+Math.log(2.5066282746310005*ser/x)}
+  function betacf(a,b,x){var MAXIT=300,EPS=3e-12,FPMIN=1e-300,qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+    if(Math.abs(d)<FPMIN)d=FPMIN;d=1/d;var h=d;
+    for(var m=1;m<=MAXIT;m++){var m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));
+      d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;h*=d*c;
+      aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;
+      var del=d*c;h*=del;if(Math.abs(del-1)<EPS)break}return h}
+  function betai(x,a,b){if(x<=0)return 0;if(x>=1)return 1;
+    var bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+    return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+  function cdfT(t,v){var p2=betai(v/(v+t*t),v/2,0.5);return t>=0?1-p2/2:p2/2}
+  function pdfT(x,v){return Math.exp(lgamma((v+1)/2)-lgamma(v/2))/Math.sqrt(v*Math.PI)*Math.pow(1+x*x/v,-(v+1)/2)}
+  function cdf(d,x,v){return d==='z'?cdfZ(x):cdfT(x,v)}
+  function pdf(d,x,v){return d==='z'?pdfZ(x):pdfT(x,v)}
+  function qUpper(d,a,v){var lo=0,hi=60;for(var i=0;i<80;i++){var m=(lo+hi)/2;if(1-cdf(d,m,v)>a)lo=m;else hi=m}return (lo+hi)/2}
+  function fact(n){var r=1;for(var i=2;i<=n;i++)r*=i;return r}
+  function comb(n,k){if(k<0||k>n)return 0;var r=1;for(var i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+  function f4(x){return (Math.round(x*10000)/10000).toString().replace('.',',')}
+  function fn(x,d){return (+x).toFixed(d==null?3:d).replace('.',',')}
+  function num(id){return parseFloat($(id).value)}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+  function txt(parent,x,y,s,anchor,cls){var t=el('text',{x:x,y:y,'text-anchor':anchor||'middle'},parent);if(cls)t.setAttribute('class',cls);t.textContent=s;return t}
+
+  /* ---------- descriptive stats ---------- */
+  function ds(){
+    var raw=$('#dsIn').value.replace(/;/g,' ').replace(/,(?=\s|$|\d)/g,' ').split(/[\s]+/).map(function(s){return parseFloat(s.replace(',','.'))}).filter(function(x){return !isNaN(x)});
+    var out=$('#dsOut');
+    if(raw.length<2){out.textContent='Digite pelo menos 2 números.';return}
+    var n=raw.length,s=raw.reduce(function(a,b){return a+b},0),m=s/n,srt=raw.slice().sort(function(a,b){return a-b});
+    var med=n%2?srt[(n-1)/2]:(srt[n/2-1]+srt[n/2])/2;
+    var cnt={},mx=0;raw.forEach(function(x){cnt[x]=(cnt[x]||0)+1;if(cnt[x]>mx)mx=cnt[x]});
+    var modes=Object.keys(cnt).filter(function(k){return cnt[k]===mx}).map(Number);
+    var modeTxt=Object.keys(cnt).length===n?'nenhuma (todos com a mesma frequência)':modes.join(', ')+(modes.length>1?' (multimodal)':'');
+    var pct=Math.max(0,Math.min(49,num('#dsTrim')||0)),cut=Math.floor(n*pct/100),tr=srt.slice(cut,n-cut),tm=tr.reduce(function(a,b){return a+b},0)/tr.length;
+    var sq=raw.reduce(function(a,x){return a+(x-m)*(x-m)},0),sx2=raw.reduce(function(a,x){return a+x*x},0);
+    var vp=sq/n,vs=sq/(n-1);
+    out.innerHTML='n = <b>'+n+'</b> · Σx = '+fn(s,3)+'<br>Média = <b>'+fn(m)+'</b> · Mediana = <b>'+fn(med)+'</b> · Moda = <b>'+modeTxt+'</b>'+
+      (pct>0?'<br>Média aparada ('+pct+'% em cada ponta, '+cut+' valor(es) descartado(s) de cada lado) = <b>'+fn(tm)+'</b>':'')+
+      '<br>SQ = Σ(x − média)² = <b>'+fn(sq)+'</b> &nbsp;(= Σx² − (Σx)²/n = '+fn(sx2-s*s/n)+')'+
+      '<br>Variância populacional σ² = SQ/n = <b>'+fn(vp)+'</b> · amostral s² = SQ/(n−1) = <b>'+fn(vs)+'</b>'+
+      '<br>Desvio padrão σ = <b>'+fn(Math.sqrt(vp))+'</b> · s = <b>'+fn(Math.sqrt(vs))+'</b>'+
+      '<br>Erro padrão estimado s/√n = <b>'+fn(Math.sqrt(vs)/Math.sqrt(n))+'</b>';
+  }
+  $('#dsIn').addEventListener('input',ds);$('#dsTrim').addEventListener('input',ds);ds();
+
+  /* ---------- distribution explorer ---------- */
+  var DD={
+    ud:{disc:1,p1:['k (valores)',4],p2:null,x:['i',2]},
+    be:{disc:1,p1:['p',0.3],p2:null,x:['x (0 ou 1)',1]},
+    bi:{disc:1,p1:['n',3],p2:['p',0.5],x:['k',2]},
+    po:{disc:1,p1:['λ',2],p2:null,x:['k',2]},
+    uc:{disc:0,p1:['α',2],p2:['β',6],x:['x',3]},
+    ex:{disc:0,p1:['β (média)',1],p2:null,x:['t',1]},
+    no:{disc:0,p1:['µ',0],p2:['σ',1],x:['x',1]}
+  };
+  function dSetup(){
+    var d=DD[$('#dSel').value];
+    $('#dP1l').firstChild.textContent=d.p1[0];$('#dP1').value=d.p1[1];
+    $('#dP2l').hidden=!d.p2;if(d.p2){$('#dP2l').firstChild.textContent=d.p2[0];$('#dP2').value=d.p2[1]}
+    $('#dXl').firstChild.textContent=d.x[0];$('#dX').value=d.x[1];dDraw();
+  }
+  function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild)}
+  function dDraw(){
+    var key=$('#dSel').value,svg=$('#dSvg'),o=$('#dOut'),p1=num('#dP1'),p2=num('#dP2'),x=num('#dX');clear(svg);
+    var W=560,H=230,L=44,R=16,T=14,B=34,pw=W-L-R,ph=H-T-B;
+    el('line',{x1:L,y1:T+ph,x2:W-R,y2:T+ph,class:'ed'},svg);el('line',{x1:L,y1:T,x2:L,y2:T+ph,class:'ed'},svg);
+    var msg='';
+    if(DD[key].disc){
+      var xs=[],ys=[],i;
+      if(key==='ud'){var k=Math.max(1,Math.round(p1));for(i=1;i<=k;i++){xs.push(i);ys.push(1/k)}
+        var ii=Math.round(x);msg='P(X = '+ii+') = 1/'+k+' = <b>'+f4(1/k)+'</b> · F('+ii+') = '+ii+'/'+k+' = <b>'+f4(Math.min(1,Math.max(0,ii/k)))+'</b>'}
+      else if(key==='be'){xs=[0,1];ys=[1-p1,p1];msg='P(X = 0) = 1 − p = <b>'+f4(1-p1)+'</b> · P(X = 1) = p = <b>'+f4(p1)+'</b><br>F(0) = '+f4(1-p1)+' · F(1) = 1'}
+      else if(key==='bi'){var n=Math.max(1,Math.round(p1));for(i=0;i<=n;i++){xs.push(i);ys.push(comb(n,i)*Math.pow(p2,i)*Math.pow(1-p2,n-i))}
+        var kk=Math.round(x);msg='P(X = '+kk+') = C('+n+','+kk+') · '+f4(p2)+'<sup>'+kk+'</sup> · '+f4(1-p2)+'<sup>'+(n-kk)+'</sup> = <b>'+f4(kk<0||kk>n?0:comb(n,kk)*Math.pow(p2,kk)*Math.pow(1-p2,n-kk))+'</b>'}
+      else {var top=Math.max(8,Math.ceil(p1+4*Math.sqrt(p1)));for(i=0;i<=top;i++){xs.push(i);ys.push(Math.exp(-p1)*Math.pow(p1,i)/fact(i))}
+        var k2=Math.round(x);msg='P(X = '+k2+') = e<sup>−'+f4(p1)+'</sup> · '+f4(p1)+'<sup>'+k2+'</sup> / '+k2+'! = <b>'+f4(k2<0?0:Math.exp(-p1)*Math.pow(p1,k2)/fact(k2))+'</b><br>E(X) = Var(X) = λ = '+f4(p1)}
+      var ym=Math.max.apply(null,ys)*1.15,bw=pw/xs.length;
+      xs.forEach(function(v,j){var h=ys[j]/ym*ph,sel=(v===Math.round(x));
+        el('rect',{x:L+j*bw+bw*0.15,y:T+ph-h,width:bw*0.7,height:Math.max(0,h),fill:sel?'var(--warn)':'var(--accent)'},svg);
+        if(xs.length<=16)txt(svg,L+j*bw+bw/2,T+ph+16,v);});
+      txt(svg,L-6,T+8,f4(ym),'end');txt(svg,L-6,T+ph,'0','end');txt(svg,W/2,H-4,'valores de X (barra em destaque = valor consultado)');
+    } else {
+      var f,F,a,b,fmax;
+      if(key==='uc'){var al=p1,be=p2;if(be<=al){o.textContent='Use β > α.';return}
+        a=al-(be-al)*0.3;b=be+(be-al)*0.3;f=function(t){return t>=al&&t<=be?1/(be-al):0};F=function(t){return t<al?0:(t>=be?1:(t-al)/(be-al))};
+        msg='f(x) = 1/(β − α) = <b>'+f4(f(x))+'</b> · F(x) = <b>'+f4(F(x))+'</b>'}
+      else if(key==='ex'){var bb=p1;if(bb<=0){o.textContent='Use β > 0.';return}
+        a=-0.3*bb;b=5*bb;f=function(t){return t>=0?Math.exp(-t/bb)/bb:0};F=function(t){return t<0?0:1-Math.exp(-t/bb)};
+        msg='f(t) = (1/β) e<sup>−t/β</sup> = <b>'+f4(f(x))+'</b> · F(t) = 1 − e<sup>−t/β</sup> = <b>'+f4(F(x))+'</b>'}
+      else {var mu=p1,sg=p2;if(sg<=0){o.textContent='Use σ > 0.';return}
+        a=mu-4*sg;b=mu+4*sg;f=function(t){return pdfZ((t-mu)/sg)/sg};F=function(t){return cdfZ((t-mu)/sg)};
+        msg='f(x) = <b>'+f4(f(x))+'</b> · F(x) = P(X ≤ x) = <b>'+f4(F(x))+'</b><br>Média = mediana = moda = µ = '+f4(mu)}
+      var N=160,pts=[],i2;fmax=0;for(i2=0;i2<=N;i2++){var tx=a+(b-a)*i2/N,ty=f(tx);pts.push([tx,ty]);if(ty>fmax)fmax=ty}
+      fmax*=1.15;var X=function(t){return L+(t-a)/(b-a)*pw},Y=function(v){return T+ph-v/fmax*ph};
+      var area='M'+X(a)+' '+Y(0),line='';
+      pts.forEach(function(p,j){line+=(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)});
+      var xc=Math.max(a,Math.min(b,x)),sh='M'+X(a)+' '+Y(0);
+      pts.forEach(function(p){if(p[0]<=xc)sh+='L'+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)});
+      sh+='L'+X(xc)+' '+Y(f(xc))+'L'+X(xc)+' '+Y(0)+'Z';
+      el('path',{d:sh,fill:'var(--accent)','fill-opacity':'.28'},svg);
+      el('path',{d:line,fill:'none',stroke:'var(--accent)','stroke-width':2.2},svg);
+      el('line',{x1:X(xc),y1:T,x2:X(xc),y2:T+ph,stroke:'var(--warn)','stroke-width':2},svg);
+      for(var q=0;q<=4;q++){var tv=a+(b-a)*q/4;txt(svg,X(tv),T+ph+16,fn(tv,2));}
+      txt(svg,L-6,T+8,f4(fmax),'end');txt(svg,L-6,T+ph,'0','end');txt(svg,W/2,H-4,'área sombreada = F(x) = P(X ≤ x)');
+    }
+    o.innerHTML=msg;
+  }
+  $('#dSel').addEventListener('change',dSetup);['#dP1','#dP2','#dX'].forEach(function(i){$(i).addEventListener('input',dDraw)});dSetup();
+
+  /* ---------- hypothesis test ---------- */
+  function hDraw(){
+    var d=$('#hDist').value,v=Math.max(1,Math.round(num('#hGl')||1)),s=num('#hStat'),tail=$('#hTail').value,al=num('#hAlpha'),svg=$('#hSvg'),o=$('#hOut');
+    if(isNaN(s)||!(al>0&&al<1)){o.textContent='Informe estatística e α entre 0 e 1.';return}
+    $('#hGl').disabled=(d==='z');
+    clear(svg);
+    var W=560,H=230,L=20,R=20,T=14,B=34,pw=W-L-R,ph=H-T-B,a=-4.5,b=4.5,N=180;
+    var X=function(t){return L+(t-a)/(b-a)*pw};
+    var ymax=pdf(d,0,v)*1.12,Y=function(q){return T+ph-q/ymax*ph};
+    var defs=el('defs',{},svg),pat=el('pattern',{id:'hatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);
+    el('rect',{width:6,height:6,fill:'var(--warn-soft)'},pat);el('line',{x1:0,y1:0,x2:0,y2:6,stroke:'var(--warn)','stroke-width':2},pat);
+    var crit=tail==='two'?qUpper(d,al/2,v):qUpper(d,al,v);
+    function area(lo,hi,attrs){lo=Math.max(a,lo);hi=Math.min(b,hi);if(hi<=lo)return;var p='M'+X(lo)+' '+Y(0),i;
+      for(i=0;i<=60;i++){var t=lo+(hi-lo)*i/60;p+='L'+X(t).toFixed(1)+' '+Y(pdf(d,t,v)).toFixed(1)}p+='L'+X(hi)+' '+Y(0)+'Z';attrs.d=p;el('path',attrs,svg)}
+    var rej=[],pa=[];
+    if(tail==='two'){rej=[[-99,-crit],[crit,99]];pa=[[-99,-Math.abs(s)],[Math.abs(s),99]]}
+    else if(tail==='right'){rej=[[crit,99]];pa=[[s,99]]}
+    else {rej=[[-99,-crit]];pa=[[-99,s]]}
+    rej.forEach(function(r){area(r[0],r[1],{fill:'url(#hatch)',stroke:'var(--warn)','stroke-width':0.6})});
+    pa.forEach(function(r){area(r[0],r[1],{fill:'var(--accent)','fill-opacity':'.45'})});
+    var line='';for(var i=0;i<=N;i++){var t=a+(b-a)*i/N;line+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(pdf(d,t,v)).toFixed(1)}
+    el('path',{d:line,fill:'none',stroke:'var(--ink)','stroke-width':2},svg);
+    el('line',{x1:L,y1:T+ph,x2:W-R,y2:T+ph,class:'ed'},svg);
+    for(var q=-4;q<=4;q+=2)txt(svg,X(q),T+ph+16,q);
+    var sc=Math.max(a+0.05,Math.min(b-0.05,s));
+    el('line',{x1:X(sc),y1:T,x2:X(sc),y2:T+ph,stroke:'var(--bad)','stroke-width':2.2},svg);
+    txt(svg,X(sc),T+10,(d==='z'?'z':'t')+'calc = '+fn(s,2),sc>2.5?'end':(sc<-2.5?'start':'middle'),'lb');
+    var cs=tail==='two'?[-crit,crit]:(tail==='right'?[crit]:[-crit]);
+    cs.forEach(function(c){el('line',{x1:X(c),y1:Y(pdf(d,c,v)),x2:X(c),y2:T+ph,stroke:'var(--warn)','stroke-width':1.6,'stroke-dasharray':'4 3'},svg)});
+    txt(svg,W/2,H-4,'hachurado = rejeição (α) · azul = p-valor · vermelho = estatística');
+    var cdfv=cdf(d,s,v),p=tail==='two'?2*(1-cdf(d,Math.abs(s),v)):(tail==='right'?1-cdfv:cdfv);
+    var reject=p<al,nm=d==='z'?'z':'t';
+    var rule=tail==='two'?'|'+nm+'calc| = '+fn(Math.abs(s),3)+(Math.abs(s)>crit?' > ':' ≤ ')+fn(crit,3):
+      (tail==='right'?nm+'calc = '+fn(s,3)+(s>crit?' > ':' ≤ ')+fn(crit,3):nm+'calc = '+fn(s,3)+(s<-crit?' < ':' ≥ ')+fn(-crit,3));
+    var h1=tail==='two'?'H1: µ ≠ µ0':(tail==='right'?'H1: µ > µ0':'H1: µ < µ0');
+    o.innerHTML=h1+' · '+(d==='z'?'Z':'t com gl = '+v)+' · α = '+fn(al,3)+'<br>Valor crítico '+(tail==='two'?'±':(tail==='left'?'−':''))+'<b>'+fn(crit,3)+'</b>'+(tail==='two'?' (α/2 em cada cauda)':'')+
+      '<br>Método do valor crítico: '+rule+' ⇒ <b class="'+(reject?'bad':'good')+'">'+(reject?'rejeita H0':'não rejeita H0')+'</b>'+
+      '<br>Método do p-valor: p = <b>'+fn(p,4)+'</b> '+(reject?'&lt;':'≥')+' α ⇒ <b class="'+(reject?'bad':'good')+'">'+(reject?'rejeita H0':'não rejeita H0')+'</b>'+
+      '<br><small>Os dois métodos sempre levam à mesma decisão. A tabela do slide usa valores arredondados de tabela, então o p pode diferir na última casa.</small>';
+  }
+  ['#hDist','#hStat','#hGl','#hTail','#hAlpha'].forEach(function(i){$(i).addEventListener('input',hDraw)});
+  var PRE={c1:['z',2.5,15,'two'],c2:['z',1.5,15,'two'],c3a:['z',1.8,15,'right'],c3b:['z',1.8,15,'two'],ex:['t',2,15,'two']};
+  [].forEach.call(document.querySelectorAll('[data-pre]'),function(b){b.addEventListener('click',function(){
+    var p=PRE[b.dataset.pre];$('#hDist').value=p[0];$('#hStat').value=p[1];$('#hGl').value=p[2];$('#hTail').value=p[3];$('#hAlpha').value=0.05;hDraw()})});
+  function aCalc(){var x=num('#aX'),m=num('#aM'),s=num('#aS'),n=Math.round(num('#aN'));
+    if(!(s>0&&n>1)){$('#aOut').textContent='Use s > 0 e n ≥ 2.';return null}
+    var se=s/Math.sqrt(n),t=(x-m)/se;
+    $('#aOut').innerHTML='Erro padrão s/√n = '+fn(s,2)+'/'+fn(Math.sqrt(n),3)+' = <b>'+fn(se,3)+'</b><br>tcalc = (x̄ − µ0)/(s/√n) = ('+fn(x,2)+' − '+fn(m,2)+')/'+fn(se,3)+' = <b>'+fn(t,3)+'</b> · gl = n − 1 = <b>'+(n-1)+'</b>';
+    return [t,n-1]}
+  ['#aX','#aM','#aS','#aN'].forEach(function(i){$(i).addEventListener('input',aCalc)});
+  $('#aGo').addEventListener('click',function(){var r=aCalc();if(!r)return;$('#hDist').value='t';$('#hStat').value=r[0].toFixed(3);$('#hGl').value=r[1];hDraw();$('#hSvg').scrollIntoView({block:'center'})});
+  aCalc();hDraw();
+
+  /* ---------- quiz ---------- */
+  var Q=[
+   ['Qual a mediana de 3, 9, 5, 7?',['5','6','7','6,5'],1,'Ordenado: 3, 5, 7, 9. Quantidade par: média dos dois centrais, (5 + 7)/2 = 6.'],
+   ['Dados: 10, 11, 12, 13, 100. Qual afirmação é correta?',['Média e mediana são iguais','A mediana (12) sofre mais com o 100 do que a média','A média (29,2) é muito mais afetada pelo valor extremo que a mediana (12)','A moda é 100'],2,'A média é sensível a valores extremos; a mediana não. Não há moda (todos aparecem uma vez).'],
+   ['A média aparada serve para:',['Dar pesos diferentes aos valores','Reduzir a sensibilidade a outliers descartando uma % das pontas','Calcular a variância amostral','Achar a moda'],1,'Descarta uma porcentagem dos extremos (ex.: 5% em cada ponta) antes de calcular a média.'],
+   ['Notas 6 (peso 2) e 8 (peso 3). Média ponderada?',['7,0','7,2','7,5','6,8'],1,'(2·6 + 3·8)/(2 + 3) = 36/5 = 7,2.'],
+   ['Um conjunto em que todos os valores têm a mesma frequência:',['É unimodal','É bimodal','Não tem moda','Tem moda igual à média'],2,'Todos com a mesma frequência: nenhuma moda.'],
+   ['Por que a variância amostral divide por n − 1?',['Para ficar menor','Porque x̄ é estimada a partir dos próprios dados (correção de Bessel)','Porque a amostra é pequena demais','Porque µ é conhecido'],1,'Correção de Bessel: x̄ vem dos próprios dados.'],
+   ['Qual medida tem as mesmas unidades dos dados originais?',['Variância','Soma de quadrados','Desvio padrão','Variância amostral'],2,'O desvio padrão (raiz da variância).'],
+   ['σ = 10 e n = 25. O erro padrão da média é:',['0,4','2','5','10'],1,'σ/√n = 10/5 = 2.'],
+   ['Para os dados 2, 4, 4, 4, 5, 5, 7, 9, qual é a SQ?',['4','32','40','232'],1,'Média = 5. Σ(x − 5)² = 9+1+1+1+0+0+4+16 = 32. Também: 232 − 40²/8 = 232 − 200 = 32.'],
+   ['Na uniforme discreta com k valores, P(X = xᵢ) é:',['i/k','k','1/k','1/(k − 1)'],2,'1/k para todo i. A acumulada é que vale i/k.'],
+   ['Uniforme discreta com k = 6 (dado justo). F(x₄) é:',['1/6','4/6','4','6/4'],1,'F(xᵢ) = i/k = 4/6.'],
+   ['Bernoulli com p = 0,3. P(X = 0) vale:',['0,3','0,7','0','1'],1,'1 − p = 0,7.'],
+   ['Qual NÃO é condição do experimento binomial?',['n ensaios de Bernoulli','Ensaios independentes','p constante em cada ensaio','Número de ensaios infinito'],3,'As condições são: n ensaios de Bernoulli, independência e p constante (0 < p < 1).'],
+   ['Binomial com n = 3 e p = 0,5. P(X = 2) é:',['0,25','0,375','0,5','0,125'],1,'C(3,2)·0,5²·0,5 = 3·0,25·0,5 = 0,375.'],
+   ['Na Poisson com parâmetro λ:',['E(X) = λ e Var(X) = λ²','E(X) = Var(X) = λ','E(X) = λ e Var(X) = √λ','Var(X) = 1'],1,'Na Poisson, E(X) = Var(X) = λ.'],
+   ['Poisson com λ = 2. P(X = 0) é aproximadamente:',['0,135','0,271','0,5','0,865'],0,'e⁻² ≈ 0,135.'],
+   ['A propriedade fundamental de toda f.d.p. contínua é:',['f(x) ≤ 1','A integral sobre todo o domínio é 1','f(x) = 1/k','Média = 0'],1,'f(x) ≥ 0 e a integral de −∞ a +∞ vale 1. A densidade pode passar de 1; a área total, não.'],
+   ['Uniforme contínua em [2, 6]. f(x) dentro do intervalo e F(5) valem:',['0,25 e 0,75','0,25 e 0,25','0,5 e 0,75','4 e 5'],0,'f = 1/(6 − 2) = 0,25. F(5) = (5 − 2)/4 = 0,75.'],
+   ['Exponencial do slide com β = 1. F(1) é:',['0,368','0,632','1','0,5'],1,'F(t) = 1 − e^(−t/β) = 1 − e⁻¹ ≈ 0,632.'],
+   ['Na distribuição exponencial do slide, β representa:',['A taxa','A variância','A média','O desvio padrão'],2,'f(t; β) = (1/β) e^(−t/β), com β > 0 a média.'],
+   ['Qual a relação entre média, mediana e moda na normal?',['Média > mediana > moda','Moda > mediana > média','As três são iguais a µ','Não há relação'],2,'A normal é simétrica em torno de µ e tem um único pico.'],
+   ['Qual escrita de hipóteses está correta?',['H0: x̄ = 200','H1: µ = 200','H0: µ = 200 e H1: µ ≠ 200','H0: µ ≤ 200 e H1: µ > 210'],2,'H0 e H1 falam de parâmetros populacionais, a igualdade fica em H0 e não pode haver lacuna.'],
+   ['Média histórica de 200 ms. “A nova versão ficou mais rápida?” gera:',['H0: µ = 200; H1: µ ≠ 200','H0: µ ≥ 200; H1: µ < 200 (à esquerda)','H0: µ ≤ 200; H1: µ > 200 (à direita)','H0: µ < 200; H1: µ ≥ 200'],1,'Mais rápido = menor tempo. H1: µ < 200, unicaudal à esquerda.'],
+   ['Em qual situação o certo é dizer “não rejeitamos H0”?',['Sempre que p ≥ α','Nunca; sempre se aceita H0','Só no bicaudal','Só quando n é grande'],0,'Quando p ≥ α (ou a estatística não cai na região de rejeição) não se rejeita H0. “Aceitar” H0 trata ausência de evidência como prova.'],
+   ['Bicaudal, α = 0,05, gl = 15, tcalc = 2,00 e tcrit = 2,131. Decisão:',['Rejeita H0','Não rejeita H0','Teste inconclusivo','Rejeita H1'],1,'|2,00| ≤ 2,131: não rejeita H0. O p ≈ 0,064 ≥ 0,05 dá a mesma decisão.'],
+   ['x̄ = 210, µ0 = 200, s = 20, n = 16. Qual tcalc e gl?',['t = 2,0; gl = 15','t = 0,5; gl = 16','t = 2,0; gl = 16','t = 8,0; gl = 15'],0,'t = (210 − 200)/(20/√16) = 10/5 = 2,0; gl = n − 1 = 15.'],
+   ['Bicaudal, zcalc = 2,50, P(Z > 2,50) = 0,0062, α = 0,05. Qual p e decisão?',['p = 0,0062; rejeita','p = 0,0124; rejeita','p = 0,0124; não rejeita','p = 0,0062; não rejeita'],1,'Bicaudal: p = 2 × 0,0062 = 0,0124 < 0,05, rejeita H0.'],
+   ['zcalc = 1,80, α = 0,05, P(Z > 1,80) = 0,0359. Qual conclusão?',['Rejeita nos dois testes','Não rejeita nos dois testes','Rejeita no unicaudal à direita e não rejeita no bicaudal','Rejeita só no bicaudal'],2,'Unicaudal: p = 0,0359 < 0,05 rejeita. Bicaudal: p = 0,0719 ≥ 0,05 não rejeita. Por isso a direção deve ser definida antes.'],
+   ['Rejeitar H0 quando ela é verdadeira é:',['Erro tipo II (β)','Erro tipo I (α)','Decisão correta (1 − α)','Poder do teste'],1,'Erro tipo I, de probabilidade α (nível de significância).'],
+   ['O poder do teste é:',['α','β','1 − α','1 − β'],3,'Poder = 1 − β: probabilidade de rejeitar H0 quando H1 é verdadeira.'],
+   ['Com amostra fixa, ao diminuir α:',['β diminui','β aumenta','β não muda','O poder aumenta'],1,'Para o mesmo tamanho de amostra, reduzir o erro I aumenta o erro II. Para reduzir os dois, aumente a amostra.'],
+   ['Qual a probabilidade de rejeitar H0 quando H1 é verdadeira?',['α','1 − α','β','1 − β'],3,'É o poder do teste.'],
+   ['Escolher a direção do teste depois de ver os dados:',['Não tem efeito','Dobra, na prática, a chance de erro tipo I','Reduz o erro tipo II a zero','É recomendado'],1,'O slide alerta que isso dobra, na prática, a chance de erro tipo I.']
+  ];
+  var correct=0,answered=0;
+  function quizBuild(){
+    correct=0;answered=0;var box=$('#quiz');box.innerHTML='';
+    Q.forEach(function(q,qi){
+      var d=document.createElement('div');d.className='q';
+      d.innerHTML='<div class="qn">Questão '+(qi+1)+'</div><div class="qt"></div>';
+      d.querySelector('.qt').innerHTML=q[0];
+      var opts=[];
+      q[1].forEach(function(t,oi){
+        var b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=t;opts.push(b);
+        b.addEventListener('click',function(){
+          opts.forEach(function(o,k){o.disabled=true;if(k===q[2])o.classList.add('right')});
+          if(oi!==q[2])b.classList.add('wrong'); else correct++;
+          answered++;
+          var e=document.createElement('div');e.className='expl';e.innerHTML=(oi===q[2]?'<b>Correto.</b> ':'<b>Resposta: '+q[1][q[2]]+'.</b> ')+q[3];d.appendChild(e);
+          $('#score').textContent='Acertos: '+correct+' / '+answered+' (de '+Q.length+')';
+        });
+        d.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    $('#score').textContent='Acertos: 0 / 0 (de '+Q.length+')';
+  }
+  $('#quizReset').addEventListener('click',function(){quizBuild();$('#bateria').scrollIntoView()});
+  quizBuild();
+})();
+</script>
+
+</body>
+</html>

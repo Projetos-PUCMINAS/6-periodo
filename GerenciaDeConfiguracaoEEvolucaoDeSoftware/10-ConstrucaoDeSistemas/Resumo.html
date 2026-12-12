@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Construção de Sistemas (PDF 8) · Prova 2</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a>
+  <a href="#build">1. Build e ferramentas<span class="tag">slides 3–21 · máxima</span></a>
+  <a href="#plataformas">2. As 3 plataformas<span class="tag">slides 22–33 · máxima</span></a>
+  <a href="#ci">3. Integração Contínua<span class="tag">slides 34–58 · máxima</span></a>
+  <a href="#daily">4. Daily Build<span class="tag">slides 59–65 · máxima</span></a>
+  <a href="#entrega">5. Entrega Contínua e pipeline<span class="tag">slides 66–93 · base</span></a>
+  <a href="#commit">6. Estágio de commit<span class="tag">slides 94–118 · máxima</span></a>
+  <a href="#estagios">7. Aceitação, capacidade, UAT<span class="tag">slides 94–129 · máxima</span></a>
+  <a href="#cicd">8. CI × Entrega × Implantação<span class="tag">slides 130–139 · complementar</span></a>
+  <a href="#praticas">9. As 6 práticas<span class="tag">slides 140–179 · máxima</span></a>
+  <a href="#resumo">10. Revisão relâmpago</a>
+  <a href="#treino">11. Treinamento</a>
+  <a href="#gabarito">12. Gabarito comentado</a>
+  <a href="#checklist">13. Checklist</a>
+  <a href="#notas">14. Notas e divergências</a>
+  </div>
+</nav>
+<main>
+
+<h1>Construção de Sistemas</h1>
+<p class="sub">Aula escrita baseada no PDF <b>8_construção_sistemas</b> (prof. Diego A. Barros) · Prova 2 de Gerência de Configuração e Evolução de Software</p>
+
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Este PDF representa cerca de <b>metade das questões</b> da Prova 2 fotografada (8 de 16, segundo o guia estratégico). Leia na ordem: cada seção termina com uma revisão curta. Depois faça o treinamento (seção 11) e só então abra o gabarito.</p>
+<ul>
+  <li><span class="src">Slides 11–19</span> indica o número <b>impresso</b> no slide do PDF (não a página do PDF, que traz 2 slides por página).</li>
+  <li><b>Quadro roxo</b> = explicação didática minha, que não está nos slides. Use para entender, mas a prova segue o vocabulário do professor.</li>
+  <li><b>Quadro vermelho</b> = como isso costuma virar questão (tipo de cobrança, não questão real).</li>
+</ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>
+Construir (build) o sistema <b>automaticamente</b> → fazer isso <b>com frequência</b> (CI, daily build) → organizar o caminho do código até o usuário em <b>estágios automatizados</b> (pipeline) → seguir <b>6 práticas</b> para que esse caminho seja rápido, repetível e confiável.</div>
+
+<h2 class="sec" id="build">1. Build e ferramentas de construção</h2>
+<p><span class="src">Slides 3–21</span></p>
+<h3>O que é build?</h3>
+<p><b>Construção do sistema</b> é o processo de reunir componentes, dados e bibliotecas do programa, compilando-os e ligando-os para criar um sistema executável <span class="src">slide 4</span>. É uma das atividades de gerenciamento de configuração, ao lado do controle de versão, do gerenciamento de mudanças e do gerenciamento de lançamentos. O build usa as <b>versões dos componentes guardadas no repositório</b> do controle de versão <span class="src">slides 5–6</span>, por isso as duas ferramentas devem ser integradas.</p>
+<h3>Entradas e saídas</h3>
+<table><tr><th>Entra no build</th><th>Sai do build</th></tr>
+<tr><td>Código-fonte; bibliotecas externas; arquivos de dados; arquivos de configuração; compiladores e ferramentas (às vezes com versão especificada) <span class="src">slides 7–8, 10</span></td>
+<td>Sistema executável; resultados dos testes <span class="src">slide 10</span></td></tr></table>
+<p>O ideal é construir o sistema inteiro com <b>um único comando ou clique</b>, por uma ferramenta de construção automatizada <span class="src">slides 7, 9</span>.</p>
+<h3>Script de construção</h3>
+<p>É a <b>definição do sistema a ser construído</b>: informações sobre componentes, dependências e versões das ferramentas usadas, escrito em uma linguagem de configuração <span class="src">slides 20–21</span>.</p>
+
+<h3>As 7 funcionalidades da ferramenta de build</h3>
+<p><span class="src">Slides 11–19</span> O professor diz que as ferramentas incluem "algumas ou todas" estas funcionalidades. Memorize a lista <b>na ordem do slide</b>:</p>
+<div class="tw"><table>
+<tr><th>#</th><th>Funcionalidade</th><th>O que faz</th><th>Para que serve / como lembrar</th></tr>
+<tr><td>1</td><td>Geração do script de construção</td><td>Analisa o programa, identifica componentes dependentes e gera o script automaticamente; também permite criar/editar scripts à mão <span class="src">slide 13</span></td><td>Ninguém escreve do zero toda dependência. <i>Lembre:</i> "gera o roteiro".</td></tr>
+<tr><td>2</td><td>Integração com o sistema de controle de versão</td><td>Obtém as versões necessárias dos componentes que estão no controle de versão <span class="src">slide 14</span></td><td>Garante que o build use as versões certas. <i>Lembre:</i> "busca no repositório".</td></tr>
+<tr><td>3</td><td>Recompilação mínima</td><td>Analisa qual código-fonte precisa ser recompilado e só compila o necessário <span class="src">slide 15</span></td><td>Economiza tempo. <i>Lembre:</i> "só o que mudou".</td></tr>
+<tr><td>4</td><td>Criação do sistema executável</td><td>Vincula (liga) os arquivos objeto compilados entre si e a bibliotecas e arquivos de configuração <span class="src">slide 16</span></td><td>Transforma partes compiladas em um programa. <i>Lembre:</i> "liga as peças".</td></tr>
+<tr><td>5</td><td>Automação dos testes</td><td>Executa testes com ferramentas como JUnit, verificando se o build não foi quebrado pelas mudanças <span class="src">slide 17</span></td><td>Detecta quebra cedo. <i>Lembre:</i> "testa sozinho".</td></tr>
+<tr><td>6</td><td>Emissão de relatórios</td><td>Informa sucesso ou falha do build e quais testes rodaram <span class="src">slide 18</span></td><td>Dá visibilidade do resultado. <i>Lembre:</i> "conta o que aconteceu".</td></tr>
+<tr><td>7</td><td>Geração da documentação</td><td>Pode gerar notas de lançamento do build e páginas de ajuda do sistema <span class="src">slide 19</span></td><td>Documentação sai junto do build. <i>Lembre:</i> "escreve as notas".</td></tr>
+</table></div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Um cenário descreve um comportamento ("a ferramenta só recompila os arquivos alterados desde o último build") e pede o nome da funcionalidade. Ou uma alternativa troca funcionalidades parecidas: <b>criação do executável</b> (ligar objetos) × <b>recompilação mínima</b> (decidir o que compilar) × <b>geração do script</b> (descobrir dependências).</div>
+<div class="rev"><b>Revisão:</b> build = reunir + compilar + ligar para obter o executável; ideal com um comando; script de construção define componentes, dependências e versões das ferramentas; 7 funcionalidades: script, integração com versão, recompilação mínima, executável, testes, relatórios, documentação.</div>
+
+<h2 class="sec" id="plataformas">2. As três plataformas do processo de construção</h2>
+<p><span class="src">Slides 22–33</span> A construção é um processo complexo e sujeito a erros porque <b>três plataformas diferentes</b> podem estar envolvidas <span class="src">slide 22</span>.</p>
+<div class="flow"><span>1. Sistema de desenvolvimento</span><i>check-in →</i><span>2. Servidor de construção (+ gerenciamento de versões)</span><i>executável →</i><span>3. Plataforma de destino</span></div>
+<div class="tw"><table>
+<tr><th>Plataforma</th><th>O que é / o que acontece</th><th>Detalhes cobráveis</th></tr>
+<tr><td><b>1. Sistema de desenvolvimento</b></td><td>Ferramentas como compiladores e editores; <b>área de trabalho particular</b> do desenvolvedor <span class="src">slide 24</span></td><td>Faz <b>check-out</b> do código do controle de versão antes de alterar <span class="src">slide 25</span>. Às vezes cria uma <b>versão de teste local</b> antes de aplicar as mudanças no controle de versão, com ferramentas de build locais e as versões da própria área de trabalho <span class="src">slides 26–27</span>.</td></tr>
+<tr><td><b>2. Servidor de construção</b></td><td>Cria as <b>versões definitivas e executáveis</b> do sistema e <b>mantém as versões finais</b> <span class="src">slide 28</span></td><td>Todos os desenvolvedores fazem <b>check-in</b> do código no controle de versão para o servidor compilar o sistema <span class="src">slide 29</span>.</td></tr>
+<tr><td><b>3. Sistema de destino (ambiente de destino)</b></td><td>A plataforma <b>onde o sistema é executado</b> <span class="src">slide 30</span></td><td>Pode ser semelhante ao ambiente de desenvolvimento e construção; em <b>sistemas em tempo real e embarcados</b>, geralmente é <b>menor e mais simples</b> <span class="src">slide 31</span>. Em <b>sistemas grandes</b>, pode incluir bancos de dados e outros sistemas de aplicação que <b>não podem ser instalados</b> em máquinas de desenvolvimento <span class="src">slide 32</span>; nesse caso não é possível construir e testar o sistema no computador de desenvolvimento nem no servidor de construção <span class="src">slide 33</span>.</td></tr>
+</table></div>
+<div class="box did"><b class="t">Explicação didática</b>
+Pense num celular (sistema embarcado): você programa e compila no notebook (desenvolvimento), o servidor gera o pacote final (construção) e o aparelho, com chip e memória limitados, é o destino. Por isso o que roda no notebook não prova que roda no aparelho.</div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Cenário com um sistema embarcado ou de grande porte pedindo qual plataforma é diferente ou limitada; ou afirmativas que trocam o papel do servidor (criar versões definitivas) pelo da área de trabalho particular (testes locais antes do check-in). Armadilha: dizer que o destino é <i>sempre</i> igual ao desenvolvimento. O slide diz "pode ser semelhante".</div>
+<div class="rev"><b>Revisão:</b> desenvolvimento (check-out, área particular, build local de teste) → servidor de construção (versões definitivas, check-in de todos) → destino (onde roda; em embarcados é menor; em sistemas grandes inclui bancos e sistemas que não cabem na máquina do desenvolvedor).</div>
+
+<h2 class="sec" id="ci">3. Integração Contínua (CI)</h2>
+<p><span class="src">Slides 34–58</span></p>
+<h3>O que é e por que existe</h3>
+<p>Métodos ágeis recomendam construir o sistema com frequência, usando testes automatizados para descobrir problemas <span class="src">slide 35</span>. A <b>Integração Contínua</b> é um método em que os desenvolvedores incorporam regularmente o novo código à base de código <span class="src">slide 36</span>: integram em um repositório compartilhado <b>pelo menos diariamente</b> <span class="src">slide 37</span>, e <b>cada integração é verificada por uma compilação automatizada (incluindo testes)</b> para detectar erros de integração o mais rápido possível <span class="src">slide 38</span>.</p>
+<p><b>Benefícios</b> <span class="src">slides 39, 54</span>: reduz o risco de atrasos na entrega; diminui o esforço de integração; permite práticas que mantêm uma base de código saudável para evoluir rápido; detecta e corrige cedo problemas gerados pela interação entre desenvolvedores. As ferramentas de CI podem construir o sistema assim que o desenvolvedor conclui uma atualização no repositório <span class="src">slide 53</span>.</p>
+
+<h3>As 7 etapas da CI</h3>
+<p><span class="src">Slides 40–52</span> Fluxo: o desenvolvedor trabalha em sua área particular, constrói e testa lá, e só então vai ao servidor.</p>
+<ol class="steps">
+<li><b>Check-out:</b> extrair o sistema <i>mainline</i> do gerenciamento de versões para a área de trabalho particular <span class="src">slide 41</span>.</li>
+<li><b>Construir e testar o mainline:</b> executar testes automatizados para garantir que o sistema construído passe em todos. Se não passar, a construção está <b>quebrada</b>: quem fez o check-in do último baseline é informado e <b>é responsável por reparar</b> <span class="src">slides 42–43</span>.</li>
+<li><b>Fazer as mudanças</b> nos componentes do sistema <span class="src">slide 44</span>.</li>
+<li><b>Construir na área particular e rodar de novo os testes.</b> Se falharem, continuar editando <span class="src">slide 45</span>.</li>
+<li><b>Devolver ao servidor de construção</b> o sistema que passou nos testes, mas <b>sem efetivá-lo (sem commit)</b> como novo baseline <span class="src">slides 46–47</span>.</li>
+<li><b>Construir no servidor e rodar os testes.</b> Com Git, buscar as alterações mais recentes do servidor para a área local, necessário caso outros tenham modificado componentes desde o último check-out. Se algo falhar: fazer check-out dos componentes que falharam e editar localmente <span class="src">slides 48–51</span>.</li>
+<li><b>Efetivar:</b> se passou nos testes no servidor, confirmar as alterações como <b>novo baseline no mainline</b> <span class="src">slide 52</span>.</li>
+</ol>
+<div class="box exam"><b class="t">Como não confundir</b>
+O <b>commit do novo baseline só ocorre na etapa 7</b>, depois de passar no servidor. Na etapa 5 o código volta ao servidor <i>sem</i> virar baseline. Uma alternativa que diga "o desenvolvedor efetiva o baseline assim que passa nos testes locais" está errada.</div>
+
+<h3>Quando a CI não é possível</h3>
+<p><span class="src">Slides 55–58</span> "Embora seja uma boa ideia, nem sempre é possível" <span class="src">slide 55</span>. Dois motivos:</p>
+<table><tr><th>Motivo</th><th>Por quê</th></tr>
+<tr><td>Sistema muito grande</td><td>Construir e testar leva muito tempo, especialmente com integração a outros sistemas de aplicação. Pode ser impraticável construir várias vezes por dia <span class="src">slide 56</span>.</td></tr>
+<tr><td>Plataforma de desenvolvimento diferente da de destino</td><td>Pode não ser possível rodar os testes do sistema na área particular do desenvolvedor (hardware, sistema operacional ou software instalado diferentes), então é preciso mais tempo para testar <span class="src">slide 57</span>.</td></tr></table>
+<p>Resumo do professor: a CI costuma ser impossível nos <b>sistemas grandes</b> ou naqueles cuja <b>plataforma de execução não é a mesma</b> da de desenvolvimento <span class="src">slide 58</span>. Nesses casos recorre-se à construção diária (próxima seção).</p>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Asserção e razão: "Num legado monolítico com build de horas, a CI a cada commit é inviável / PORQUE construir e testar leva muito tempo". Também: afirmativa que diz que "a CI sempre pode ser aplicada se houver testes automatizados" (falsa, o slide 55 diz o contrário).</div>
+<div class="rev"><b>Revisão:</b> CI = integrar ao menos diariamente + build e testes automáticos em cada integração. 7 etapas, com commit de baseline só no fim. Build quebrado → o último a fazer check-in conserta. Inviável em sistemas grandes ou com destino diferente.</div>
+
+<h2 class="sec" id="daily">4. Daily Build (construção diária)</h2>
+<p><span class="src">Slides 59–65</span> É a alternativa quando a CI não cabe.</p>
+<ol class="steps">
+<li>A organização define um <b>horário de entrega</b> (ex.: 14h00). Os desenvolvedores entregam as novas versões de seus componentes até lá. Podem estar <b>incompletos</b>, mas devem ter funcionalidade básica <b>testável</b> <span class="src">slide 59</span>.</li>
+<li>Uma <b>nova versão do sistema</b> é construída com esses componentes, compilando e ligando para formar um sistema completo <span class="src">slide 60</span>.</li>
+<li>O sistema vai para a <b>equipe de testes</b>, que executa um <b>conjunto de testes predefinidos</b> <span class="src">slide 61</span>.</li>
+<li>Os defeitos são <b>documentados e devolvidos</b> aos desenvolvedores, que corrigem em uma versão subsequente do componente <span class="src">slide 62</span>.</li>
+</ol>
+<p><b>Por que construir com frequência</b> <span class="src">slides 63–65</span>: aumenta a chance de identificar cedo problemas de interação entre componentes; incentiva testes unitários abrangentes; cria pressão psicológica para os desenvolvedores não quebrarem o build (entregam componentes bem testados); gasta-se menos tempo no teste do sistema descobrindo defeitos que o desenvolvedor poderia ter achado.</p>
+<h3>CI × Daily Build</h3>
+<div class="tw"><table>
+<tr><th></th><th>Integração Contínua</th><th>Daily Build</th></tr>
+<tr><td>Quando</td><td>A cada integração, ao menos diariamente <span class="src">37–38</span></td><td>Em horário fixo combinado, uma vez ao dia <span class="src">59–60</span></td></tr>
+<tr><td>Quem verifica</td><td>Compilação automatizada com testes, a cada integração <span class="src">38</span></td><td>Equipe de testes roda testes predefinidos <span class="src">61</span></td></tr>
+<tr><td>Quando é usada</td><td>Quando o build é viável em frequência alta</td><td>Quando a CI é impossível (sistemas grandes, plataformas diferentes)</td></tr>
+<tr><td>Componentes</td><td>Código que passou nos testes locais antes de ir ao servidor <span class="src">45–46</span></td><td>Podem estar incompletos, mas com funcionalidade básica testável <span class="src">59</span></td></tr>
+</table></div>
+<div class="box did"><b class="t">Explicação didática</b>
+O slide 58 conecta os dois: a CI é impossível em sistemas grandes ou com destino diferente. A última coluna "Quando é usada" é a leitura natural dessa conexão; os slides não dizem literalmente "use daily build no lugar da CI".</div>
+<div class="rev"><b>Revisão:</b> daily build = entrega até um horário → build → equipe de testes com testes predefinidos → defeitos voltam aos desenvolvedores. Builds frequentes antecipam problemas e pressionam por código testado.</div>
+
+<h2 class="sec" id="entrega">5. Entrega Contínua e o pipeline de implantação</h2>
+<p><span class="src">Slides 66–93</span> Base conceitual para os estágios.</p>
+<h3>Entrega Contínua (Continuous Delivery, CD)</h3>
+<p>Disciplina de desenvolvimento em que o software é construído de modo que <b>possa ser lançado para produção a qualquer momento</b> <span class="src">slide 67</span>. É a <b>automação das etapas manuais</b> do build e do lançamento. Objetivo: o código estar <b>sempre pronto para implantação</b>. Benefício: acelera a entrega e libera engenheiros para tarefas mais criativas <span class="src">slide 70</span>. Fases do ciclo: desenvolver → controle de versão → construir e testar → implantar em ambiente de teste → implantar em produção <span class="src">slide 69</span>.</p>
+<p><b>Objetivos</b> <span class="src">slides 71–72</span>: lançamentos mais rápidos e confiáveis; feedback mais rápido; lançamentos mais frequentes, graças a liberação robusta e repetível; pequenas melhorias semanais, diárias ou até de hora em hora.</p>
+<p><b>Para implementar</b> <span class="src">slides 73–74</span>: relacionamento próximo e colaborativo entre todos os envolvidos (cultura <b>DevOps</b>) e <b>automação extensiva</b>, geralmente com um <b>pipeline de implantação</b>.</p>
+<h3>Pipeline de implantação</h3>
+<p>É a <b>manifestação automatizada do processo</b> de levar o software do controle de versão às mãos dos usuários <span class="src">slide 75</span>. Cada alteração passa por construção e por várias etapas de teste e implantação, o que exige colaboração entre muitas pessoas, às vezes várias equipes <span class="src">slide 76</span>. O pipeline permite <b>ver e controlar o progresso de cada alteração</b> <span class="src">slide 77</span>.</p>
+<ul>
+<li>Cada <b>revisão específica</b> no controle de versão é a <b>entrada</b> do pipeline; cada alteração cria uma compilação que passa por testes para provar sua viabilidade como lançamento <span class="src">slide 88</span>.</li>
+<li>A confiança na compilação <b>aumenta</b> a cada teste, e os ambientes ficam <b>progressivamente mais parecidos com a produção</b> <span class="src">slides 89–90</span>.</li>
+<li>Objetivo: <b>eliminar candidatos a lançamento inadequados o mais cedo possível</b> e obter feedback rápido sobre a causa raiz <span class="src">slide 91</span>. Compilação que falha em um estágio <b>geralmente não é promovida</b> ao próximo, o que impede lançar builds não testados ou inadequados e evita <b>bugs de regressão</b> <span class="src">slide 92</span>.</li>
+<li>Ajuda a mitigar problemas de software recém-lançado causados por interações imprevistas entre componentes e ambiente de produção <span class="src">slide 93</span>.</li>
+<li>Outros nomes: pipeline de integração contínua, pipeline de compilação, linha de produção de implantação, build em tempo real <span class="src">slide 102</span>.</li>
+<li>É um processo automatizado, com interação humana para garantir confiabilidade e repetibilidade das etapas automatizadas <span class="src">slide 103</span>. Poder implantar em todas as etapas incentiva o uso frequente por diferentes interessados <span class="src">slide 104</span>.</li>
+</ul>
+<h3>Mapa de fluxo de valor (só contexto)</h3>
+<p><span class="src">Slides 78–85</span> Todo o caminho da ideia do cliente até o lançamento pode ser modelado como mapa de fluxo de valor. No exemplo do professor: cerca de <b>3 meses e meio</b> no total, dos quais cerca de <b>2 meses e meio</b> são trabalho efetivo e o resto é <b>espera entre etapas</b>; há uma espera de <b>5 dias</b> entre o fim do desenvolvimento da primeira versão e o início do teste, possivelmente pelo tempo de implantar em ambiente semelhante ao de produção. A parte estudada é do <b>desenvolvimento ao lançamento</b>, em que as compilações passam várias vezes <span class="src">slide 85</span>. Não aprofunde além disso.</p>
+<div class="rev"><b>Revisão:</b> Entrega Contínua = software lançável a qualquer momento (precisa de cultura DevOps + automação/pipeline). Pipeline = processo automatizado do controle de versão ao usuário; cada revisão entra, ganha confiança estágio a estágio, ambientes cada vez mais próximos da produção, falhou = não avança.</div>
+
+<h2 class="sec" id="commit">6. Estágio de commit (o mais cobrado)</h2>
+<p><span class="src">Slides 94–118</span> A figura do slide 94 mostra os estágios <b>commit, aceitação, teste do usuário (UAT), capacidade e produção</b>: a confiança na build cresce e os ambientes ficam mais parecidos com a produção ao longo do pipeline, e o commit dá o <b>feedback rápido</b> <span class="src">slide 94</span>.</p>
+<h3>Objetivo e duração</h3>
+<p><b>Objetivo:</b> eliminar compilações inadequadas para produção e sinalizar rapidamente se a aplicação está quebrada. <b>Duração:</b> menos de 5 minutos, preferencialmente não mais de 10 <span class="src">slide 107</span>. O commit assegura que o sistema funciona <b>no nível técnico</b> <span class="src">slide 95</span>.</p>
+<h3>O que o estágio faz</h3>
+<ol class="steps">
+<li><b>Compilar</b> o código (se necessário) <span class="src">slide 108</span>.</li>
+<li>Executar um <b>conjunto de testes de verificação</b>, incluindo <b>testes unitários</b> e outros testes selecionados <span class="src">slide 108</span>. Principalmente de nível unitário <span class="src">slide 95</span>.</li>
+<li>Realizar <b>análise do código</b> para verificar sua saúde: cobertura de teste, quantidade de código duplicado, complexidade ciclomática, entre outros <span class="src">slide 109</span>.</li>
+<li><b>Preparar artefatos</b>, como bancos de dados de teste, para estágios posteriores <span class="src">slide 110</span>.</li>
+<li><b>Criar uma montagem implantável</b> do código, pronta para ambientes subsequentes <span class="src">slide 110</span>.</li>
+</ol>
+<div class="box warn"><b class="t">Atenção: duas listas no PDF</b>
+O slide 113 resume a primeira etapa do pipeline assim: 1) compila; 2) executa testes unitários; 3) executa [testes] de integração; 4) análise de código; 5) <b>cria instaladores</b>. O texto do slide 113 está incompleto na extração ("Executa de Integração"). Os slides 108–110 listam "montagem implantável" e "preparar artefatos". Para a prova, <b>decore os dois conjuntos</b>: compilar, testes unitários (e de integração), análise de código, instaladores/montagem implantável. O slide 114 mostra um exemplo em GitHub Actions com três jobs: build, unit-test e integration-test.</div>
+<h3>Critério de sucesso e falha</h3>
+<p>Todos os passos devem ter sucesso para o estágio ser considerado um sucesso. Caso contrário, o estágio <b>falha imediatamente</b> e a <b>instância do pipeline é eliminada</b> <span class="src">slide 111</span>.</p>
+<h3>O que acontece em volta do commit</h3>
+<ul>
+<li>Desenvolvedores fazem commit no controle de versão; o sistema de CI <b>responde ao commit acionando o pipeline</b> <span class="src">slide 112</span>.</li>
+<li>Se os testes unitários passam e o código está adequado, o executável é reunido em <b>binários</b> e guardado em um <b>repositório de artefatos</b> <span class="src">slide 115</span>. Ferramentas como <b>Nexus</b> e <b>Artifactory</b> ajudam a gerenciar artefatos <span class="src">slide 116</span>.</li>
+<li>Servidores de CI modernos permitem executar tarefas, como preparar um banco de teste, <b>em paralelo</b> em uma grade de compilação <span class="src">slides 117–118</span>.</li>
+</ul>
+<h3>O que NÃO pertence ao estágio de commit</h3>
+<ul>
+<li><b>Testes de aceitação automatizados</b> de longa duração: ficam no estágio de aceitação <span class="src">slide 119</span>.</li>
+<li><b>Testes de capacidade:</b> têm estágio próprio <span class="src">slide 121</span>.</li>
+<li><b>Testes manuais, exploratórios e UAT:</b> vêm depois, nos ambientes de teste do usuário <span class="src">slides 97–98</span>.</li>
+<li>Implantação em produção.</li>
+</ul>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Afirmativas I–IV listando atividades e perguntando quais pertencem ao estágio de commit; ou "qual o objetivo do estágio" (eliminar builds inadequados e sinalizar rápido). O truque: um distrator coloca <b>UAT</b> ou <b>testes de capacidade</b> dentro do commit; outro afirma que o estágio pode levar horas (o slide diz &lt; 5–10 min).</div>
+<div class="rev"><b>Revisão:</b> commit = rápido (&lt;5, ideal ≤10 min), nível técnico: compila, testes unitários (e outros selecionados), análise de código, prepara artefatos, monta o implantável (instaladores). Tudo precisa passar; falhou, o pipeline daquela instância acaba. Binários vão para o repositório de artefatos.</div>
+
+<h2 class="sec" id="estagios">7. Aceitação, capacidade, UAT e produção</h2>
+<p><span class="src">Slides 96–104, 105–106, 119–129</span></p>
+<div class="tw"><table>
+<tr><th>Estágio / teste</th><th>O que garante</th><th>Como roda</th></tr>
+<tr><td><b>Commit</b> (testes unitários, análise)</td><td>O sistema funciona no <b>nível técnico</b> <span class="src">95</span></td><td>Automático; &lt;5–10 min <span class="src">107</span></td></tr>
+<tr><td><b>Aceitação</b> (automatizada)</td><td>O sistema funciona nos níveis <b>funcional e não funcional</b>; atende comportamentalmente <b>às necessidades dos usuários e às especificações do cliente</b> <span class="src">96</span></td><td>Testes automatizados de <b>longa duração</b>, em paralelo para feedback rápido, geralmente em <b>uma ou duas horas</b> <span class="src">119–120</span></td></tr>
+<tr><td><b>Testes manuais / UAT</b></td><td>O sistema é <b>utilizável</b> e atende aos requisitos; detecta defeitos não capturados pelos automatizados; verifica se entrega <b>valor</b> ao usuário <span class="src">97–98</span></td><td>Ambientes de teste exploratório, de integração e <b>UAT (Teste de Aceitação do Usuário)</b> <span class="src">98</span></td></tr>
+<tr><td><b>Capacidade</b></td><td>Os slides só mostram o estágio ("Executar testes de capacidade") e dizem que ele é <b>acionado automaticamente</b> pela conclusão bem-sucedida da primeira etapa <span class="src">121</span></td><td>Ambiente próprio, configurado e com binários implantados, com smoke test <span class="src">105, 121</span></td></tr>
+<tr><td><b>Lançamento / produção</b></td><td>Entrega o sistema aos usuários, como software empacotado ou implantando em <b>produção ou staging</b> (staging = ambiente de teste idêntico à produção) <span class="src">99–100</span></td><td>Implantação com script automatizado, disparado por pessoa <span class="src">123–125, 129</span></td></tr>
+</table></div>
+<div class="box did"><b class="t">Explicação didática: o que é "capacidade"</b>
+Os slides não definem teste de capacidade. Na prática, ele avalia o comportamento do sistema sob volume e carga (quantos usuários ou transações suporta). Use isso só para <b>distinguir</b> de unitário e de aceitação; se a prova perguntar a definição, a ancoragem segura no material é: estágio próprio, acionado automaticamente após o commit.</div>
+<h3>Como as implantações são disparadas</h3>
+<ul>
+<li>O pipeline <b>se ramifica</b> para permitir a implantação independente da build em vários ambientes: UAT, capacidade, produção <span class="src">slide 122</span>.</li>
+<li>As etapas de <b>implantação não são acionadas automaticamente</b> pelo sucesso dos testes de aceitação; é preciso um <b>script automatizado</b> para executar a implantação, de forma manual <span class="src">slide 123</span>.</li>
+<li>Os testadores veem os <b>candidatos a lançamento</b> disponíveis, seu status e detalhes, e <b>implantam a build selecionada apertando um botão</b> que roda o script no ambiente certo <span class="src">slides 124–125</span>.</li>
+<li><b>Quem usa o pipeline:</b> desenvolvedores veem métricas de código e falhas nos testes; testadores usam as implantações dos desenvolvedores; <b>operações realizam lançamentos com o pressionar de um botão</b> <span class="src">slides 127–129</span>.</li>
+</ul>
+<div class="box exam"><b class="t">Como não confundir: quem dispara o quê</b>
+<b>Commit → aceitação/capacidade</b>: encadeados automaticamente (cada estágio dispara logo após o anterior, ver prática 5). <b>Implantação em UAT/produção</b>: acionada por pessoa, com script automatizado. Uma afirmativa dizendo que a implantação em produção é automática após a aceitação descreve <b>implantação contínua</b>, não o pipeline básico do slide 123.</div>
+<div class="rev"><b>Revisão:</b> commit = técnico e rápido; aceitação = funcional/não funcional, longa, automatizada; UAT/manual = utilizável e valor ao usuário; capacidade = estágio próprio disparado após commit; produção = botão que roda script. Desenvolvedores, testadores e operações usam o mesmo pipeline.</div>
+
+<h2 class="sec" id="cicd">8. CI × Entrega Contínua × Implantação Contínua</h2>
+<p><span class="src">Slides 130–139</span> Quando implementar a Entrega Contínua: quando o software é implantável durante todo o ciclo de vida e a equipe <b>prioriza mantê-lo implantável</b> acima de novas funcionalidades; quando qualquer pessoa obtém feedback automatizado sobre a prontidão para produção a cada alteração e pode implantar <b>com um botão qualquer versão em qualquer ambiente</b>, sob demanda <span class="src">slides 130–131</span>.</p>
+<div class="tw"><table>
+<tr><th></th><th>Integração Contínua (CI)</th><th>Entrega Contínua (CD)</th><th>Implantação Contínua (CD)</th></tr>
+<tr><td>Faz</td><td>Alterações são <b>criadas, testadas e mescladas</b> em repositório compartilhado <span class="src">133</span></td><td>Alterações são carregadas e <b>testadas automaticamente</b> em repositório; podem ser implantadas em produção <b>pela equipe de operações</b> <span class="src">135–136</span></td><td>Inclui a <b>liberação automática</b> das alterações do repositório para a produção, onde clientes usam <span class="src">138</span></td></tr>
+<tr><td>Problema que resolve</td><td>Conflitos entre ramificações quando várias aplicações são desenvolvidas ao mesmo tempo <span class="src">133</span></td><td>Baixa visibilidade e comunicação entre negócio e desenvolvimento; objetivo é o <b>mínimo esforço</b> para implantar novo código <span class="src">136–137</span></td><td>Evita sobrecarga das operações por <b>processos manuais</b> que atrasam a entrega <span class="src">139</span></td></tr>
+<tr><td>Passo final</td><td>Mesclar no repositório</td><td>Liberação e implantação ainda <b>com decisão/ação humana</b></td><td>Implantação em produção <b>automática</b></td></tr>
+</table></div>
+<p>"CD" pode significar <b>Entrega Contínua</b> ou <b>Implantação Contínua</b> <span class="src">slide 134</span>. A implantação contínua aproveita os benefícios da entrega contínua <b>automatizando a próxima etapa</b> do pipeline <span class="src">slide 139</span>.</p>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+A sigla CD ambígua: uma afirmativa diz "CD = entrega contínua" e outra "CD = implantação contínua", ambas aceitáveis conforme o slide 134. A pegadinha clássica: atribuir à <i>entrega</i> o lançamento automático em produção (isso é <i>implantação</i>).</div>
+<div class="rev"><b>Revisão:</b> CI = integrar e testar no repositório. Entrega = sempre pronto, liberação por pessoas. Implantação = vai sozinho à produção.</div>
+
+<h2 class="sec" id="praticas">9. As 6 práticas do pipeline de integração</h2>
+<p><span class="src">Slides 140–179</span> Lista oficial <span class="src">slide 141</span>:</p>
+<ol>
+<li>Construa seus binários apenas uma vez.</li>
+<li>Implante da mesma maneira em todos os ambientes.</li>
+<li>Faça testes preliminares (smoke tests) em suas implantações.</li>
+<li>Implante em uma cópia do ambiente de produção.</li>
+<li>Cada mudança deve se propagar instantaneamente pelo pipeline.</li>
+<li>Se qualquer parte do pipeline falhar, pare o processo.</li>
+</ol>
+
+<h3>1. Construa seus binários apenas uma vez <span class="src">142–149</span></h3>
+<p><b>O que é:</b> binários são coleções de código executável (Jars, assemblies .NET, arquivos .so) <span class="src">142</span>. Compile <b>uma vez</b>, no estágio de commit, e guarde em um repositório de artefatos <b>separado do controle de versão</b> <span class="src">148</span>.</p>
+<p><b>Por quê:</b> recompilar em contextos diferentes pode introduzir diferenças como versão do compilador, bibliotecas de terceiros e configuração do compilador <span class="src">143</span>. Recriar binários viola dois princípios: <b>eficiência do pipeline</b> e <b>construir sobre bases conhecidas</b> <span class="src">144</span>. O binário de produção deve ser o <b>mesmo testado</b> na aceitação, verificado por <b>hashes</b> armazenados e verificação de identidade <span class="src">145</span>; para auditoria e consistência, nada pode mudar entre criação e liberação <span class="src">146</span>. Algumas organizações compilam em ambientes controlados por pessoal sênior para evitar mudanças não autorizadas <span class="src">147</span>. Servidores de CI guardam os binários e permitem <b>rastreá-los até o check-in específico</b> do controle de versão <span class="src">149</span>.</p>
+<p><b>Se não seguir:</b> o que foi testado deixa de ser o que vai para produção.</p>
+
+<h3>2. Implante da mesma maneira em todos os ambientes <span class="src">150–161</span></h3>
+<p><b>O que é:</b> o mesmo processo de implantação, das estações dos desenvolvedores até teste e produção <span class="src">150</span>, testado repetidamente em vários cenários <span class="src">151</span>. Devs implantam com mais frequência que testadores, e a produção é a menos frequente, mas a importância de um processo consistente é <b>inversamente proporcional</b> ao risco de cada ambiente <span class="src">152–153</span>.</p>
+<p><b>O que muda por ambiente</b> fica separado: IPs, SO, middleware, local de bancos, serviços externos <span class="src">154</span>, em <b>arquivos de propriedades</b>, um por ambiente <span class="src">155</span>, <b>versionados</b> e escolhidos por nome do host ou por variáveis de ambiente do script; também há serviços de diretório ou bancos <span class="src">156</span>. Regra: separar o que muda do que não muda <span class="src">159</span>.</p>
+<p><b>Por quê:</b> o mesmo script evita inconsistências e a síndrome do "na minha máquina funciona" <span class="src">157</span>; testar em todos os ambientes reduz o risco na produção <span class="src">158</span>. Com scripts diferentes por ambiente, fica difícil saber se o que foi testado funcionará em produção <span class="src">160</span>. Com o mesmo processo, um problema se atribui à configuração do ambiente ou à infraestrutura/serviços externos, o que simplifica a resolução <span class="src">161</span>.</p>
+
+<h3>3. Faça testes preliminares (Smoke Test) nas implantações <span class="src">162–165</span></h3>
+<p><b>O que é:</b> um script automatizado que executa um <b>teste de integridade</b> ao implantar a aplicação para garantir que funciona <span class="src">162</span>. Pode ser simples: ver se a tela principal aparece e se os <b>serviços dos quais a aplicação depende</b> estão funcionando <span class="src">163</span>.</p>
+<p><b>Por quê:</b> é considerado um dos testes mais importantes <b>depois dos testes unitários</b>, pois dá confiança de que a aplicação funciona <span class="src">164</span>. Se falhar, deve dar <b>diagnósticos básicos</b> do motivo, como a indisponibilidade de um serviço necessário <span class="src">165</span>.</p>
+
+<h3>4. Implante em uma cópia do ambiente de produção <span class="src">166–170</span></h3>
+<p><b>O que é:</b> testes e CI em ambientes <b>o mais parecidos possível</b> com a produção; idealmente cópias exatas, o que exige disciplina e boa gestão de configuração <span class="src">167–168</span>. Igualar: <b>infraestrutura, configuração do sistema operacional, pilha de aplicativos e estado dos dados da aplicação</b> <span class="src">169</span>. Ferramentas: imagem de disco, virtualização, Puppet, InstallShield, junto de repositório de controle de versão <span class="src">170</span>.</p>
+<p><b>Por quê:</b> ao migrar para produção é comum achar diferenças significativas entre produção, teste e desenvolvimento <span class="src">166</span>.</p>
+
+<h3>5. Cada mudança deve se propagar instantaneamente pelo pipeline <span class="src">171–177</span></h3>
+<p><b>O que é:</b> antes da CI, partes do processo rodavam em cronograma fixo (builds a cada hora, testes à noite ou no fim de semana) <span class="src">171</span>. No pipeline, <b>cada estágio dispara imediatamente</b> após a conclusão bem-sucedida do anterior <span class="src">172</span>. Se há check-ins frequentes e os estágios demoram, pode haver atrasos entre eles <span class="src">173</span>; quando uma instância termina, o sistema de CI verifica se há novas alterações e compila a partir do <b>conjunto mais recente</b> disponível <span class="src">174</span>. Se um estágio falha, os desenvolvedores identificam o <b>commit responsável</b> comparando alterações entre commits <span class="src">175</span>. Uma programação inteligente do CI é crucial para evitar estágios em cronograma fixo <span class="src">176</span>. Vale principalmente para estágios totalmente automatizados; os que envolvem <b>implantação manual</b> podem precisar de outra abordagem <span class="src">177</span>.</p>
+
+<h3>6. Se qualquer parte do pipeline falhar, pare o processo <span class="src">178–179</span></h3>
+<p><b>O que é:</b> o passo mais importante para lançamentos rápidos, repetíveis e confiáveis é a equipe aceitar que todo código verificado no controle de versão <b>compilará e passará em todos os testes</b> <span class="src">178</span>. Vale para todo o pipeline, inclusive falha de implantação em um ambiente: <b>toda a equipe é responsável</b> pela falha e deve <b>parar e corrigir</b> antes de prosseguir com outras atividades <span class="src">179</span>.</p>
+
+<h3>Quadro-resumo das 6 práticas</h3>
+<div class="tw"><table>
+<tr><th>#</th><th>Prática</th><th>Finalidade (slides)</th><th>Consequência de não seguir</th></tr>
+<tr><td>1</td><td>Binários uma vez</td><td>Testar e liberar o mesmo binário <span class="src">145</span></td><td>Diferenças de compilador/bibliotecas/configuração <span class="src">143</span>; viola eficiência e bases conhecidas <span class="src">144</span></td></tr>
+<tr><td>2</td><td>Mesma implantação em todo ambiente</td><td>Testar o processo de forma abrangente <span class="src">151</span></td><td>Difícil saber se o testado funciona em produção <span class="src">160</span>; "na minha máquina funciona" <span class="src">157</span></td></tr>
+<tr><td>3</td><td>Smoke test</td><td>Confiança de que a aplicação funciona após implantar <span class="src">164</span></td><td>Implantação "quebrada" passa adiante sem diagnóstico (didático)</td></tr>
+<tr><td>4</td><td>Cópia da produção</td><td>Confiança na implantação <span class="src">167</span></td><td>Diferenças significativas ao migrar para produção <span class="src">166</span></td></tr>
+<tr><td>5</td><td>Propagação instantânea</td><td>Feedback imediato; sem cronograma fixo <span class="src">171–172, 176</span></td><td>Atrasos e execução em horários fixos, feedback tardio <span class="src">171</span></td></tr>
+<tr><td>6</td><td>Parar se falhar</td><td>Lançamentos rápidos, repetíveis e confiáveis <span class="src">178</span></td><td>Código quebrado se acumula; equipe segue sem corrigir (didático, ver slide 179)</td></tr>
+</table></div>
+<div class="box did"><b class="t">Explicação didática: ligar prática ao problema</b>
+Pergunte em uma questão: "o que deu errado?" → <i>testado ≠ liberado</i>: prática 1. <i>Cada ambiente com seu script</i>: prática 2. <i>Aplicação sobe mas está fora do ar</i>: prática 3. <i>Teste passou em ambiente diferente da produção</i>: prática 4. <i>Testes só rodam à noite</i>: prática 5. <i>Falha e a equipe segue em frente</i>: prática 6.</div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Asserção e razão sobre "construir uma vez" ("PORQUE recompilar pode mudar compilador, bibliotecas e configuração"); cenário de produção com binário recompilado; ou "qual prática foi violada" com um cenário de falha ignorada. Atenção: nas questões, o professor usa o <i>nome da prática</i> como resposta; decore as 6 frases do slide 141.</div>
+<div class="rev"><b>Revisão:</b> 1 binário uma vez (hash, mesmo binário testado) · 2 mesmo deploy (configuração separada e versionada) · 3 smoke test (integridade + diagnóstico) · 4 cópia da produção (infra, SO, pilha, dados) · 5 propagação instantânea (estágio dispara após o anterior) · 6 parar (equipe toda responsável).</div>
+
+<h2 class="sec" id="resumo">10. Revisão relâmpago (antes de entrar na prova)</h2>
+<ul>
+<li><b>7 funcionalidades:</b> script · integração com versão · recompilação mínima · executável · testes · relatórios · documentação.</li>
+<li><b>3 plataformas:</b> desenvolvimento · servidor de construção · destino.</li>
+<li><b>CI:</b> ao menos diário, build + testes em cada integração; 7 etapas; commit do baseline só no fim; inviável em sistemas grandes ou com destino diferente.</li>
+<li><b>Daily build:</b> horário de entrega → build → testes predefinidos → defeitos de volta.</li>
+<li><b>Commit:</b> &lt;5 (até 10) min; compila, testes unitários, análise, artefatos, montagem/instaladores; falhou, acabou.</li>
+<li><b>Aceitação:</b> longa, funcional e não funcional · <b>UAT:</b> manual/valor ao usuário · <b>implantação em produção:</b> botão com script.</li>
+<li><b>CD:</b> entrega = pronto a qualquer momento; implantação = vai sozinho à produção.</li>
+<li><b>6 práticas:</b> uma vez · mesma maneira · smoke · cópia da produção · instantâneo · parar.</li>
+</ul>
+
+<h2 class="sec" id="treino">11. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado (seção 12). Dificuldade crescente.</p>
+<div id="quiz"></div>
+<div class="score" id="score">0 / 17 corretas</div>
+<p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+
+<h2 class="sec" id="gabarito">12. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+
+<h2 class="sec" id="checklist">13. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span> itens. O navegador guarda suas marcações neste aparelho, quando permitido.</p>
+<div class="chk" id="chk"></div>
+
+<h2 class="sec" id="notas">14. Notas, divergências e o que não foi confirmado</h2>
+<ul>
+<li><b>Lista dos estágios:</b> o guia estratégico fala em estágios "commit, aceitação, capacidade, UAT, produção". O slide 94 mostra a figura do pipeline (commit, aceitação, teste do usuário, capacidade, produção), e o slide 105 desenha o pipeline com os estágios de commit, aceitação e capacidade, mais UAT e produção como destinos de implantação.</li>
+<li><b>Slide 113:</b> a lista tem um item cortado na extração ("Executa de Integração"), que interpretei como testes de integração. O slide 108 fala em "testes de verificação, incluindo unitários e outros". Se a questão cobrar exatamente a lista do slide 113, confira a imagem do slide no PDF original.</li>
+<li><b>Teste de capacidade:</b> o PDF não o define. A definição de carga/volume nesta aula é didática.</li>
+<li><b>Q12 da prova fotografada</b> (check-in diário, build quebrado como prioridade, branches longos): o PDF 8 cobre check-in diário (slide 37) e build quebrado (slide 43). A parte de branches longos está no PDF 7, não aqui. O guia já avisava cobertura parcial.</li>
+<li><b>Slides 78–85:</b> mapa de fluxo de valor, resumido apenas para contexto.</li>
+<li>Os números de slide vêm da numeração impressa no PDF; se a sua cópia tiver numeração diferente, confira pelo título do slide.</li>
+</ul>
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 8_construção_sistemas (Sommerville cap. 25; Pressman cap. 22; SWEBOK v3 cap. 6, conforme a bibliografia do próprio PDF) · Guia estratégico da Prova 2.</p>
+
+</main>
+</div>
+
+<script>
+/* ---------- barra de progresso e índice ---------- */
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+
+/* ---------- questões ---------- */
+var AR=["As duas asserções são verdadeiras, e a segunda justifica a primeira.",
+"As duas asserções são verdadeiras, mas a segunda não justifica a primeira.",
+"A primeira asserção é verdadeira e a segunda é falsa.",
+"A primeira asserção é falsa e a segunda é verdadeira.",
+"As duas asserções são falsas."];
+var Q=[
+{lv:"Básica",t:"Qual funcionalidade da ferramenta de build analisa o que mudou e recompila apenas o código-fonte necessário?",
+ o:["Geração do script de construção","Recompilação mínima","Criação do sistema executável","Emissão de relatórios","Geração da documentação"],a:1,
+ e:"Slide 15: a recompilação mínima analisa qual código-fonte precisa ser recompilado. A geração do script (slide 13) descobre dependências; a criação do executável (slide 16) liga objetos, bibliotecas e configuração; relatórios (18) informam sucesso/falha; documentação (19) gera notas de lançamento e páginas de ajuda."},
+{lv:"Básica",t:"Qual plataforma é usada para criar as versões definitivas e executáveis do sistema e mantém as versões finais?",
+ o:["Sistema de desenvolvimento","Plataforma de destino","Área de trabalho particular","Servidor de construção","Repositório local do desenvolvedor"],a:3,
+ e:"Slide 28: o servidor de construção cria versões definitivas e executáveis e mantém as versões finais. O sistema de desenvolvimento (slides 24–27) é onde o desenvolvedor faz check-out, edita e às vezes monta uma versão de teste local. O destino (30) é onde o sistema executa."},
+{lv:"Básica",t:"Na CI, o servidor de construção executa os testes do sistema e eles falham. O que o material diz?",
+ o:["O build segue e a falha é tratada na próxima construção diária","A mudança é efetivada como baseline e a falha vai para um backlog","A construção está quebrada; quem fez o check-in do último baseline é informado e responsável por reparar","A equipe de testes assume a correção","O pipeline é reiniciado automaticamente sem intervenção"],a:2,
+ e:"Slide 43: se os testes não passam, a construção está quebrada e quem fez o check-in no último baseline deve ser informado e é responsável por reparar o problema. Nas etapas 6–7 (slides 48–52), o baseline só é efetivado depois que o servidor passa nos testes."},
+{lv:"Básica",t:"A Entrega Contínua (Continuous Delivery) é melhor descrita como:",
+ o:["Disciplina em que o software é construído de modo que possa ser lançado para produção a qualquer momento","Prática em que toda alteração é lançada automaticamente em produção, sem intervenção humana","Integração do código ao repositório compartilhado ao menos uma vez por semana","Construção do sistema em um horário fixo do dia","Teste de aceitação feito pelo usuário final"],a:0,
+ e:"Slide 67. A alternativa B descreve a Implantação Contínua (slide 138). C erra a frequência (a CI pede ao menos diariamente, slide 37). D é a construção diária (slide 59). E é o UAT (slide 98)."},
+{lv:"Básica",t:"Qual é a função do Smoke Test em uma implantação?",
+ o:["Medir o desempenho do sistema sob carga","Verificar a cobertura de testes do código","Compilar o código-fonte pela primeira vez","Substituir os testes de aceitação do usuário","Verificar rapidamente se a aplicação implantada funciona (tela principal e serviços dependentes) e dar diagnóstico básico se falhar"],a:4,
+ e:"Slides 162–165: script automatizado de teste de integridade; verifica, por exemplo, a tela principal e os serviços dos quais a aplicação depende; em caso de falha dá diagnóstico básico. A cobertura de testes é medida na análise de código do commit (slide 109)."},
+{lv:"Intermediária",t:"Sobre o estágio de commit do pipeline, considere:\nI. Compila o código e executa testes de verificação, incluindo testes unitários.\nII. Executa o UAT para garantir que o sistema atende às expectativas dos usuários.\nIII. Deve durar menos de 5 minutos, preferencialmente não mais que 10.\nIV. Se algum passo falhar, o estágio falha imediatamente e a instância do pipeline é eliminada.\nEstão corretas:",
+ o:["Apenas I e II","Apenas II e III","Apenas I, III e IV","Apenas I e IV","I, II, III e IV"],a:2,
+ e:"I (slide 108), III (107) e IV (111) são verdadeiras. II é falsa: UAT é teste manual dos estágios posteriores (slides 97–98), não do commit."},
+{lv:"Intermediária",t:"Qual afirmação diferencia corretamente a construção diária (daily build) da integração contínua?",
+ o:["Na construção diária, cada commit dispara automaticamente construção e testes.","Na construção diária, os componentes são entregues até um horário combinado, o sistema é construído e a equipe de testes executa testes predefinidos; os defeitos voltam aos desenvolvedores.","A integração contínua dispensa testes automatizados.","A construção diária exige que todos os componentes estejam completos.","As duas técnicas são idênticas; só mudam de nome."],a:1,
+ e:"Slides 59–62 descrevem a construção diária. A é CI (slide 38). C erra: a CI verifica cada integração com compilação automatizada, incluindo testes (38). D erra: no slide 59 os componentes podem estar incompletos, desde que tenham funcionalidade básica testável."},
+{lv:"Intermediária",t:"Sobre as plataformas do processo de construção, considere:\nI. No sistema de desenvolvimento, o desenvolvedor faz check-out do código para sua área de trabalho particular.\nII. O servidor de construção cria as versões definitivas e executáveis.\nIII. A plataforma de destino é sempre idêntica à de desenvolvimento.\nIV. Em sistemas grandes, o destino pode incluir bancos de dados e sistemas que não podem ser instalados nas máquinas de desenvolvimento.\nEstão corretas:",
+ o:["Apenas I, II e IV","Apenas I e III","Apenas II, III e IV","Apenas III","I, II, III e IV"],a:0,
+ e:"I (slide 25), II (28) e IV (32) estão corretas. III erra: o destino 'pode ser semelhante' (slide 31); em sistemas embarcados costuma ser menor e mais simples."},
+{lv:"Intermediária",t:"Após os testes de aceitação serem concluídos com sucesso no pipeline básico do material, a implantação em UAT ou produção ocorre:",
+ o:["Automaticamente, sem qualquer ação humana","Pela recompilação do código no ambiente de destino","Somente por desenvolvedores, que enviam o código por e-mail","Por um script automatizado, acionado por pessoas (testadores ou operações) com o pressionar de um botão","Pelo repositório de artefatos, que dispara o lançamento sozinho"],a:3,
+ e:"Slides 123–125 e 129: as etapas de implantação não são acionadas automaticamente pelo sucesso da aceitação; um script automatizado roda a implantação, que testadores ou operações disparam com um botão. A alternativa A descreveria a implantação contínua (slide 138)."},
+{lv:"Avançada",t:"I. Em um sistema embarcado cuja plataforma de destino difere da de desenvolvimento, a integração contínua costuma ser inviável.\nPORQUE\nII. Pode não ser possível executar os testes do sistema na área de trabalho particular do desenvolvedor, por diferenças de hardware, sistema operacional ou software instalado.",
+ o:AR,a:0,
+ e:"Slides 57–58: as duas são verdadeiras e a II é exatamente o motivo da I. Em um monolítico com build de horas, o motivo seria outro (tempo de construção, slide 56)."},
+{lv:"Avançada",t:"I. O Smoke Test dispensa a execução de testes unitários.\nPORQUE\nII. O Smoke Test é considerado um dos testes mais importantes após os testes unitários.",
+ o:AR,a:3,
+ e:"A I é falsa: o slide 164 diz 'depois dos testes unitários', ou seja, um complementa o outro. A II é verdadeira (slide 164). Resposta: primeira falsa e segunda verdadeira."},
+{lv:"Avançada",t:"Após uma falha no estágio de aceitação, a equipe decide continuar construindo novas funcionalidades e 'consertar o pipeline depois'. Qual prática do pipeline foi violada?",
+ o:["Construa seus binários apenas uma vez","Se qualquer parte do pipeline falhar, pare o processo","Implante em uma cópia do ambiente de produção","Cada mudança deve se propagar instantaneamente pelo pipeline","Faça testes preliminares em suas implantações"],a:1,
+ e:"Slides 178–179: a equipe toda é responsável pela falha e deve parar e corrigir antes de prosseguir com outras atividades."},
+{lv:"Avançada",t:"A equipe de operações recompila o código na máquina de produção, argumentando que 'é o mesmo código, o resultado será o mesmo'. Qual prática foi violada e por quê?",
+ o:["Implante da mesma maneira em todos os ambientes, porque o script de implantação mudou","Faça testes preliminares, porque não houve smoke test","Construa seus binários apenas uma vez, porque recompilar pode mudar compilador, bibliotecas e configuração, e o binário de produção deve ser o testado","Implante em uma cópia da produção, porque o ambiente de teste era diferente","Propagação instantânea, porque o estágio demorou"],a:2,
+ e:"Slides 143–146: recompilar em contextos diferentes pode introduzir mudanças de versão do compilador, bibliotecas de terceiros e configuração do compilador; o binário de produção deve ser o mesmo testado na aceitação, verificado por hash. As demais práticas não descrevem o problema."},
+{lv:"Avançada",t:"Cada ambiente possui um script de implantação próprio, escrito por equipes diferentes. Uma implantação falha em produção e ninguém consegue dizer se o problema está na configuração do ambiente ou no script. Qual prática teria evitado a dúvida?",
+ o:["Construa seus binários apenas uma vez","Faça testes preliminares em suas implantações","Se qualquer parte falhar, pare o processo","Cada mudança deve se propagar instantaneamente","Implante da mesma maneira em todos os ambientes"],a:4,
+ e:"Slides 160–161: com scripts diferentes, é difícil saber se o testado funcionará em produção; com o mesmo processo em todo lugar, o problema se atribui a uma configuração específica do ambiente ou à infraestrutura/serviços externos."},
+{lv:"Avançada",t:"Um conjunto de testes automatizados dura cerca de 40 minutos, roda em ambiente mais parecido com a produção e verifica se o sistema atende ao comportamento especificado pelo cliente. Em que estágio ele se encaixa?",
+ o:["Estágio de commit","Estágio de aceitação","Estágio de capacidade","Compilação local na área de trabalho do desenvolvedor","Estágio de lançamento"],a:1,
+ e:"Slides 96 e 119–120: testes de aceitação automatizados verificam o comportamento frente às necessidades dos usuários e às especificações do cliente, são de longa duração e levam geralmente uma ou duas horas. O commit dura menos de 10 minutos e é de nível técnico (slides 95, 107). Os slides não definem o teste de capacidade; o cenário (comportamento especificado pelo cliente) aponta para a aceitação (slide 96)."},
+{lv:"Avançada",t:"Sobre CI, Entrega Contínua e Implantação Contínua, considere:\nI. Na Entrega Contínua, as alterações podem ser implantadas em produção pela equipe de operações.\nII. A Implantação Contínua inclui a liberação automática das alterações do repositório para a produção.\nIII. A CI libera automaticamente cada alteração para os clientes.\nIV. A sigla CD pode se referir à Entrega Contínua ou à Implantação Contínua.\nEstão corretas:",
+ o:["Apenas I e II","Apenas I, II e III","Apenas I, II e IV","Apenas II e IV","I, II, III e IV"],a:2,
+ e:"I (slide 136), II (138) e IV (134) estão corretas. III erra: a CI cria, testa e mescla alterações no repositório compartilhado (slide 133); não libera aos clientes."},
+{lv:"Avançada",t:"Em um sistema legado muito grande, o build com testes leva 6 horas e depende de integração com outros sistemas. Segundo o material, qual alternativa descreve melhor a situação?",
+ o:["A CI a cada commit é plenamente viável, bastando mais servidores de teste.","A CI costuma ser impraticável por construir e testar levar muito tempo; uma saída é a construção diária, com testes predefinidos pela equipe de testes.","A CI e a construção diária são impossíveis; só resta lançar sem testes.","O sistema deve rodar a CI com a plataforma de destino sendo a máquina do desenvolvedor.","A Implantação Contínua resolve automaticamente o problema do tempo de build."],a:1,
+ e:"Slide 56: sistemas muito grandes, com integração a outros sistemas, tornam impraticável construir várias vezes ao dia; slide 58 resume. A construção diária (slides 59–62) é a alternativa descrita. A 'saída' é leitura didática: o slide não afirma literalmente que a daily build substitui a CI."}
+];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+
+/* gabarito */
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+
+/* checklist */
+(function(){
+  var groups=[
+   ["Teoria (slides)",["Build: entradas, saídas, script (3–21)","7 funcionalidades da ferramenta (11–19)","3 plataformas (22–33)","CI: conceito, benefícios, 7 etapas (34–54)","Quando a CI não é possível (55–58)","Daily build (59–65)","Entrega Contínua e pipeline (66–93)","Estágio de commit (94–118)","Aceitação, UAT, implantação por botão (96–129)","CI × Entrega × Implantação (130–139)","As 6 práticas (140–179)"]],
+   ["Memorização",["Lista das 7 funcionalidades","3 plataformas e papel de cada","Etapas da CI e quando ocorre o commit do baseline","Atividades e duração do estágio de commit (e o que não é dele)","As 6 práticas, com as frases do slide 141","Diferença entre CI, entrega e implantação contínuas"]],
+   ["Exercícios",["Questões 1–5 do treinamento","Questões 6–9 do treinamento","Questões 10–17 do treinamento","Refazer as questões erradas depois de 1 dia","Ler o gabarito comentado só depois de tentar"]]
+  ];
+  var host=document.getElementById('chk'), store={}, n=0;
+  try{ store=JSON.parse(localStorage.getItem('estudo8')||'{}'); }catch(e){}
+  groups.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot;
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem('estudo8',JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+</script>
+</body>
+</html>

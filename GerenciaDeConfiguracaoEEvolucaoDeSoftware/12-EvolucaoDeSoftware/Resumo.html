@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Evolução de Software (PDF 10) · Prova 2</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a>
+  <a href="#intro">1. Por que o software evolui<span class="tag">slides 4–56 · base</span></a>
+  <a href="#ciclo">2. Ciclo de vida (Rajlich–Bennett)<span class="tag">slides 57–66 · complementar</span></a>
+  <a href="#lehman">3. Leis de Lehman<span class="tag">slides 67–78 · complementar</span></a>
+  <a href="#processo">4. Processo de evolução<span class="tag">slides 79–97 · base</span></a>
+  <a href="#emergencial">5. Reparo emergencial<span class="tag">slides 98–109 · máxima</span></a>
+  <a href="#agil">6. Times e técnicas ágeis<span class="tag">slides 110–120 · complementar</span></a>
+  <a href="#legado">7. Sistema legado<span class="tag">slides 122–138 · máxima</span></a>
+  <a href="#desafios">8. Problemas e risco de substituir<span class="tag">slides 139–157 · máxima</span></a>
+  <a href="#estrategias">9. Estratégias<span class="tag">slides 158–164 · máxima</span></a>
+  <a href="#quadrante">10. Quadrante qualidade × valor<span class="tag">slides 165–174 · máxima</span></a>
+  <a href="#valor">11. Valor de negócio<span class="tag">slides 175–185 · máxima</span></a>
+  <a href="#tecnica">12. Avaliação técnica<span class="tag">slides 186–207 · complementar</span></a>
+  <a href="#resumo">13. Revisão relâmpago</a>
+  <a href="#treino">14. Treinamento</a>
+  <a href="#gabarito">15. Gabarito comentado</a>
+  <a href="#checklist">16. Checklist</a>
+  <a href="#notas">17. Notas e divergências</a>
+  </div>
+</nav>
+<main>
+
+<h1>Evolução de Software</h1>
+<p class="sub">Aula escrita baseada no PDF <b>10_evolução_de_software</b> (prof. Diego A. Barros) · Prova 2 de Gerência de Configuração e Evolução de Software</p>
+
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Este PDF concentra <b>6 das 16 questões</b> da Prova 2 fotografada (segundo o guia estratégico): reparo emergencial, definição e elementos do legado, risco de substituir, quadrante qualidade × valor e valor de negócio. A matéria é quase toda <b>lista a entender e distinguir</b>. Leia na ordem, faça o treinamento (seção 14) e só depois abra o gabarito.</p>
+<ul>
+  <li><span class="src">Slides 98–109</span> = número <b>impresso</b> no slide do PDF.</li>
+  <li><b>Quadro roxo</b> = explicação didática minha (não está nos slides). <b>Quadro vermelho</b> = como o assunto pode virar questão. <b>Quadro amarelo</b> = atenção a detalhe ou dúvida.</li>
+  <li>Prioridade: <b>máxima</b> = seções 5 e 7 a 11; <b>base</b> = 1 e 4 (dão contexto); <b>complementar</b> = 2, 3, 6 e 12 (leitura mais rápida, mas não ignore).</li>
+</ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>
+Software de sucesso <b>vive muito</b> → precisa <b>mudar</b> para continuar útil (evolução) → com o tempo a estrutura <b>degrada</b> e mudar fica caro (reparos de emergência pioram isso) → o sistema vira <b>legado</b> → a empresa precisa <b>avaliar</b> (negócio + técnica) e escolher uma <b>estratégia</b>: descartar, manter, reengenharia ou substituir.</div>
+
+<h2 class="sec" id="intro">1. Por que o software evolui</h2>
+<p><span class="src">Slides 4–56</span> (os slides 9–32 mostram a história visual do Microsoft Word, de 1983 a 2019; servem só como exemplo de sistema que vive mais de 30 anos, <span class="src">slide 8</span>).</p>
+<h3>Vida longa e necessidade de mudar</h3>
+<ul>
+<li>Grandes sistemas têm <b>vida útil longa</b>: sistemas militares e de infraestrutura (ex.: controle de tráfego aéreo) podem durar <b>30 anos ou mais</b>; sistemas de negócio geralmente têm <b>mais de dez anos</b>; software corporativo é caro e exige muitos anos de uso para dar retorno <span class="src">slides 4–6</span>.</li>
+<li>Os sistemas <b>precisam mudar</b> para permanecer úteis: mudanças nas empresas e nas expectativas dos usuários geram novos requisitos <span class="src">slide 33</span>. Mudar serve para <b>corrigir erros</b> encontrados na operação, <b>adaptar</b> a mudanças de plataformas de hardware e software e melhorar <b>desempenho</b> ou outras características não funcionais <span class="src">slides 34–35</span>. Produtos também evoluem por mudança de plataforma e novas características dos concorrentes <span class="src">slide 36</span>.</li>
+<li>Os sistemas se adaptam e evoluem <b>da implantação inicial até a desativação</b> <span class="src">slide 37</span>.</li>
+</ul>
+<h3>Evolução no mundo corporativo</h3>
+<ul>
+<li>Software é <b>ativo comercial crítico</b>; investir em mudanças mantém o valor do ativo <span class="src">slide 38</span>. Grandes empresas gastam <b>mais na manutenção</b> de sistemas existentes do que no desenvolvimento de novos <span class="src">slide 39</span>; dados históricos sugerem <b>60% a 90%</b> dos custos de software ligados à evolução <span class="src">slide 40</span>.</li>
+<li>É especialmente cara em sistemas corporativos porque eles fazem parte de uma <b>rede integrada de sistemas</b>: mudar um pode exigir que outros também evoluam, e é preciso avaliar o impacto no próprio sistema e no ambiente operacional <span class="src">slides 41–43</span>.</li>
+<li>Os requisitos mudam com a empresa e o ambiente; novos lançamentos saem em intervalos regulares incorporando mudanças <span class="src">slide 44</span>.</li>
+<li><b>Desenvolvimento brownfield</b> (Hopkins e Jenkins, 2008): sistemas desenvolvidos e geridos em ambiente no qual <b>dependem de outros sistemas</b> de software <span class="src">slide 45</span>.</li>
+</ul>
+<h3>Processo de desenvolvimento e evolução (modelo em espiral)</h3>
+<p>Quatro atividades em espiral: especificação, implementação, operação, validação <span class="src">slide 46</span>. A versão 1 é criada; após a entrega, mudanças são propostas e a <b>versão 2 começa quase imediatamente</b>; a necessidade de evolução pode surgir antes da instalação <span class="src">slides 47–48</span>. O tempo entre iterações caiu radicalmente: antes da internet, novas versões saíam a cada 2 ou 3 anos; pressão da concorrência e feedback dos usuários reduziram o intervalo, às vezes para semanas <span class="src">slides 49–50</span>. Esse modelo vale quando <b>a mesma empresa</b> é responsável pelo software durante toda a vida útil, com transição suave do desenvolvimento para a evolução e os mesmos métodos aplicados o tempo todo <span class="src">slides 51–52</span>.</p>
+<h3>Software personalizado e manutenção</h3>
+<ul>
+<li>O cliente que contrata o desenvolvimento pode assumir suporte e evolução com equipe própria ou assinar contrato com <b>outra empresa</b> <span class="src">slide 53</span>. Terceirizar tende a gerar <b>descontinuidade</b> do processo de evolução e possível falta de transferência dos documentos de requisitos e de projeto <span class="src">slide 54</span>.</li>
+<li>Empresas se fundem ou se reorganizam, softwares são herdados; quando a transição do desenvolvimento para a evolução <b>não é suave</b>, a modificação após a entrega recebe o nome de <b>manutenção</b> <span class="src">slides 55–56</span>.</li>
+</ul>
+<div class="rev"><b>Revisão:</b> sistemas vivem décadas; mudam por erros, adaptação e desempenho; a evolução custa mais que o desenvolvimento (60 a 90% do custo); sistemas corporativos são caros de mudar por serem integrados; espiral com versão 2 quase imediata; terceirização gera descontinuidade; manutenção = modificar após a entrega quando a transição não é suave.</div>
+
+<h2 class="sec" id="ciclo">2. Ciclo de vida de evolução (Rajlich e Bennett)</h2>
+<p><span class="src">Slides 57–66</span> Quatro fases ao longo do tempo: <b>1. Desenvolvimento → 2. Evolução → 3. Em serviço → 4. Desativação</b> <span class="src">slide 57</span>.</p>
+<div class="tw"><table>
+<tr><th>Fase</th><th>O que acontece (conforme os slides)</th></tr>
+<tr><td><b>Evolução</b></td><td>Quando o software é usado com êxito pela primeira vez, os stakeholders propõem muitas mudanças de requisitos, que são implementadas <span class="src">58</span>. Há alterações significativas na arquitetura e importantes modificações de funcionalidade <span class="src">59</span>. Conforme é modificado, a estrutura <b>tende a se degradar</b> e as mudanças ficam <b>progressivamente mais caras</b> <span class="src">60</span>. Após alguns anos, mudanças no ambiente (hardware, sistemas operacionais) tornam-se necessárias <span class="src">61</span>.</td></tr>
+<tr><td><b>Ponto de transição</b></td><td>As mudanças significativas e a implementação de novos requisitos passam a ter <b>custo-benefício cada vez menor</b> <span class="src">62</span>.</td></tr>
+<tr><td><b>Em serviço</b></td><td>Manutenção de mudanças menores e correções de bugs, <b>preservando a funcionalidade</b> sem grandes alterações na arquitetura; só pequenas mudanças essenciais <span class="src">63</span>. O software ainda é útil, sofre pequenas alterações táticas e a empresa <b>começa a considerar como substituí-lo</b> <span class="src">64</span>.</td></tr>
+<tr><td><b>Desativação</b></td><td>O software ainda é usado, mas só mudanças essenciais são feitas; usuários <b>contornam os problemas</b> descobertos; eventualmente é desativado <span class="src">65</span>. Há <b>transferência de dados</b> para o sistema substituto, com custos adicionais frequentes <span class="src">66</span>.</td></tr>
+</table></div>
+<div class="box warn"><b class="t">Atenção</b>
+Os slides 58 a 66 mostram o mesmo diagrama com a fase correspondente destacada, e esse destaque não é extraível como texto. A associação entre cada slide e a fase acima segue a sequência dos slides e o conteúdo (o slide 58 descreve o início da evolução; o 65–66 trata da desativação). Os slides não trazem uma frase dizendo "fase X é isto" para cada bloco; se uma questão cobrar a fase de um item intermediário (63–64), confira o diagrama no PDF.</div>
+<div class="rev"><b>Revisão:</b> desenvolvimento → evolução (muita mudança, estrutura degrada, custo sobe) → em serviço (só mudanças pequenas e essenciais; pensa-se em substituir) → desativação (contornar problemas; migrar dados com custo extra).</div>
+
+<h2 class="sec" id="lehman">3. Dinâmica da evolução e Leis de Lehman</h2>
+<p><span class="src">Slides 67–78</span> A dinâmica da evolução de programas estuda as mudanças nos sistemas <span class="src">slide 67</span>. Lehman e Belady fizeram estudos empíricos nos anos 1970 e 1980; Lehman e outros investigaram o feedback nos anos 1990 <span class="src">slide 68</span>. Daí vieram as <b>Leis de Lehman</b>, aplicáveis a <b>grandes sistemas organizacionais (sistemas do tipo E)</b>, nos quais os requisitos mudam conforme as necessidades empresariais <span class="src">slide 69</span>.</p>
+<div class="tw"><table>
+<tr><th>#</th><th>Lei</th><th>Ideia (conforme o slide)</th><th>Como lembrar</th></tr>
+<tr><td>1</td><td>Mudança contínua <span class="src">71</span></td><td>Programa usado em ambiente real deve mudar, ou se torna progressivamente menos útil</td><td>"Parou de mudar, perdeu utilidade"</td></tr>
+<tr><td>2</td><td>Aumento da complexidade <span class="src">72</span></td><td>Ao evoluir, a estrutura tende a ficar mais complexa; recursos extras são necessários para preservar e simplificar a estrutura</td><td>Complexidade sobe sozinha; simplificar custa esforço</td></tr>
+<tr><td>3</td><td>Evolução de programas grandes <span class="src">73</span></td><td>Processo <b>autorregulado</b>: tamanho, tempo entre lançamentos e número de erros são aproximadamente invariantes a cada lançamento</td><td>O sistema "se regula"</td></tr>
+<tr><td>4</td><td>Estabilidade organizacional <span class="src">74</span></td><td>A taxa de desenvolvimento é aproximadamente constante e <b>independente dos recursos</b> alocados</td><td>Mais gente/dinheiro não muda o ritmo</td></tr>
+<tr><td>5</td><td>Conservação da familiaridade <span class="src">75</span></td><td>A mudança incremental em cada lançamento é aproximadamente constante</td><td>Lançamentos com tamanho de mudança parecido</td></tr>
+<tr><td>6</td><td>Crescimento contínuo <span class="src">76</span></td><td>A funcionalidade deve aumentar continuamente para manter a satisfação dos usuários</td><td>Usuário sempre quer mais</td></tr>
+<tr><td>7</td><td>Declínio da qualidade <span class="src">77</span></td><td>A qualidade declina a menos que o sistema seja modificado para refletir mudanças no ambiente operacional</td><td>Ambiente muda, sistema parado piora</td></tr>
+<tr><td>8</td><td>Sistema de feedback <span class="src">78</span></td><td>Processos de evolução incorporam sistemas de feedback multiagente e multiloop; devem ser tratados como tais para melhorias significativas</td><td>Evolução é um sistema com vários laços de feedback</td></tr>
+</table></div>
+<div class="box exam"><b class="t">Como não confundir</b>
+As leis 1 e 7 se parecem (ambas falam de ficar para trás): a 1ª diz que o programa <i>deve mudar</i> ou perde utilidade; a 7ª fala da <i>qualidade</i> que declina sem modificações. As leis 4 e 5 também: 4 = <i>taxa de desenvolvimento</i> constante e independente de recursos; 5 = <i>mudança incremental por lançamento</i> constante. A 3ª é a do <i>autorregulado</i>. Nas fotos da Prova 2 as leis não apareceram, mas são lista cobrável por nome e ideia.</div>
+<div class="rev"><b>Revisão:</b> 8 leis, só em sistemas tipo E: mudança contínua · aumento da complexidade · programas grandes (autorregulado) · estabilidade organizacional · conservação da familiaridade · crescimento contínuo · declínio da qualidade · sistema de feedback.</div>
+
+<h2 class="sec" id="processo">4. Processos de evolução</h2>
+<p><span class="src">Slides 79–97</span></p>
+<ul>
+<li><b>Não existe processo padrão</b> de mudança ou evolução <span class="src">slide 80</span>. Ele varia conforme o tipo de software mantido, os processos de desenvolvimento da organização e as habilidades das pessoas <span class="src">slide 81</span>. Exemplos: em <b>aplicativos</b> pode ser informal, com pedidos nascidos de conversas entre usuários e desenvolvedores <span class="src">82</span>; em <b>sistemas embarcados</b> pode ser formalizada, com documentação estruturada em cada etapa <span class="src">83</span>.</li>
+<li><b>Propostas de mudança</b>, formais ou informais, são a força motriz da evolução <span class="src">84</span>. Podem vir de um indivíduo ou grupo e se basear em: requisitos existentes não implementados, novos requisitos, relatórios de defeitos de stakeholders, novas ideias do time de desenvolvimento <span class="src">85</span>.</li>
+<li><b>Gerenciamento de mudanças:</b> antes de aceitar uma proposta, uma análise do software verifica quais componentes precisam mudar e permite avaliar <b>custo e impacto</b> <span class="src">87</span>; também deve garantir que as versões corretas dos componentes entrem em cada lançamento <span class="src">88</span>.</li>
+</ul>
+<h3>Modelo geral do processo de evolução</h3>
+<div class="flow"><span>Solicitação de mudanças</span><i>→</i><span>Análise de impacto</span><i>→</i><span>Planejamento de lançamento</span><i>→</i><span>Implementação da mudança (reparo de defeitos · adaptação à plataforma · aperfeiçoamento do sistema)</span><i>→</i><span>Lançamento do sistema</span></div>
+<ul>
+<li><b>Análise de impacto:</b> avalia custo e impacto, ou seja, quanto do sistema é afetado e quanto custaria implementar <span class="src">91</span>.</li>
+<li><b>Planejamento de lançamento:</b> considera todas as mudanças propostas e decide quais entram na próxima versão <span class="src">92</span>.</li>
+<li><b>Implementação e lançamento:</b> as mudanças são implementadas e validadas, uma nova versão é lançada, e o processo se repete para o próximo lançamento <span class="src">93</span>.</li>
+<li>Os três tipos de implementação (reparo de defeitos, adaptação à plataforma, aperfeiçoamento) aparecem na figura dos slides 90–94; os slides não detalham cada um separadamente.</li>
+</ul>
+<h3>Desenvolvimento e evolução integrados</h3>
+<p>A implementação da mudança é <b>simplesmente uma iteração do processo de desenvolvimento</b>: revisões são projetadas, implementadas e testadas <span class="src">94</span>. A diferença é que o <b>feedback do cliente após a entrega</b> precisa ser considerado ao planejar os novos lançamentos <span class="src">95</span>. Quando os times mudam, a primeira fase exige <b>compreender o programa</b> (estrutura, funcionalidade, impacto) para que as mudanças não causem novos problemas <span class="src">96</span>. Se existirem especificação de requisitos e documentos de projeto, devem ser <b>atualizados</b> na evolução <span class="src">97</span>.</p>
+<div class="rev"><b>Revisão:</b> não há processo padrão; propostas de mudança movem a evolução; análise de impacto antes de aceitar; planejamento decide o que vai na próxima versão; evolução = iteração do desenvolvimento, com feedback do cliente.</div>
+
+<h2 class="sec" id="emergencial">5. Reparos emergenciais (muito cobrado)</h2>
+<p><span class="src">Slides 98–109</span></p>
+<h3>Os 3 motivos das mudanças urgentes</h3>
+<table><tr><th>Motivo</th><th>Significado</th></tr>
+<tr><td><b>1. Defeitos críticos</b> <span class="src">99</span></td><td>Defeito grave que precisa ser reparado para permitir a operação normal, ou tratar uma grave vulnerabilidade de segurança da informação</td></tr>
+<tr><td><b>2. Mudanças no ambiente operacional</b> <span class="src">100</span></td><td>Mudanças no ambiente que têm efeitos inesperados e perturbam a operação normal</td></tr>
+<tr><td><b>3. Mudanças imprevistas na empresa</b> <span class="src">101</span></td><td>Ex.: surgimento de novos concorrentes; introdução de nova legislação que afete o sistema</td></tr></table>
+<h3>O processo e suas consequências</h3>
+<p>O fluxo é curto: <b>analisar código-fonte → modificar código-fonte → entregar sistema modificado</b> (slide 103). Documentar pode ser desejável, mas <b>reparos emergenciais têm prioridade</b> <span class="src">102</span>.</p>
+<ol class="steps">
+<li>A necessidade de mudanças rápidas pode impedir a atualização completa da documentação; o reparo no programa é priorizado sobre a modificação de requisitos e projeto <span class="src">103</span>.</li>
+<li>Resultado: requisitos, projeto e código podem ficar <b>inconsistentes</b>; as mudanças originais podem ser esquecidas, causando <b>desalinhamento permanente</b> entre documentação e código <span class="src">104</span>.</li>
+<li>O problema de manter várias representações do sistema é um argumento a favor da <b>documentação mínima</b>, essencial nos processos ágeis <span class="src">105</span>.</li>
+<li>Os reparos são feitos rapidamente; escolhem-se <b>soluções rápidas e viáveis</b> em vez das melhores em termos de estrutura <span class="src">106</span>.</li>
+<li>Soluções rápidas <b>aceleram o envelhecimento</b> do software, dificultando mudanças futuras e aumentando o custo de manutenção <span class="src">107</span>.</li>
+<li>Idealmente, depois do reparo o código deve ser <b>refatorado e melhorado</b> para evitar a degradação; o código de reparo pode ser reutilizado se possível, mas uma solução melhor pode surgir com mais tempo de análise <span class="src">108</span>.</li>
+</ol>
+<p>Métodos ágeis podem ser usados na evolução; o desenvolvimento incremental permite uma <b>transição suave</b> para a evolução pós-entrega <span class="src">109</span>.</p>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Asserção e razão: "o reparo emergencial sem atualizar a documentação gera inconsistência PORQUE a pressa impede a atualização completa" (verdadeiras e ligadas). Afirmativas que invertem a causa: "reparos emergenciais escolhem a melhor solução estrutural" (falsa, o slide 106 diz rápida e viável) ou "mantêm a documentação alinhada" (falsa, slide 104). Cenário: quais dos 3 motivos descrevem um fato (ex.: nova legislação = mudança imprevista na empresa).</div>
+<div class="rev"><b>Revisão:</b> 3 motivos (defeito crítico, ambiente operacional, empresa); processo: analisar, modificar, entregar; prioridade ao código sobre a documentação → inconsistência permanente; solução rápida envelhece o software; depois, refatorar.</div>
+
+<h2 class="sec" id="agil">6. Transição entre times e técnicas ágeis na evolução</h2>
+<p><span class="src">Slides 110–120</span></p>
+<table><tr><th>Cenário</th><th>Problema (conforme os slides)</th></tr>
+<tr><td><b>Desenvolvimento ágil → evolução dirigida por plano</b> <span class="src">111</span></td><td>O time de evolução espera <b>documentação detalhada</b>, raramente produzida em processos ágeis; pode não haver declaração definitiva dos requisitos para ser modificada.</td></tr>
+<tr><td><b>Desenvolvimento dirigido por plano → evolução ágil</b> <span class="src">112</span></td><td>O time de evolução pode ter de <b>começar do zero</b> desenvolvendo testes automatizados; o código pode não ter sido refatorado e simplificado como se espera no ágil; pode ser necessária <b>reengenharia</b> antes de usá-lo em processo ágil.</td></tr></table>
+<p><b>Técnicas ágeis úteis na evolução</b> <span class="src">113–117</span>: desenvolvimento dirigido por testes e teste de regressão automatizado; mudanças expressas como histórias de usuário, com envolvimento do cliente para priorizar; abordagem Scrum, com backlog e priorização das mudanças mais importantes. A evolução pode simplesmente continuar o processo ágil.</p>
+<p><b>Adaptações necessárias</b> <span class="src">118–120</span>: pode ser difícil envolver usuários no time durante a manutenção, pois as propostas vêm de muitos stakeholders; pode ser preciso interromper ciclos curtos para reparos emergenciais; o intervalo entre lançamentos pode precisar ser prolongado para não desestruturar processos operacionais.</p>
+<div class="rev"><b>Revisão:</b> ágil→plano: falta documentação; plano→ágil: faltam testes automatizados e código refatorado (reengenharia). TDD, regressão, histórias e Scrum ajudam na evolução, com adaptações.</div>
+
+<h2 class="sec" id="legado">7. Sistemas legados: definição, características, elementos</h2>
+<p><span class="src">Slides 122–138</span></p>
+<h3>O que é um sistema legado</h3>
+<p>Grandes empresas começaram a informatizar operações nos anos 1960; muitos sistemas foram substituídos, mas muitos <b>sistemas antigos permanecem em uso e têm papel crucial</b> nas operações — são os <b>sistemas legados</b> <span class="src">slides 122–123</span>. Exemplos citados: Adabas (banco de dados para mainframes IBM, anos 1970) e Clipper (compilador xBase, programas de banco de dados/negócios para MS-DOS) <span class="src">123–124</span>.</p>
+<table><tr><th>Característica</th><th>Descrição</th></tr>
+<tr><td><b>Baseados em tecnologias antigas</b> <span class="src">124</span></td><td>Linguagens e tecnologias obsoletas, não mais usadas em novos sistemas</td></tr>
+<tr><td><b>Manutenção prolongada</b> <span class="src">125</span></td><td>Anos de modificações podem degradar a estrutura</td></tr>
+<tr><td><b>Dependência de hardware antigo</b> <span class="src">126</span></td><td>Frequentemente ligados a hardware antigo (mainframes) e a processos e procedimentos legados</td></tr></table>
+<h3>Os 6 elementos de um sistema legado</h3>
+<div class="tw"><table>
+<tr><th>Elemento</th><th>O que é</th></tr>
+<tr><td><b>Hardware de sistema</b> <span class="src">128</span></td><td>Pode ser obsoleto ou caro de manter e incompatível com as políticas atuais de TI</td></tr>
+<tr><td><b>Software de apoio</b> <span class="src">129</span></td><td>Sistemas operacionais, utilitários e compiladores, possivelmente obsoletos e sem suporte dos fornecedores</td></tr>
+<tr><td><b>Software de aplicação</b> <span class="src">130</span></td><td>Série de programas desenvolvidos em momentos diferentes; alguns também fazem parte de outros sistemas de aplicação</td></tr>
+<tr><td><b>Dados da aplicação</b> <span class="src">131</span></td><td>Acumulados ao longo do tempo, frequentemente inconsistentes, duplicados e espalhados por vários bancos</td></tr>
+<tr><td><b>Processos de negócio</b> <span class="src">132</span></td><td>Usados para atingir objetivos de negócio; muitas vezes concebidos em torno do legado e limitados por sua funcionalidade</td></tr>
+<tr><td><b>Políticas e regras de negócio</b> <span class="src">133</span></td><td>Definem como o negócio é conduzido; o uso do legado costuma estar incorporado nelas</td></tr>
+</table></div>
+<p class="sub">Relações do diagrama <span class="src">slide 127</span>: o software de apoio e a aplicação são executados no hardware; a aplicação usa o software de apoio e os dados; os processos de negócio usam o sistema; as políticas e regras restringem os processos.</p>
+<h3>Camadas e mudanças em cadeia</h3>
+<p>Camadas: <b>processos de negócios → software e aplicação → plataforma e infraestrutura de software → hardware</b> <span class="src">134</span>. Cada camada depende da imediatamente abaixo; interfaces mantidas permitem mudar sem afetar as adjacentes, mas na prática o encapsulamento é uma simplificação e a mudança numa camada pode exigir mudanças nas adjacentes <span class="src">135</span>. <b>Razões para mudanças consecutivas</b>: (1) novos recursos levam a modificar camadas superiores (ex.: banco com acesso por navegador altera processos de negócio) <span class="src">136</span>; (2) desempenho e hardware: mudanças no software afetam o desempenho, e novo hardware pode ser necessário <span class="src">137</span>; (3) interfaces de hardware difíceis de manter, ex.: embarcados que precisam de alterações significativas no software para usar hardware novo <span class="src">138</span>.</p>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Definição: tecnologia antiga + manutenção prolongada + estrutura degradada + hardware antigo. Questão pede o conjunto de elementos e traz um intruso (ex.: "equipe de suporte"). Atenção: <b>dados</b> do legado são tratados como elemento próprio (inconsistentes, duplicados) e <b>processos e regras de negócio</b> também fazem parte do legado.</div>
+<div class="rev"><b>Revisão:</b> legado = sistema antigo ainda crucial; características: tecnologia antiga, manutenção prolongada, hardware antigo; 6 elementos: hardware, software de apoio, software de aplicação, dados, processos de negócio, políticas e regras; mudar uma camada pode exigir mudar as vizinhas.</div>
+
+<h2 class="sec" id="desafios">8. Problemas, desafios e risco de substituir</h2>
+<p><span class="src">Slides 139–157</span></p>
+<h3>Problemas e desafios dos legados</h3>
+<ol>
+<li><b>Prevalência de código legado:</b> mais de 200 bilhões de linhas de COBOL ainda em uso; COBOL foi a principal linguagem de negócios dos anos 1960 a 1990, especialmente no setor financeiro <span class="src">139</span>.</li>
+<li><b>Funcionamento eficaz e escassez de programadores:</b> ainda funciona bem, então a empresa não vê necessidade de mudar; faltam programadores COBOL (aposentadoria dos originais, falta de ensino) <span class="src">140</span>.</li>
+<li><b>Outros problemas de manutenção:</b> vulnerabilidades de segurança (muitos foram feitos antes da internet), dificuldade de interface com sistemas modernos <span class="src">141</span>, possível desaparecimento dos fornecedores das ferramentas e hardware obsoleto, que torna a manutenção cara <span class="src">142</span>.</li>
+<li><b>Custos e riscos de substituição:</b> substituir é caro e arriscado; os custos podem exceder as economias do suporte reduzido; o novo sistema pode falhar e não atender à empresa <span class="src">143</span>.</li>
+</ol>
+<p><b>Exemplo de falha:</b> uma grande empresa tentou substituir mais de 150 sistemas legados por um ERP centralizado; o projeto custou mais de US$ 10 milhões, foi um fracasso tecnológico e de negócios; só parte funcionava, com menos eficácia; os usuários continuaram nos sistemas antigos e precisaram de processos manuais para integração <span class="src">144–145</span>.</p>
+<h3>Os 4 motivos do alto custo e risco da substituição</h3>
+<div class="tw"><table>
+<tr><th>#</th><th>Motivo</th><th>Por quê</th></tr>
+<tr><td>1</td><td>Falta de especificação completa <span class="src">146</span></td><td>A especificação original pode estar perdida ou desatualizada; difícil criar um sistema novo funcionalmente idêntico</td></tr>
+<tr><td>2</td><td>Interdependência com processos de negócio <span class="src">147–148</span></td><td>Os processos evoluem junto com o legado, aproveitando seus serviços e contornando deficiências; substituir exige mudar processos, com custos e consequências imprevisíveis</td></tr>
+<tr><td>3</td><td>Regras de negócio incorporadas no software <span class="src">149</span></td><td>Regras críticas podem estar só no código, sem documentação; violá-las (ex.: critérios de avaliação de risco numa seguradora) pode ter consequências graves</td></tr>
+<tr><td>4</td><td>Riscos inerentes ao desenvolvimento de novo software <span class="src">150</span></td><td>Atrasos, custos excedidos e problemas inesperados</td></tr>
+</table></div>
+<h3>Desafios na manutenção (6 blocos nos slides)</h3>
+<table><tr><th>Desafio</th><th>Resumo</th></tr>
+<tr><td>Inconsistência de estilo e convenções <span class="src">151</span></td><td>Vários desenvolvedores ao longo do tempo dificultam entender o código</td></tr>
+<tr><td>Linguagens obsoletas <span class="src">152</span></td><td>Poucos especialistas; pode forçar terceirizar a manutenção a custo elevado</td></tr>
+<tr><td>Documentação inadequada e obsoleta <span class="src">153</span></td><td>Muitas vezes o código-fonte é a única documentação</td></tr>
+<tr><td>Degradação da estrutura <span class="src">154</span></td><td>Anos de manutenção tornam o sistema difícil de entender e modificar; interfaces específicas e complexas com outros programas</td></tr>
+<tr><td>Otimizações específicas de máquina e linguagem <span class="src">155</span></td><td>Otimizado para hardware antigo, com técnicas difíceis para programadores modernos</td></tr>
+<tr><td>Dados obsoletos e estruturas incompatíveis <span class="src">156</span></td><td>Arquivos com estruturas incompatíveis, duplicações e informações imprecisas</td></tr></table>
+<p>Quando esses desafios tornam a manutenção cara e complexa, a substituição do legado se torna uma <b>necessidade</b> <span class="src">157</span>.</p>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Cenário: o sistema novo precisa reproduzir o antigo e ninguém tem a especificação (motivo 1), ou a regra de crédito só existe no código (motivo 3). Asserção e razão: "reengenharia tem menor risco que um sistema substituto PORQUE não depende de especificação completa perdida". Cuidado com a afirmativa "desenvolver software novo é livre de risco" (falsa, slide 150).</div>
+<div class="rev"><b>Revisão:</b> substituir é caro e arriscado por 4 motivos: especificação perdida · processos interdependentes · regras de negócio no código · risco do novo desenvolvimento. Manter é difícil por estilo, linguagem, documentação, estrutura, otimizações e dados.</div>
+
+<h2 class="sec" id="estrategias">9. Estratégias para sistemas legados</h2>
+<p><span class="src">Slides 158–164</span> A maioria das organizações tem recursos limitados para manter e atualizar legados <span class="src">158</span>. Decidir como <b>maximizar o retorno do investimento</b> exige avaliação realista dos sistemas e estratégias adequadas <span class="src">159</span>.</p>
+<div class="tw"><table>
+<tr><th>Estratégia</th><th>Situação</th><th>Motivo</th></tr>
+<tr><td><b>1. Descarte completo</b> <span class="src">160</span></td><td>O sistema não contribui mais efetivamente para os processos de negócio</td><td>Os processos mudaram e não dependem mais dele</td></tr>
+<tr><td><b>2. Manutenção regular sem alterações</b> <span class="src">161</span></td><td>Ainda é necessário, estável e os usuários pedem poucas mudanças</td><td>Atende às necessidades atuais; não exige grandes modificações</td></tr>
+<tr><td><b>3. Reengenharia</b> <span class="src">162</span></td><td>A qualidade foi degradada por mudanças, mas novas alterações ainda são necessárias</td><td>Melhorar a manutenibilidade e permitir integração com sistemas novos, possivelmente criando novos componentes de interface</td></tr>
+<tr><td><b>4. Substituição</b> <span class="src">163–164</span></td><td>Fatores como hardware incompatível impedem operar o sistema antigo, ou sistemas de prateleira oferecem solução mais econômica</td><td>Implementar um novo sistema, total ou parcialmente, com <b>substituição evolucionária</b>: componentes principais substituídos gradualmente, mantendo os reutilizáveis</td></tr>
+</table></div>
+<div class="box exam"><b class="t">Como não confundir</b>
+<b>Manutenção regular</b> = sistema necessário e estável, sem mudar. <b>Reengenharia</b> = sistema que ainda precisa mudar mas está degradado. <b>Descarte</b> = nenhum valor atual nos processos. <b>Substituição</b> = hardware incompatível ou produto de prateleira mais econômico. Uma questão troca "ainda precisa mudar" por "estável".</div>
+<div class="rev"><b>Revisão:</b> descarte (não contribui mais) · manutenção regular (necessário, estável, poucas mudanças) · reengenharia (degradado, mas ainda precisa mudar) · substituição (hardware incompatível ou prateleira mais barata; pode ser evolucionária).</div>
+
+<h2 class="sec" id="quadrante">10. Avaliação do legado: quadrante qualidade × valor de negócio</h2>
+<p><span class="src">Slides 165–174</span> Examina-se o legado sob duas perspectivas (Warren, 1998): <b>negócio</b> (a empresa realmente precisa do sistema?) <span class="src">166</span> e <b>técnica</b> (qualidade da aplicação e do software e hardware de apoio) <span class="src">167</span>.</p>
+<div class="tw"><table>
+<tr><th>Qualidade</th><th>Valor de negócio</th><th>Decisão (conforme o slide)</th></tr>
+<tr><td>Baixa</td><td>Baixo <span class="src">169</span></td><td><b>Descartar</b>: mantê-lo será oneroso e a taxa de retorno será pequena</td></tr>
+<tr><td>Baixa</td><td>Alto <span class="src">170–171</span></td><td>Importante para a empresa, não pode ser descartado, mas é caro de manter: <b>reengenharia</b> para melhorar a qualidade; pode ser <b>substituído</b> se houver sistema de prateleira adequado</td></tr>
+<tr><td>Alta</td><td>Baixo <span class="src">172–173</span></td><td>Não contribui para o negócio, mas manutenção é mais barata, então não vale substituir: <b>manutenção normal</b>, se não forem necessárias mudanças onerosas e o hardware continuar em uso; caso contrário, <b>descartar</b></td></tr>
+<tr><td>Alta</td><td>Alto <span class="src">174</span></td><td><b>Manter em operação</b>; não é preciso investir em transformação ou substituição; manutenção normal</td></tr>
+</table></div>
+<div class="box warn"><b class="t">Atenção</b>
+No PDF, os slides 170 e 171 trazem o mesmo rótulo ("baixa qualidade, alto valor") para continuar a explicação; e os slides 172 e 173 repetem "alta qualidade, baixo valor". Não é erro de quadrante: é um quadrante em dois slides.</div>
+<div class="box did"><b class="t">Explicação didática</b>
+Raciocínio rápido: <i>valor alto</i> → o sistema fica (a questão é como). <i>Qualidade baixa</i> + valor alto → gasta-se para melhorar (reengenharia) ou troca-se. <i>Valor baixo</i> → só mantém se for barato (alta qualidade), e descarta se não for.</div>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+Afirmativas I–IV sobre 4 sistemas (Alfa, Beta, Gama, Delta) com qualidade e valor diferentes, pedindo quais decisões estão corretas. A pegadinha típica: dizer "manter sem investir" para <i>baixa qualidade e alto valor</i> (o correto é reengenharia ou substituição) ou "descartar" para <i>alta qualidade e baixo valor</i> (o correto é manutenção normal, salvo exceções do slide 173).</div>
+<div class="rev"><b>Revisão:</b> baixa/baixa = descartar · baixa qualidade/alto valor = reengenharia ou prateleira · alta qualidade/baixo valor = manutenção normal (ou descarte se houver mudança onerosa ou hardware sair) · alta/alta = manter.</div>
+
+<h2 class="sec" id="valor">11. Valor de negócio de um sistema</h2>
+<p><span class="src">Slides 175–185</span> O valor de negócio mede <b>quanto tempo e esforço o sistema poupa</b> em comparação com processos manuais ou com outros sistemas <span class="src">175</span>. Para avaliar: identificar os <b>stakeholders</b> e fazer uma série de perguntas <span class="src">176</span>. Quatro questões <span class="src">177</span>:</p>
+<div class="tw"><table>
+<tr><th>Questão</th><th>Valor baixo quando…</th><th>Valor alto quando…</th></tr>
+<tr><td><b>1. Uso do sistema</b> <span class="src">178–179</span></td><td>Uso ocasional ou por poucas pessoas; foi feito para necessidades que mudaram e que podem ser atendidas de forma mais eficaz</td><td>Uso ocasional mas importante (ex.: matrícula universitária)</td></tr>
+<tr><td><b>2. Processos de negócio apoiados</b> <span class="src">180</span></td><td>Sistema inflexível torna processos impossíveis de mudar e obsoletos; força processos ineficientes</td><td>(o slide não define o caso positivo)</td></tr>
+<tr><td><b>3. Dependabilidade</b> <span class="src">181</span></td><td>Sistemas não confiáveis que afetam negativamente os clientes</td><td>(problema técnico e de negócio ao mesmo tempo)</td></tr>
+<tr><td><b>4. Resultados do sistema</b> <span class="src">182</span></td><td>Resultados que podem ser gerados de forma barata por outros meios, ou raramente usados</td><td>Resultados essenciais para o bom funcionamento da empresa</td></tr>
+</table></div>
+<p><b>Exemplo de baixo valor:</b> sistema de reservas de viagem usado por organizadores com agentes licenciados; a avaliação mostra uso em pequena porcentagem dos pedidos, pois os organizadores preferem lidar com fornecedores pelos sites (mais barato e conveniente); pode continuar em uso, mas <b>não vale a pena mantê-lo</b>, já que a mesma funcionalidade existe em sistemas externos <span class="src">183–184</span>. <b>Exemplo de alto valor:</b> sistema de controle de pedidos, que guarda pedidos anteriores e gera lembretes automáticos, gera muitos pedidos repetidos e mantém clientes satisfeitos; as saídas são importantes <span class="src">185</span>.</p>
+<div class="box exam"><b class="t">O que pode cair na prova</b>
+A pegadinha central: <b>uso ocasional não significa baixo valor</b>. Se o sistema é usado poucas vezes mas gera resultado essencial (matrícula), o valor pode ser alto. Questões com cenário descrevem o uso e os resultados e pedem a classificação.</div>
+<div class="rev"><b>Revisão:</b> valor = esforço poupado; 4 perguntas: uso, processos apoiados, dependabilidade, resultados; uso ocasional pode ser alto valor; resultado essencial = alto valor.</div>
+
+<h2 class="sec" id="tecnica">12. Avaliação técnica e decisões</h2>
+<p><span class="src">Slides 186–207</span> Considera-se o <b>sistema de aplicação</b> e o <b>ambiente em que opera</b> <span class="src">186</span>. O ambiente inclui hardware e software de apoio (compiladores, depuradores, ambientes de desenvolvimento); mudanças no sistema podem vir de atualizações no ambiente <span class="src">187</span>.</p>
+<h3>7 fatores do ambiente</h3>
+<table><tr><th>Fator</th><th>Pergunta central</th></tr>
+<tr><td>1. Estabilidade do fornecedor <span class="src">188</span></td><td>O fornecedor existe, é estável, e se faliu alguém mantém os sistemas?</td></tr>
+<tr><td>2. Taxa de falha <span class="src">189</span></td><td>O hardware falha muito? O software de apoio força reiniciar?</td></tr>
+<tr><td>3. Idade <span class="src">190</span></td><td>Quanto mais velhos hardware e software de apoio, mais obsoletos; pode haver benefícios em modernizar</td></tr>
+<tr><td>4. Desempenho <span class="src">191</span></td><td>É adequado? Os problemas afetam muito os usuários?</td></tr>
+<tr><td>5. Requisitos de suporte <span class="src">192</span></td><td>Que suporte local é exigido? Se for caro, pode valer substituir</td></tr>
+<tr><td>6. Custos de manutenção <span class="src">193</span></td><td>Custos de hardware e licenças do software de apoio</td></tr>
+<tr><td>7. Interoperabilidade <span class="src">194</span></td><td>Há problemas ao interagir com outros sistemas? Os compiladores funcionam com versões atuais do SO?</td></tr></table>
+<p>A confiabilidade dos fornecedores também conta: se saírem do negócio, os sistemas podem perder suporte e ser substituídos <span class="src">195</span>. Se possível, colete dados: custos de manter hardware e software de apoio, número de defeitos de hardware em um período, frequência de correções no software de apoio <span class="src">196–197</span>.</p>
+<h3>8 fatores do sistema</h3>
+<table><tr><th>Fator</th><th>Pergunta central</th></tr>
+<tr><td>1. Compreensibilidade <span class="src">198</span></td><td>Quão difícil é entender o código? Estruturas de controle complexas? Nomes de variáveis significativos?</td></tr>
+<tr><td>2. Documentação <span class="src">199</span></td><td>Completa, atualizada e coerente?</td></tr>
+<tr><td>3. Dados <span class="src">200</span></td><td>Há modelo de dados explícito? Duplicação? Dados atuais e consistentes?</td></tr>
+<tr><td>4. Desempenho <span class="src">201</span></td><td>O desempenho da aplicação é adequado?</td></tr>
+<tr><td>5. Linguagem de programação <span class="src">202</span></td><td>Há compiladores modernos? A linguagem ainda é usada em novos sistemas?</td></tr>
+<tr><td>6. Gerenciamento de configuração <span class="src">203</span></td><td>Todas as versões são gerenciadas por um sistema de GC? Há descrição explícita das versões dos componentes?</td></tr>
+<tr><td>7. Dados de teste <span class="src">204</span></td><td>Existem dados de teste e registro dos testes de regressão?</td></tr>
+<tr><td>8. Habilidades do pessoal <span class="src">205</span></td><td>Há pessoas com habilidade e experiência no sistema?</td></tr></table>
+<h3>Decisões na prática</h3>
+<p>Idealmente decide-se com base em avaliações objetivas; em muitos casos pesam fatores organizacionais ou políticos <span class="src">206</span>. Uma nova plataforma de hardware pode exigir substituir aplicações; falta de orçamento pode manter o sistema e aumentar custos a longo prazo <span class="src">207</span>.</p>
+<div class="box exam"><b class="t">Como não confundir</b>
+Os fatores <b>de ambiente</b> (fornecedor, taxa de falha, idade, desempenho, suporte, custos, interoperabilidade) falam de hardware e software de apoio. Os <b>do sistema</b> (compreensibilidade, documentação, dados, desempenho, linguagem, GC, dados de teste, pessoal) falam da aplicação. "Desempenho" aparece nos dois.</div>
+<div class="rev"><b>Revisão:</b> avaliação técnica = ambiente (7) + sistema (8); coletar dados quando possível; decisões nem sempre são objetivas.</div>
+
+<h2 class="sec" id="resumo">13. Revisão relâmpago</h2>
+<ul>
+<li><b>Fases:</b> desenvolvimento → evolução → em serviço → desativação.</li>
+<li><b>Lehman (8):</b> mudança contínua · complexidade · programas grandes · estabilidade organizacional · familiaridade · crescimento contínuo · declínio da qualidade · feedback.</li>
+<li><b>Reparo emergencial:</b> 3 motivos (defeito crítico, ambiente, empresa); rápido e viável; documentação fica para trás; refatorar depois.</li>
+<li><b>Legado:</b> tecnologia antiga, manutenção prolongada, hardware antigo; 6 elementos.</li>
+<li><b>Risco de substituir (4):</b> especificação perdida · processos · regras no código · risco do novo.</li>
+<li><b>Estratégias (4):</b> descarte · manutenção regular · reengenharia · substituição (evolucionária).</li>
+<li><b>Quadrante:</b> baixa/baixo descarta · baixa/alto reengenharia ou prateleira · alta/baixo manutenção normal · alta/alto manter.</li>
+<li><b>Valor de negócio (4):</b> uso · processos · dependabilidade · resultados; uso ocasional pode valer muito.</li>
+<li><b>Técnica:</b> 7 fatores de ambiente + 8 do sistema.</li>
+</ul>
+
+<h2 class="sec" id="treino">14. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado (seção 15). Dificuldade crescente.</p>
+<div id="quiz"></div>
+<div class="score" id="score"></div>
+<p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+
+<h2 class="sec" id="gabarito">15. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+
+<h2 class="sec" id="checklist">16. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p>
+<div class="chk" id="chk"></div>
+
+<h2 class="sec" id="notas">17. Notas, divergências e o que não foi confirmado</h2>
+<ul>
+<li><b>Ciclo de vida (slides 58–66):</b> a associação de cada slide a uma fase vem da sequência e do conteúdo, porque o destaque do diagrama não é texto. Confira no PDF se uma questão cobrar a fase de um bloco intermediário.</li>
+<li><b>Desafios de manutenção (slides 151–156):</b> o PDF traz seis blocos; o guia estratégico não numera. Se uma questão disser "sete", confira o enunciado com os slides.</li>
+<li><b>Slides 170–171 e 172–173:</b> cada quadrante ocupa dois slides com o mesmo rótulo.</li>
+<li><b>Elementos do legado:</b> o texto extraído do diagrama do slide 127 lista cinco caixas (hardware, software de apoio, políticas e regras, processos, dados); o software de aplicação aparece como título do slide 130. Conte seis elementos. A prova da foto (Q11) cobra hardware, software de apoio e processos; o PDF lista os seis.</li>
+<li><b>Fora da prova vista:</b> Lehman, ciclo de Rajlich e Bennett, técnicas ágeis e avaliação técnica não apareceram nas questões fotografadas da Prova 2; estão aqui por completude e risco de cobrança.</li>
+<li>Os números de slide vêm da numeração impressa no PDF. Se a sua cópia tiver numeração diferente, confira pelo título do slide.</li>
+</ul>
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 10_evolução_de_software (Sommerville; Pressman; SWEBOK; Lehman e Belady; Rajlich e Bennett; Hopkins e Jenkins; Warren, conforme o próprio PDF) · Guia estratégico da Prova 2.</p>
+
+</main>
+</div>
+
+<script>
+var AR=["As duas asserções são verdadeiras, e a segunda justifica a primeira.",
+"As duas asserções são verdadeiras, mas a segunda não justifica a primeira.",
+"A primeira asserção é verdadeira e a segunda é falsa.",
+"A primeira asserção é falsa e a segunda é verdadeira.",
+"As duas asserções são falsas."];
+var Q=[
+{lv:"Básica",t:"Qual é a sequência das fases do ciclo de vida de evolução de softwares corporativos (Rajlich e Bennett)?",
+ o:["Desenvolvimento, em serviço, evolução, desativação","Desenvolvimento, evolução, em serviço, desativação","Evolução, desenvolvimento, em serviço, desativação","Em serviço, desenvolvimento, evolução, desativação","Desenvolvimento, desativação, evolução, em serviço"],a:1,
+ e:"Slide 57 mostra as quatro fases nessa ordem. Depois da evolução vêm o serviço (só mudanças menores e essenciais, slides 63–64) e a desativação (slides 65–66)."},
+{lv:"Básica",t:"'Um programa utilizado em ambiente real deve necessariamente mudar ou se tornará progressivamente menos útil.' Qual lei de Lehman?",
+ o:["Aumento da Complexidade","Declínio da Qualidade","Mudança Contínua","Conservação da Familiaridade","Sistema de Feedback"],a:2,
+ e:"Slide 71: Mudança Contínua (1ª lei). A de Declínio da Qualidade (slide 77) fala de qualidade que declina a menos que o sistema seja modificado para refletir mudanças no ambiente; é parecida, mas trata da qualidade."},
+{lv:"Básica",t:"Qual das alternativas NÃO é um dos três motivos apresentados para mudanças urgentes (reparos emergenciais)?",
+ o:["Planejamento de uma nova versão com funcionalidades solicitadas por usuários","Defeitos críticos","Mudanças no ambiente operacional com efeitos inesperados","Mudanças imprevistas na empresa que executa o sistema","Defeito grave que impede a operação normal"],a:0,
+ e:"Slides 98–101: os três motivos são defeitos críticos (a E é exemplo disso, slide 99), mudanças no ambiente operacional (100) e mudanças imprevistas na empresa (101). Planejar uma nova versão é parte do processo normal de evolução (slide 92), não uma urgência."},
+{lv:"Básica",t:"Quando o sistema legado não contribui mais efetivamente para os processos de negócio e estes não dependem mais dele, qual estratégia o material indica?",
+ o:["Manutenção regular sem alterações","Reengenharia do sistema","Substituição por sistema de prateleira","Descarte completo do sistema","Substituição evolucionária"],a:3,
+ e:"Slide 160: descarte completo, porque os processos mudaram e não dependem mais do legado. A manutenção regular (slide 161) é para sistema necessário e estável; reengenharia (162) para sistema degradado que ainda precisa mudar; substituição (163–164) para hardware incompatível ou prateleira mais econômica."},
+{lv:"Básica",t:"Qual NÃO é um dos elementos de um sistema legado apresentados no material?",
+ o:["Hardware de sistema","Software de apoio","Dados da aplicação","Políticas e regras de negócio","Equipe de suporte terceirizada"],a:4,
+ e:"Slides 128–133 listam hardware de sistema, software de apoio, software de aplicação, dados da aplicação, processos de negócio e políticas e regras de negócio. Equipe terceirizada não é elemento (terceirização aparece só como consequência de linguagem obsoleta, slide 152)."},
+{lv:"Intermediária",t:"Sobre o processo de reparo emergencial, considere:\nI. Escolhem-se soluções rápidas e viáveis, e não necessariamente as melhores em termos de estrutura do sistema.\nII. O reparo no programa é priorizado sobre a modificação dos requisitos e do projeto.\nIII. Idealmente, após o reparo, o código deve ser refatorado e melhorado.\nIV. O reparo emergencial mantém requisitos, projeto e código sempre consistentes.\nEstão corretas:",
+ o:["Apenas I e II","Apenas I e III","Apenas I, II e III","Apenas II e IV","I, II, III e IV"],a:2,
+ e:"I (slide 106), II (103) e III (108) são verdadeiras. IV é falsa: o slide 104 diz que requisitos, projeto e código podem ficar inconsistentes, com desalinhamento permanente entre documentação e código."},
+{lv:"Intermediária",t:"Um sistema legado tem baixa qualidade e alto valor de negócio. Qual a conduta indicada?",
+ o:["Descartar o sistema, porque mantê-lo é oneroso","Manter com manutenção normal, sem investimento","Substituir sempre por desenvolvimento próprio novo","Reengenharia para melhorar a qualidade, ou substituição se houver sistema de prateleira adequado","Manter inalterado indefinidamente"],a:3,
+ e:"Slides 170–171: contribui de forma importante, não pode ser descartado, mas é caro de manter; deve passar por reengenharia e pode ser substituído se houver sistema de prateleira adequado. Descartar (A) é para baixa qualidade e baixo valor (slide 169); manutenção normal (B) é para alta qualidade (slides 173–174)."},
+{lv:"Intermediária",t:"Um sistema de matrícula universitária é usado poucas vezes por ano. O que o material diz sobre seu valor de negócio?",
+ o:["É baixo, porque o uso ocasional sempre indica baixo valor","Pode ser alto, apesar do uso ocasional, se for importante","Depende somente da idade da tecnologia","É nulo, pois poucas pessoas o usam","É alto apenas se o sistema for tecnologicamente moderno"],a:1,
+ e:"Slides 178–179: o uso ocasional pode indicar baixo valor, mas sistemas de uso ocasional e importante, como matrícula universitária, podem ter alto valor de negócio. A resposta A generaliza e erra."},
+{lv:"Intermediária",t:"Qual alternativa descreve a fase de desativação do ciclo de vida de evolução?",
+ o:["Muitas mudanças de requisitos são propostas e implementadas","Manutenção de mudanças menores e correções de bugs, preservando a arquitetura","O software ainda é usado, mas só mudanças essenciais são feitas, usuários contornam os problemas e há transferência de dados para o sistema substituto, com custos adicionais","Alterações significativas na arquitetura e modificações importantes na funcionalidade","O software é utilizado com êxito pela primeira vez"],a:2,
+ e:"Slides 65–66. A A e a D descrevem a fase de evolução (slides 58–59); a B descreve o software em serviço (slide 63); a E marca o início da evolução (slide 58)."},
+{lv:"Intermediária",t:"'A taxa de desenvolvimento do programa é aproximadamente constante e independente dos recursos alocados.' Qual lei de Lehman?",
+ o:["Mudança Contínua","Conservação da Familiaridade","Crescimento Contínuo","Evolução de Programas Grandes","Estabilidade Organizacional"],a:4,
+ e:"Slide 74: Estabilidade Organizacional (4ª lei). A Conservação da Familiaridade (slide 75) trata da mudança incremental constante em cada lançamento; a Evolução de Programas Grandes (73) trata do processo autorregulado."},
+{lv:"Intermediária",t:"Sobre os motivos do alto custo e risco da substituição de sistemas legados, considere:\nI. A especificação original do legado pode estar perdida ou desatualizada.\nII. Os processos de negócio frequentemente evoluem em conjunto com o legado.\nIII. Regras de negócio críticas podem estar embutidas no software sem documentação em outro lugar.\nIV. Desenvolver um software novo é uma atividade sem riscos significativos.\nEstão corretas:",
+ o:["I, II, III e IV","Apenas I e IV","Apenas II e III","Apenas I, II e III","Apenas IV"],a:3,
+ e:"I (slide 146), II (147–148) e III (149) estão corretas. IV é falsa: o slide 150 diz que o desenvolvimento de software novo é inerentemente arriscado, podendo gerar atrasos, custos excedidos e problemas inesperados."},
+{lv:"Avançada",t:"I. Um sistema de baixa qualidade e baixo valor de negócio deve ser descartado.\nPORQUE\nII. Mantê-lo em operação será oneroso e a taxa de retorno para a empresa será relativamente pequena.",
+ o:AR,a:0,
+ e:"Slide 169: as duas asserções são verdadeiras e a II é a razão da I."},
+{lv:"Avançada",t:"I. Nos reparos emergenciais, escolhe-se sempre a solução melhor em termos de estrutura do sistema.\nPORQUE\nII. Reparos emergenciais devem ser feitos rapidamente.",
+ o:AR,a:3,
+ e:"A II é verdadeira (slide 106). A I é falsa: o mesmo slide diz que se escolhem soluções rápidas e viáveis em vez das melhores em termos de estrutura. Por isso a primeira é falsa e a segunda verdadeira."},
+{lv:"Avançada",t:"Uma seguradora quer trocar um sistema legado por um novo. Durante o projeto, descobre que os critérios de avaliação de risco existem apenas no código-fonte, sem qualquer outro documento. Qual motivo de risco da substituição esse cenário ilustra?",
+ o:["Falta de especificação completa","Interdependência com processos de negócio","Regras de negócio incorporadas no software","Riscos inerentes ao desenvolvimento de novo software","Dados de aplicação inconsistentes"],a:2,
+ e:"Slide 149: regras críticas podem estar embutidas no software e não documentadas em outro lugar; violá-las, como critérios de avaliação de risco numa seguradora, pode ter consequências graves. A falta de especificação (A, slide 146) trata da especificação original perdida ou desatualizada, não das regras no código."},
+{lv:"Avançada",t:"Um sistema tem alta qualidade e baixo valor de negócio. Sua manutenção é barata, o hardware continua em uso e não há mudanças onerosas previstas. Qual a conduta indicada?",
+ o:["Reengenharia completa","Substituição evolucionária","Descartar imediatamente","Investir em transformação do sistema","Manter com manutenção normal; não vale a pena substituir"],a:4,
+ e:"Slides 172–173: não contribui para o negócio, mas a manutenção é mais barata e não vale substituir; a manutenção normal continua se não forem necessárias mudanças onerosas e o hardware continuar em uso. Caso contrário, descartar."},
+{lv:"Avançada",t:"Uma avaliação mostra que um sistema de reservas de viagem é usado em pequena porcentagem dos pedidos, pois os organizadores preferem os sites dos fornecedores, mais baratos e convenientes, e a mesma funcionalidade está em sistemas externos. Qual a conclusão do material?",
+ o:["Alto valor, porque ainda é utilizado","Baixo valor de negócio: pode ser usado, mas não vale a pena mantê-lo","Reengenharia imediata, pois tem alto valor","Alto valor, pela dependabilidade","Nada se pode concluir sobre valor"],a:1,
+ e:"Slides 183–184: exemplo de baixo valor de negócio. Ainda pode ser usado, mas não vale a pena mantê-lo, pois a funcionalidade existe em sistemas externos. Relaciona-se às perguntas de uso (178) e de resultados que podem ser gerados barato por outros meios (182)."},
+{lv:"Avançada",t:"Na avaliação técnica do ambiente, o fornecedor do software de apoio faliu e ninguém o mantém. Além disso, o compilador não funciona com a versão atual do sistema operacional. Quais fatores de avaliação do ambiente estão envolvidos?",
+ o:["Taxa de falha e idade","Desempenho e custos de manutenção","Estabilidade do fornecedor e interoperabilidade","Requisitos de suporte e desempenho","Compreensibilidade e documentação"],a:2,
+ e:"Slide 188 (estabilidade do fornecedor: ele ainda existe? se faliu, alguém mantém?) e slide 194 (interoperabilidade: compiladores com versões atuais do sistema operacional). Compreensibilidade e documentação (E) são fatores do sistema, não do ambiente (slides 198–199)."},
+{lv:"Avançada",t:"Uma equipe ágil entrega o sistema; o time de evolução, que trabalha dirigido por plano, espera documentação detalhada e não a encontra. Qual problema o material descreve nessa situação?",
+ o:["O time de evolução precisa desenvolver testes automatizados do zero","O código está excessivamente refatorado","Os ciclos de desenvolvimento são curtos demais","Os dados da aplicação estão duplicados","O time espera documentação detalhada, raramente produzida em processos ágeis, e pode não haver declaração definitiva dos requisitos"],a:4,
+ e:"Slide 111: abordagem ágil × dirigida por plano. A A descreve o caso inverso (desenvolvimento tradicional, evolução ágil, slide 112): começar do zero com testes automatizados, código não refatorado e possível reengenharia."},
+{lv:"Avançada",t:"Sobre as Leis de Lehman, considere:\nI. Declínio da Qualidade: a qualidade declina a menos que o sistema seja modificado para refletir mudanças no ambiente operacional.\nII. Conservação da Familiaridade: a mudança incremental em cada lançamento é aproximadamente constante.\nIII. Crescimento Contínuo: a funcionalidade deve diminuir continuamente para manter o sistema simples.\nIV. Aumento da Complexidade: a estrutura tende a se tornar mais complexa, exigindo recursos extras para preservá-la e simplificá-la.\nEstão corretas:",
+ o:["Apenas I e II","Apenas I, II e IV","Apenas III e IV","Apenas II e III","I, II, III e IV"],a:1,
+ e:"I (slide 77), II (75) e IV (72) estão corretas. III é falsa: o slide 76 diz que a funcionalidade deve aumentar continuamente para manter a satisfação dos usuários."}
+];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+
+(function(){
+  var groups=[
+   ["Teoria (slides)",["Por que o software evolui; corporativo; brownfield; espiral (4–56)","Ciclo de vida de Rajlich e Bennett (57–66)","Leis de Lehman (67–78)","Processo de evolução e modelo geral (79–97)","Reparo emergencial (98–109)","Times e técnicas ágeis (110–120)","Legado: características, elementos, camadas (122–138)","Problemas e 4 motivos de risco da substituição (139–157)","Estratégias para legados (158–164)","Quadrante qualidade × valor (165–174)","Valor de negócio (175–185)","Avaliação técnica: ambiente e sistema (186–207)"]],
+   ["Memorização",["As 4 fases do ciclo de vida","As 8 leis de Lehman (nome e ideia)","Os 3 motivos de reparo emergencial e suas consequências","Os 6 elementos do legado","Os 4 motivos de risco da substituição","As 4 estratégias e quando usar cada uma","As 4 combinações do quadrante","As 4 perguntas do valor de negócio","7 fatores do ambiente e 8 do sistema"]],
+   ["Exercícios",["Questões 1–5 do treinamento","Questões 6–11 do treinamento","Questões 12–19 do treinamento","Refazer as questões erradas depois de 1 dia","Abrir o gabarito comentado só depois de tentar"]]
+  ];
+  var host=document.getElementById('chk'), store={}, n=0;
+  try{ store=JSON.parse(localStorage.getItem('estudo10')||'{}'); }catch(e){}
+  groups.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem('estudo10',JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

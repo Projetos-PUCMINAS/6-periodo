@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo — Desenvolvimento Ágil de Software (PDF 02)</title>
+<style>
+:root{
+  --bg:#fafaf7; --card:#ffffff; --ink:#1d2330; --muted:#5b6475; --line:#e3e1d9;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1b7a3d; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbeaea;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --did:#5a3d9a; --did-soft:#f0ebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:50}
+.layout{display:flex;max-width:1180px;margin:0 auto}
+nav#toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:270px;flex:none;padding:28px 18px 28px 22px;border-right:1px solid var(--line);font-size:15px}
+nav#toc h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav#toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav#toc a:hover{background:var(--accent-soft)}
+nav#toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav#toc .tag{font-size:11px;color:var(--muted);display:block}
+main{flex:1;min-width:0;padding:34px 38px 90px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2.sec{font-size:1.5rem;margin:56px 0 8px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:30px 0 6px}
+p{margin:10px 0}
+.sub{color:var(--muted);margin-top:0}
+.src{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.box.exam{border-color:var(--bad);background:var(--bad-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.did{border-color:var(--did);background:var(--did-soft)}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.box.exam b.t{color:var(--bad)} .box.warn b.t{color:var(--warn)} .box.did b.t{color:var(--did)} .box b.t{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1efe8;font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{padding-left:22px} li{margin:4px 0}
+code{background:#eeece4;padding:1px 6px;border-radius:4px;font-size:.92em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 12px 8px 48px;margin:7px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-size:15px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:22px 0}
+.rev b{color:var(--accent)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.q .lv{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.q p.st{margin:6px 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.q .res{font-weight:600;margin-top:8px;min-height:1.2em}
+.q .res.ok{color:var(--ok)} .q .res.no{color:var(--bad)}
+.score{position:sticky;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;width:max-content;margin:10px 0 0 auto;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+details details{background:#faf9f4}
+.gab p{margin:6px 0}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.chk input{margin-right:8px;transform:scale(1.2)}
+.chk h3{margin-top:18px}
+#chkcount{font-weight:600;color:var(--accent)}
+@media (max-width:860px){
+  .layout{display:block}
+  nav#toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav#toc .grid{display:flex;flex-wrap:wrap;gap:4px}
+  nav#toc a{border:1px solid var(--line);font-size:14px}
+  main{padding:22px 16px 80px}
+  body{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="layout">
+<nav id="toc">
+  <h2>Índice</h2>
+  <div class="grid">
+  <a href="#como">0. Como usar<span class="tag">leia primeiro</span></a><a href="#contexto">1. Contexto e dirigido por plano<span class="tag">slides 3–26 · base</span></a><a href="#ageis">2. Características e história<span class="tag">slides 15–31 · base</span></a><a href="#manifesto">3. Manifesto e 12 princípios<span class="tag">slides 32–53 · alta</span></a><a href="#metodos">4. Métodos ágeis<span class="tag">slides 54–62 · alta</span></a><a href="#xp">5. Extreme Programming<span class="tag">slides 63–86 · alta</span></a><a href="#scrum">6. Scrum<span class="tag">slides 87–121 · máxima</span></a><a href="#radkanban">7. RAD e Kanban<span class="tag">slides 122–126 · complementar</span></a><a href="#resumo">Revisão relâmpago</a><a href="#treino">Treinamento</a><a href="#gabarito">Gabarito comentado</a><a href="#checklist">Checklist</a><a href="#notas">Notas e divergências</a>
+  </div>
+</nav>
+<main>
+<h1>Desenvolvimento Ágil de Software</h1>
+<p class="sub">Aula escrita baseada no PDF <b>02_desenvolvimento_agil</b> (prof. Diego A. Barros) · Gerência de Configuração e Evolução de Software</p>
+<h2 class="sec" id="como">0. Como usar este material</h2>
+<p>Aula escrita baseada no PDF <b>02_desenvolvimento_agil</b>. Leia na ordem, faça o treinamento e só então abra o gabarito.</p>
+<ul><li><span class="src">slide 33</span> = número <b>impresso</b> no slide (2 slides por página do PDF).</li>
+<li><b>Quadro roxo</b> = explicação didática minha. <b>Vermelho</b> = como vira questão. <b>Amarelo</b> = detalhe a conferir.</li>
+<li>Prioridade: <b>alta</b> = seções 3, 4, 5 e 6 (manifesto, princípios, XP, Scrum); <b>base</b> = 1 e 2; <b>complementar</b> = 7 (RAD e Kanban).</li></ul>
+<div class="box"><b class="t">A ideia que conecta tudo</b>Empresas precisam entregar rápido num ambiente que muda. Processos <b>dirigidos por plano</b> (especificam tudo antes) ficam lentos; surgem os <b>métodos ágeis</b> (incrementos curtos, cliente junto, pouca documentação), formalizados no <b>Manifesto Ágil</b> (2001) e concretizados em frameworks como <b>XP</b> e <b>Scrum</b>.</div>
+
+<h2 class="sec" id="contexto">1. Por que ágil: contexto e processos dirigidos por plano</h2>
+<p><span class="src">slides 3–26</span></p>
+<ul><li>As empresas operam em um ambiente global em rápida mudança e precisam responder a novas oportunidades e mercados, mudanças econômicas e produtos concorrentes <span class="src">slides 4–5</span>. Os sistemas fazem parte de quase todas as operações; novos sistemas precisam sair rápido para obter vantagem competitiva <span class="src">slides 6–8</span>.</li><li>Por isso empresas podem aceitar <b>sacrificar qualidade e comprometer requisitos</b> para implantação rápida <span class="src">slide 9</span>.</li></ul>
+
+<h3>Processo dirigido por planos <span class="src">slides 10–14</span></h3>
+<ul><li>Especifica completamente os requisitos, depois projeta, constrói e testa. <b>Não é voltado para desenvolvimento rápido</b>; mudanças nos requisitos exigem retrabalho e testes adicionais <span class="src">slides 11–12</span>.</li><li>Exemplos: processos prescritivos como cascata e baseados em especificações; são demorados e geram entregas tardias <span class="src">slide 13</span>.</li><li><b>Indicado quando</b> uma análise completa é essencial, por exemplo em <b>sistemas de controle críticos em segurança</b> <span class="src">slide 14</span>.</li><li>A iteração ocorre dentro das atividades, com documentos formais como comunicação entre as etapas; os requisitos evoluem e geram a especificação que alimenta o projeto e a implementação <span class="src">slides 21–22</span>.</li></ul>
+
+<h3>Dirigido por planos × ágil: não são excludentes <span class="src">slides 23–26</span></h3>
+<ul><li>Processos dirigidos por plano são usados com frequência junto a <b>práticas de programação ágil</b>; métodos ágeis podem incorporar atividades planejadas <span class="src">slide 23</span>.</li><li>É viável alocar requisitos e planejar projeto e desenvolvimento como uma série de <b>incrementos</b> <span class="src">slide 24</span>.</li><li>O ágil não é inevitavelmente focado no código; pode produzir documentação de projeto, e uma iteração pode produzir modelos e documentação em vez de código <span class="src">slides 25–26</span>.</li></ul>
+
+<div class="box exam"><b class="t">O que pode cair na prova</b>Qual é indicado para sistemas críticos em segurança? (dirigido por plano, por exigir análise completa). Afirmativa "métodos ágeis nunca produzem documentação" é falsa; o ágil minimiza, não proíbe.</div>
+
+<div class="rev"><b>Revisão:</b> Dirigido por plano: especifica tudo antes, retrabalho nas mudanças, bom para sistemas críticos; ágil: rápido e incremental; os dois podem se combinar.</div>
+
+<h2 class="sec" id="ageis">2. Características e história do desenvolvimento ágil</h2>
+<p><span class="src">slides 15–20, 27–31</span> Desenvolvimento rápido = <b>desenvolvimento ágil / métodos ágeis</b>, concebidos para produzir software útil rapidamente <span class="src">slide 15</span>.</p>
+<h3>Características <span class="src">slides 16–19</span></h3>
+<ul><li>Intercalação de especificação, projeto e implementação; <b>sem</b> especificação detalhada do sistema.</li><li>Documentação minimizada ou gerada automaticamente pelo ambiente de programação; o documento de requisitos traz uma definição resumida das características mais importantes.</li><li>Desenvolvimento em <b>incrementos</b>, com participação de usuários finais e stakeholders na especificação e avaliação de cada incremento; novos requisitos podem ser propostos para versões futuras.</li><li>Uso amplo de ferramentas: testes automatizados, gerenciamento de configuração, integração de sistemas e automação da interface do usuário.</li></ul>
+
+<p>No processo ágil, <b>projeto e implementação são as atividades centrais</b>, e outras tarefas (elicitação de requisitos, testes) são incorporadas a elas <span class="src">slide 20</span>.</p>
+<h3>História <span class="src">slides 27–31</span></h3>
+<ul><li>Anos 1980 e início dos 1990: visão de que o melhor software vinha de planejamento cuidadoso, garantia de qualidade formalizada, análise e projeto com ferramentas CASE e processos rigorosos e controlados. Isso veio da comunidade que desenvolvia sistemas grandes e duradouros (aeroespacial, governamental) <span class="src">slides 27–28</span>.</li><li>Aplicada a sistemas de negócio pequenos ou médios, a abordagem "pesada" gera sobrecarga que domina o processo: mais tempo decidindo como desenvolver do que programando ou testando; mudanças exigem retrabalho na especificação e no design <span class="src">slides 29–30</span>.</li><li>A insatisfação levou aos métodos ágeis no <b>final da década de 1990</b>, concentrando o time no software, e não no design ou na documentação <span class="src">slide 31</span>.</li></ul>
+
+<div class="rev"><b>Revisão:</b> Ágil = incrementos, pouca documentação, cliente participando, ferramentas automatizadas; nasceu da insatisfação com métodos pesados no fim dos anos 1990.</div>
+
+<h2 class="sec" id="manifesto">3. Manifesto Ágil e os 12 princípios</h2>
+<p><span class="src">slides 32–53</span> Em <b>2001</b>, Kent Beck e 16 outros desenvolvedores, escritores e consultores (a "Agile Alliance") assinaram o Manifesto para o Desenvolvimento Ágil de Software <span class="src">slide 32</span>.</p>
+<h3>Os 4 valores <span class="src">slides 33–34</span></h3>
+<div class="tw"><table><tr><th>Valorizamos mais</th><th>…do que</th></tr><tr><td><b>Indivíduos e interações</b></td><td>processos e ferramentas</td></tr><tr><td><b>Software em funcionamento</b></td><td>documentação abrangente</td></tr><tr><td><b>Colaboração com o cliente</b></td><td>negociação de contratos</td></tr><tr><td><b>Responder a mudanças</b></td><td>seguir um plano</td></tr></table></div>
+
+<p>"Mesmo havendo valor nos itens à direita, valorizamos mais os itens à esquerda." A direita <b>não é descartada</b>.</p>
+<h3>Os 12 princípios <span class="src">slides 35–47</span></h3>
+<div class="tw"><table><tr><th>#</th><th>Princípio (resumo)</th></tr><tr><td>1</td><td>Maior prioridade: satisfazer o cliente com <b>entrega contínua e adiantada</b> de software com valor</td></tr><tr><td>2</td><td><b>Mudanças de requisitos são bem-vindas</b>, mesmo tarde; o ágil as usa para dar vantagem competitiva ao cliente</td></tr><tr><td>3</td><td>Entregar software funcionando <b>com frequência</b> (poucas semanas a poucos meses), preferindo a menor escala</td></tr><tr><td>4</td><td>Pessoas de negócio e desenvolvedores trabalham <b>diariamente em conjunto</b></td></tr><tr><td>5</td><td>Projetos em torno de <b>indivíduos motivados</b>; dar ambiente e suporte e confiar neles</td></tr><tr><td>6</td><td>O método mais eficaz de transmitir informação é a <b>conversa face a face</b></td></tr><tr><td>7</td><td><b>Software funcionando</b> é a medida primária de progresso</td></tr><tr><td>8</td><td><b>Desenvolvimento sustentável</b>: ritmo constante indefinidamente</td></tr><tr><td>9</td><td>Atenção contínua à <b>excelência técnica</b> e ao bom design aumenta a agilidade</td></tr><tr><td>10</td><td><b>Simplicidade</b>: a arte de maximizar o trabalho não realizado</td></tr><tr><td>11</td><td>As melhores arquiteturas, requisitos e designs vêm de <b>equipes auto-organizáveis</b></td></tr><tr><td>12</td><td>Em intervalos regulares, a equipe <b>reflete</b> sobre como ser mais eficaz e ajusta seu comportamento</td></tr></table></div>
+
+<h3>Desafios dos princípios <span class="src">slides 48–53</span></h3>
+<p>Na prática os princípios são por vezes difíceis de concretizar:</p>
+<ul><li>Envolvimento do cliente depende da disponibilidade e representação efetiva de todos os stakeholders.</li><li>Algumas pessoas podem não se adaptar ao intenso envolvimento exigido.</li><li>Priorizar mudanças é difícil com vários stakeholders, cada um com suas prioridades.</li><li>Manter a simplicidade exige esforço adicional, sobretudo sob pressão de prazos.</li><li>Grandes empresas podem ter dificuldade em passar de processos informais para processos definidos.</li></ul>
+
+<div class="box did"><b class="t">Como memorizar os 12</b>Agrupe: <b>cliente e entrega</b> (1, 2, 3, 4, 7), <b>pessoas e comunicação</b> (5, 6, 8, 11), <b>qualidade e simplicidade</b> (9, 10) e <b>melhoria contínua</b> (12).</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>Princípio 2 diz que mudanças são <b>bem-vindas</b> (não "evitadas após a especificação"). Princípio 7: a medida de progresso é <b>software funcionando</b>, não documentação. Princípio 3: menor escala de tempo é a <i>preferida</i>.</div>
+
+<div class="rev"><b>Revisão:</b> Manifesto 2001, 4 valores (esquerda valorizada mais), 12 princípios, 5 desafios práticos.</div>
+
+<h2 class="sec" id="metodos">4. Métodos ágeis: características, objetivos e quando usar</h2>
+<p><span class="src">slides 54–62</span></p>
+<ul><li><b>Desenvolvimento incremental:</b> pequenos incrementos e lançamentos frequentes, <b>a cada duas ou três semanas</b>. <b>Envolvimento dos clientes</b> para feedback rápido. <b>Minimização da documentação</b> em favor da comunicação informal <span class="src">slide 55</span>.</li><li><b>Altamente eficazes</b> em: produtos pequenos ou médios feitos por empresas para venda; sistemas personalizados dentro das empresas, com compromisso claro do cliente e pouca interferência externa de regras e regulamentos <span class="src">slide 56</span>.</li><li>Mais adequados quando os requisitos <b>mudam rapidamente</b> durante o desenvolvimento <span class="src">slide 57</span>. Visam entregar rapidamente software funcional para que o cliente proponha alterações e novos requisitos para iterações posteriores <span class="src">slide 58</span>.</li></ul>
+
+<h3>Características <span class="src">slides 59–60</span></h3>
+<ul><li>Ciclos curtos e iterativos ("métodos leves")</li><li>Equipes auto-organizadas</li><li>Designs mais simples</li><li>Refatoração de código</li><li>Desenvolvimento orientado por testes</li><li>Envolvimento frequente do cliente</li><li>Ênfase em um <b>produto de trabalho demonstrável</b> a cada ciclo</li></ul>
+
+<h3>Objetivos <span class="src">slide 61</span></h3>
+<ul><li>Reduzir a burocracia do processo</li><li>Evitar trabalho de longo prazo de valor duvidoso</li><li>Minimizar a criação de documentação pouco utilizada</li></ul>
+
+<h3>Frameworks e contribuidores <span class="src">slide 62</span></h3>
+<div class="tw"><table><tr><th>Framework</th><th>Contribuidor principal</th></tr><tr><td>Adaptive Software Development (ASD)</td><td>Jim Highsmith, Sam Bayer</td></tr><tr><td>Agile Modeling</td><td>Scott Ambler, Robert Cecil Martin</td></tr><tr><td>Agile Unified Process (AUP)</td><td>Scott Ambler</td></tr><tr><td>Disciplined Agile Delivery</td><td>Scott Ambler</td></tr><tr><td>Dynamic Systems Development Method (DSDM)</td><td>Jennifer Stapleton</td></tr><tr><td><b>Extreme Programming (XP)</b></td><td>Kent Beck, Robert Cecil Martin</td></tr><tr><td>Feature-Driven Development (FDD)</td><td>Jeff De Luca</td></tr><tr><td>Lean Software Development</td><td>Mary Poppendieck, Tom Poppendieck</td></tr><tr><td>Lean Startup</td><td>Eric Ries</td></tr><tr><td><b>Kanban</b></td><td>Taiichi Ohno</td></tr><tr><td>Rapid Application Development (RAD)</td><td>James Martin</td></tr><tr><td><b>Scrum</b></td><td>Ken Schwaber, Jeff Sutherland</td></tr><tr><td>Scaled Agile Framework (SAFe)</td><td>Scaled Agile, Inc.</td></tr></table></div>
+
+<div class="box exam"><b class="t">Na prova</b>Associar framework e autor (XP–Kent Beck; Scrum–Schwaber e Sutherland; Kanban–Taiichi Ohno; RAD–James Martin). Em qual contexto o ágil é mais eficaz (requisitos mudando, cliente comprometido, pouca regulação)?</div>
+
+<div class="rev"><b>Revisão:</b> Incrementos a cada 2–3 semanas, cliente junto, pouca documentação; eficaz com requisitos mutáveis e pouca regulação.</div>
+
+<h2 class="sec" id="xp">5. Extreme Programming (XP)</h2>
+<p><span class="src">slides 63–86</span> Framework ágil que busca software de <b>maior qualidade</b> e maior qualidade de vida para a equipe <span class="src">slide 64</span>. O nome foi cunhado por <b>Beck (2000)</b>; leva práticas boas, como o desenvolvimento iterativo, a níveis "extremos" <span class="src">slide 65</span>.</p>
+<h3>Atividades e artefatos (diagrama do slide 63)</h3>
+<div class="tw"><table><tr><th>Atividade</th><th>O que aparece no diagrama</th></tr><tr><td><b>1. Planejamento</b></td><td>Histórias de usuários, valores, critérios de teste de aceitação, plano de iteração</td></tr><tr><td><b>2. Projeto</b></td><td>Design simples, cartões CRC, protótipos</td></tr><tr><td><b>3. Codificação</b></td><td>Refatoração, programação em pares</td></tr><tr><td><b>4. Teste</b></td><td>Teste unitário, integração contínua, teste de aceitação, velocidade do projeto computada</td></tr></table></div>
+
+<h3>Como o XP se sustenta (princípios) <span class="src">slides 66–72</span></h3>
+<div class="tw"><table><tr><th>O quê</th><th>Por meio de</th></tr><tr><td>Desenvolvimento incremental</td><td>Pequenos e frequentes releases do sistema (66)</td></tr><tr><td>Requisitos</td><td>Cenários ou <b>histórias de usuários</b>, base para decidir o que entra no incremento (67)</td></tr><tr><td>Envolvimento do cliente</td><td>Engajamento contínuo; o <b>representante do cliente</b> participa e é responsável por definir os <b>testes de aceitação</b> (68–69)</td></tr><tr><td>Pessoas, não processos</td><td><b>Programação em pares</b>; <b>propriedade coletiva</b> do código; ritmo sustentável sem horas excessivas (70)</td></tr><tr><td>Aceitação de mudanças</td><td>Releases contínuos; desenvolvimento <b>test-first</b>; refatoração para evitar degeneração do código; integração contínua (71)</td></tr><tr><td>Simplicidade</td><td>Refatoração constante; projetos simples que não antecipam mudanças futuras desnecessariamente (72)</td></tr></table></div>
+
+<h3>Fluxo das atividades <span class="src">slides 73–86</span></h3>
+<ol class="steps"><li><b>Planejamento:</b> escuta ativa para entender o contexto de negócios e ter visão ampla da saída, dos recursos e da funcionalidade (73). A escuta gera <b>histórias de usuários</b> no formato "Como um &lt;papel&gt;, eu quero &lt;meta/desejo&gt; para que &lt;benefício&gt;" (74). Clientes e desenvolvedores decidem juntos como agrupar histórias no próximo lançamento (75).</li><li><b>Projeto:</b> segue o princípio <b>KIS</b> (Keep It Simple); design simples é sempre preferido (76–77). Os <b>cartões CRC</b> (class-responsibility-collaborator) identificam e organizam as classes orientadas a objetos relevantes ao incremento e são o <b>único produto de trabalho de design</b> do XP (78–79).</li><li><b>Teste primeiro:</b> a equipe não vai direto ao código; desenvolve uma série de <b>testes unitários</b> para cada história da versão atual (80), que ajudam a focar no que precisa ser implementado (81). Pronto o código, é testado imediatamente, com feedback instantâneo (82).</li><li><b>Codificação:</b> <b>programação em pares</b>, dois profissionais em uma estação de trabalho para criar código de uma história (83–84). Os testes unitários devem ser automatizados para rodar de forma fácil e repetida (85).</li></ol>
+
+<div class="box exam"><b class="t">Pegadinhas</b>Cartões CRC são o <b>único</b> produto de design do XP. Os testes são escritos <b>antes</b> do código (test-first). A programação em pares é de <b>duas</b> pessoas em <b>uma</b> estação. Quem define os testes de aceitação é o <b>representante do cliente</b>.</div>
+
+<div class="rev"><b>Revisão:</b> XP: histórias de usuário, design simples (KIS, CRC), test-first, programação em pares, propriedade coletiva, refatoração, integração contínua, releases pequenos.</div>
+
+<h2 class="sec" id="scrum">6. Scrum</h2>
+<p><span class="src">slides 87–121</span> Método popular de desenvolvimento ágil; o nome vem de uma formação tática do <b>Rugby</b>, em que os jogadores disputam a posse da bola <span class="src">slide 87</span>. O framework foi concebido por <b>Jeff Sutherland e sua equipe no início dos anos 1990</b> <span class="src">slide 88</span>. Seus princípios estão alinhados com o manifesto ágil <span class="src">slide 89</span> e guiam atividades como requisitos, análise, projeto, evolução e entrega <span class="src">slide 90</span>.</p>
+<p>O trabalho ocorre em períodos curtos e limitados no tempo, as <b>sprints</b>, adaptado ao problema e frequentemente modificado em tempo real pela equipe <span class="src">slides 91–92</span>. Cada sprint dura de <b>2 a 4 semanas</b> (o diagrama mostra 30 dias) <span class="src">slide 108</span>.</p>
+<h3>A equipe Scrum <span class="src">slides 93–98</span></h3>
+<p>Equipe interdisciplinar e auto-organizável: <b>Product Owner</b>, <b>Scrum Master</b> e uma pequena equipe de desenvolvimento (<b>3 a 6</b> pessoas) <span class="src">slide 93</span>.</p>
+<div class="tw"><table><tr><th>Papel</th><th>Responsabilidades</th></tr><tr><td><b>Product Owner (PO)</b></td><td>Define e prioriza os requisitos; representa clientes e stakeholders; define a visão do produto e decide o que será desenvolvido (94)</td></tr><tr><td><b>Scrum Master (SM)</b></td><td>Facilita o processo: remove impedimentos, garante práticas e valores, ajuda a equipe a entender e aplicar o Scrum; protege a equipe de influências externas e ajuda a resolver conflitos internos (95–96)</td></tr><tr><td><b>Equipe de desenvolvimento</b></td><td>Multifuncional e auto-organizada; transforma itens do backlog da sprint em incrementos potencialmente entregáveis; colabora com o PO (requisitos) e com o SM (ambiente de trabalho) (97–98)</td></tr></table></div>
+
+<h3>Os 3 artefatos <span class="src">slides 99–107</span></h3>
+<div class="tw"><table><tr><th>Artefato</th><th>O que é</th><th>Quem / detalhes</th></tr><tr><td><b>Backlog do produto</b> (100–102)</td><td>Lista <b>priorizada</b> de funcionalidades, requisitos, melhorias e correções</td><td>Gerenciado pelo PO, que prioriza por valor ao cliente e necessidades do negócio; é dinâmico (itens entram, saem ou são reordenados)</td></tr><tr><td><b>Backlog da sprint</b> (103–105)</td><td>Seleção do backlog do produto que a equipe concorda em trabalhar na sprint</td><td>Baseia-se na capacidade da equipe e nos objetivos; <b>congelado no início da sprint</b>, só muda em circunstâncias excepcionais (ex.: nova informação que afeta a sprint)</td></tr><tr><td><b>Incremento do código</b> (106–107)</td><td>Resultado tangível da sprint: funcionalidades desenvolvidas e testadas que atendem aos critérios de conclusão</td><td>Versão <b>potencialmente entregável</b>, que pode ser lançada ou demonstrada ao cliente no fim da sprint</td></tr></table></div>
+
+<h3>Os eventos <span class="src">slides 109–120</span></h3>
+<div class="tw"><table><tr><th>Evento</th><th>O que é</th></tr><tr><td><b>Sprint Planning</b> (109–112)</td><td>Marca o início da sprint. Aborda: <b>por que</b> a sprint é valiosa, <b>o que</b> pode ser feito e <b>como</b> o trabalho será realizado. Alinha expectativas, define metas e seleciona o trabalho</td></tr><tr><td><b>Daily Scrum</b> (113–116)</td><td>Evento de <b>15 minutos</b> no início de cada dia de trabalho; sincroniza e planeja as próximas 24 horas. 3 perguntas: o que fez desde a última reunião? que obstáculos enfrenta? o que planeja até a próxima? O Scrum Master lidera e resolve obstáculos quando possível; algumas equipes declaram itens concluídos</td></tr><tr><td><b>Sprint Review</b> (117–118)</td><td>No fim da sprint, quando o time considera o incremento completo; duração máxima de <b>4 horas</b> para sprint de 4 semanas. Participam SM, time, PO e stakeholders selecionados. O PO pode <b>aceitar ou não</b> o incremento; o feedback influencia a próxima sprint</td></tr><tr><td><b>Sprint Retrospective</b> (119–120)</td><td>No fim de cada sprint; revisa o trabalho da sprint anterior, discute pontos positivos, negativos e melhorias; objetivo é aprender e ajustar para aumentar eficiência e qualidade. O Scrum Master lidera e incentiva a participação de todos</td></tr></table></div>
+
+<p>O diagrama final do framework (slide 121) reúne: objetivo do produto, backlog do produto, refinamento do backlog, planning, backlog da sprint, daily scrum, definição de concluído, incremento, review e retrospective.</p>
+<div class="box did"><b class="t">Explicação didática</b>Ciclo de uma sprint: <b>Planning</b> (escolho o que fazer) → <b>Daily</b> (acompanho todo dia) → <b>Review</b> (mostro o incremento ao PO e stakeholders) → <b>Retrospective</b> (melhoro o jeito de trabalhar). Review olha o <i>produto</i>; Retrospective olha o <i>processo</i>.</div>
+
+<div class="box exam"><b class="t">Pegadinhas</b>Quem prioriza o backlog do produto? O <b>PO</b>, não o SM. O backlog da sprint é <b>congelado</b> no início. A daily dura <b>15 minutos</b>. A equipe de desenvolvimento tem <b>3 a 6</b> pessoas. Review: PO aceita ou não o incremento; retrospectiva é conduzida pelo SM.</div>
+
+<div class="rev"><b>Revisão:</b> Scrum: Sutherland, anos 1990; sprints de 2 a 4 semanas; PO, SM, equipe (3–6); backlog do produto, backlog da sprint, incremento; planning, daily (15 min), review, retrospective.</div>
+
+<h2 class="sec" id="radkanban">7. RAD e Kanban</h2>
+<p><span class="src">slides 122–126</span></p>
+<h3>RAD (Rapid Application Development)</h3>
+<ul><li>Aplicado principalmente em <b>sistemas de negócios intensivos em dados</b>; usa ferramentas especializadas de desenvolvimento de banco de dados que permitem desenvolver, testar e implantar rapidamente aplicações de negócio novas ou modificadas <span class="src">slides 122–123</span>.</li></ul>
+
+<h3>Kanban</h3>
+<ul><li>Abordagem para gerenciar o trabalho de forma mais eficiente, <b>originária do sistema de produção da Toyota</b>; método visual para mapear, controlar e melhorar o fluxo de trabalho <span class="src">slide 124</span>.</li><li>Usa um <b>quadro Kanban</b> dividido em <b>colunas</b> (estágios do processo) e <b>cartões</b> (itens de trabalho individuais) <span class="src">slide 125</span>.</li><li><b>Objetivos:</b> limitar o trabalho em progresso (<b>WIP</b>) em cada etapa; identificar gargalos e impedimentos; promover colaboração e melhoria contínua <span class="src">slide 126</span>.</li></ul>
+
+<div class="box exam"><b class="t">Na prova</b>Qual método limita o WIP e usa quadro com colunas e cartões? Kanban. Qual é voltado a sistemas de negócio intensivos em dados, com ferramentas de banco de dados? RAD.</div>
+
+<div class="rev"><b>Revisão:</b> RAD: dados + ferramentas de banco. Kanban: Toyota, quadro, colunas, cartões, limitar WIP, achar gargalos.</div>
+
+<h2 class="sec" id="resumo">8. Revisão relâmpago</h2>
+<ul><li><b>Dirigido por plano:</b> especifica tudo antes; bom para sistemas críticos; mudança custa retrabalho. <b>Ágil:</b> incrementos, cliente junto, pouca documentação.</li><li><b>Manifesto 2001:</b> indivíduos e interações · software funcionando · colaboração com o cliente · responder a mudanças.</li><li><b>12 princípios:</b> entrega contínua, mudanças bem-vindas, entregas frequentes, trabalho diário conjunto, indivíduos motivados, face a face, software funcionando, ritmo sustentável, excelência técnica, simplicidade, auto-organização, reflexão.</li><li><b>XP:</b> Kent Beck; histórias de usuário, KIS, CRC, test-first, pares, propriedade coletiva, refatoração, integração contínua.</li><li><b>Scrum:</b> sprints de 2–4 semanas; PO (prioriza), SM (facilita), equipe 3–6; backlog do produto, da sprint, incremento; planning, daily 15 min, review, retrospective.</li><li><b>RAD:</b> sistemas intensivos em dados. <b>Kanban:</b> Toyota, WIP, quadro e cartões.</li></ul>
+
+<h2 class="sec" id="treino">9. Treinamento</h2>
+<p>Questões originais, baseadas só neste PDF. Clique na alternativa: ela fica verde ou vermelha. As explicações ficam no gabarito comentado. Dificuldade crescente.</p><div id="quiz"></div><div class="score" id="score"></div><p><button class="opt" id="reset" style="width:auto;display:inline-block">Refazer</button></p>
+<h2 class="sec" id="gabarito">10. Gabarito comentado</h2>
+<details id="gabdet"><summary>Abrir gabarito comentado (só depois de tentar)</summary><div class="gab" id="gab"></div></details>
+<h2 class="sec" id="checklist">11. Checklist de estudo</h2>
+<p class="chk">Progresso: <span id="chkcount">0</span>. O navegador guarda suas marcações neste aparelho, quando permitido.</p><div class="chk" id="chk"></div>
+<h2 class="sec" id="notas">12. Notas, divergências e o que não foi confirmado</h2>
+<ul><li><b>Escalabilidade dos métodos ágeis:</b> aparece no índice do PDF (slide 1, tópico 3), mas <b>não há slides sobre o tema</b> no arquivo. Por isso não está neste estudo.</li><li><b>Sprint de 30 dias × 2 a 4 semanas:</b> o slide 108 diz "2 a 4 semanas" e o diagrama mostra "30 dias". Considere "2 a 4 semanas" como regra.</li><li><b>Slides 109–110</b> repetem o mesmo texto da Sprint Planning; <b>slides 122–123</b> repetem o RAD. Sem informação extra.</li><li><b>Slide 86</b> está em branco no texto extraído (provável imagem).</li><li><b>"Kanbam"</b> está escrito assim nos slides; o nome correto é Kanban.</li><li><b>Slides 119–120</b> têm o título "Reunião de revisão da sprint", mas o conteúdo é a <b>retrospectiva</b>; tratei como retrospectiva.</li></ul>
+
+
+<p style="color:var(--muted);font-size:14px;margin-top:30px">Fonte: 02_desenvolvimento_agil (Sommerville cap. 3; Pressman cap. 3; SWEBOK v3 cap. 9, conforme a bibliografia do próprio PDF).</p>
+</main>
+</div>
+<script>
+var Q=[{"lv": "Básica", "t": "Os processos de software dirigidos por plano são indicados, segundo o material, para:", "o": ["Sistemas em que os requisitos mudam todo dia", "Sistemas em que uma análise completa é essencial, como sistemas de controle críticos em segurança", "Qualquer projeto pequeno", "Somente protótipos descartáveis", "Projetos sem documentação"], "a": 1, "e": "Slide 14."}, {"lv": "Básica", "t": "Em que ano foi assinado o Manifesto para o Desenvolvimento Ágil de Software?", "o": ["1970", "1988", "1999", "2001", "2019"], "a": 3, "e": "Slide 32: em 2001, Kent Beck e 16 outros assinaram o manifesto."}, {"lv": "Básica", "t": "Qual alternativa está de acordo com os valores do Manifesto Ágil?", "o": ["Processos e ferramentas mais que indivíduos e interações", "Documentação abrangente mais que software em funcionamento", "Negociação de contratos mais que colaboração com o cliente", "Responder a mudanças mais que seguir um plano", "Seguir um plano mais que responder a mudanças"], "a": 3, "e": "Slides 33–34."}, {"lv": "Básica", "t": "No Scrum, quem é responsável por definir e priorizar os requisitos do produto?", "o": ["Scrum Master", "Equipe de desenvolvimento", "Product Owner", "Cliente final, sem intermediário", "Gerente de configuração"], "a": 2, "e": "Slides 94 e 101: o Product Owner define, prioriza e gerencia o backlog do produto."}, {"lv": "Básica", "t": "Qual é a duração da reunião diária do Scrum (Daily Scrum)?", "o": ["15 minutos", "1 hora", "4 horas", "30 dias", "Uma semana"], "a": 0, "e": "Slide 113."}, {"lv": "Intermediária", "t": "Sobre o Scrum, considere:\nI. O backlog da sprint é congelado no início da sprint e só muda em circunstâncias excepcionais.\nII. A equipe de desenvolvimento tem de 3 a 6 pessoas.\nIII. O Scrum Master prioriza o backlog do produto.\nIV. O incremento é uma versão potencialmente entregável do produto.\nEstão corretas:", "o": ["Apenas I e II", "I, II e IV", "Apenas II e III", "Apenas I e III", "I, II, III e IV"], "a": 1, "e": "I (slide 105), II (93) e IV (107). III é falsa: quem gerencia e prioriza o backlog do produto é o Product Owner (slide 101)."}, {"lv": "Intermediária", "t": "No XP, qual é o único produto de trabalho de design produzido no processo?", "o": ["Diagrama UML completo", "Cartões CRC", "Documento de requisitos detalhado", "Plano de projeto", "Protótipo de alta fidelidade"], "a": 1, "e": "Slides 78–79."}, {"lv": "Intermediária", "t": "Qual par associa corretamente o método ao seu contexto?", "o": ["Kanban: limitar o trabalho em progresso (WIP) e identificar gargalos", "RAD: gerenciar quadro de colunas com limite de WIP", "Scrum: sistemas intensivos em dados com ferramentas de banco", "XP: originário do sistema de produção da Toyota", "Kanban: sprints de 2 a 4 semanas"], "a": 0, "e": "Kanban: slides 124–126. RAD é para sistemas de negócios intensivos em dados (122). Kanban vem da Toyota (124). Sprints são do Scrum (108)."}, {"lv": "Intermediária", "t": "Qual evento do Scrum ocorre no fim da sprint, conta com stakeholders selecionados e permite que o Product Owner aceite ou não o incremento?", "o": ["Sprint Planning", "Daily Scrum", "Sprint Review", "Sprint Retrospective", "Refinamento do backlog"], "a": 2, "e": "Slides 117–118. A retrospectiva (119–120) trata de aprender e melhorar o processo."}, {"lv": "Intermediária", "t": "Quais são as 3 perguntas feitas na reunião diária do Scrum?", "o": ["Por que a sprint é valiosa, o que pode ser feito e como será feito", "O que você fez desde a última reunião, quais obstáculos enfrenta e o que planeja até a próxima", "Quem é o cliente, qual o orçamento e qual o prazo", "Quais requisitos mudaram, quais testes falharam e quem aprova", "Qual o backlog, quem é o PO e quando termina a sprint"], "a": 1, "e": "Slide 114. A A lista os tópicos da Sprint Planning (slide 111)."}, {"lv": "Intermediária", "t": "Qual dos itens NÃO é característica do desenvolvimento ágil segundo o material?", "o": ["Intercalação de especificação, projeto e implementação", "Ausência de uma especificação detalhada do sistema", "Desenvolvimento em incrementos", "Participação de usuários e stakeholders na avaliação de cada incremento", "Especificação completa de requisitos antes de qualquer projeto"], "a": 4, "e": "Slides 16–18: a especificação completa antes do projeto é característica do processo dirigido por plano (slide 11)."}, {"lv": "Avançada", "t": "I. Os métodos ágeis são mais adequados quando os requisitos mudam rapidamente durante o desenvolvimento.\nPORQUE\nII. Eles visam entregar rapidamente software funcional ao cliente, que pode propor alterações e novos requisitos para iterações posteriores.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 0, "e": "Slides 57–58: as duas são verdadeiras e a II explica a I."}, {"lv": "Avançada", "t": "I. O XP exige que a equipe escreva o código antes de qualquer teste.\nPORQUE\nII. Os testes unitários ajudam a equipe a se concentrar no que precisa ser implementado.", "o": ["As duas asserções são verdadeiras, e a segunda justifica a primeira.", "As duas asserções são verdadeiras, mas a segunda não justifica a primeira.", "A primeira asserção é verdadeira e a segunda é falsa.", "A primeira asserção é falsa e a segunda é verdadeira.", "As duas asserções são falsas."], "a": 3, "e": "A I é falsa: no XP a equipe desenvolve os testes unitários de cada história antes do código (slide 80). A II é verdadeira (slide 81)."}, {"lv": "Avançada", "t": "Uma equipe de 20 pessoas decide que o Scrum Master escolherá sozinho todas as prioridades do produto e que o backlog da sprint será alterado livremente a cada dia. Quais regras do material foram violadas?", "o": ["Nenhuma", "Prioridade é do Product Owner e o backlog da sprint é congelado no início (e a equipe de desenvolvimento tem 3 a 6 pessoas)", "Apenas a duração da daily", "Apenas o número de sprints", "Somente a retrospectiva"], "a": 1, "e": "Slides 93, 101 e 105."}, {"lv": "Avançada", "t": "Qual alternativa descreve corretamente a relação entre processos dirigidos por plano e ágeis, segundo o material?", "o": ["São sempre excludentes", "Os dirigidos por plano são usados frequentemente com práticas ágeis, e os ágeis podem incorporar atividades planejadas", "O ágil nunca produz documentação", "O dirigido por plano é sempre mais rápido", "Só o ágil usa incrementos"], "a": 1, "e": "Slides 23–26: não são excludentes; é viável planejar projeto e desenvolvimento como série de incrementos; o ágil pode gerar documentação."}, {"lv": "Avançada", "t": "Segundo o material, qual desafio dos princípios ágeis se refere a sistemas com muitos stakeholders, cada um com suas prioridades?", "o": ["Manter a simplicidade sob prazo", "Priorizar mudanças", "Adaptar pessoas ao envolvimento intenso", "Passar de processos informais para definidos", "Disponibilidade de stakeholders"], "a": 1, "e": "Slide 51. Os outros desafios: disponibilidade de stakeholders (49), adaptação da equipe (50), simplicidade sob prazo (52), cultura de grandes empresas (53)."}, {"lv": "Avançada", "t": "Uma sprint de 4 semanas termina. O time considera o incremento completo e quer demonstrá-lo ao PO e stakeholders. Qual a duração máxima indicada para esse evento?", "o": ["15 minutos", "1 hora", "4 horas", "8 horas", "2 semanas"], "a": 2, "e": "Slide 117: a revisão da sprint tem duração máxima de 4 horas para uma sprint de 4 semanas."}];
+var KEY="estudo02";
+var GROUPS=[["Teoria (slides)", ["Contexto e dirigido por plano (3–26)", "Características e história do ágil (15–31)", "Manifesto e 12 princípios (32–53)", "Métodos ágeis e frameworks (54–62)", "XP (63–86)", "Scrum: papéis, artefatos, eventos (87–121)", "RAD e Kanban (122–126)"]], ["Memorização", ["4 valores do manifesto", "12 princípios (agrupados)", "Práticas do XP", "Papéis, artefatos e eventos do Scrum", "Durações: daily 15 min, review até 4 h, sprint 2–4 semanas", "Kanban: WIP, quadro, colunas, cartões"]], ["Exercícios", ["Questões 1–5", "Questões 6–10", "Questões 11–16", "Refazer as erradas depois de 1 dia", "Gabarito só depois de tentar"]]];
+
+var answered={}, correct=0;
+function render(){
+  var host=document.getElementById('quiz'); host.innerHTML=''; answered={}; correct=0; upScore();
+  Q.forEach(function(q,i){
+    var d=document.createElement('div'); d.className='q';
+    var h='<div class="lv">Questão '+(i+1)+' · '+q.lv+'</div><p class="st">'+q.t.replace(/\n/g,'<br>')+'</p>';
+    q.o.forEach(function(o,j){h+='<button class="opt" data-q="'+i+'" data-o="'+j+'"><b>'+String.fromCharCode(65+j)+')</b> '+o+'</button>';});
+    h+='<div class="res" id="r'+i+'"></div>';
+    d.innerHTML=h; host.appendChild(d);
+  });
+  [].forEach.call(host.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){
+      var qi=+b.dataset.q, oj=+b.dataset.o;
+      if(answered[qi]!==undefined) return;
+      answered[qi]=oj;
+      var q=Q[qi], btns=host.querySelectorAll('.opt[data-q="'+qi+'"]');
+      btns.forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('right'); });
+      var r=document.getElementById('r'+qi);
+      if(oj===q.a){correct++; r.textContent='Correto.'; r.className='res ok';}
+      else{b.classList.add('wrong'); r.textContent='Incorreto. Resposta: '+String.fromCharCode(65+q.a)+'. Veja o gabarito comentado.'; r.className='res no';}
+      upScore();
+    });
+  });
+}
+function upScore(){document.getElementById('score').textContent=correct+' / '+Q.length+' corretas';}
+document.getElementById('reset').addEventListener('click',function(){render();document.getElementById('quiz').scrollIntoView();});
+render();
+(function(){
+  var g=document.getElementById('gab'), h='';
+  Q.forEach(function(q,i){
+    h+='<details><summary>Questão '+(i+1)+' — resposta '+String.fromCharCode(65+q.a)+'</summary><p><b>Por que a '+String.fromCharCode(65+q.a)+' está certa e as outras não:</b> '+q.e+'</p></details>';
+  });
+  g.innerHTML=h;
+})();
+(function(){
+  var bar=document.getElementById('bar');
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function upd(){
+    var h=document.documentElement;
+    var p=(h.scrollTop||document.body.scrollTop)/((h.scrollHeight-h.clientHeight)||1);
+    bar.style.width=(p*100)+'%';
+    var cur=0;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].getBoundingClientRect().top<140) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  upd();
+})();
+(function(){
+  var host=document.getElementById('chk'), store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  GROUPS.forEach(function(g,gi){
+    var s='<h3>'+g[0]+'</h3>';
+    g[1].forEach(function(t,ti){
+      var id=gi+'-'+ti;
+      s+='<label><input type="checkbox" data-id="'+id+'"'+(store[id]?' checked':'')+'>'+t+'</label>';
+    });
+    host.insertAdjacentHTML('beforeend',s);
+  });
+  function count(){
+    var c=host.querySelectorAll('input:checked').length, tot=host.querySelectorAll('input').length;
+    document.getElementById('chkcount').textContent=c+' de '+tot+' itens';
+  }
+  host.addEventListener('change',function(e){
+    store[e.target.dataset.id]=e.target.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(store));}catch(x){}
+    count();
+  });
+  count();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Complexidade, Validação e Pontos de Função</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: leitura em coluna única estreita, navegação fixa por assunto, ferramentas interativas em painéis. */
+:root{
+  --bg:#f4f6f7; --surface:#ffffff; --surface2:#eaeff1; --ink:#13232b; --muted:#53656e; --line:#d2dce0;
+  --accent:#0b6b78; --accent-soft:#d9eef0; --accent-ink:#ffffff;
+  --ok:#1d7a4b; --ok-soft:#dcf1e5; --warn:#a85a00; --warn-soft:#fbead2; --bad:#b0262f; --bad-soft:#f9dde0;
+  --key:#3a4aa8; --key-soft:#e1e5f8; --code-bg:#eef2f4;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1f; --surface:#16252c; --surface2:#1d3039; --ink:#e6eef1; --muted:#9cb0b8; --line:#2c424c;
+  --accent:#4fc3d0; --accent-soft:#12383e; --accent-ink:#06191c;
+  --ok:#59d08c; --ok-soft:#14342444; --warn:#f0a85a; --warn-soft:#3b2a12; --bad:#ff8088; --bad-soft:#3d1a1e;
+  --key:#9fabff; --key-soft:#1d2349; --code-bg:#112027; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1f; --surface:#16252c; --surface2:#1d3039; --ink:#e6eef1; --muted:#9cb0b8; --line:#2c424c;
+  --accent:#4fc3d0; --accent-soft:#12383e; --accent-ink:#06191c;
+  --ok:#59d08c; --ok-soft:#143424; --warn:#f0a85a; --warn-soft:#3b2a12; --bad:#ff8088; --bad-soft:#3d1a1e;
+  --key:#9fabff; --key-soft:#1d2349; --code-bg:#112027; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.2;margin:0}
+p{margin:0 0 .8em}
+code,.mono{font-family:var(--mono);font-size:.9em}
+code{background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--surface);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 0}
+.nav{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.82rem;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--surface2)}
+.nav a:hover{background:var(--accent-soft)}
+.btn{font:inherit;font-size:.85rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.prog{height:4px;background:var(--surface2)}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+/* hero */
+.hero{padding:36px 0 12px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+.hero h1{font-family:var(--serif);font-size:clamp(1.9rem,5vw,2.8rem);font-weight:700}
+.hero p.sub{color:var(--muted);max-width:60ch;margin-top:10px}
+
+/* sections */
+section.topic{margin-top:56px}
+.topic-head{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:2px solid var(--ink);margin-bottom:20px}
+.topic-head .tag{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.topic-head h2{font-family:var(--serif);font-size:clamp(1.5rem,4vw,2.1rem)}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.block>h3{font-size:1.2rem;margin-bottom:4px}
+.block .lead{color:var(--muted);margin-bottom:14px}
+h4{font-size:.95rem;margin:16px 0 6px}
+.simple{background:var(--accent-soft);border-radius:8px;padding:12px 14px;margin:10px 0}
+.simple b.lbl{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+
+/* callouts */
+.co{border-radius:8px;padding:10px 14px;margin:12px 0;border:1px solid transparent}
+.co b.lbl{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.co.key{background:var(--key-soft);border-color:var(--key)} .co.key b.lbl{color:var(--key)}
+.co.warn{background:var(--warn-soft);border-color:var(--warn)} .co.warn b.lbl{color:var(--warn)}
+.co.trap{background:var(--bad-soft);border-color:var(--bad)} .co.trap b.lbl{color:var(--bad)}
+.co.ok{background:var(--ok-soft);border-color:var(--ok)} .co.ok b.lbl{color:var(--ok)}
+.co p:last-child{margin:0}
+
+.formula{font-family:var(--mono);font-size:clamp(1rem,3.4vw,1.25rem);background:var(--code-bg);border:1px solid var(--line);
+  border-radius:8px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.formula small{font-family:var(--font);color:var(--muted);font-size:.78rem;display:block;white-space:normal;margin-top:4px}
+
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid>*{min-width:0}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.card h4{margin:0 0 4px}
+.card .big{font-family:var(--mono);font-weight:700;font-size:1.4rem;color:var(--accent)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface2);margin-right:4px}
+.pill.b{background:var(--ok-soft);color:var(--ok)} .pill.m{background:var(--warn-soft);color:var(--warn)} .pill.a{background:var(--bad-soft);color:var(--bad)}
+
+/* tables */
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface2);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+.mx td.B{background:var(--ok-soft);color:var(--ok);font-weight:700;text-align:center}
+.mx td.M{background:var(--warn-soft);color:var(--warn);font-weight:700;text-align:center}
+.mx td.A{background:var(--bad-soft);color:var(--bad);font-weight:700;text-align:center}
+.mx th.rl{background:var(--surface2);text-transform:none;letter-spacing:0;font-size:.9rem}
+.risk td:first-child{font-family:var(--mono);font-weight:700}
+.r1{background:var(--ok-soft)} .r2{background:var(--warn-soft)} .r3{background:var(--bad-soft)} .r4{background:var(--bad-soft);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0;counter-reset:s}
+.step{flex:1 1 140px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative;font-size:.9rem}
+.step b{display:block;color:var(--accent)}
+.step::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;z-index:1;background:var(--surface);border-radius:50%;width:16px;text-align:center;line-height:16px;font-size:.8rem}
+.step:last-child::after{display:none}
+@media (max-width:560px){.step::after{content:"↓";right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%)}.flow{gap:16px}}
+
+/* accordions */
+details{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--surface)}
+details>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--accent);transition:transform .15s;flex:none}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.in{padding:2px 14px 12px}
+details.qa>summary{font-weight:500}
+details.qa .in{background:var(--ok-soft);border-radius:0 0 8px 8px;padding-top:8px}
+
+/* eu preciso saber */
+.know{border:2px solid var(--accent);border-radius:12px;padding:16px;margin:20px 0;background:var(--surface)}
+.know h3{color:var(--accent);font-size:1.05rem;margin-bottom:8px}
+.know ul{margin:0 0 10px;padding-left:20px}
+.know li{margin-bottom:4px}
+.done{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600;font-size:.9rem;cursor:pointer}
+.done input{width:20px;height:20px;accent-color:var(--accent)}
+.rev{background:var(--surface2);border-radius:12px;padding:14px 16px;margin:20px 0}
+.rev h3{font-size:1rem;margin-bottom:6px}
+.rev ul{margin:0;padding-left:20px}
+
+/* tools */
+.tool{background:var(--surface2);border-radius:10px;padding:14px;margin:14px 0}
+.tool h4{margin:0 0 8px;font-size:1rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.row label{display:flex;flex-direction:column;font-size:.78rem;font-weight:600;color:var(--muted);gap:3px;min-width:0}
+input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:96px;max-width:100%}
+select{width:auto;min-width:110px}
+.out{margin-top:10px;font-family:var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto}
+.out b{color:var(--accent)}
+.out .good{color:var(--ok)} .out .bad{color:var(--bad)}
+.tool table input{width:70px}
+
+/* svg */
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:10px 0}
+.svgbox svg{display:block;min-width:460px;max-width:100%;height:auto;margin:0 auto}
+svg text{font-family:var(--font);fill:var(--ink);font-size:13px}
+svg .nd{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+svg .dc{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+svg .ed{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg .ar{fill:var(--muted)}
+svg .lb{fill:var(--accent);font-weight:700;font-size:12px}
+svg .nn{fill:var(--bad);font-weight:700;font-size:11px;font-family:var(--mono)}
+
+/* map */
+.map{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.map a{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.map a:hover{border-color:var(--accent)}
+.map b{display:block;color:var(--accent)}
+.map small{color:var(--muted)}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;background:var(--surface)}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .qn{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.opt{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;border-radius:8px;margin:6px 0;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.expl{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--surface2);font-size:.92rem}
+.score{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;width:fit-content;margin:12px auto 0;font-weight:700;font-size:.9rem;z-index:20}
+
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.two>*{min-width:0}
+.vs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.vs h4{margin:0 0 6px;color:var(--accent)}
+ul.tight{margin:4px 0;padding-left:20px} ul.tight li{margin-bottom:3px}
+.chk li{list-style:none;margin-left:-20px}
+.chk li::before{content:"✓ ";color:var(--ok);font-weight:700}
+footer{margin-top:48px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="top-in">
+  <nav class="nav" aria-label="Seções">
+    <a href="#mapa">Mapa</a><a href="#cc">1 · Ciclomática</a><a href="#val">2 · Validação</a><a href="#pf">3 · Pontos de Função</a>
+    <a href="#geral">Revisão geral</a><a href="#decore">Decore</a><a href="#confunde">Não confunda</a><a href="#pegadinhas">Pegadinhas</a><a href="#bateria">Questões</a><a href="#rapida">Revisão rápida</a><a href="#cobertura">Cobertura</a>
+  </nav>
+  <button class="btn" id="themeBtn" type="button" aria-label="Alternar tema">Tema</button>
+</div><div class="prog"><i id="progBar"></i></div></div>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Medição e Experimentação em Eng. de Software · Aula 6</div>
+  <h1>Complexidade, Validação e Pontos de Função</h1>
+  <p class="sub">Material de estudo baseado somente no PDF da aula (Prof. Danilo Maia, PUC Minas). Cada bloco vai do simples ao nível de prova. Abra os quadros recolhíveis quando quiser se aprofundar.</p>
+  <div class="co key"><b class="lbl">Ao final você deve saber</b>
+    <ul class="tight">
+      <li>Calcular a complexidade ciclomática V(G) de uma função e interpretar o resultado.</li>
+      <li>Diferenciar validação de medição de validação de predição.</li>
+      <li>Usar MMRE e PRED para avaliar um modelo de estimativa.</li>
+      <li>Contar Pontos de Função: identificar funções, classificar a complexidade e calcular PFNA e PFA.</li>
+    </ul></div>
+</header>
+
+<section id="mapa" class="topic">
+  <div class="topic-head"><span class="tag">Visão geral</span><h2>Mapa da aula</h2></div>
+  <div class="map">
+    <a href="#cc"><b>1 · Complexidade ciclomática</b>Quantos caminhos independentes existem dentro do código?<br><small>V(G) = E − N + 2P = D + 1</small></a>
+    <a href="#val"><b>2 · Validação</b>Medição: a métrica mede o que diz medir? Predição: o modelo acerta?<br><small>Representação · MMRE · PRED</small></a>
+    <a href="#pf"><b>3 · Pontos de Função</b>Medir o tamanho funcional contando funções, classificando e ajustando.<br><small>PFNA × FA = PFA</small></a>
+  </div>
+  <div class="block" style="margin-top:14px">
+    <h3>Como os três assuntos se conectam</h3>
+    <div class="flow">
+      <div class="step"><b>Métrica</b>V(G), LOC, acoplamento, PF…</div>
+      <div class="step"><b>Validação de medição</b>A métrica representa o atributo?</div>
+      <div class="step"><b>Modelo de predição</b>COCOMO, regressão, ML</div>
+      <div class="step"><b>Validação de predição</b>MMRE, PRED, validação cruzada</div>
+    </div>
+    <p class="lead" style="margin:0">V(G) é um exemplo de métrica (blocos 1 e 2). Pontos de Função é uma técnica de contagem em 5 passos (bloco 3). O bloco 2 ensina a julgar tanto métricas quanto modelos que estimam, como esforço.</p>
+  </div>
+  <div class="tool"><h4>Seu progresso</h4><p id="progTxt" style="margin:0">Marque “Entendi este bloco” ao final de cada bloco.</p></div>
+</section>
+
+<!-- ============ 1. CICLOMÁTICA ============ -->
+<section id="cc" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 1</span><h2>Complexidade Ciclomática (McCabe, 1976)</h2></div>
+
+  <div class="block" id="b1">
+    <h3>1.1 · O que é</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>Imagine o código como um mapa de estradas. Cada <code>if</code>, <code>while</code> ou <code>for</code> é uma bifurcação. Quanto mais bifurcações, mais caminhos diferentes alguém pode percorrer, e mais testes são necessários para passar por todos.</div>
+    <div class="co key"><b class="lbl">Definição do slide</b><p>Número de <b>caminhos linearmente independentes</b> no <b>grafo de fluxo de controle</b> (CFG). Um caminho é independente dos demais se introduz <b>pelo menos uma aresta ainda não percorrida</b> por eles.</p></div>
+    <h4>As duas fórmulas</h4>
+    <div class="grid">
+      <div class="card"><h4>Pelo grafo</h4><div class="formula">V(G) = E − N + 2P</div></div>
+      <div class="card"><h4>Pelas decisões</h4><div class="formula">V(G) = D + 1</div></div>
+    </div>
+    <div class="tw"><table><tr><th>Símbolo</th><th>Significa</th><th>Detalhe</th></tr>
+      <tr><td><b>E</b></td><td>Arestas (setas)</td><td>Ligações entre nós</td></tr>
+      <tr><td><b>N</b></td><td>Nós</td><td>Início, fim, comandos e decisões</td></tr>
+      <tr><td><b>P</b></td><td>Componentes conexos</td><td><b>1</b> para uma única função</td></tr>
+      <tr><td><b>D</b></td><td>Decisões binárias</td><td><code>if</code>, <code>while</code>, <code>for</code>, <code>case</code>, <code>&amp;&amp;</code>, <code>||</code></td></tr></table></div>
+    <div class="co trap"><b class="lbl">Pegadinha</b><p>Os operadores lógicos <code>&amp;&amp;</code> e <code>||</code> também contam como decisões na lista do slide. Uma linha <code>if (a &amp;&amp; b)</code> tem <b>2</b> decisões, não 1.</p></div>
+    <div class="co warn"><b class="lbl">Por que existem duas fórmulas?</b><p>As duas dão o mesmo resultado. Use <b>D + 1</b> para contar rápido olhando o código e <b>E − N + 2P</b> quando você tem o grafo desenhado. Na prova, use uma para calcular e a outra para <b>conferir</b>, como o professor faz nos exemplos.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>1.2 · Exemplo 1: função sem decisões</h3>
+    <pre class="formula" style="margin:0 0 8px">void f() {
+    printf("Hello");
+}</pre>
+    <div class="svgbox"><svg viewBox="0 0 520 90" role="img" aria-label="Grafo Início, printf, Fim">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ar"/></marker></defs>
+      <rect class="nd" x="20" y="25" width="100" height="36" rx="18"/><text x="70" y="48" text-anchor="middle">Início</text>
+      <rect class="nd" x="210" y="25" width="100" height="36" rx="6"/><text x="260" y="48" text-anchor="middle">printf</text>
+      <rect class="nd" x="400" y="25" width="100" height="36" rx="18"/><text x="450" y="48" text-anchor="middle">Fim</text>
+      <path class="ed" d="M120 43H208" marker-end="url(#ah)"/><path class="ed" d="M310 43H398" marker-end="url(#ah)"/>
+      <text class="nn" x="160" y="36">e1</text><text class="nn" x="350" y="36">e2</text></svg></div>
+    <div class="grid">
+      <div class="card"><h4>Pelo grafo</h4>N = 3, E = 2, P = 1<br><b class="mono">2 − 3 + 2 = 1</b></div>
+      <div class="card"><h4>Pelas decisões</h4>D = 0<br><b class="mono">0 + 1 = 1</b></div>
+      <div class="card"><h4>Conclusão</h4>Um único caminho. <b>Basta 1 caso de teste.</b></div>
+    </div>
+    <div class="co key"><b class="lbl">Memorize</b><p>O menor valor possível é <b>V(G) = 1</b> (código reto, sem decisões).</p></div>
+  </div>
+
+  <div class="block">
+    <h3>1.3 · Exemplo 2: duas decisões aninhadas</h3>
+    <p class="lead">Roteiro do slide: (1) desenhar o grafo; (2) contar nós e arestas; (3) aplicar a fórmula; (4) conferir com D + 1.</p>
+<pre class="formula" style="margin:0 0 8px">def exemplo(x):
+    if x &gt; 0:        # decisão 1
+        print("Positivo")
+    else:
+        if x == 0:   # decisão 2
+            print("Zero")
+        else:
+            print("Negativo")</pre>
+    <div class="svgbox"><svg viewBox="0 0 520 380" role="img" aria-label="Grafo de fluxo de controle do exemplo 2">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ar"/></marker></defs>
+      <rect class="nd" x="215" y="8" width="90" height="32" rx="16"/><text x="260" y="29" text-anchor="middle">Início</text><text class="nn" x="312" y="28">n1</text>
+      <path class="ed" d="M260 40V78" marker-end="url(#ah2)"/><text class="nn" x="266" y="64">e1</text>
+      <polygon class="dc" points="260,78 330,115 260,152 190,115"/><text x="260" y="119" text-anchor="middle">x &gt; 0?</text><text class="nn" x="336" y="108">n2 (d1)</text>
+      <path class="ed" d="M330 115H400" marker-end="url(#ah2)"/><text class="lb" x="352" y="107">Sim</text><text class="nn" x="358" y="132">e2</text>
+      <rect class="nd" x="400" y="98" width="110" height="34" rx="6"/><text x="455" y="119" text-anchor="middle">print Positivo</text><text class="nn" x="400" y="92">n3 (p1)</text>
+      <path class="ed" d="M260 152V190" marker-end="url(#ah2)"/><text class="lb" x="268" y="175">Não</text><text class="nn" x="300" y="175">e3</text>
+      <polygon class="dc" points="260,190 330,227 260,264 190,227"/><text x="260" y="231" text-anchor="middle">x == 0?</text><text class="nn" x="336" y="220">n4 (d2)</text>
+      <path class="ed" d="M205 240L110 288" marker-end="url(#ah2)"/><text class="lb" x="140" y="252">Sim</text><text class="nn" x="168" y="288">e4</text>
+      <path class="ed" d="M315 240L410 288" marker-end="url(#ah2)"/><text class="lb" x="378" y="252">Não</text><text class="nn" x="340" y="288">e5</text>
+      <rect class="nd" x="45" y="288" width="120" height="34" rx="6"/><text x="105" y="309" text-anchor="middle">print Zero</text><text class="nn" x="45" y="282">n5 (p2)</text>
+      <rect class="nd" x="355" y="288" width="130" height="34" rx="6"/><text x="420" y="309" text-anchor="middle">print Negativo</text><text class="nn" x="355" y="282">n6 (p3)</text>
+      <path class="ed" d="M105 322V352H215" marker-end="url(#ah2)"/><text class="nn" x="112" y="344">e7</text>
+      <path class="ed" d="M420 322V352H305" marker-end="url(#ah2)"/><text class="nn" x="400" y="344">e8</text>
+      <path class="ed" d="M455 132V366H300" marker-end="url(#ah2)"/><text class="nn" x="462" y="250">e6</text>
+      <rect class="nd" x="215" y="338" width="90" height="32" rx="16"/><text x="260" y="359" text-anchor="middle">Fim</text><text class="nn" x="170" y="359">n7</text>
+    </svg></div>
+    <div class="grid">
+      <div class="card"><h4>Contagem</h4>N = 7 (Início, d1, p1, d2, p2, p3, Fim)<br>E = 8<br>P = 1</div>
+      <div class="card"><h4>Pelo grafo</h4><b class="mono">8 − 7 + 2·1 = 3</b></div>
+      <div class="card"><h4>Conferência</h4>D = 2<br><b class="mono">2 + 1 = 3</b></div>
+    </div>
+    <details><summary>Ver as 8 arestas</summary><div class="in">Início→d1 · d1→p1 · d1→d2 · d2→p2 · d2→p3 · p1→Fim · p2→Fim · p3→Fim</div></details>
+    <h4>Os 3 caminhos-base e seus testes</h4>
+    <div class="tw"><table><tr><th>Teste</th><th>Caminho</th><th>Saída</th></tr>
+      <tr><td><code>x = 5</code></td><td>Início → d1 → p1 → Fim</td><td>Positivo</td></tr>
+      <tr><td><code>x = 0</code></td><td>Início → d1 → d2 → p2 → Fim</td><td>Zero</td></tr>
+      <tr><td><code>x = −5</code></td><td>Início → d1 → d2 → p3 → Fim</td><td>Negativo</td></tr></table></div>
+    <div class="co key"><b class="lbl">Interpretação do slide</b><p>3 casos de teste cobrem um conjunto de caminhos-base (<b>teste de caminho básico</b>). V(G) também é um <b>limite superior</b> para os testes necessários à <b>cobertura de decisão</b>.</p></div>
+
+    <div class="tool"><h4>Calculadora de V(G)</h4>
+      <div class="row">
+        <label>E (arestas)<input type="number" id="vgE" value="8" min="0"></label>
+        <label>N (nós)<input type="number" id="vgN" value="7" min="0"></label>
+        <label>P (componentes)<input type="number" id="vgP" value="1" min="1"></label>
+        <label>D (decisões)<input type="number" id="vgD" value="2" min="0"></label>
+      </div>
+      <div class="out" id="vgOut"></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>1.4 · Como interpretar V(G)</h3>
+    <div class="tw"><table class="risk"><tr><th>V(G)</th><th>Avaliação de risco</th></tr>
+      <tr class="r1"><td>1 a 10</td><td>Função simples, <b>baixo risco</b></td></tr>
+      <tr class="r2"><td>11 a 20</td><td>Moderadamente complexa, <b>risco moderado</b></td></tr>
+      <tr class="r3"><td>21 a 50</td><td>Complexa, <b>alto risco</b></td></tr>
+      <tr class="r4"><td>Acima de 50</td><td>Muito difícil de testar (<b>instável</b>)</td></tr></table></div>
+    <p class="lead">Faixas: SEI (1997).</p>
+    <div class="grid">
+      <div class="card"><h4>Limite de McCabe</h4>McCabe sugere <b>10</b> como limite por módulo. Acima disso, considere <b>dividir a função</b>.</div>
+      <div class="card"><h4>O que V(G) NÃO mede</h4>Não mede o tamanho nem a legibilidade do código. Mede a complexidade do <b>fluxo de controle</b>.</div>
+    </div>
+    <div class="tool"><h4>Teste: em que faixa cai?</h4>
+      <div class="row"><label>V(G)<input type="number" id="bandIn" value="23" min="1"></label></div>
+      <div class="out" id="bandOut"></div></div>
+    <div class="co trap"><b class="lbl">Confusão comum</b><p>Um código curto pode ter V(G) alto (muitos <code>if</code> em poucas linhas), e um código longo e reto pode ter V(G) = 1. Por isso V(G) não é medida de tamanho.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>1.5 · Exercício resolvido (Fixação 1)</h3>
+<pre class="formula" style="margin:0 0 8px">def conta_aprovados(notas):
+    aprovados = 0
+    for n in notas:
+        if n &gt;= 60:
+            aprovados += 1
+    return aprovados</pre>
+    <div class="flow">
+      <div class="step"><b>Passo 1</b>Achar as decisões: <code>for</code> e <code>if</code></div>
+      <div class="step"><b>Passo 2</b>D = 2</div>
+      <div class="step"><b>Passo 3</b>V(G) = D + 1 = <b>3</b></div>
+      <div class="step"><b>Passo 4</b>Propor 3 testes</div>
+    </div>
+    <div class="tw"><table><tr><th>Teste</th><th>Entrada</th><th>Para que serve</th></tr>
+      <tr><td>1</td><td><code>[]</code> (lista vazia)</td><td>Laço não executa nenhuma vez</td></tr>
+      <tr><td>2</td><td><code>[50]</code> (só reprovados)</td><td>Laço executa, <code>if</code> falso</td></tr>
+      <tr><td>3</td><td><code>[70]</code> (com aprovado)</td><td>Laço executa, <code>if</code> verdadeiro</td></tr></table></div>
+    <details><summary>Conferir pelo grafo (conta feita seguindo o padrão dos slides)</summary><div class="in">
+      Nós: Início, <code>aprovados = 0</code>, <code>for</code>, <code>if</code>, <code>aprovados += 1</code>, <code>return</code>, Fim → N = 7.<br>
+      Arestas: Início→init, init→for, for→if, for→return, if→incremento, if→for (volta), incremento→for, return→Fim → E = 8.<br>
+      V(G) = 8 − 7 + 2 = <b>3</b>, igual a D + 1.<br><small>O gabarito do PDF usa apenas D + 1. Esta conferência é um acréscimo para treinar a outra fórmula.</small></div></details>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>V(G) = <b>E − N + 2P</b> = <b>D + 1</b> (P = 1 para uma função).</li>
+      <li>V(G) = número de caminhos linearmente independentes = número de testes do caminho básico.</li>
+      <li>Decisões: if, while, for, case, &amp;&amp;, ||.</li>
+      <li>Faixas: 1–10 simples · 11–20 moderada · 21–50 alta · &gt;50 instável. Limite de McCabe: 10.</li>
+      <li>V(G) mede fluxo de controle, <b>não</b> tamanho nem legibilidade.</li>
+    </ul>
+    <details class="qa"><summary>1) Uma função tem if, while e um &amp;&amp;. Qual o V(G)?</summary><div class="in">D = 3, logo V(G) = 4.</div></details>
+    <details class="qa"><summary>2) E = 12, N = 10, P = 1. Qual o V(G) e a faixa?</summary><div class="in">12 − 10 + 2 = 4. Faixa 1–10: simples, baixo risco.</div></details>
+    <details class="qa"><summary>3) V(G) = 35 pede qual ação?</summary><div class="in">Está em 21–50: complexa, alto risco. Acima do limite de 10 de McCabe, então considere dividir a função.</div></details>
+    <details class="qa"><summary>4) V(G) maior significa código com mais linhas?</summary><div class="in">Não. V(G) mede o fluxo de controle, não o tamanho.</div></details>
+    <label class="done"><input type="checkbox" data-done="1"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Complexidade ciclomática</h3><ul>
+    <li>Mapa de estradas: cada decisão cria uma bifurcação.</li>
+    <li>Conte D e some 1; confira com E − N + 2P.</li>
+    <li>Interprete pela tabela e lembre do limite 10.</li></ul></div>
+</section>
+
+<!-- ============ 2. VALIDAÇÃO ============ -->
+<section id="val" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 2</span><h2>Validação de Medidas e de Modelos de Predição</h2></div>
+
+  <div class="block">
+    <h3>2.1 · Duas validações, duas perguntas</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>Pense numa balança e numa previsão do tempo. Validar a <b>medição</b> é perguntar: “essa balança mede mesmo peso?”. Validar a <b>predição</b> é perguntar: “a previsão acertou o que aconteceu?”.</div>
+    <div class="two">
+      <div class="vs"><h4>Validação de medição</h4><p><b>Pergunta:</b> a métrica mede de fato o atributo que diz medir?</p><p><b>Objeto:</b> uma métrica (LOC, V(G), acoplamento).</p><p><b>Como:</b> condição de representação, validade de constructo e empírica.</p><p><b>Exemplo:</b> V(G) reflete a dificuldade de testar?</p></div>
+      <div class="vs"><h4>Validação de predição</h4><p><b>Pergunta:</b> as estimativas do modelo acertam os valores reais?</p><p><b>Objeto:</b> um modelo (COCOMO, regressão, ML).</p><p><b>Como:</b> comparar previsto × real: MMRE, PRED, validação cruzada.</p><p><b>Exemplo:</b> COCOMO acerta o esforço dos projetos da empresa?</p></div>
+    </div>
+    <div class="co key"><b class="lbl">Truque de memória</b><p>Medição → <b>métrica</b> + <b>representação</b>. Predição → <b>modelo</b> + <b>previsto × real</b>.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>2.2 · Validação de medição</h3>
+    <div class="co key"><b class="lbl">Definição formal (Fenton &amp; Pfleeger, 1997)</b><p>Validar uma medida de software é o processo de garantir que a medida seja uma <b>caracterização numérica adequada do atributo declarado</b>, demonstrando que a <b>condição de representação</b> é satisfeita.</p></div>
+    <div class="simple"><b class="lbl">Condição de representação, simplificada</b>O que percebemos no mundo real precisa ser preservado pelos números. Se o programa A parece mais complexo que B, então M(A) &gt; M(B).</div>
+    <div class="co trap"><b class="lbl">Exemplo de falha</b><p>Se uma métrica de complexidade dá o <b>mesmo valor</b> a um código trivial e a um código confuso, ela <b>não é válida</b> para esse atributo.</p></div>
+    <h4>Critérios comuns</h4>
+    <div class="grid">
+      <div class="card"><h4>Validade de conteúdo</h4>A métrica cobre os aspectos relevantes do atributo?</div>
+      <div class="card"><h4>Validade de constructo</h4>Existe base teórica ligando a medida ao conceito?</div>
+      <div class="card"><h4>Validade empírica</h4>A medida se correlaciona com outros indicadores relevantes? (ex.: tamanho → esforço)</div>
+      <div class="card"><h4>Repetibilidade</h4>A coleta da métrica é estável e confiável?</div>
+    </div>
+    <h4>Exemplos do slide</h4>
+    <ul class="tight"><li>Verificar se “linhas de código” representam “tamanho funcional”.</li><li>Verificar se métricas de acoplamento/coesão refletem manutenibilidade.</li></ul>
+  </div>
+
+  <div class="block">
+    <h3>2.3 · Validação de predição</h3>
+    <div class="co key"><b class="lbl">Definição formal (Fenton &amp; Pfleeger, 1997)</b><p>Validar um sistema de predição em um determinado ambiente é o processo de estabelecer a <b>precisão</b> do sistema de predição por <b>meios empíricos</b>, comparando o desempenho do modelo com <b>dados conhecidos</b> nesse ambiente.</p></div>
+    <h4>Quatro objetivos</h4>
+    <div class="grid">
+      <div class="card"><h4>Precisão</h4>Previsto próximo do observado.</div>
+      <div class="card"><h4>Robustez</h4>Bom desempenho em contextos diferentes.</div>
+      <div class="card"><h4>Generalização</h4>Funciona em dados novos (não é overfitting).</div>
+      <div class="card"><h4>Escolha</h4>Apoia a seleção do melhor modelo entre alternativas.</div>
+    </div>
+    <h4>Critérios e métricas</h4>
+    <ul class="tight"><li>Erro absoluto médio (<b>MAE</b>) e <b>RMSE</b>.</li><li><b>MRE</b>, <b>MMRE</b> e <b>PRED(25)</b> (detalhe abaixo).</li><li>Validação cruzada e treino/teste (<b>hold-out</b>, <b>k-fold</b>).</li><li><b>Validação externa</b>: aplicar o modelo em dados de outros projetos ou organizações.</li></ul>
+    <h4>Exemplos do slide</h4>
+    <ul class="tight"><li>Modelo <b>COCOMO</b> calibrado com dados da organização, aceito se <b>MMRE ≤ 25%</b> e <b>PRED(25) ≥ 75%</b> (Conte et al., 1986).</li><li>Modelo de machine learning para previsão de defeitos, com <b>recall e precisão</b> satisfatórios.</li></ul>
+  </div>
+
+  <div class="block">
+    <h3>2.4 · MRE, MMRE e PRED(25)</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>MRE é “quanto errei em relação ao valor real”, em fração. MMRE é a média desses erros. PRED(25) é a porcentagem de estimativas que erraram no máximo 25%.</div>
+    <div class="formula">MRE = |real − previsto| / real<small>Divide sempre pelo valor <b>real</b>.</small></div>
+    <div class="formula">MMRE = média dos MRE</div>
+    <div class="formula">PRED(25) = % de estimativas com MRE ≤ 0,25</div>
+    <div class="co ok"><b class="lbl">Critério de aceitação do slide</b><p>Modelo aceitável se <b>MMRE ≤ 0,25</b> <u>e</u> <b>PRED(25) ≥ 75%</b>. Os dois critérios precisam ser atendidos.</p></div>
+    <div class="flow">
+      <div class="step"><b>1</b>Para cada projeto, calcule o MRE</div>
+      <div class="step"><b>2</b>Faça a média: MMRE</div>
+      <div class="step"><b>3</b>Conte quantos MRE ≤ 0,25 e divida pelo total: PRED(25)</div>
+      <div class="step"><b>4</b>Compare: MMRE ≤ 0,25 e PRED ≥ 75%?</div>
+    </div>
+    <div class="tool"><h4>Calculadora MMRE / PRED(25) (pré-carregada com o Exercício 2)</h4>
+      <div class="tw"><table id="mmTable"><thead><tr><th>Projeto</th><th>Previsto (h)</th><th>Real (h)</th><th class="num">MRE</th></tr></thead><tbody></tbody></table></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="mmAdd" type="button">Adicionar projeto</button><button class="btn" id="mmReset" type="button">Voltar ao exercício</button></div>
+      <div class="out" id="mmOut"></div></div>
+    <details><summary>Gabarito do Exercício 2 passo a passo</summary><div class="in">
+      MRE₁ = |125 − 100| / 125 = 25/125 = <b>0,20</b><br>MRE₂ = |180 − 200| / 180 = 20/180 ≈ <b>0,11</b><br>MRE₃ = |400 − 300| / 400 = 100/400 = <b>0,25</b><br>
+      MMRE ≈ (0,20 + 0,11 + 0,25)/3 ≈ <b>0,19</b> (≤ 0,25 ✓)<br>PRED(25): os três têm MRE ≤ 0,25, então 3/3 = <b>100%</b> (≥ 75% ✓)<br><b>Conclusão: o modelo é aceitável.</b></div></details>
+    <div class="co trap"><b class="lbl">Pegadinhas</b><ul class="tight"><li>O denominador do MRE é o <b>real</b>, não o previsto.</li><li>MRE = 0,25 <b>entra</b> no PRED(25), porque a regra é “≤ 0,25”.</li><li>MMRE é a <b>média</b>; PRED é uma <b>porcentagem de acertos</b>. Um é “erro”, o outro é “proporção de bons”.</li></ul></div>
+  </div>
+
+  <div class="block">
+    <h3>2.5 · Comparação final</h3>
+    <div class="tw"><table><tr><th></th><th>Validação de medição</th><th>Validação de predição</th></tr>
+      <tr><td><b>Pergunta</b></td><td>Mede o atributo certo?</td><td>Estima com precisão?</td></tr>
+      <tr><td><b>Objeto</b></td><td>Uma métrica (LOC, V(G), acoplamento)</td><td>Um modelo (COCOMO, regressão, ML)</td></tr>
+      <tr><td><b>Como se valida</b></td><td>Condição de representação, validade de constructo e empírica</td><td>Comparar previsto × real: MMRE, PRED, validação cruzada</td></tr>
+      <tr><td><b>Exemplo</b></td><td>V(G) reflete a dificuldade de testar?</td><td>COCOMO acerta o esforço dos projetos da empresa?</td></tr></table></div>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>Medição = a métrica mede o atributo certo (condição de representação). Predição = o modelo acerta (previsto × real).</li>
+      <li>4 critérios de medição: conteúdo, constructo, empírica, repetibilidade.</li>
+      <li>4 objetivos de predição: precisão, robustez, generalização, escolha.</li>
+      <li>MRE = |real − previsto| / real · MMRE = média · PRED(25) = % com MRE ≤ 0,25.</li>
+      <li>Aceitável: MMRE ≤ 25% e PRED(25) ≥ 75%.</li>
+    </ul>
+    <details class="qa"><summary>1) “O COCOMO acerta o esforço dos nossos projetos?” é qual validação?</summary><div class="in">Predição.</div></details>
+    <details class="qa"><summary>2) Métrica que dá o mesmo valor a código trivial e a código confuso viola o quê?</summary><div class="in">A condição de representação (validação de medição).</div></details>
+    <details class="qa"><summary>3) Real = 80 h, previsto = 100 h. Qual o MRE e entra no PRED(25)?</summary><div class="in">|80 − 100|/80 = 20/80 = 0,25. Entra, pois é ≤ 0,25.</div></details>
+    <details class="qa"><summary>4) Validação cruzada e k-fold pertencem a qual validação?</summary><div class="in">Predição.</div></details>
+    <label class="done"><input type="checkbox" data-done="2"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Validação</h3><ul>
+    <li>Balança (medição) × previsão do tempo (predição).</li>
+    <li>MRE → MMRE (média) → PRED (% de bons).</li>
+    <li>Limites: MMRE ≤ 0,25 e PRED(25) ≥ 75%.</li></ul></div>
+</section>
+
+<!-- ============ 3. PONTOS DE FUNÇÃO ============ -->
+<section id="pf" class="topic">
+  <div class="topic-head"><span class="tag">Assunto 3</span><h2>Pontos de Função</h2></div>
+
+  <div class="block">
+    <h3>3.1 · O roteiro de 5 passos</h3>
+    <div class="simple"><b class="lbl">Em linguagem simples</b>Você lista tudo o que o sistema faz do ponto de vista do usuário (dados e transações), dá uma nota de dificuldade a cada item (baixa, média, alta), soma os pontos e depois ajusta o total conforme as condições gerais do sistema.</div>
+    <div class="flow">
+      <div class="step"><b>1 · Identificar</b>as funções dos 5 tipos: ALI, AIE, EE, SE, CE</div>
+      <div class="step"><b>2 · Classificar</b>a complexidade com DET, RET, FTR</div>
+      <div class="step"><b>3 · Calcular PFNA</b>(não ajustados)</div>
+      <div class="step"><b>4 · Avaliar</b>as 14 características gerais: TDI e FA</div>
+      <div class="step"><b>5 · Calcular PFA</b>= PFNA × FA</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>3.2 · Passo 1: os 5 tipos de função</h3>
+    <div class="two">
+      <div class="vs"><h4>Funções de dados</h4><p>O que o sistema <b>armazena ou lê</b>.</p>
+        <p><span class="pill">ALI / ILF</span> <b>Arquivo Lógico Interno</b>: dados mantidos pelo próprio sistema.</p>
+        <p><span class="pill">AIE / EIF</span> <b>Arquivo de Interface Externo</b>: dados apenas lidos pelo sistema, mantidos por outra aplicação.</p></div>
+      <div class="vs"><h4>Funções de transação</h4><p>O que <b>cruza a fronteira</b> do sistema.</p>
+        <p><span class="pill">EE / EI</span> <b>Entrada Externa</b>: dados vindos de fora que mantêm um ALI (cadastros, alterações).</p>
+        <p><span class="pill">SE / EO</span> <b>Saída Externa</b>: saída com cálculo, dado derivado ou atualização de ALI (relatórios).</p>
+        <p><span class="pill">CE / EQ</span> <b>Consulta Externa</b>: recuperação de dados sem cálculo e sem alterar ALI.</p></div>
+    </div>
+    <h4>Como decidir: dados</h4>
+    <div class="flow">
+      <div class="step"><b>O sistema mantém esse dado?</b>Sim → <b>ALI</b></div>
+      <div class="step"><b>Só lê, e outra aplicação mantém?</b>Sim → <b>AIE</b></div>
+      <div class="step"><b>Nem mantém nem lê dados lógicos dele?</b>Não é arquivo. Provavelmente é uma <b>transação</b>.</div>
+    </div>
+    <h4>Como decidir: transações</h4>
+    <div class="flow">
+      <div class="step"><b>Entra de fora e mantém um ALI?</b> → <b>EE</b></div>
+      <div class="step"><b>Sai com cálculo, dado derivado ou atualiza ALI?</b> → <b>SE</b></div>
+      <div class="step"><b>Só recupera dados, sem cálculo e sem alterar ALI?</b> → <b>CE</b></div>
+    </div>
+    <div class="co trap"><b class="lbl">Confusão comum: SE × CE</b><p>As duas mostram dados ao usuário. A <b>SE</b> tem cálculo, dado derivado ou atualiza ALI. A <b>CE</b> apenas recupera, sem cálculo e sem alterar ALI. Na lista do slide, relatórios são exemplo de SE.</p></div>
+    <div class="co trap"><b class="lbl">Confusão comum: ALI × AIE</b><p>A diferença é <b>quem mantém</b> o dado. O próprio sistema → ALI. Outra aplicação, e o sistema só lê → AIE.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>3.3 · Passo 2: DET, RET e FTR</h3>
+    <div class="grid">
+      <div class="card"><h4>DET</h4><b>Data Element Type</b>: campo elementar reconhecido pelo usuário em arquivos, telas, relatórios ou mensagens.<br><small>Conta o dado <b>percebido</b>, não apenas colunas físicas.</small></div>
+      <div class="card"><h4>RET</h4><b>Record Element Type</b>: subgrupo lógico dentro de um ALI/AIE (ex.: Cabeçalho × Itens).<br><small>Agrupamento lógico dentro do <b>mesmo arquivo</b> (ex.: 1:N Cabeçalho-Itens).</small></div>
+      <div class="card"><h4>FTR</h4><b>File Type Referenced</b>: cada ALI ou AIE referenciado (lido ou mantido) por uma transação EE/SE/CE.<br><small>Soma arquivos lógicos <b>distintos</b> da transação.</small></div>
+    </div>
+    <div class="tw"><table><tr><th></th><th>Usado em</th><th>Pergunta</th></tr>
+      <tr><td><b>DET</b></td><td>Arquivos e transações</td><td>Quantos campos o usuário reconhece?</td></tr>
+      <tr><td><b>RET</b></td><td>Só arquivos (ALI/AIE)</td><td>Quantos subgrupos lógicos há no arquivo?</td></tr>
+      <tr><td><b>FTR</b></td><td>Só transações (EE/SE/CE)</td><td>Quantos arquivos lógicos a transação toca?</td></tr></table></div>
+    <div class="co key"><b class="lbl">Memorize</b><p>Arquivo → <b>RET × DET</b>. Transação → <b>FTR × DET</b>.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>3.4 · Passo 2: tabelas de complexidade</h3>
+    <div class="co ok"><b class="lbl">Dica de memorização (observação minha, vale para as 3 tabelas)</b><p>Todas têm o mesmo desenho: canto superior esquerdo = <b>Baixa</b>, centro = <b>Média</b>, canto inferior direito = <b>Alta</b>. O que muda são os números das faixas.</p></div>
+    <h4>Arquivos (ALI e AIE)</h4>
+    <div class="tw"><table class="mx"><tr><th class="rl">RET ↓ / DET →</th><th class="c">1 a 19</th><th class="c">20 a 50</th><th class="c">51 ou mais</th></tr>
+      <tr><th class="rl">1</th><td class="B">Baixa</td><td class="B">Baixa</td><td class="M">Média</td></tr>
+      <tr><th class="rl">2 a 5</th><td class="B">Baixa</td><td class="M">Média</td><td class="A">Alta</td></tr>
+      <tr><th class="rl">6 ou mais</th><td class="M">Média</td><td class="A">Alta</td><td class="A">Alta</td></tr></table></div>
+    <h4>Entrada Externa (EE)</h4>
+    <div class="tw"><table class="mx"><tr><th class="rl">FTR ↓ / DET →</th><th class="c">1 a 4</th><th class="c">5 a 15</th><th class="c">16 ou mais</th></tr>
+      <tr><th class="rl">0 ou 1</th><td class="B">Baixa</td><td class="B">Baixa</td><td class="M">Média</td></tr>
+      <tr><th class="rl">2</th><td class="B">Baixa</td><td class="M">Média</td><td class="A">Alta</td></tr>
+      <tr><th class="rl">3 ou mais</th><td class="M">Média</td><td class="A">Alta</td><td class="A">Alta</td></tr></table></div>
+    <h4>Saída Externa (SE) e Consulta Externa (CE)</h4>
+    <div class="tw"><table class="mx"><tr><th class="rl">FTR ↓ / DET →</th><th class="c">1 a 5</th><th class="c">6 a 19</th><th class="c">20 ou mais</th></tr>
+      <tr><th class="rl">0 ou 1</th><td class="B">Baixa</td><td class="B">Baixa</td><td class="M">Média</td></tr>
+      <tr><th class="rl">2 ou 3</th><td class="B">Baixa</td><td class="M">Média</td><td class="A">Alta</td></tr>
+      <tr><th class="rl">4 ou mais</th><td class="M">Média</td><td class="A">Alta</td><td class="A">Alta</td></tr></table></div>
+    <div class="co trap"><b class="lbl">Pegadinha: a EE tem faixas diferentes</b><p>EE: DET <b>1–4 / 5–15 / 16+</b> e FTR <b>0 ou 1 / 2 / 3+</b>.<br>SE e CE: DET <b>1–5 / 6–19 / 20+</b> e FTR <b>0 ou 1 / 2 ou 3 / 4+</b>.<br>Uma consulta com 5 DETs é “1 a 5” (SE/CE), mas uma entrada com 5 DETs já é “5 a 15” (EE).</p></div>
+
+    <div class="tool"><h4>Descubra a complexidade (arquivos)</h4>
+      <div class="row"><label>Tipo<select id="fT"><option value="ALI">ALI</option><option value="AIE">AIE</option></select></label>
+        <label>RET<input type="number" id="fR" value="3" min="1"></label><label>DET<input type="number" id="fD" value="25" min="1"></label></div>
+      <div class="out" id="fOut"></div></div>
+    <div class="tool"><h4>Descubra a complexidade (transações)</h4>
+      <div class="row"><label>Tipo<select id="tT"><option value="EE">EE</option><option value="SE">SE</option><option value="CE" selected>CE</option></select></label>
+        <label>FTR<input type="number" id="tF" value="3" min="0"></label><label>DET<input type="number" id="tD" value="8" min="1"></label></div>
+      <div class="out" id="tOut"></div></div>
+  </div>
+
+  <div class="block">
+    <h3>3.5 · Passo 3: pesos e PFNA</h3>
+    <div class="tw"><table><tr><th>Tipo</th><th class="c">Baixa</th><th class="c">Média</th><th class="c">Alta</th></tr>
+      <tr><td><b>EE</b></td><td class="c">3</td><td class="c">4</td><td class="c">6</td></tr>
+      <tr><td><b>SE</b></td><td class="c">4</td><td class="c">5</td><td class="c">7</td></tr>
+      <tr><td><b>CE</b></td><td class="c">3</td><td class="c">4</td><td class="c">6</td></tr>
+      <tr><td><b>ALI</b></td><td class="c">7</td><td class="c">10</td><td class="c">15</td></tr>
+      <tr><td><b>AIE</b></td><td class="c">5</td><td class="c">7</td><td class="c">10</td></tr></table></div>
+    <p class="lead">Tabela clássica de pesos da APF.</p>
+    <div class="co ok"><b class="lbl">Dicas de memorização (observação minha, a partir da tabela)</b><ul class="tight"><li>EE e CE têm os mesmos pesos: <b>3 · 4 · 6</b>.</li><li>SE é um ponto acima: <b>4 · 5 · 7</b>.</li><li>ALI é o mais pesado: <b>7 · 10 · 15</b>. AIE é intermediário: <b>5 · 7 · 10</b>.</li></ul></div>
+    <div class="formula">PFNA = Σ (Qi × Pi) &nbsp; para i = 1 a 15</div>
+    <ul class="tight"><li><b>i</b>: uma categoria = tipo + complexidade. 5 tipos × 3 níveis = <b>15 categorias</b>.</li><li><b>Qi</b>: quantas funções existem na categoria (ex.: quantos ALIs de complexidade Baixa).</li><li><b>Pi</b>: o peso da categoria na tabela.</li></ul>
+    <div class="simple"><b class="lbl">Por que multiplicar?</b>Na mesma categoria todas as funções têm o mesmo peso, então multiplicar é só um atalho para somar. Ex.: 3 ALIs Baixa e 1 ALI Média: 3 × 7 + 1 × 10 = 7 + 7 + 7 + 10 = <b>31</b>.</div>
+  </div>
+
+  <div class="block">
+    <h3>3.6 · Passos 4 e 5: ajuste e PFA</h3>
+    <p class="lead">As 14 Características Gerais do Sistema (CGS). Cada uma recebe um grau de influência de <b>0</b> (nenhuma) a <b>5</b> (forte).</p>
+    <div class="grid">
+      <div class="card"><ol start="1" style="margin:0;padding-left:20px"><li>Comunicação de dados</li><li>Processamento distribuído</li><li>Desempenho</li><li>Configuração intensamente utilizada</li><li>Volume de transações</li><li>Entrada de dados online</li><li>Eficiência do usuário final</li></ol></div>
+      <div class="card"><ol start="8" style="margin:0;padding-left:20px"><li>Atualização online</li><li>Processamento complexo</li><li>Reusabilidade</li><li>Facilidade de instalação</li><li>Facilidade operacional</li><li>Múltiplos locais</li><li>Facilidade de mudanças</li></ol></div>
+    </div>
+    <div class="formula">TDI = Σ CGSi &nbsp; (i = 1 a 14)<small>Total Degree of Influence: entre 0 e 70 (14 × 5 = 70).</small></div>
+    <div class="formula">FA = 0,65 + (0,01 × TDI)<small>Fator de Ajuste: entre 0,65 (TDI = 0) e 1,35 (TDI = 70), ou seja ±35% sobre o PFNA.</small></div>
+    <div class="formula">PFA = PFNA × FA</div>
+    <div class="tw"><table><tr><th>TDI</th><th>FA</th><th>Efeito no PFNA</th></tr><tr><td>0</td><td>0,65</td><td>−35%</td></tr><tr><td>35</td><td>1,00</td><td>sem alteração</td></tr><tr><td>70</td><td>1,35</td><td>+35%</td></tr></table></div>
+    <div class="co key"><b class="lbl">Observação minha</b><p>O PDF não destaca o ponto neutro. O valor TDI = 35 → FA = 1,00 sai direto da fórmula e ajuda a saber se o PFA deve subir ou descer: TDI &gt; 35 aumenta; TDI &lt; 35 diminui.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>3.7 · Exemplo completo: plataforma Edu+</h3>
+    <div class="lead">Plataforma de cursos online com os requisitos abaixo. O primeiro passo é identificar ALI/AIE, transações (EE/SE/CE) e DET/RET/FTR corretamente.</div>
+    <details><summary>Requisitos do Edu+</summary><div class="in"><ul class="tight">
+      <li>Inscrição de alunos, perfis e autenticação (interno).</li><li>Catálogo de cursos, trilhas, aulas, materiais e avaliações (interno).</li>
+      <li>Matrículas e pagamentos (integração com gateway externo).</li><li>Emissão de certificados, notificações e relatórios gerenciais (interno).</li>
+      <li>Consulta ao ERP acadêmico (somente leitura) para validar RA (externo).</li><li>Consulta a categorias corporativas de conhecimento (somente leitura).</li>
+      <li>Coleta de eventos de acesso para analytics (externo; somente escrita/ingest).</li></ul></div></details>
+
+    <h4>Passo 1: funções de dados</h4>
+    <div class="two">
+      <div class="vs"><h4>Candidatos a ALI (ILF)</h4><p style="margin:0">USUARIO, PERFIL, CURSO, AULA, MATERIAL, TRILHA, AVALIACAO, NOTA, MATRICULA, CERTIFICADO, PAGAMENTO (registro local de transações e conciliação), NOTIFICACAO (histórico de envios).</p></div>
+      <div class="vs"><h4>Candidatos a AIE (EIF)</h4><p style="margin:0">ERP_ALUNOS (valida RA) e CATALOG_CATEGORIAS (taxonomia corporativa). O sistema só lê; outras aplicações mantêm.</p></div>
+    </div>
+    <div class="co trap"><b class="lbl">Armadilha do exemplo</b><p><b>GATEWAY_PAGAMENTO</b> e <b>ANALYTICS_EVENTOS</b> <u>não são AIE</u>: o sistema não lê dados lógicos mantidos por eles. São <b>transações que cruzam a fronteira</b>: uma <b>SE</b> ao enviar cobrança/eventos e uma <b>EE</b> ao receber o retorno do gateway.</p></div>
+
+    <h4>Passo 2: contando DET</h4>
+    <div class="grid">
+      <div class="card"><h4>USUARIO · 5 DET</h4>nome, email, RA, status, senha</div>
+      <div class="card"><h4>CURSO · 4 DET</h4>titulo, categ_corp, carga_horaria, preco</div>
+      <div class="card"><h4>MATRICULA · 4 DET</h4>usuario_id, curso_id, dt_ini, status</div>
+    </div>
+    <ul class="tight">
+      <li><b>IDs técnicos</b> gerados pelo sistema e invisíveis ao usuário <b>não contam</b>.</li>
+      <li><b>Chaves estrangeiras</b> que estabelecem relacionamento (usuario_id, curso_id) <b>contam</b>.</li>
+      <li>Em transações, conte campos de entrada e de saída visíveis, <b>incluindo derivados exibidos</b>.</li>
+      <li>Ex. “Emitir Certificado” (SE): entrada <i>matricula_id</i>; saída <i>nome aluno, curso, dt_emissao, código, assinatura</i>. Conte o que entra e o que é exibido.</li>
+      <li>Não duplique DET dentro do mesmo arquivo. Grupos repetitivos contam pelos <b>atributos</b>, não pelo número de linhas.</li>
+    </ul>
+
+    <h4>Passo 2: contando RET</h4>
+    <div class="simple"><b class="lbl">Regra</b>RET é subgrupo lógico <b>dentro do mesmo arquivo</b>.</div>
+    <ul class="tight">
+      <li><b>CURSO + AULA + MATERIAL</b> (cuidado!): pode modelar como <b>3 ILFs distintos</b> ou como <b>1 ILF com 3 RETs</b> (Cabeçalho do curso; Aulas; Materiais).</li>
+      <li><b>Regra prática:</b> se têm ciclo de vida/CRUD independentes e chaves próprias, normalmente são <b>ILFs distintos</b>.</li>
+      <li><b>MATRICULA:</b> geralmente 1 RET. Se guardar histórico de status como coleção separada no mesmo arquivo, pode virar 2 RETs (Cabeçalho + Histórico).</li>
+    </ul>
+
+    <h4>Passo 2: contando FTR</h4>
+    <div class="tw"><table><tr><th>Transação</th><th>Como conta</th><th class="c">FTR</th></tr>
+      <tr><td>EE “Criar Matrícula”</td><td>Mantém MATRICULA (1) + lê USUARIO e CURSO (2)</td><td class="c"><b>3</b></td></tr>
+      <tr><td>EE “Registrar Pagamento (retorno gw)”</td><td>Mantém PAGAMENTO (1) + lê MATRICULA (1). A mensagem do gateway é a <b>entrada</b> da EE, não um arquivo referenciado.</td><td class="c"><b>2</b></td></tr>
+      <tr><td>CE “Consultar Catálogo”</td><td>Lê CURSO e AULA (2) + CATALOG_CATEGORIAS (AIE)</td><td class="c"><b>3</b></td></tr>
+      <tr><td>SE “Emitir Certificado”</td><td>Lê MATRICULA, USUARIO, CURSO; gera saída com cálculos/assinatura</td><td class="c"><b>3</b></td></tr></table></div>
+    <div class="co warn"><b class="lbl">Observe</b><p>FTR conta arquivos lidos <b>e</b> mantidos. AIE também entra como FTR (caso do “Consultar Catálogo”).</p></div>
+
+    <h4>Passos 3 a 5: o cálculo (quantidades ilustrativas do slide)</h4>
+    <div class="tw"><table><tr><th>Tipo</th><th class="c">Baixa</th><th class="c">Média</th><th class="c">Alta</th><th class="num">Total</th></tr>
+      <tr><td>ALI</td><td class="c">10 × 7</td><td class="c">2 × 10</td><td class="c">—</td><td class="num">90</td></tr>
+      <tr><td>AIE</td><td class="c">2 × 5</td><td class="c">—</td><td class="c">—</td><td class="num">10</td></tr>
+      <tr><td>EE</td><td class="c">10 × 3</td><td class="c">4 × 4</td><td class="c">1 × 6</td><td class="num">52</td></tr>
+      <tr><td>SE</td><td class="c">—</td><td class="c">3 × 5</td><td class="c">2 × 7</td><td class="num">29</td></tr>
+      <tr><td>CE</td><td class="c">6 × 3</td><td class="c">2 × 4</td><td class="c">—</td><td class="num">26</td></tr>
+      <tr><th colspan="4">PFNA</th><th class="num">207</th></tr></table></div>
+    <div class="co key"><b class="lbl">Fechando</b><p>Supondo TDI = 32: FA = 0,65 + 0,01 × 32 = <b>0,97</b>. PFA = 207 × 0,97 ≈ <b>201 PF</b>.<br>Ex. do slide: a EE “Criar Matrícula” (3 FTR, 6 DET) é <b>Alta</b> ⇒ <b>6 PF</b> (EE, FTR 3+, DET 5–15).</p></div>
+
+    <div class="tool"><h4>Calculadora PFNA / PFA (pré-carregada com o Edu+)</h4>
+      <div class="tw"><table id="fpTable"><thead><tr><th>Tipo</th><th class="c">Baixa (Q)</th><th class="c">Média (Q)</th><th class="c">Alta (Q)</th><th class="num">Subtotal</th></tr></thead><tbody></tbody></table></div>
+      <div class="row" style="margin-top:8px"><label>TDI (0 a 70)<input type="number" id="fpTdi" value="32" min="0" max="70"></label><button class="btn" id="fpReset" type="button">Voltar ao Edu+</button></div>
+      <div class="out" id="fpOut"></div></div>
+  </div>
+
+  <div class="block">
+    <h3>3.8 · Exercício resolvido (Fixação 3)</h3>
+    <p class="lead">No Edu+, a CE “Consultar Catálogo” referencia 3 arquivos e exibe 8 DET. Qual a complexidade e quantos PF?</p>
+    <div class="flow">
+      <div class="step"><b>Tipo</b>CE → usa a tabela de SE/CE</div>
+      <div class="step"><b>FTR = 3</b>Linha “2 ou 3”</div>
+      <div class="step"><b>DET = 8</b>Coluna “6 a 19”</div>
+      <div class="step"><b>Resultado</b>Média → peso CE Média = <b>4 PF</b></div>
+    </div>
+  </div>
+
+  <div class="know">
+    <h3>Eu preciso saber isso</h3>
+    <ul>
+      <li>5 tipos: ALI, AIE (dados) · EE, SE, CE (transações).</li>
+      <li>ALI/AIE: complexidade por RET × DET. EE/SE/CE: por FTR × DET.</li>
+      <li>Pesos: EE 3-4-6 · SE 4-5-7 · CE 3-4-6 · ALI 7-10-15 · AIE 5-7-10.</li>
+      <li>PFNA = Σ Qi × Pi (15 categorias).</li>
+      <li>TDI (0–70) = soma de 14 CGS (0–5). FA = 0,65 + 0,01 × TDI (0,65 a 1,35). PFA = PFNA × FA.</li>
+      <li>Gateway e analytics do Edu+ não são AIE.</li>
+    </ul>
+    <details class="qa"><summary>1) Tela de cadastro que grava no arquivo de clientes do próprio sistema?</summary><div class="in">EE (entrada que mantém um ALI).</div></details>
+    <details class="qa"><summary>2) ALI com 1 RET e 60 DET: complexidade e peso?</summary><div class="in">RET 1, DET 51+ → Média → 10 PF.</div></details>
+    <details class="qa"><summary>3) TDI = 70. Qual o FA?</summary><div class="in">0,65 + 0,70 = 1,35.</div></details>
+    <details class="qa"><summary>4) “Registrar Pagamento (retorno gw)”: quantos FTR?</summary><div class="in">2 (PAGAMENTO mantido + MATRICULA lida). A mensagem do gateway é a entrada, não conta como arquivo.</div></details>
+    <details class="qa"><summary>5) Por que usamos multiplicação no PFNA?</summary><div class="in">Atalho para somar pesos iguais da mesma categoria.</div></details>
+    <label class="done"><input type="checkbox" data-done="3"> Entendi este bloco</label>
+  </div>
+  <div class="rev"><h3>Revisão curta · Pontos de Função</h3><ul>
+    <li>Identificar → classificar (DET/RET/FTR) → PFNA → FA → PFA.</li>
+    <li>Arquivos: RET × DET. Transações: FTR × DET.</li>
+    <li>As três matrizes têm o mesmo desenho Baixa/Média/Alta.</li></ul></div>
+</section>
+
+<!-- ============ REVISÃO GERAL ============ -->
+<section id="geral" class="topic">
+  <div class="topic-head"><span class="tag">Fechamento</span><h2>Revisão geral da aula</h2></div>
+  <div class="grid">
+    <div class="card"><h4>Complexidade ciclomática</h4>V(G) = E − N + 2P = D + 1. Conta caminhos-base. Acima de 10, atenção ao risco de teste e manutenção.</div>
+    <div class="card"><h4>Validação</h4>Medição: a métrica mede o atributo certo? (condição de representação). Predição: o modelo acerta? (MMRE, PRED, validação cruzada).</div>
+    <div class="card"><h4>Pontos de Função</h4>Identificar funções → classificar (DET/RET/FTR) → PFNA → FA → PFA = PFNA × FA.</div>
+  </div>
+</section>
+
+<section id="decore" class="topic">
+  <div class="topic-head"><span class="tag">Memorização</span><h2>Decore isto</h2></div>
+  <div class="grid">
+    <div class="card"><h4>Fórmulas</h4><div class="mono">V(G) = E − N + 2P<br>V(G) = D + 1<br>MRE = |real − prev| / real<br>PRED(25) = % com MRE ≤ 0,25<br>PFNA = Σ Qi × Pi<br>TDI = Σ CGSi (14)<br>FA = 0,65 + 0,01 × TDI<br>PFA = PFNA × FA</div></div>
+    <div class="card"><h4>Faixas de V(G)</h4>1–10 simples<br>11–20 moderada<br>21–50 alta<br>&gt;50 instável<br>Limite de McCabe: 10</div>
+    <div class="card"><h4>Aceitação do modelo</h4>MMRE ≤ 25%<br>PRED(25) ≥ 75%<br>(Conte et al., 1986)</div>
+    <div class="card"><h4>Números-chave</h4>5 tipos de função · 3 níveis · 15 categorias<br>14 CGS · grau 0 a 5<br>TDI 0–70 · FA 0,65–1,35 (±35%)</div>
+    <div class="card"><h4>Pesos</h4><div class="mono">EE 3 4 6<br>SE 4 5 7<br>CE 3 4 6<br>ALI 7 10 15<br>AIE 5 7 10</div></div>
+    <div class="card"><h4>Faixas de classificação</h4><b>Arquivos:</b> DET 1–19 / 20–50 / 51+ · RET 1 / 2–5 / 6+<br><b>EE:</b> DET 1–4 / 5–15 / 16+ · FTR 0–1 / 2 / 3+<br><b>SE/CE:</b> DET 1–5 / 6–19 / 20+ · FTR 0–1 / 2–3 / 4+</div>
+  </div>
+</section>
+
+<section id="confunde" class="topic">
+  <div class="topic-head"><span class="tag">Atenção</span><h2>Conceitos que não posso confundir</h2></div>
+  <div class="tw"><table><tr><th>Par</th><th>Diferença</th></tr>
+    <tr><td>Validação de <b>medição</b> × <b>predição</b></td><td>Métrica mede o atributo certo? × Modelo acerta o valor real?</td></tr>
+    <tr><td><b>E − N + 2P</b> × <b>D + 1</b></td><td>Mesmo resultado: um parte do grafo, outro conta decisões.</td></tr>
+    <tr><td><b>ALI</b> × <b>AIE</b></td><td>Mantido pelo próprio sistema × apenas lido, mantido por outra aplicação.</td></tr>
+    <tr><td><b>EE</b> × <b>SE</b> × <b>CE</b></td><td>Entrada que mantém ALI × saída com cálculo/derivado/atualização × recuperação sem cálculo e sem alterar ALI.</td></tr>
+    <tr><td><b>DET</b> × <b>RET</b> × <b>FTR</b></td><td>Campo × subgrupo dentro do arquivo × arquivo referenciado pela transação.</td></tr>
+    <tr><td><b>PFNA</b> × <b>PFA</b></td><td>Antes do ajuste × depois de multiplicar por FA.</td></tr>
+    <tr><td><b>TDI</b> × <b>FA</b></td><td>Soma dos 14 graus (0–70) × fator 0,65–1,35.</td></tr>
+    <tr><td><b>MMRE</b> × <b>PRED</b></td><td>Média dos erros relativos × porcentagem de estimativas com erro ≤ 25%.</td></tr>
+    <tr><td><b>Hold-out</b> × <b>k-fold</b> × <b>validação externa</b></td><td>Os dois primeiros são treino/teste nos mesmos dados; a externa usa dados de outros projetos ou organizações.</td></tr>
+    <tr><td><b>Complexidade ciclomática</b> × <b>tamanho</b></td><td>Fluxo de controle × quantidade de código.</td></tr></table></div>
+</section>
+
+<section id="pegadinhas" class="topic">
+  <div class="topic-head"><span class="tag">Cuidado</span><h2>Possíveis pegadinhas</h2></div>
+  <div class="grid">
+    <div class="co trap"><b class="lbl">1</b><p><code>&amp;&amp;</code> e <code>||</code> contam como decisões em V(G) = D + 1.</p></div>
+    <div class="co trap"><b class="lbl">2</b><p>Função sem decisões tem V(G) = 1, não 0.</p></div>
+    <div class="co trap"><b class="lbl">3</b><p>V(G) não mede tamanho nem legibilidade.</p></div>
+    <div class="co trap"><b class="lbl">4</b><p>MRE divide pelo valor real.</p></div>
+    <div class="co trap"><b class="lbl">5</b><p>MRE exatamente 0,25 conta no PRED(25).</p></div>
+    <div class="co trap"><b class="lbl">6</b><p>O modelo só é aceito se atender aos dois critérios: MMRE e PRED.</p></div>
+    <div class="co trap"><b class="lbl">7</b><p>Gateway de pagamento e analytics não são AIE, pois o sistema não lê dado lógico mantido por eles.</p></div>
+    <div class="co trap"><b class="lbl">8</b><p>A mensagem de retorno do gateway é a entrada da EE, não um arquivo referenciado (FTR).</p></div>
+    <div class="co trap"><b class="lbl">9</b><p>IDs técnicos invisíveis não são DET; chaves estrangeiras de relacionamento são.</p></div>
+    <div class="co trap"><b class="lbl">10</b><p>A EE usa faixas de DET e FTR diferentes das de SE/CE.</p></div>
+    <div class="co trap"><b class="lbl">11</b><p>As quantidades do exemplo Edu+ são ilustrativas.</p></div>
+    <div class="co trap"><b class="lbl">12</b><p>Multiplicar Qi × Pi é só atalho para somar pesos iguais.</p></div>
+    <div class="co trap"><b class="lbl">13</b><p>FA pode reduzir o resultado (TDI &lt; 35) ou aumentar (TDI &gt; 35), em até ±35%.</p></div>
+    <div class="co trap"><b class="lbl">14</b><p>CURSO, AULA e MATERIAL podem ser 3 ILFs ou 1 ILF com 3 RETs; CRUD independente e chaves próprias indicam ILFs distintos.</p></div>
+  </div>
+</section>
+
+<section id="bateria" class="topic">
+  <div class="topic-head"><span class="tag">Treino</span><h2>Bateria de questões prováveis</h2></div>
+  <p class="lead" style="color:var(--muted)">Clique numa alternativa para ver a correção e a explicação. As questões seguem o PDF.</p>
+  <div id="quiz"></div>
+  <div class="score" id="score">Acertos: 0 / 0</div>
+  <div style="text-align:center;margin-top:12px"><button class="btn" id="quizReset" type="button">Refazer bateria</button></div>
+</section>
+
+<section id="rapida" class="topic">
+  <div class="topic-head"><span class="tag">Última leitura</span><h2>Revisão rápida pré-prova</h2></div>
+  <div class="block">
+    <ul class="tight chk">
+      <li>V(G) = D + 1 = E − N + 2P. D conta if, while, for, case, &amp;&amp;, ||.</li>
+      <li>Faixas: 10 / 20 / 50. Limite de McCabe: 10. Não mede tamanho.</li>
+      <li>Medição = métrica certa (representação). Predição = modelo acerta (previsto × real).</li>
+      <li>MRE = |real − previsto| / real. PRED(25) = % com MRE ≤ 0,25. Aceitável: MMRE ≤ 25% e PRED ≥ 75%.</li>
+      <li>5 tipos: ALI, AIE, EE, SE, CE. Arquivo = RET × DET. Transação = FTR × DET.</li>
+      <li>Pesos: EE 3/4/6 · SE 4/5/7 · CE 3/4/6 · ALI 7/10/15 · AIE 5/7/10.</li>
+      <li>PFNA = Σ Qi × Pi. TDI 0–70. FA = 0,65 + 0,01 × TDI. PFA = PFNA × FA.</li>
+      <li>Edu+: PFNA 207, TDI 32, FA 0,97, PFA ≈ 201.</li>
+      <li>Exercícios: V(G) = 3 · MMRE ≈ 0,19 e PRED = 100% (aceitável) · CE 3 FTR 8 DET = Média = 4 PF.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="cobertura" class="topic">
+  <div class="topic-head"><span class="tag">Conferência</span><h2>Cobertura em relação ao PDF</h2></div>
+  <details><summary>Ver a conferência slide a slide</summary><div class="in">
+    <div class="tw"><table><tr><th>Conteúdo do PDF</th><th>Onde está</th></tr>
+      <tr><td>Objetivos e sumário</td><td>Abertura e mapa da aula</td></tr>
+      <tr><td>Definição, fórmulas, exemplos 1 e 2, CFG, interpretação de V(G) e faixas SEI</td><td>1.1 a 1.4</td></tr>
+      <tr><td>Validação de medição: definição, representação, critérios e exemplos</td><td>2.2</td></tr>
+      <tr><td>Validação de predição: definição, objetivos, métricas, exemplos</td><td>2.3 e 2.4</td></tr>
+      <tr><td>Resumo medição × predição</td><td>2.1 e 2.5</td></tr>
+      <tr><td>Roteiro de 5 passos, tipos de função, DET/RET/FTR</td><td>3.1 a 3.3</td></tr>
+      <tr><td>Matrizes de complexidade, pesos, PFNA</td><td>3.4 e 3.5</td></tr>
+      <tr><td>14 CGS, TDI, FA, PFA</td><td>3.6</td></tr>
+      <tr><td>Edu+: requisitos, ALI/AIE, armadilha, DET, RET, FTR, cálculo</td><td>3.7</td></tr>
+      <tr><td>Síntese, 3 exercícios e gabarito</td><td>1.5, 2.4, 3.8, revisão geral</td></tr>
+      <tr><td>Referências e bibliografia (McCabe, Fenton &amp; Pfleeger, Conte, SEI, IFPUG)</td><td>Citadas nos blocos relevantes. Os slides de bibliografia não são conteúdo de prova.</td></tr></table></div>
+    <p><small>Conteúdo marcado como “observação minha” (dicas de memorização, ponto neutro TDI = 35, conferência do exercício 1 pelo grafo) é acréscimo didático calculado a partir do PDF, sem informação nova de teoria.</small></p>
+  </div></details>
+  <footer>Fonte: Aula 6 · Prof. Danilo Maia · PUC Minas.</footer>
+</section>
+</main>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* theme */
+  var tb=$('#themeBtn');
+  tb.addEventListener('click',function(){
+    var r=document.documentElement,cur=r.getAttribute('data-theme');
+    if(!cur)cur=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+    var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);store('a6theme',n);
+  });
+  var st=store('a6theme');if(st)document.documentElement.setAttribute('data-theme',st);
+
+  /* progress */
+  var checks=[].slice.call(document.querySelectorAll('[data-done]'));
+  function prog(){
+    var n=checks.filter(function(c){return c.checked}).length;
+    $('#progBar').style.width=(n/checks.length*100)+'%';
+    $('#progTxt').textContent=n+' de '+checks.length+' blocos marcados como entendidos.';
+  }
+  checks.forEach(function(c){
+    c.checked=store('a6done'+c.dataset.done)==='1';
+    c.addEventListener('change',function(){store('a6done'+c.dataset.done,c.checked?'1':'0');prog()});
+  });prog();
+
+  /* V(G) */
+  function v(id){return parseFloat($(id).value)||0}
+  function band(x){
+    if(x<=10)return 'Função simples, baixo risco';
+    if(x<=20)return 'Moderadamente complexa, risco moderado';
+    if(x<=50)return 'Complexa, alto risco';
+    return 'Muito difícil de testar (instável)';
+  }
+  function vg(){
+    var a=v('#vgE')-v('#vgN')+2*v('#vgP'),b=v('#vgD')+1;
+    $('#vgOut').innerHTML='E − N + 2P = '+v('#vgE')+' − '+v('#vgN')+' + 2·'+v('#vgP')+' = <b>'+a+'</b><br>D + 1 = '+v('#vgD')+' + 1 = <b>'+b+'</b><br>'+
+      (a===b?'<span class="good">As duas fórmulas conferem.</span>':'<span class="bad">Valores diferentes: revise a contagem de nós, arestas ou decisões.</span>');
+  }
+  ['#vgE','#vgN','#vgP','#vgD'].forEach(function(i){$(i).addEventListener('input',vg)});vg();
+  function bd(){var x=v('#bandIn');$('#bandOut').innerHTML='V(G) = <b>'+x+'</b> → '+band(x)+(x>10?'<br><span class="bad">Acima do limite de 10 sugerido por McCabe: considere dividir a função.</span>':'')}
+  $('#bandIn').addEventListener('input',bd);bd();
+
+  /* MMRE */
+  var mmDef=[[100,125],[200,180],[300,400]],mm=mmDef.map(function(r){return r.slice()});
+  function mmRender(){
+    var tb=$('#mmTable tbody');tb.innerHTML='';
+    mm.forEach(function(r,i){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(i+1)+'</td><td><input type="number" data-i="'+i+'" data-k="0" value="'+r[0]+'" aria-label="Previsto projeto '+(i+1)+'"></td><td><input type="number" data-i="'+i+'" data-k="1" value="'+r[1]+'" aria-label="Real projeto '+(i+1)+'"></td><td class="num" id="mre'+i+'"></td>';
+      tb.appendChild(tr);
+    });
+    [].forEach.call(tb.querySelectorAll('input'),function(inp){inp.addEventListener('input',function(){mm[+inp.dataset.i][+inp.dataset.k]=parseFloat(inp.value)||0;mmCalc()})});
+    mmCalc();
+  }
+  function mmCalc(){
+    var s=0,ok=0,n=0;
+    mm.forEach(function(r,i){
+      var el=$('#mre'+i);if(!r[1]){el.textContent='—';return}
+      var m=Math.abs(r[1]-r[0])/r[1];s+=m;n++;if(m<=0.25+1e-9)ok++;el.textContent=m.toFixed(3);
+    });
+    if(!n){$('#mmOut').textContent='Informe valores reais maiores que zero.';return}
+    var mmre=s/n,pred=ok/n*100,acc=mmre<=0.25&&pred>=75;
+    $('#mmOut').innerHTML='MMRE = <b>'+mmre.toFixed(3)+'</b> '+(mmre<=0.25?'(≤ 0,25 ✓)':'(&gt; 0,25 ✗)')+'<br>PRED(25) = '+ok+'/'+n+' = <b>'+pred.toFixed(0)+'%</b> '+(pred>=75?'(≥ 75% ✓)':'(&lt; 75% ✗)')+'<br>'+(acc?'<span class="good">Modelo aceitável.</span>':'<span class="bad">Modelo não atende aos dois critérios.</span>');
+  }
+  $('#mmAdd').addEventListener('click',function(){mm.push([100,100]);mmRender()});
+  $('#mmReset').addEventListener('click',function(){mm=mmDef.map(function(r){return r.slice()});mmRender()});
+  mmRender();
+
+  /* PF classification */
+  var LV=['Baixa','Média','Alta'];
+  var MX=[[0,0,1],[0,1,2],[1,2,2]];
+  function bin(x,cuts){return x<cuts[0]?0:(x<cuts[1]?1:2)} /* cuts = start of 2nd & 3rd band */
+  var W={EE:[3,4,6],SE:[4,5,7],CE:[3,4,6],ALI:[7,10,15],AIE:[5,7,10]};
+  function fileCx(ret,det){var r=ret<=1?0:(ret<=5?1:2),d=det<20?0:(det<=50?1:2);return MX[r][d]}
+  function trCx(t,ftr,det){
+    if(t==='EE'){var f=ftr<=1?0:(ftr===2?1:2),d=det<=4?0:(det<=15?1:2);return MX[f][d]}
+    var f2=ftr<=1?0:(ftr<=3?1:2),d2=det<=5?0:(det<=19?1:2);return MX[f2][d2];
+  }
+  function fo(){var t=$('#fT').value,c=fileCx(v('#fR'),v('#fD'));$('#fOut').innerHTML=t+' com RET '+v('#fR')+' e DET '+v('#fD')+' → <b>'+LV[c]+'</b> → <b>'+W[t][c]+' PF</b>'}
+  ['#fT','#fR','#fD'].forEach(function(i){$(i).addEventListener('input',fo)});fo();
+  function to(){var t=$('#tT').value,c=trCx(t,v('#tF'),v('#tD'));$('#tOut').innerHTML=t+' com FTR '+v('#tF')+' e DET '+v('#tD')+' → <b>'+LV[c]+'</b> → <b>'+W[t][c]+' PF</b>'}
+  ['#tT','#tF','#tD'].forEach(function(i){$(i).addEventListener('input',to)});to();
+
+  /* PFNA / PFA */
+  var FPD={ALI:[10,2,0],AIE:[2,0,0],EE:[10,4,1],SE:[0,3,2],CE:[6,2,0]},fp={};
+  function fpLoad(){Object.keys(FPD).forEach(function(k){fp[k]=FPD[k].slice()});$('#fpTdi').value=32}
+  function fpRender(){
+    var tb=$('#fpTable tbody');tb.innerHTML='';
+    ['ALI','AIE','EE','SE','CE'].forEach(function(t){
+      var tr=document.createElement('tr'),h='<td><b>'+t+'</b></td>';
+      for(var i=0;i<3;i++)h+='<td class="c"><input type="number" min="0" data-t="'+t+'" data-i="'+i+'" value="'+fp[t][i]+'" aria-label="'+t+' '+LV[i]+'"><br><small>peso '+W[t][i]+'</small></td>';
+      h+='<td class="num" id="sub'+t+'"></td>';tr.innerHTML=h;tb.appendChild(tr);
+    });
+    [].forEach.call(tb.querySelectorAll('input'),function(inp){inp.addEventListener('input',function(){fp[inp.dataset.t][+inp.dataset.i]=Math.max(0,parseInt(inp.value,10)||0);fpCalc()})});
+    fpCalc();
+  }
+  function fpCalc(){
+    var tot=0;
+    Object.keys(fp).forEach(function(t){var s=0;for(var i=0;i<3;i++)s+=fp[t][i]*W[t][i];$('#sub'+t).textContent=s;tot+=s});
+    var tdi=Math.min(70,Math.max(0,parseFloat($('#fpTdi').value)||0)),fa=0.65+0.01*tdi,pfa=tot*fa;
+    $('#fpOut').innerHTML='PFNA = <b>'+tot+'</b><br>FA = 0,65 + 0,01 × '+tdi+' = <b>'+fa.toFixed(2).replace('.',',')+'</b><br>PFA = '+tot+' × '+fa.toFixed(2).replace('.',',')+' = '+pfa.toFixed(2).replace('.',',')+' ≈ <b>'+Math.round(pfa)+' PF</b>';
+  }
+  $('#fpTdi').addEventListener('input',fpCalc);
+  $('#fpReset').addEventListener('click',function(){fpLoad();fpRender()});
+  fpLoad();fpRender();
+
+  /* quiz */
+  var Q=[
+   ['Um grafo tem E = 11 arestas, N = 9 nós e P = 1. Qual é V(G)?',['3','4','5','20'],1,'V(G) = E − N + 2P = 11 − 9 + 2 = 4.'],
+   ['Uma função tem um if, um for, um while e uma condição com &&. Qual o V(G)?',['4','5','3','2'],1,'Decisões: if, for, while e && = 4. V(G) = D + 1 = 5. Os operadores && e || estão na lista de decisões do slide.'],
+   ['Quantos casos de teste bastam para a função void f(){ printf("Hello"); }?',['0','1','2','3'],1,'Sem decisões, V(G) = 0 + 1 = 1: um único caminho, um caso de teste.'],
+   ['Uma função tem V(G) = 23. Qual a avaliação?',['Simples, baixo risco','Risco moderado','Complexa, alto risco','Instável'],2,'21 a 50: complexa, alto risco. Acima de 50 seria muito difícil de testar (instável).'],
+   ['Qual afirmação sobre V(G) está correta?',['Mede o número de linhas do código','Mede a legibilidade','Mede a complexidade do fluxo de controle','Só vale para funções com laços'],2,'V(G) mede o fluxo de controle, não tamanho nem legibilidade.'],
+   ['McCabe sugere qual limite de V(G) por módulo?',['5','10','20','50'],1,'Limite sugerido: 10. Acima, considere dividir a função.'],
+   ['Uma métrica de complexidade dá o mesmo valor a um código trivial e a um código confuso. Qual conceito foi violado?',['Validação cruzada','PRED(25)','Condição de representação','Hold-out'],2,'Se A é percebido como mais complexo que B, deve valer M(A) > M(B). É validação de medição.'],
+   ['Comparar as estimativas de esforço do COCOMO com o esforço real dos projetos da empresa é:',['Validação de medição','Validação de predição','Validade de conteúdo','Repetibilidade'],1,'Compara previsto × real: validação de predição.'],
+   ['Qual NÃO é um objetivo da validação de predição?',['Precisão','Robustez','Generalização','Condição de representação'],3,'Os objetivos são precisão, robustez, generalização e escolha. Condição de representação pertence à validação de medição.'],
+   ['Real = 200 h, previsto = 150 h. O MRE e o enquadramento no PRED(25) são:',['0,33; fora','0,25; dentro','0,25; fora','0,50; fora'],1,'MRE = |200 − 150|/200 = 0,25. A regra é MRE ≤ 0,25, então entra.'],
+   ['Dois projetos: reais 100 h e 50 h, previstos 80 h e 75 h. O modelo é aceitável?',['Sim, MMRE 0,35 e PRED 100%','Não, MMRE 0,35 e PRED 50%','Sim, MMRE 0,20','Não, MMRE 0,25 e PRED 100%'],1,'MRE1 = 20/100 = 0,20; MRE2 = 25/50 = 0,50. MMRE = 0,35 (> 0,25). PRED(25) = 1/2 = 50% (< 75%). Reprovado nos dois critérios.'],
+   ['Qual combinação aceita o modelo segundo Conte et al. (1986)?',['MMRE ≥ 25% e PRED ≤ 75%','MMRE ≤ 25% e PRED(25) ≥ 75%','MMRE ≤ 75% e PRED ≥ 25%','Só MMRE ≤ 25%'],1,'Os dois critérios: MMRE ≤ 25% e PRED(25) ≥ 75%.'],
+   ['Dados lidos pelo sistema, mantidos por outra aplicação, são:',['ALI','AIE','EE','CE'],1,'AIE (arquivo de interface externo).'],
+   ['No Edu+, por que GATEWAY_PAGAMENTO não é AIE?',['Porque é interno','Porque o sistema não lê dados lógicos mantidos por ele; há transações que cruzam a fronteira','Porque tem muitos DET','Porque é uma CE'],1,'É armadilha do slide: viram SE (enviar cobrança) e EE (receber retorno).'],
+   ['Uma transação lê dados sem calcular nada e sem alterar ALI. Qual tipo?',['EE','SE','CE','AIE'],2,'Consulta Externa (CE).'],
+   ['ALI com 3 RET e 25 DET. Complexidade e peso?',['Baixa, 7','Média, 10','Alta, 15','Média, 7'],1,'RET 2 a 5, DET 20 a 50 → Média. ALI Média = 10.'],
+   ['EE com 2 FTR e 10 DET. Complexidade e peso?',['Baixa, 3','Média, 4','Alta, 6','Média, 5'],1,'EE: FTR 2 e DET 5 a 15 → Média. EE Média = 4.'],
+   ['SE com 4 FTR e 8 DET. Complexidade e peso?',['Média, 5','Alta, 6','Alta, 7','Baixa, 4'],2,'SE/CE: FTR 4+ e DET 6 a 19 → Alta. SE Alta = 7.'],
+   ['CE com 1 FTR e 25 DET. Complexidade e peso?',['Baixa, 3','Média, 4','Alta, 6','Média, 5'],1,'SE/CE: FTR 0 ou 1 e DET 20+ → Média. CE Média = 4.'],
+   ['No Edu+, quantos FTR tem a EE “Registrar Pagamento (retorno gw)”?',['1','2','3','4'],1,'Mantém PAGAMENTO e lê MATRICULA = 2. A mensagem do gateway é a entrada, não arquivo referenciado.'],
+   ['Sobre DET, qual é correto?',['IDs técnicos invisíveis ao usuário contam','Chaves estrangeiras de relacionamento contam','Cada linha de um grupo repetitivo conta','Só colunas físicas contam'],1,'FKs que estabelecem relacionamento contam. IDs técnicos invisíveis não contam, e grupos repetitivos contam pelos atributos, não pelas linhas.'],
+   ['Quantas categorias entram no somatório do PFNA?',['5','8','14','15'],3,'5 tipos × 3 níveis de complexidade = 15.'],
+   ['TDI = 50. Qual o FA?',['1,00','1,15','1,35','0,65'],1,'FA = 0,65 + 0,01 × 50 = 1,15.'],
+   ['PFNA = 150 e TDI = 40. Qual o PFA?',['150','157,5','165','142,5'],1,'FA = 0,65 + 0,40 = 1,05. PFA = 150 × 1,05 = 157,5.'],
+   ['Qual a faixa do FA?',['0 a 1','0,65 a 1,35','0,50 a 1,50','0 a 70'],1,'0,65 (TDI = 0) a 1,35 (TDI = 70), ou ±35%.'],
+   ['Qual a ordem dos 5 passos de PF?',['Classificar → identificar → PFNA → FA → PFA','Identificar → classificar → PFNA → avaliar CGS/FA → PFA','PFNA → identificar → classificar → PFA → FA','Identificar → FA → classificar → PFNA → PFA'],1,'Identificar funções, classificar (DET/RET/FTR), PFNA, 14 CGS (TDI e FA), PFA = PFNA × FA.']
+  ];
+  var correct=0,answered=0;
+  function quizBuild(){
+    correct=0;answered=0;var box=$('#quiz');box.innerHTML='';
+    Q.forEach(function(q,qi){
+      var d=document.createElement('div');d.className='q';
+      d.innerHTML='<div class="qn">Questão '+(qi+1)+'</div><div class="qt"></div>';
+      d.querySelector('.qt').innerHTML=q[0];
+      var opts=[];
+      q[1].forEach(function(t,oi){
+        var b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=t;opts.push(b);
+        b.addEventListener('click',function(){
+          opts.forEach(function(o,k){o.disabled=true;if(k===q[2])o.classList.add('right')});
+          if(oi!==q[2])b.classList.add('wrong'); else correct++;
+          answered++;
+          var e=document.createElement('div');e.className='expl';e.innerHTML=(oi===q[2]?'<b>Correto.</b> ':'<b>Resposta: '+q[1][q[2]]+'.</b> ')+q[3];d.appendChild(e);
+          $('#score').textContent='Acertos: '+correct+' / '+answered+' (de '+Q.length+')';
+        });
+        d.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    $('#score').textContent='Acertos: 0 / 0 (de '+Q.length+')';
+  }
+  $('#quizReset').addEventListener('click',function(){quizBuild();$('#bateria').scrollIntoView()});
+  quizBuild();
+})();
+</script>
+
+</body>
+</html>

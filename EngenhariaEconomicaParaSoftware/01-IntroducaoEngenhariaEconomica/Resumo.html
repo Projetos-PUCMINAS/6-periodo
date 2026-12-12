@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aula 3 — Introdução à Engenharia Econômica — Guia de Estudo</title>
+<style>
+:root{
+  --bg:#f4f6fb;
+  --panel:#ffffff;
+  --ink:#1b2340;
+  --ink-soft:#4b5470;
+  --brand:#0f5e4c;
+  --brand-2:#1a8a6f;
+  --brand-soft:#e3f4ee;
+  --gold:#e0a92d;
+  --gold-soft:#fdf3dd;
+  --green:#1f8a5f;
+  --green-soft:#e4f6ee;
+  --red:#c23b3b;
+  --red-soft:#fbe7e7;
+  --purple:#6a4c93;
+  --purple-soft:#efe7f7;
+  --border:#e1e6f0;
+  --radius:16px;
+  --shadow:0 4px 18px rgba(15,94,76,.08);
+  --maxw:900px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a17; --panel:#152420; --ink:#eef1fb; --ink-soft:#a9bdb6;
+    --brand:#6fd6b7; --brand-2:#4bbf9c; --brand-soft:#1b3a30; --gold:#f0c25a; --gold-soft:#2c2513;
+    --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+    --purple:#b79ce0; --purple-soft:#241a35; --border:#274a3f; --shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a17; --panel:#152420; --ink:#eef1fb; --ink-soft:#a9bdb6;
+  --brand:#6fd6b7; --brand-2:#4bbf9c; --brand-soft:#1b3a30; --gold:#f0c25a; --gold-soft:#2c2513;
+  --green:#5fd3a0; --green-soft:#12301f; --red:#f08a8a; --red-soft:#331717;
+  --purple:#b79ce0; --purple-soft:#241a35; --border:#274a3f; --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;
+  scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));
+}
+img,svg{max-width:100%;}
+::selection{background:var(--gold-soft);}
+
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:var(--brand); color:#fff;
+  padding:env(safe-area-inset-top,0px) 0 0 0;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.topbar-inner{
+  max-width:var(--maxw); margin:0 auto; padding:10px 16px;
+  display:flex; align-items:center; gap:10px; justify-content:space-between;
+}
+.brandline{display:flex; flex-direction:column; line-height:1.2;}
+.brandline b{font-size:14px;}
+.brandline span{font-size:11px; opacity:.85;}
+.progress-wrap{flex:1; max-width:160px; height:6px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin:0 8px;}
+.progress-bar{height:100%; width:0%; background:var(--gold); transition:width .3s;}
+.icon-btn{
+  background:rgba(255,255,255,.15); border:none; color:#fff; border-radius:10px;
+  width:34px; height:34px; font-size:16px; cursor:pointer; flex:none;
+}
+.icon-btn:active{transform:scale(.94);}
+
+.navstrip{
+  overflow-x:auto; white-space:nowrap; background:var(--brand-2);
+  -webkit-overflow-scrolling:touch;
+}
+.navstrip::-webkit-scrollbar{display:none;}
+.navstrip-inner{display:inline-flex; gap:6px; padding:8px 12px; max-width:var(--maxw); margin:0 auto;}
+.navchip{
+  display:inline-block; padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.12);
+  color:#fff; font-size:12.5px; text-decoration:none; white-space:nowrap; border:1px solid rgba(255,255,255,.18);
+}
+.navchip.done{background:var(--gold); color:#402d00; font-weight:700; border-color:transparent;}
+
+main{max-width:var(--maxw); margin:0 auto; padding:18px 14px 70px;}
+section.block{
+  scroll-margin-top:120px;
+  margin-bottom:34px;
+}
+.block-head{
+  display:flex; align-items:center; gap:10px; margin-bottom:6px;
+}
+.block-num{
+  background:var(--brand); color:#fff; font-weight:800; font-size:13px;
+  width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex:none;
+}
+.block-head h2{margin:0; font-size:19px; color:var(--brand);}
+.block-sub{color:var(--ink-soft); font-size:13.5px; margin:0 0 14px 40px;}
+
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.card h3{margin-top:0; font-size:16px; color:var(--brand);}
+.card h4{font-size:14.5px; color:var(--brand-2); margin:14px 0 6px;}
+.card p{margin:6px 0;}
+.lead{font-size:15.5px;}
+.small{font-size:12.5px; color:var(--ink-soft);}
+
+.tag{
+  display:inline-block; font-size:11px; font-weight:700; letter-spacing:.02em;
+  padding:3px 9px; border-radius:99px; margin:0 6px 6px 0; text-transform:uppercase;
+}
+.tag.simple{background:var(--green-soft); color:var(--green);}
+.tag.deep{background:var(--brand-soft); color:var(--brand-2);}
+.tag.exam{background:var(--gold-soft); color:#8a6800;}
+.tag.warn{background:var(--red-soft); color:var(--red);}
+.tag.confuse{background:var(--purple-soft); color:var(--purple);}
+
+.box{border-radius:14px; padding:14px 14px; margin:12px 0; border:1px solid transparent;}
+.box b.box-title{display:block; margin-bottom:6px; font-size:13.5px;}
+.box.simple{background:var(--green-soft); border-color:#bfe8d4;}
+.box.deep{background:var(--brand-soft); border-color:#bfe0d4;}
+.box.exam{background:var(--gold-soft); border-color:#f0dca0;}
+.box.warn{background:var(--red-soft); border-color:#f0c4c4;}
+.box.confuse{background:var(--purple-soft); border-color:#d9c9ef;}
+.box.why{background:var(--bg); border-color:var(--border);}
+
+details.acc{
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  margin:10px 0; overflow:hidden;
+}
+details.acc>summary{
+  list-style:none; cursor:pointer; padding:13px 14px; font-weight:700; font-size:14.5px;
+  display:flex; align-items:center; gap:8px; color:var(--brand); user-select:none;
+}
+details.acc>summary::-webkit-details-marker{display:none;}
+details.acc>summary::before{
+  content:"▸"; display:inline-block; transition:transform .18s; color:var(--gold); font-size:13px;
+}
+details.acc[open]>summary::before{transform:rotate(90deg);}
+details.acc .acc-body{padding:0 14px 14px; font-size:14.5px;}
+details.acc .acc-body p{margin:6px 0;}
+
+.tbl-wrap{overflow-x:auto; border-radius:12px; border:1px solid var(--border);}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:420px;}
+table th{background:var(--brand); color:#fff; text-align:left; padding:9px 10px; font-size:12.5px;}
+table td{padding:9px 10px; border-top:1px solid var(--border); vertical-align:top;}
+table tr:nth-child(even) td{background:var(--bg);}
+
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0; justify-content:center;}
+.flow-step{
+  background:var(--brand-soft); border:1.5px solid var(--brand-2); color:var(--brand);
+  border-radius:12px; padding:9px 12px; font-size:12.5px; font-weight:700; text-align:center; min-width:88px;
+}
+.flow-step.gold{background:var(--gold-soft); border-color:var(--gold); color:#8a6800;}
+.flow-step.green{background:var(--green-soft); border-color:var(--green); color:var(--green);}
+.flow-step.red{background:var(--red-soft); border-color:var(--red); color:var(--red);}
+.flow-arrow{color:var(--ink-soft); font-size:18px; font-weight:700;}
+.flow-vert{flex-direction:column; align-items:stretch;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+@media (max-width:520px){.grid2{grid-template-columns:1fr;}}
+.mini-card{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:13px;}
+.mini-card b{color:var(--brand);}
+
+.recall{
+  background:var(--panel); border:2px solid var(--brand); border-radius:14px; padding:14px; margin:16px 0;
+}
+.recall b.recall-title{color:var(--brand); font-size:14px; display:flex; align-items:center; gap:6px;}
+.recall ul{margin:8px 0 0; padding-left:20px; font-size:13.5px;}
+.recall li{margin-bottom:5px;}
+
+.quiz{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin:12px 0;}
+.quiz p.q{font-weight:700; font-size:14px; margin:0 0 10px;}
+.quiz .opts{display:flex; flex-direction:column; gap:7px;}
+.opt-btn{
+  text-align:left; background:var(--bg); border:1.5px solid var(--border); border-radius:10px;
+  padding:9px 11px; font-size:13.5px; cursor:pointer; color:var(--ink); font-family:inherit;
+}
+.opt-btn:active{transform:scale(.99);}
+.opt-btn.correct{background:var(--green-soft); border-color:var(--green); font-weight:700;}
+.opt-btn.wrong{background:var(--red-soft); border-color:var(--red);}
+.opt-btn[disabled]{cursor:default;}
+.feedback{margin-top:9px; font-size:13px; padding:8px 10px; border-radius:8px; display:none;}
+.feedback.show{display:block;}
+.feedback.ok{background:var(--green-soft); color:var(--green);}
+.feedback.bad{background:var(--red-soft); color:var(--red);}
+
+.block-review{
+  background:var(--brand); color:#fff; border-radius:14px; padding:14px 16px; margin-top:14px;
+}
+.block-review b{display:block; margin-bottom:6px; font-size:13.5px; color:var(--gold);}
+.block-review p{margin:4px 0; font-size:13.5px;}
+
+.tabbar{display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; -webkit-overflow-scrolling:touch;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tabbtn{
+  flex:none; background:var(--panel); border:1px solid var(--border); color:var(--ink-soft);
+  padding:9px 13px; border-radius:99px; font-size:13px; font-weight:700; cursor:pointer;
+}
+.tabbtn.active{background:var(--brand); color:#fff; border-color:var(--brand);}
+.tabpane{display:none;}
+.tabpane.active{display:block;}
+
+.timeline{border-left:3px solid var(--brand-2); margin-left:8px; padding-left:16px;}
+.tl-item{position:relative; margin-bottom:16px;}
+.tl-item::before{
+  content:""; position:absolute; left:-21.5px; top:4px; width:11px; height:11px; border-radius:50%;
+  background:var(--gold); border:2px solid var(--brand);
+}
+.tl-item h4{margin:0 0 4px;}
+
+footer.credits{text-align:center; color:var(--ink-soft); font-size:12px; padding:20px 14px 40px;}
+
+.fab{
+  position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:60;
+  background:var(--gold); color:#402d00; border:none; width:46px; height:46px; border-radius:50%;
+  font-size:18px; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer;
+}
+
+h1.title{font-size:22px; color:var(--brand); margin:6px 0 2px;}
+.subtitle{color:var(--ink-soft); font-size:14px; margin:0 0 18px;}
+hr.sep{border:none; border-top:1px dashed var(--border); margin:22px 0;}
+sup{font-size:70%;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandline"><b>💼 Introdução à Eng. Econômica</b><span>Aula 3 · guia de estudo</span></div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <button class="icon-btn" id="themeBtn" title="Alternar tema" onclick="toggleTheme()">🌓</button>
+  </div>
+  <div class="navstrip"><div class="navstrip-inner" id="navstripInner">
+    <a class="navchip" data-target="intro" href="#intro">Início</a>
+    <a class="navchip" data-target="b1" href="#b1">1. Economia</a>
+    <a class="navchip" data-target="b2" href="#b2">2. Eng. Software</a>
+    <a class="navchip" data-target="b3" href="#b3">3. Mercado BR</a>
+    <a class="navchip" data-target="b4" href="#b4">4. Econ. p/ Software</a>
+    <a class="navchip" data-target="b5" href="#b5">5. Objetivos</a>
+    <a class="navchip" data-target="final" href="#final">🏁 Revisão Final</a>
+  </div></div>
+</div>
+<main>
+
+<section class="block" id="intro">
+  <h1 class="title">Aula 3 — Introdução à Engenharia Econômica 👋</h1>
+  <p class="subtitle">Engenharia Econômica para Software · Profa. Michelle Hanne Soares de Andrade · PUC Minas, 6º período</p>
+  <div class="card">
+    <h3>Sobre este guia</h3>
+    <p class="lead">Cobre os <b>17 slides</b> da Aula 3, na ordem do professor. É uma aula <b>conceitual e curta</b>: não tem fórmula nem conta. O que cai é entender as <b>ideias</b> (economia material × humana, iceberg de custos, o que é economia para software) e lembrar de alguns <b>números e nomes</b>.</p>
+    <div class="grid2">
+      <div class="mini-card"><b>🟢 Simples</b><br>a ideia em linguagem do dia a dia.</div>
+      <div class="mini-card"><b>🔵 Aprofundando</b><br>o que o slide diz, com mais detalhe.</div>
+      <div class="mini-card"><b>🟡 Cai na prova</b><br>o que vale memorizar.</div>
+      <div class="mini-card"><b>🟣 Não confunda</b><br>pares parecidos.</div>
+    </div>
+    <div class="box why"><b class="box-title">Como separo o que é da aula do que é meu</b>
+      Tudo que vem dos slides leva <span class="tag simple">slide</span>. O que eu acrescentei para ajudar a entender (exemplos, analogias) leva <span class="tag confuse">Complemento</span> e <b>não é do professor</b>.</div>
+  </div>
+  <div class="card">
+    <h3>Mapa da aula</h3>
+    <div class="flow flow-vert" style="align-items:stretch">
+      <div class="flow-step gold">1. Considerações gerais sobre Economia (slides 3–7)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">2. Engenharia de Software: o que é e por que importa (8–10)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">3. Mercado Brasileiro de Software (11–13)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step">4. O que é Economia para Software (14–15)</div>
+      <div class="flow-arrow" style="text-align:center">⬇</div>
+      <div class="flow-step red">5. Objetivos da disciplina e referências (16–17)</div>
+    </div>
+  </div>
+</section>
+<hr class="sep">
+
+<section class="block" id="b1"><div class="block-head"><div class="block-num">1</div><h2>Considerações gerais sobre Economia</h2></div><p class="block-sub">Slides 3 a 7 · material-economics × human-economics</p>
+
+<div class="card">
+  <span class="tag simple">Simples</span>
+  <p class="lead">Há duas formas de olhar para a economia. A <b>clássica</b> (<i>material-economics</i>) só olha para números e dinheiro: decidiu bem quem lucrou mais. A <b>humana</b> (<i>human-economics</i>) também leva em conta as <b>pessoas</b>: como a decisão afeta o trabalho, a satisfação e as relações. A Engenharia Econômica para Software <b>escolhe a segunda</b>, sem jogar fora os números.</p>
+</div>
+<div class="card">
+  <span class="tag deep">Aprofundando</span> <span class="tag simple">slide</span>
+  <h4>Abordagem clássica (material-economics)</h4>
+  <ul>
+    <li>Abordagem <b>puramente quantitativa</b> para a tomada de decisões econômicas.</li>
+    <li>Iniciada por <b>Adam Smith</b> e outros pensadores nos <b>séculos XVIII e XIX</b>.</li>
+    <li>Refinada em uma disciplina formal por <b>John Keynes</b> e outros economistas do <b>século XX</b>.</li>
+  </ul>
+  <div class="flow">
+    <div class="flow-step">Séc. XVIII–XIX<br>Adam Smith</div><div class="flow-arrow">➜</div>
+    <div class="flow-step gold">Séc. XX<br>John Keynes<br>(disciplina formal)</div>
+  </div>
+  <h4>Princípios principais</h4>
+  <div class="grid2">
+    <div class="mini-card"><b>1.</b> Todo critério de decisão pode ser expresso em <b>unidades monetárias</b>.</div>
+    <div class="mini-card"><b>2.</b> As organizações devem produzir decisões que <b>maximizem seus lucros</b>.</div>
+  </div>
+  <h4>Vantagens</h4>
+  <ul>
+    <li>Torna os problemas de decisão <b>relativamente simples</b> de analisar e resolver.</li>
+    <li>Fica <b>fácil planejar e controlar</b> as atividades.</li>
+  </ul>
+  <div class="box simple"><b class="box-title">Por que isso é "simples"? <span class="tag confuse">Complemento · lógica</span></b>
+  Se tudo vira dinheiro, qualquer escolha vira uma comparação de números. Esse é o ganho (clareza) e, como vamos ver, também o limite (o que não vira dinheiro fica de fora).</div>
+</div>
+<div class="card">
+  <span class="tag deep">A premissa por trás</span> <span class="tag simple">slide</span>
+  <p>A abordagem se baseia na premissa de que, <b>se pessoas e organizações agirem de acordo com esses princípios, o maior número de pessoas será beneficiado</b>. Os slides ilustram com duas ideias:</p>
+  <div class="grid2">
+    <div class="mini-card"><b>"Mão invisível"</b><br>Adam Smith</div>
+    <div class="mini-card"><b>"What is good for General Motors is good for the United States."</b><br>Charles Wilson</div>
+  </div>
+</div>
+<div class="card">
+  <span class="tag warn">Crítica</span> <span class="tag simple">slide</span>
+  <h3>A premissa foi, e é, contestada</h3>
+  <p>Segundo o slide, ela leva a <b>consequências danosas no longo prazo</b>:</p>
+  <ul>
+    <li>esgotamento de <b>recursos naturais</b> limitados;</li>
+    <li>degradação da <b>qualidade ambiental</b>;</li>
+    <li>pessoas em <b>situações de trabalho frustrantes e sem propósito</b>.</li>
+  </ul>
+  <h4>O que está mudando (tendência global)</h4>
+  <div class="flow flow-vert" style="align-items:stretch">
+    <div class="flow-step">Economia menos voltada à <b>produção primária e industrial</b></div>
+    <div class="flow-arrow" style="text-align:center">⬇</div>
+    <div class="flow-step green">Economia mais orientada a <b>serviço</b></div>
+    <div class="flow-arrow" style="text-align:center">⬇</div>
+    <div class="flow-step gold">Objetivo básico de um serviço: <b>satisfazer as pessoas</b></div>
+    <div class="flow-arrow" style="text-align:center">⬇</div>
+    <div class="flow-step red">A economia material deve ser <b>estendida</b> para incluir as <b>relações humanas</b> na avaliação da efetividade de um serviço</div>
+  </div>
+</div>
+<div class="card">
+  <span class="tag deep">Onde entra a Engenharia de Software</span> <span class="tag simple">slide</span>
+  <ul>
+    <li>A Engenharia de Software tem <b>papel central na transição</b> para a economia orientada a serviços.</li>
+    <li>A Engenharia Econômica para Software <b>enfatiza a abordagem humana (human-economics)</b>: estende a economia material considerando as <b>relações humanas qualitativas</b> nas decisões econômicas.</li>
+    <li>O avanço da tecnologia <b>transferiu o poder das corporações para os consumidores</b>. Por isso é essencial focar na <b>qualidade dos produtos</b> e investir em uma nova categoria de profissionais que unem <b>conhecimento técnico, tino comercial e criatividade sem limites</b>.</li>
+  </ul>
+  <div class="box exam"><b class="box-title">🟡 Cai na prova</b>
+  "Estende" é a palavra-chave: a human-economics <b>não descarta</b> a economia material, ela <b>estende</b> com o lado qualitativo/humano.</div>
+</div>
+<div class="card">
+  <span class="tag deep">Exemplo do slide 7: valor de marca</span> <span class="tag simple">slide</span>
+  <p>O slide cita a pesquisa da <b>Brand Finance (Global 500 2024)</b>, com comentário de <b>David Haigh</b> (presidente e CEO): a <b>Apple</b> aumentou o valor da marca por <b>diversificação estratégica e premiumização</b>, saindo da forte dependência do iPhone para wearables e serviços (como assinaturas da Apple TV). <b>Mais de 50%</b> dos entrevistados reconheceram a Apple como <b>cara, mas que vale o preço</b>, o que reforça a capacidade de cobrar <b>preço premium</b>.</p>
+  <p>O slide mostra o ranking <i>World's 25 Most Valuable Brands 2024</i>, com a Apple em 1º (US$ 516,6 bi), Microsoft em 2º (US$ 340,4 bi) e Google em 3º (US$ 333,4 bi).</p>
+  <div class="box simple"><b class="box-title">Para que serve esse exemplo? <span class="tag confuse">Complemento · lógica</span></b>
+  O slide não explica a ligação, mas ela faz sentido: o valor da Apple vem de algo que <b>não cabe só no custo</b> (percepção de qualidade, marca). É um caso em que olhar "só o dinheiro direto" não explica o valor.</div>
+</div>
+
+<div class="card"><h3>🙋 Eu preciso saber isso</h3><p class="small">Responda de cabeça antes de clicar.</p><div class="quiz" data-quiz>
+<p class="q">Qual é a característica central da abordagem clássica (material-economics)?</p>
+<div class="opts"><button class="opt-btn" data-correct="true">É puramente quantitativa e expressa os critérios de decisão em unidades monetárias</button>
+<button class="opt-btn" data-correct="false">Prioriza as relações humanas qualitativas</button>
+<button class="opt-btn" data-correct="false">Foi criada no século XXI para serviços</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Slides: abordagem puramente quantitativa; todo critério de decisão pode ser expresso em unidades monetárias; organizações maximizam lucros.</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">O que a human-economics faz em relação à economia material?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">Substitui totalmente</button>
+<button class="opt-btn" data-correct="true">Estende, considerando relações humanas qualitativas</button>
+<button class="opt-btn" data-correct="false">Ignora o lucro</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">O slide diz que a Engenharia Econômica para Software <b>estende</b> a economia material com as relações humanas qualitativas. Não é substituição.</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">Qual NÃO é consequência danosa de longo prazo citada no slide?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">Esgotamento de recursos naturais</button>
+<button class="opt-btn" data-correct="true">Aumento do número de desenvolvedores</button>
+<button class="opt-btn" data-correct="false">Trabalho frustrante e sem propósito</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">As três citadas: recursos naturais, qualidade ambiental e trabalho frustrante/sem propósito.</div></details>
+</div></div>
+<div class="block-review"><b>🔁 Revisão curta</b><p>Clássica = números/dinheiro (Smith → Keynes). Humana = números <b>+</b> pessoas. A premissa clássica é contestada. A economia caminha para <b>serviços</b>, cujo objetivo é <b>satisfazer pessoas</b>.</p></div>
+</section><hr class="sep">
+<section class="block" id="b2"><div class="block-head"><div class="block-num">2</div><h2>Engenharia de Software</h2></div><p class="block-sub">Slides 8 a 10 · definições, atributos, desafios e importância</p>
+
+<div class="card">
+  <span class="tag simple">Simples</span>
+  <p class="lead">Engenharia de Software é tratar a produção de software como uma <b>engenharia</b>: com método e organização, do começo (ideia) ao fim (operação e manutenção). A aula defende que isso <b>sai mais barato no longo prazo</b> do que programar "no improviso".</p>
+</div>
+<div class="card">
+  <span class="tag deep">Aprofundando</span> <span class="tag simple">slide</span>
+  <h4>O que é?</h4>
+  <div class="tbl-wrap"><table>
+    <tr><th>Autor</th><th>Definição</th></tr>
+    <tr><td><b>Sommerville</b></td><td>Disciplina da engenharia que se preocupa com os <b>aspectos da produção de software</b>, desde a <b>concepção inicial até a operação e manutenção</b>.</td></tr>
+    <tr><td><b>Boehm</b></td><td>Aplicação da <b>ciência e da matemática</b> para tornar úteis ao homem as capacidades dos equipamentos de computação, por meio de <b>programas, procedimentos e documentação</b>.</td></tr>
+  </table></div>
+  <h4>Atributos de um bom software (Sommerville)</h4>
+  <div class="flow">
+    <div class="flow-step green">Funcionalidade e desempenho necessários</div>
+    <div class="flow-step green">Manutenível</div>
+    <div class="flow-step green">Usável</div>
+  </div>
+  <h4>Principais desafios</h4>
+  <ul>
+    <li>Lidar com a <b>crescente diversidade</b>;</li>
+    <li>atender demandas por <b>menores prazos de entrega</b>;</li>
+    <li>desenvolver software <b>confiável</b>.</li>
+  </ul>
+  <h4>Como lidar?</h4>
+  <p>Adotando uma <b>abordagem sistemática e organizada</b> para o trabalho, que muitas vezes é a maneira mais eficaz de produzir software de alta qualidade.</p>
+</div>
+<div class="card">
+  <span class="tag deep">Importância</span> <span class="tag simple">slide</span>
+  <ul>
+    <li>Indivíduos e sociedade dependem cada vez mais de <b>sistemas de software avançados</b>: precisamos produzir sistemas <b>confiáveis, de forma econômica e rápida</b>.</li>
+    <li>Em geral é <b>mais barato, no longo prazo</b>, usar métodos e técnicas de engenharia de software em sistemas profissionais do que só "escrever programas" como projeto pessoal.</li>
+    <li><b>Não usar</b> método de engenharia de software leva a <b>custos mais altos</b> de <b>teste, garantia de qualidade e manutenção de longo prazo</b>.</li>
+  </ul>
+  <h4>As 3 frases-destaque do slide 10</h4>
+  <div class="flow flow-vert" style="align-items:stretch">
+    <div class="flow-step gold">A maneira como o projeto é conduzido <b>determina o custo e a qualidade</b> do software produzido.</div>
+    <div class="flow-step">Software é um item <b>cada vez mais caro</b>.</div>
+    <div class="flow-step">Software tem um <b>grande e crescente impacto no bem-estar humano</b>.</div>
+  </div>
+  <div class="box why"><b class="box-title">Conexão com o bloco 1 <span class="tag confuse">Complemento · lógica</span></b>
+  Se software é caro e afeta o bem-estar humano, decidir <b>bem</b> sobre ele exige olhar custo (economia material) <b>e</b> pessoas (human-economics). É a ponte entre os dois blocos.</div>
+</div>
+<div class="card">
+  <span class="tag confuse">Não confunda</span>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th>Sommerville</th><th>Boehm</th></tr>
+    <tr><td><b>Foco da definição</b></td><td>Todo o <b>ciclo</b>: concepção → operação → manutenção</td><td><b>Ciência e matemática</b> aplicadas; programas, procedimentos e documentação</td></tr>
+    <tr><td><b>Também aparece em</b></td><td>Atributos de bom software (funcionalidade, desempenho, manutenível, usável)</td><td>Referência da disciplina (<i>Software Engineering Economics</i>, 1981)</td></tr>
+  </table></div>
+
+</div>
+
+<div class="card"><h3>🙋 Eu preciso saber isso</h3><p class="small">Responda de cabeça antes de clicar.</p><div class="quiz" data-quiz>
+<p class="q">Quem definiu a Engenharia de Software como 'aplicação da ciência e da matemática ... por meio de programas, procedimentos e documentação'?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">Sommerville</button>
+<button class="opt-btn" data-correct="true">Boehm</button>
+<button class="opt-btn" data-correct="false">Adam Smith</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Boehm. A definição de Sommerville fala em aspectos da produção, da concepção à operação e manutenção.</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">Segundo o slide, o que acontece ao NÃO usar métodos de engenharia de software em sistemas profissionais?</p>
+<div class="opts"><button class="opt-btn" data-correct="true">Os custos de teste, garantia de qualidade e manutenção de longo prazo ficam mais altos</button>
+<button class="opt-btn" data-correct="false">O software fica mais rápido</button>
+<button class="opt-btn" data-correct="false">Não muda nada no custo total</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">O slide diz que não usar método leva a custos mais altos de teste, garantia de qualidade e manutenção no longo prazo.</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">Quais são os atributos de um bom software, segundo Sommerville?</p>
+<div class="opts"><button class="opt-btn" data-correct="true">Funcionalidade e desempenho necessários, manutenibilidade e usabilidade</button>
+<button class="opt-btn" data-correct="false">Baixo custo, alto lucro e marca forte</button>
+<button class="opt-btn" data-correct="false">Código curto, rápido e comentado</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Funcionalidade e desempenho necessários, manutenível e usável.</div></details>
+</div></div>
+<div class="block-review"><b>🔁 Revisão curta</b><p>Sommerville: concepção → operação/manutenção. Boehm: ciência + matemática. Desafios: <b>diversidade, prazos menores, confiabilidade</b>. A forma de conduzir o projeto <b>determina custo e qualidade</b>.</p></div>
+</section><hr class="sep">
+<section class="block" id="b3"><div class="block-head"><div class="block-num">3</div><h2>Mercado Brasileiro de Software</h2></div><p class="block-sub">Slides 11 a 13 · dados da ABES (fonte citada: abes.com.br)</p>
+
+<div class="card">
+  <span class="tag simple">Simples</span>
+  <p class="lead">Esses três slides mostram o <b>tamanho do mercado</b> para provar que software é um assunto econômico de peso. A fonte é a <b>ABES</b> (associação brasileira das empresas de software), com dados da <b>IDC</b>. O número para guardar: <b>US$ 49,8 bilhões</b> de investimento em TI no Brasil em 2023.</p>
+</div>
+<div class="card">
+  <span class="tag deep">Slide 11</span> <span class="tag simple">slide</span>
+  <p>Capas de duas publicações da ABES: <b>"Mercado Brasileiro de Software: Panorama e Tendências" (2023)</b> e <b>"Brazilian Software Market: Scenario &amp; Trends 2024"</b> (ABES + IDC).</p>
+  <span class="tag deep">Slide 12</span> <span class="tag simple">slide</span>
+  <p>Figura <i>"Turning challenges into opportunities in"</i> com <b>9 temas</b> da ABES:</p>
+  <div class="grid2">
+    <div class="mini-card">Business development</div>
+    <div class="mini-card">Smart cities</div>
+    <div class="mini-card">Innovation and digital transformation</div>
+    <div class="mini-card">Compliance</div>
+    <div class="mini-card">Artificial intelligence</div>
+    <div class="mini-card">People and the future of work</div>
+    <div class="mini-card">Startups</div>
+    <div class="mini-card">ESG (Environmental, Social, and Governance)</div>
+    <div class="mini-card">Business environment</div>
+  </div>
+  <p class="small">São 9 itens no desenho (5 à esquerda, 4 à direita). Para a prova, o que vale é reconhecer os temas, não a contagem.</p>
+</div>
+<div class="card">
+  <span class="tag deep">Slide 13 · o dado numérico</span> <span class="tag simple">slide</span>
+  <h3>Investimentos em TI no Brasil em 2023 (software, hardware e serviços)</h3>
+  <p><b>Total: US$ 49,8 bilhões</b> (mercado interno, excluindo exportação). Fonte da imagem: IDC, Worldwide Black Book, Q1 2024.</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Categoria</th><th>Valor</th><th>% (slide)</th></tr>
+    <tr><td><b>Hardware</b></td><td>US$ 23,9 bi</td><td>47,9%</td></tr>
+    <tr><td><b>Software</b></td><td>US$ 15,0 bi</td><td>30,2%</td></tr>
+    <tr><td><b>Serviços</b></td><td>US$ 10,9 bi</td><td>21,9%</td></tr>
+    <tr><td><b>Total</b></td><td>US$ 49,8 bi</td><td>—</td></tr>
+  </table></div>
+  <div class="box warn"><b class="box-title">⚠️ Conferência dos números <span class="tag confuse">Complemento</span></b>
+  23,9 + 15,0 + 10,9 = <b>49,8</b> ✔. Os percentuais do slide somam 100,0% (47,9 + 30,2 + 21,9), mas se você dividir os valores você obtém ~48,0%, ~30,1% e ~21,9% (arredondamentos da fonte). Se a prova citar, use os do slide.</div>
+  <div class="box exam"><b class="box-title">🟡 Cai na prova</b>
+  Ordem do maior para o menor: <b>hardware → software → serviços</b>. Software representa <b>cerca de 30%</b> do investimento em TI nesse recorte (e não a maior parte).</div>
+</div>
+
+<div class="card"><h3>🙋 Eu preciso saber isso</h3><p class="small">Responda de cabeça antes de clicar.</p><div class="quiz" data-quiz>
+<p class="q">Qual foi o investimento total em TI no Brasil em 2023, segundo o slide (mercado interno, sem exportação)?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">US$ 15,0 bilhões</button>
+<button class="opt-btn" data-correct="true">US$ 49,8 bilhões</button>
+<button class="opt-btn" data-correct="false">US$ 23,9 bilhões</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">US$ 49,8 bi, divididos em hardware (23,9), software (15,0) e serviços (10,9).</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">Qual categoria teve a maior fatia do investimento em TI em 2023?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">Software</button>
+<button class="opt-btn" data-correct="false">Serviços</button>
+<button class="opt-btn" data-correct="true">Hardware</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Hardware: US$ 23,9 bi (47,9%). Software ficou com US$ 15,0 bi (30,2%).</div></details>
+</div></div>
+<div class="block-review"><b>🔁 Revisão curta</b><p><b>49,8</b> = 23,9 (HW) + 15,0 (SW) + 10,9 (serviços). Fonte: ABES/IDC. Hardware ≈ 48%, software ≈ 30%, serviços ≈ 22%.</p></div>
+</section><hr class="sep">
+<section class="block" id="b4"><div class="block-head"><div class="block-num">4</div><h2>O que é Economia para Software?</h2></div><p class="block-sub">Slides 14 e 15 · definição e o iceberg de custos</p>
+
+<div class="card">
+  <span class="tag simple">Simples</span>
+  <p class="lead">É uma área que tenta <b>melhorar o desenho e a engenharia de software</b> levando em conta <b>questões econômicas</b>. E o recado do iceberg: o preço da licença é só a <b>pontinha</b>; o grosso do custo está <b>embaixo d'água</b>.</p>
+</div>
+<div class="card">
+  <span class="tag deep">Definição</span> <span class="tag simple">slide</span>
+  <div class="box exam"><b class="box-title">📌 Definição (decore as palavras-chave)</b>
+  "É uma área de conhecimento que objetiva trazer <b>melhorias ao desenho e à engenharia de software</b> através da consideração de questões que envolvem <b>produto, processo, programa, portfólio e política</b>."</div>
+  <div class="flow">
+    <div class="flow-step gold">Produto</div>
+    <div class="flow-step gold">Processo</div>
+    <div class="flow-step gold">Programa</div>
+    <div class="flow-step gold">Portfólio</div>
+    <div class="flow-step gold">Política</div>
+  </div>
+  <p class="small">Todos começam com <b>P</b>: é uma boa pista para lembrar da lista <span class="tag confuse">Complemento · truque de memória</span>. O slide não explica cada um; se a prova pedir, a resposta esperada é o nome dos cinco itens.</p>
+  <div class="box why"><b class="box-title">Não vá além do slide</b>
+  O material <b>não define</b> "programa", "portfólio" e "política" separadamente nesta aula. Não invente definições: só os cinco nomes estão no slide.</div>
+</div>
+<div class="card">
+  <span class="tag deep">O iceberg de custos</span> <span class="tag simple">slide 15</span>
+  <div class="flow flow-vert" style="align-items:stretch">
+    <div class="flow-step green"><b>Acima da água: menos de 10%</b><br>Custos de <b>licença e assinatura</b> do software</div>
+    <div class="flow-arrow" style="text-align:center">⬇ (linha d'água)</div>
+    <div class="flow-step red"><b>Abaixo da água: mais de 90%</b><br>Todo o resto</div>
+  </div>
+  <h4>O que está embaixo d'água (lista do slide, traduzida)</h4>
+  <div class="grid2">
+    <div class="mini-card">Hardware e rede</div>
+    <div class="mini-card">Paradas (planejadas e não planejadas)</div>
+    <div class="mini-card">Atualizações (upgrades)</div>
+    <div class="mini-card">Penalidades de SLA</div>
+    <div class="mini-card">Implantação (deployment)</div>
+    <div class="mini-card">Suporte operacional (dia a dia)</div>
+    <div class="mini-card">Custos de desempenho</div>
+    <div class="mini-card">Seleção do fornecedor do software</div>
+    <div class="mini-card">Análise de requisitos</div>
+    <div class="mini-card">Treinamento (desenvolvedor, administrador e usuário final)</div>
+    <div class="mini-card">Projeto e desenvolvimento da aplicação</div>
+    <div class="mini-card">Integração com outros sistemas</div>
+    <div class="mini-card">Testes de qualidade, aceitação do usuário e outros</div>
+    <div class="mini-card">Melhorias e correção de bugs</div>
+    <div class="mini-card">Custos de substituição</div>
+    <div class="mini-card">Outros riscos (inclusive violações de segurança)</div>
+  </div>
+  <p class="small">São <b>16</b> itens na lista do slide (o slide está em inglês; a tradução é minha). Não precisa decorar todos, mas entender os <b>grupos</b>.</p>
+  <h4>Agrupando para lembrar <span class="tag confuse">Complemento · agrupamento meu</span></h4>
+  <div class="tbl-wrap"><table>
+    <tr><th>Grupo</th><th>Itens do slide</th></tr>
+    <tr><td><b>Infraestrutura e operação</b></td><td>Hardware/rede, paradas, upgrades, suporte operacional, desempenho, SLA</td></tr>
+    <tr><td><b>Antes e durante a construção</b></td><td>Seleção do fornecedor, análise de requisitos, projeto e desenvolvimento, integração, testes/aceitação, implantação</td></tr>
+    <tr><td><b>Pessoas</b></td><td>Treinamento</td></tr>
+    <tr><td><b>Depois</b></td><td>Melhorias e bugs, substituição</td></tr>
+    <tr><td><b>Risco</b></td><td>Outros riscos, inclusive segurança</td></tr>
+  </table></div>
+  <div class="box exam"><b class="box-title">🟡 Cai na prova</b>
+  O número é <b>&lt;10% × &gt;90%</b>. O erro típico é dizer que a licença é a maior parte. Pergunta clássica: "o preço de licença representa que fatia do custo total?" → <b>menos de 10%</b>.</div>
+  <div class="box why"><b class="box-title">Por que isso importa para a disciplina? <span class="tag confuse">Complemento · lógica</span></b>
+  Se você só comparar o preço de dois softwares, decide mal. É por isso que existem as técnicas de estimativa, business case e análise de viabilidade das próximas aulas.</div>
+</div>
+
+<div class="card"><h3>🙋 Eu preciso saber isso</h3><p class="small">Responda de cabeça antes de clicar.</p><div class="quiz" data-quiz>
+<p class="q">Quais cinco elementos o slide cita na definição de Economia para Software?</p>
+<div class="opts"><button class="opt-btn" data-correct="true">Produto, processo, programa, portfólio e política</button>
+<button class="opt-btn" data-correct="false">Preço, prazo, pessoas, projeto e plano</button>
+<button class="opt-btn" data-correct="false">Planejamento, produção, pessoas, patrimônio e propaganda</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">A definição cita: produto, processo, programa, portfólio e política.</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">No iceberg, que fatia do custo corresponde às licenças e assinaturas?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">Mais de 90%</button>
+<button class="opt-btn" data-correct="false">Cerca de 50%</button>
+<button class="opt-btn" data-correct="true">Menos de 10%</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Licença e assinatura é a ponta: menos de 10%. Mais de 90% está submerso.</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">Qual item NÃO aparece na lista de custos do iceberg?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">Treinamento</button>
+<button class="opt-btn" data-correct="false">Penalidades de SLA</button>
+<button class="opt-btn" data-correct="true">Lucro da empresa fornecedora</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Treinamento e penalidades de SLA estão na lista. Lucro do fornecedor não foi citado.</div></details>
+</div></div>
+<div class="block-review"><b>🔁 Revisão curta</b><p>Definição → <b>5 P</b>: produto, processo, programa, portfólio, política. Iceberg: licença <b>&lt;10%</b>, resto <b>&gt;90%</b>.</p></div>
+</section><hr class="sep">
+<section class="block" id="b5"><div class="block-head"><div class="block-num">5</div><h2>Objetivos da disciplina e referências</h2></div><p class="block-sub">Slides 16 e 17 · o que você deve saber fazer ao final</p>
+
+<div class="card">
+  <span class="tag simple">Simples</span>
+  <p class="lead">O slide 16 é praticamente o <b>roteiro das próximas aulas</b>. Cada objetivo vira um bloco de matéria.</p>
+</div>
+<div class="card">
+  <span class="tag deep">Objetivos</span> <span class="tag simple">slide</span>
+  <div class="tbl-wrap"><table>
+    <tr><th>#</th><th>Objetivo (slide)</th><th>Onde aparece depois <span class="tag confuse">Complemento</span></th></tr>
+    <tr><td>1</td><td>Compreender as <b>questões econômicas</b> da economia do software.</td><td>Esta aula</td></tr>
+    <tr><td>2</td><td>Reconhecer como a <b>análise econômica</b> é usada na identificação e definição de <b>alternativas de decisão</b> em projetos de ES.</td><td>Business Case</td></tr>
+    <tr><td>3</td><td>Compreender a <b>teoria</b> das avaliações de projetos de software e <b>avaliação de investimento</b>.</td><td>Viabilidade de projetos</td></tr>
+    <tr><td>4</td><td>Realizar <b>estimativas de tamanho, esforço e prazo</b>.</td><td>Métodos de estimativa, Pontos de Função, COCOMO</td></tr>
+    <tr><td>5</td><td>Conhecer os elementos de uma <b>proposta técnica</b> e de <b>contratos</b> de aquisição de software e serviços.</td><td>Proposta técnica, Contratos</td></tr>
+    <tr><td>6</td><td>Analisar a <b>viabilidade econômica/financeira</b> pelos principais métodos.</td><td>Viabilidade de projetos</td></tr>
+  </table></div>
+  <p class="small">A coluna "Onde aparece depois" é a minha associação com as pastas da disciplina; o slide só lista os objetivos.</p>
+</div>
+<div class="card">
+  <span class="tag deep">Referências</span> <span class="tag simple">slide 17</span>
+  <ul>
+    <li><b>BOEHM, Barry W.</b> <i>Software engineering economics</i>. Upper Saddle River: Prentice Hall PTR, 1981. <b>Cap. 1–3</b>.</li>
+    <li>Material adaptado do prof. <b>Marco Paulo Soares Gomes</b>.</li>
+  </ul>
+  <div class="box exam"><b class="box-title">🟡 Cai na prova</b>
+  Livro-base desta aula: <b>Boehm (1981), capítulos 1 a 3</b>.</div>
+</div>
+
+<div class="card"><h3>🙋 Eu preciso saber isso</h3><p class="small">Responda de cabeça antes de clicar.</p><div class="quiz" data-quiz>
+<p class="q">Qual obra de Boehm é a referência desta aula?</p>
+<div class="opts"><button class="opt-btn" data-correct="false">Software Engineering (Sommerville)</button>
+<button class="opt-btn" data-correct="true">Software Engineering Economics (1981), cap. 1–3</button>
+<button class="opt-btn" data-correct="false">A Riqueza das Nações</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Slide 17: Boehm, Software engineering economics, Prentice Hall PTR, 1981, cap. 1-3.</div></details>
+</div><div class="quiz" data-quiz>
+<p class="q">Qual destes é um objetivo da disciplina listado no slide?</p>
+<div class="opts"><button class="opt-btn" data-correct="true">Realizar estimativas de tamanho, esforço e prazo</button>
+<button class="opt-btn" data-correct="false">Programar em Java avançado</button>
+<button class="opt-btn" data-correct="false">Gerenciar equipes de suporte</button>
+</div>
+<div class="feedback"></div>
+<details class="acc" style="margin-top:8px"><summary>Por quê?</summary><div class="acc-body">Objetivo 4: estimativas de tamanho, esforço e prazo.</div></details>
+</div></div>
+</section><hr class="sep">
+
+<section class="block" id="final">
+  <div class="block-head"><div class="block-num">🏁</div><h2>Revisão Final</h2></div>
+  <p class="block-sub">Tudo para a véspera da prova</p>
+  <div class="tabbar" id="tabbar">
+    <button class="tabbtn active" data-tab="geral">📋 Revisão Geral</button>
+    <button class="tabbtn" data-tab="decore">🧠 Decore Isto</button>
+    <button class="tabbtn" data-tab="confunda">🟣 Não Confunda</button>
+    <button class="tabbtn" data-tab="pegadinhas">🪤 Pegadinhas</button>
+    <button class="tabbtn" data-tab="questoes">📝 Banco de Questões</button>
+    <button class="tabbtn" data-tab="relampago">⚡ Relâmpago</button>
+  </div>
+
+  <div class="tabpane active" id="tab-geral">
+    <div class="card">
+      <h3>A aula em 6 linhas</h3>
+      <ol>
+        <li>Economia clássica (material): quantitativa, tudo em dinheiro, maximizar lucro (Smith → Keynes).</li>
+        <li>Ela é contestada: recursos naturais, ambiente, trabalho sem propósito.</li>
+        <li>A economia vai para <b>serviços</b>, cujo objetivo é <b>satisfazer pessoas</b>.</li>
+        <li>Engenharia Econômica para Software = <b>human-economics</b>: estende a material com relações humanas.</li>
+        <li>Engenharia de Software bem feita sai <b>mais barata no longo prazo</b>; o modo de conduzir o projeto determina custo e qualidade.</li>
+        <li>Economia para Software = produto, processo, programa, portfólio, política. Licença é <b>&lt;10%</b> do custo (iceberg).</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-decore">
+    <div class="card">
+      <h3>Decore isto</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Item</th><th>Valor</th></tr>
+        <tr><td>Clássica: início / refinamento</td><td>Adam Smith (séc. XVIII–XIX) / John Keynes (séc. XX)</td></tr>
+        <tr><td>Princípios clássicos</td><td>Tudo em <b>unidades monetárias</b> · <b>maximizar lucros</b></td></tr>
+        <tr><td>Frases ilustrativas</td><td>"Mão invisível" (Smith) · General Motors (Charles Wilson)</td></tr>
+        <tr><td>Definições de ES</td><td>Sommerville (concepção → manutenção) · Boehm (ciência e matemática)</td></tr>
+        <tr><td>Atributos de bom software</td><td>Funcionalidade e desempenho · manutenível · usável</td></tr>
+        <tr><td>Desafios</td><td>Diversidade · prazos menores · confiabilidade</td></tr>
+        <tr><td>Investimento em TI (BR, 2023)</td><td>US$ 49,8 bi = HW 23,9 + SW 15,0 + Serv 10,9</td></tr>
+        <tr><td>Economia para Software</td><td>Produto, processo, programa, portfólio, política</td></tr>
+        <tr><td>Iceberg</td><td>Licença &lt;10% · resto &gt;90%</td></tr>
+        <tr><td>Livro-base</td><td>Boehm (1981), cap. 1–3</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-confunda">
+    <div class="card">
+      <h3>Conceitos que não posso confundir</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Par</th><th>Diferença</th></tr>
+        <tr><td><b>Material-economics × Human-economics</b></td><td>Quantitativa (dinheiro) × estende com relações humanas qualitativas</td></tr>
+        <tr><td><b>Smith × Keynes</b></td><td>Iniciou (XVIII–XIX) × refinou como disciplina formal (XX)</td></tr>
+        <tr><td><b>Sommerville × Boehm</b></td><td>Ciclo concepção→manutenção × ciência e matemática aplicadas</td></tr>
+        <tr><td><b>Engenharia de Software × Economia para Software</b></td><td>Como produzir software × melhorar o desenho/engenharia considerando questões econômicas (5 P)</td></tr>
+        <tr><td><b>Preço da licença × Custo total</b></td><td>&lt;10% × licença + mais de 90% de custos submersos</td></tr>
+        <tr><td><b>Hardware × Software × Serviços</b></td><td>47,9% × 30,2% × 21,9% do investimento em TI</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-pegadinhas">
+    <div class="card">
+      <h3>Pegadinhas prováveis <span class="tag confuse">Complemento · baseado nos pontos que mais se confundem</span></h3>
+      <div class="box warn"><b class="box-title">1. "Human-economics substitui a economia material"</b> ✘ Ela <b>estende</b>.</div>
+      <div class="box warn"><b class="box-title">2. "A premissa clássica é aceita por todos"</b> ✘ O slide diz que ela <b>foi e é contestada</b>.</div>
+      <div class="box warn"><b class="box-title">3. "Software é a maior parte do investimento em TI no Brasil"</b> ✘ Hardware é maior (47,9% × 30,2%).</div>
+      <div class="box warn"><b class="box-title">4. "A licença é a maior parte do custo"</b> ✘ É &lt;10%.</div>
+      <div class="box warn"><b class="box-title">5. Trocar Smith e Keynes</b> ✘ Smith começou; Keynes refinou em disciplina formal.</div>
+      <div class="box warn"><b class="box-title">6. "Não usar engenharia de software é mais barato"</b> ✘ Só a curto prazo; no longo prazo os custos de teste, QA e manutenção sobem.</div>
+      <div class="box warn"><b class="box-title">7. Esquecer o "política"</b> ✘ São cinco itens, o último é política.</div>
+    </div>
+    <div class="card">
+      <h3>Pontos de atenção no material</h3>
+      <ul>
+        <li><b>Percentuais do slide 13:</b> arredondados pela fonte; use os do slide.</li>
+        <li><b>Cobertura:</b> as notas de tradução do iceberg são minhas (o slide está em inglês).</li>
+        <li><b>Não há</b> definição detalhada de programa, portfólio e política neste material.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-questoes">
+    <div class="card">
+      <h3>Banco de questões</h3>
+      <p class="small">Clique na questão, tente responder e depois veja a resposta. As questões são minhas (formato de prova), com base apenas no conteúdo dos slides.</p>
+      <div id="examBank"></div>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-relampago">
+    <div class="card">
+      <h3>⚡ Revisão relâmpago (1 tela)</h3>
+      <ul>
+        <li>Clássica = quantitativa, dinheiro, lucro (Smith → Keynes). Contestada.</li>
+        <li>Human-economics = estende com relações humanas. É o foco da disciplina.</li>
+        <li>Serviço → satisfazer pessoas.</li>
+        <li>Sommerville: concepção → manutenção. Boehm: ciência + matemática.</li>
+        <li>Atributos: funcionalidade/desempenho, manutenível, usável.</li>
+        <li>BR 2023: <b>49,8 bi</b> = HW 23,9 · SW 15,0 · Serv 10,9.</li>
+        <li>Economia p/ Software = <b>produto, processo, programa, portfólio, política</b>.</li>
+        <li>Iceberg: licença <b>&lt;10%</b> · resto <b>&gt;90%</b>.</li>
+        <li>Livro: Boehm 1981, cap. 1–3.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<footer class="credits">Resumo da Aula 3 · Engenharia Econômica para Software · feito a partir dos slides da Profa. Michelle Hanne Soares de Andrade</footer>
+
+</main>
+<script>
+function toggleTheme(){
+  const r=document.documentElement;
+  const cur=r.getAttribute('data-theme');
+  r.setAttribute('data-theme', cur==='dark' ? 'light' : 'dark');
+}
+
+/* ---------- quiz click handling ---------- */
+document.querySelectorAll('.quiz[data-quiz]').forEach(function(quiz){
+  const btns = quiz.querySelectorAll('.opt-btn');
+  const fb = quiz.querySelector('.feedback');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(quiz.dataset.answered) return;
+      quiz.dataset.answered = "1";
+      const isCorrect = btn.dataset.correct === "true";
+      btns.forEach(function(b){
+        b.disabled = true;
+        if(b.dataset.correct === "true"){ b.classList.add('correct'); }
+        else if(b===btn){ b.classList.add('wrong'); }
+      });
+      fb.textContent = isCorrect ? "✅ Correto! Muito bem." : "❌ Não é essa. A opção certa está destacada em verde.";
+      fb.classList.add('show', isCorrect ? 'ok' : 'bad');
+      updateProgress();
+    });
+  });
+});
+
+/* ---------- final tabs ---------- */
+document.querySelectorAll('.tabbtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- exam question bank ---------- */
+const examBank = [
+  {q: "Qual é a diferença central entre material-economics e human-economics?", opts: ["Material é qualitativa; human é puramente quantitativa", "Material é puramente quantitativa; human estende considerando relações humanas qualitativas", "Não há diferença"], correct: 1, exp: "Material-economics (Smith, Keynes) é puramente quantitativa. A human-economics a estende com relações humanas qualitativas."},
+  {q: "Quem iniciou e quem refinou a abordagem clássica, segundo os slides?", opts: ["Keynes iniciou; Smith refinou", "Adam Smith e outros (séc. XVIII-XIX) iniciaram; John Keynes e outros (séc. XX) refinaram", "Boehm iniciou; Sommerville refinou"], correct: 1, exp: "Smith e outros nos séculos XVIII e XIX; Keynes e outros no século XX transformaram em disciplina formal."},
+  {q: "Os dois princípios principais da economia clássica citados são:", opts: ["Todo critério pode ser expresso em unidades monetárias; organizações devem maximizar lucros", "Todo critério é qualitativo; organizações devem minimizar custos", "O Estado deve decidir; empresas seguem"], correct: 0, exp: "Critérios em unidades monetárias e maximização de lucros."},
+  {q: "A frase 'What is good for General Motors is good for the United States' ilustra:", opts: ["A crítica à economia clássica", "A premissa de que, agindo pelos princípios, o maior número de pessoas se beneficia", "A definição de Engenharia de Software"], correct: 1, exp: "O slide usa a 'mão invisível' (Smith) e a frase de Charles Wilson para ilustrar a premissa. A própria premissa é contestada."},
+  {q: "Qual alternativa descreve a tendência global citada no slide?", opts: ["Economia mais voltada à produção primária e industrial", "Economia mais orientada a serviço e menos à produção primária e industrial", "Economia sem relação com serviços"], correct: 1, exp: "O objetivo básico de um serviço é satisfazer as pessoas, por isso a economia material deve ser estendida."},
+  {q: "Qual autor define Engenharia de Software como 'aplicação da ciência e da matemática ... programas, procedimentos e documentação'?", opts: ["Sommerville", "Boehm", "Keynes"], correct: 1, exp: "Boehm. Sommerville: disciplina da engenharia que cobre da concepção à operação e manutenção."},
+  {q: "Em 2023, o investimento total em TI no Brasil (mercado interno) segundo o slide foi:", opts: ["US$ 15,0 bi", "US$ 23,9 bi", "US$ 49,8 bi"], correct: 2, exp: "49,8 = hardware 23,9 + software 15,0 + serviços 10,9."},
+  {q: "Qual a fatia do software nesse investimento (slide)?", opts: ["30,2%", "47,9%", "21,9%"], correct: 0, exp: "Software 30,2%, hardware 47,9%, serviços 21,9%."},
+  {q: "Complete: Economia para Software considera questões de produto, processo, programa, portfólio e ______.", opts: ["planejamento", "política", "produtividade"], correct: 1, exp: "Produto, processo, programa, portfólio e política."},
+  {q: "No iceberg de custos, o que representa menos de 10%?", opts: ["Licença e assinatura do software", "Treinamento", "Hardware e rede"], correct: 0, exp: "A ponta visível: licença e assinatura (<10%). Mais de 90% está submerso."},
+  {q: "Qual destes é um custo 'submerso' citado no iceberg?", opts: ["Penalidades de SLA", "Lucro do fornecedor", "Imposto sobre o lucro"], correct: 0, exp: "SLA está na lista. Os outros dois não aparecem."},
+  {q: "Para a Aula 3, qual é a referência bibliográfica principal?", opts: ["Sommerville, caps. 1-3", "Boehm (1981), Software Engineering Economics, caps. 1-3", "Keynes, Teoria Geral"], correct: 1, exp: "Slide 17."}
+];
+
+const bankEl = document.getElementById('examBank');
+examBank.forEach(function(item, idx){
+  const wrap = document.createElement('details');
+  wrap.className = 'acc';
+  const summary = document.createElement('summary');
+  summary.textContent = (idx+1) + '. ' + item.q;
+  wrap.appendChild(summary);
+  const body = document.createElement('div');
+  body.className = 'acc-body';
+
+  const optsList = document.createElement('div');
+  optsList.style.margin = '6px 0 10px';
+  item.opts.forEach(function(opt, i){
+    const p = document.createElement('p');
+    p.style.margin = '4px 0';
+    p.style.fontSize = '13.5px';
+    p.innerHTML = '<b>' + String.fromCharCode(65+i) + ')</b> ' + opt;
+    optsList.appendChild(p);
+  });
+  body.appendChild(optsList);
+
+  const revealBtn = document.createElement('button');
+  revealBtn.className = 'opt-btn';
+  revealBtn.style.fontWeight = '700';
+  revealBtn.textContent = '👁️ Ver resposta e explicação';
+  const ansBox = document.createElement('div');
+  ansBox.className = 'box exam';
+  ansBox.style.display = 'none';
+  ansBox.innerHTML = '<b class="box-title">✅ Resposta: ' + String.fromCharCode(65+item.correct) + ') ' + item.opts[item.correct] + '</b>' + item.exp;
+  revealBtn.addEventListener('click', function(){
+    ansBox.style.display = ansBox.style.display === 'none' ? 'block' : 'none';
+  });
+  body.appendChild(revealBtn);
+  body.appendChild(ansBox);
+  wrap.appendChild(body);
+  bankEl.appendChild(wrap);
+});
+
+/* ---------- progress bar + nav highlighting ---------- */
+const totalQuizzes = document.querySelectorAll('.quiz[data-quiz]').length;
+function updateProgress(){
+  const answered = document.querySelectorAll('.quiz[data-quiz][data-answered]').length;
+  const pct = totalQuizzes ? Math.round((answered/totalQuizzes)*100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+updateProgress();
+
+const sections = document.querySelectorAll('section.block');
+const chips = document.querySelectorAll('.navchip');
+const navstripInner = document.getElementById('navstripInner');
+const navstrip = navstripInner ? navstripInner.parentElement : null;
+
+function centerChipHorizontally(chip){
+  if(!navstrip || !chip) return;
+  const target = chip.offsetLeft - (navstrip.clientWidth / 2) + (chip.clientWidth / 2);
+  navstrip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+}
+
+const io = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    const chip = document.querySelector('.navchip[data-target="'+entry.target.id+'"]');
+    if(!chip) return;
+    if(entry.isIntersecting){
+      chips.forEach(c=>c.classList.remove('done'));
+      chip.classList.add('done');
+      centerChipHorizontally(chip);
+    }
+  });
+},{rootMargin:"-40% 0px -55% 0px", threshold:0});
+sections.forEach(s=>io.observe(s));
+
+chips.forEach(function(chip){
+  chip.addEventListener('click', function(e){
+    const id = chip.getAttribute('data-target');
+    const el = document.getElementById(id);
+    if(el){
+      e.preventDefault();
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 92;
+      window.scrollTo({top: y, behavior:'smooth'});
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viabilidade de Projetos — Material de estudo visual</title>
+<style>:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#1b2333;--muted:#5b667a;--line:#dfe4ee;
+  --brand:#1f3a5f;--brand2:#2f6fdb;--brandsoft:#e8f0fe;
+  --ok:#14804a;--oksoft:#e4f6ec;--warn:#b26a00;--warnsoft:#fff3dc;
+  --bad:#c0392b;--badsoft:#fde9e6;--info:#2f6fdb;--infosoft:#e8f0fe;
+  --code:#0f1b33;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1424;--card:#171f33;--ink:#e8ecf5;--muted:#9aa6bd;--line:#2a3550;
+  --brand:#8fb4ff;--brand2:#6aa0ff;--brandsoft:#1c2b4d;--oksoft:#123524;--ok:#5fd596;
+  --warnsoft:#3a2b0d;--warn:#f3b552;--badsoft:#3b1a16;--bad:#ff8c7d;--infosoft:#1c2b4d;--info:#8fb4ff;--code:#e8ecf5;
+  --shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--brand2),#18b6a3);z-index:100}
+.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:none;align-items:center;gap:10px;padding:10px 14px}
+.top button{background:var(--brandsoft);color:var(--brand);border:0;border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer}
+.top b{color:var(--brand)}
+nav#side{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:18px 14px;z-index:60}
+nav#side h2{font-size:15px;margin:0 0 4px;color:var(--brand)}
+nav#side small{color:var(--muted)}
+nav#side a{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:2px 0;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+nav#side a:hover{background:var(--brandsoft)}
+nav#side a.act{background:var(--brandsoft);color:var(--brand);font-weight:600}
+nav#side a .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--line);flex:none}
+nav#side a.done .dot{background:var(--ok);border-color:var(--ok)}
+nav#side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--brandsoft);color:var(--brand);font-weight:600;margin-left:auto}
+main{margin-left:270px;max-width:1040px;padding:26px 26px 80px}
+@media(max-width:1000px){
+  .top{display:flex}
+  nav#side{transform:translateX(-100%);transition:.2s;box-shadow:var(--shadow)}
+  nav#side.open{transform:none}
+  main{margin-left:0;padding:16px 14px 70px}
+}
+header.hero{background:linear-gradient(135deg,#1f3a5f,#2f6fdb 70%,#18b6a3);color:#fff;border-radius:20px;padding:30px 26px;box-shadow:var(--shadow)}
+header.hero h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.15}
+header.hero p{margin:6px 0;opacity:.95;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;font-size:13px}
+section.sec{margin-top:34px}
+.sechead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sechead h2{margin:0;font-size:clamp(22px,3vw,29px);color:var(--brand);line-height:1.2}
+.sechead .num{background:var(--brand);color:var(--card);font-weight:700;border-radius:10px;padding:2px 12px;font-size:20px}
+.sechead .done{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.lead{color:var(--muted);margin:4px 0 14px}
+h3{margin:22px 0 8px;font-size:19px}
+h3 .tag{font-size:11px;vertical-align:middle;margin-left:6px}
+h4{margin:12px 0 4px;font-size:16px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.block>h3:first-child{margin-top:0}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cardx{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.cardx h4{margin:0 0 4px;color:var(--brand)}
+.cardx .big{font-size:26px;line-height:1}
+.cardx.o{border-top:4px solid var(--ok)}.cardx.s{border-top:4px solid var(--warn)}.cardx.e{border-top:4px solid var(--bad)}
+.cardx.b{border-top:4px solid var(--brand2)}.cardx.t{border-top:4px solid #18b6a3}
+.callout{border-radius:12px;padding:11px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.callout b.t{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.callout.memo{background:var(--oksoft);border-color:var(--ok)}.callout.memo b.t{color:var(--ok)}
+.callout.conf{background:var(--warnsoft);border-color:var(--warn)}.callout.conf b.t{color:var(--warn)}
+.callout.trap{background:var(--badsoft);border-color:var(--bad)}.callout.trap b.t{color:var(--bad)}
+.callout.info{background:var(--infosoft);border-color:var(--info)}.callout.info b.t{color:var(--info)}
+.callout p{margin:3px 0}
+.formula{background:var(--code);color:#f2f6ff;border-radius:12px;padding:14px 16px;margin:10px 0;font:600 17px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;text-align:center}
+@media(prefers-color-scheme:dark){.formula{background:#0a1020;color:#eaf1ff;border:1px solid var(--line)}}
+.formula small{display:block;font:400 13px/1.5 system-ui,sans-serif;opacity:.8;margin-top:4px}
+.formula .k{color:#ffd166}.formula .v{color:#7fe3d4}
+code{background:var(--brandsoft);color:var(--brand);padding:1px 6px;border-radius:6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tw table{margin:0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--brandsoft);color:var(--brand);font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:center}
+tr.hl td{background:var(--warnsoft);font-weight:600}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--card);overflow:hidden}
+details.acc>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px;background:var(--brandsoft);color:var(--brand)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"▸";transition:.15s;display:inline-block}
+details.acc[open]>summary::before{transform:rotate(90deg)}
+details.acc>.in{padding:6px 16px 14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+.flow .st{flex:1 1 140px;background:var(--brandsoft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:14px;position:relative}
+.flow .st b{display:block;color:var(--brand);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.flow .ar{display:flex;align-items:center;color:var(--brand2);font-size:22px;font-weight:700}
+@media(max-width:700px){.flow{flex-direction:column}.flow .ar{transform:rotate(90deg);justify-content:center}}
+.check{background:linear-gradient(180deg,var(--oksoft),var(--card));border:2px solid var(--ok);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.check h4{margin:0 0 6px;color:var(--ok);font-size:17px}
+.check ul{margin:4px 0 10px;padding-left:20px}
+.check li{margin:3px 0}
+.qa details{border:1px dashed var(--ok);border-radius:10px;margin:6px 0;background:var(--card)}
+.qa summary{cursor:pointer;padding:8px 12px;font-weight:600}
+.qa details>div{padding:2px 14px 10px;border-top:1px dashed var(--line)}
+.review{background:var(--brandsoft);border:2px solid var(--brand2);border-radius:var(--r);padding:14px 18px;margin:18px 0}
+.review h4{margin:0 0 6px;color:var(--brand)}
+.stepper .step{display:none;border-left:4px solid var(--brand2);background:var(--card);padding:8px 14px;margin:8px 0;border-radius:0 10px 10px 0}
+.stepper .step.show{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.stepper .step b.h{color:var(--brand);display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.btn{background:var(--brand2);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--brandsoft);color:var(--brand)}
+.btn:hover{filter:brightness(1.08)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.tabs button{background:var(--brandsoft);color:var(--brand);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--brand2);color:#fff}
+.panel{display:none;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:12px 16px;background:var(--card)}
+.panel.on{display:block}
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.mem .m{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:10px 12px}
+.mem .m b{color:var(--ok)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.q .qt{font-weight:600;margin-bottom:6px}
+.q .opts{display:grid;gap:6px}
+.q .opt{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;color:var(--ink);font-size:15px}
+.q .opt:hover{border-color:var(--brand2)}
+.q .opt.right{background:var(--oksoft);border-color:var(--ok)}
+.q .opt.wrong{background:var(--badsoft);border-color:var(--bad)}
+.q .why{display:none;margin-top:8px;padding:8px 12px;border-radius:9px;background:var(--infosoft);font-size:14.5px}
+.q .why.show{display:block}
+.q .lvl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.score{position:sticky;top:8px;z-index:20;background:var(--brand);color:var(--card);padding:8px 14px;border-radius:10px;display:inline-block;font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);margin:6px 0;gap:2px}
+.calc input,.calc select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--bg);color:var(--ink)}
+.res{background:var(--code);color:#eaf1ff;border-radius:12px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.8}
+.res b{color:#ffd166}
+.res .ok{color:#7fe3d4}
+svg text{font-family:system-ui,sans-serif}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hide-ans .ans{display:none}
+.note{font-size:13px;color:var(--muted)}
+@media print{nav#side,.top,#bar{display:none}main{margin:0;max-width:none}details.acc>.in{display:block}}
+</style></head><body>
+<div id="bar"></div>
+<div class="top"><button id="menuBtn" aria-label="Menu">☰ Menu</button><b>Viabilidade · estudo</b></div>
+<nav id="side"><h2>Viabilidade de Projetos</h2><small id="progtxt"></small><div class="links" style="margin-top:8px"></div></nav>
+<main><header class="hero">
+  <h1>Viabilidade de Projetos — do zero até a prova</h1>
+  <p>Material de estudo visual e progressivo baseado na <b>Aula 9 – Técnicas de Análise e Viabilidade de Projetos</b> (37 slides) de Engenharia Econômica para Software (PUC Minas).</p>
+  <p>As 5 técnicas da aula: <b>Fluxo de caixa, Payback, VPL, TIR e ROI</b> (com ROA e ROE para comparação).</p>
+  <div class="chips"><span class="chip">Gráficos de fluxo de caixa</span><span class="chip">Calculadoras de Payback, VPL, TIR e ROI</span><span class="chip">Exemplos passo a passo</span><span class="chip">Simulado com correção</span></div>
+</header>
+
+<section class="sec" id="s0" data-title="Comece aqui" data-grp="Início">
+  <div class="sechead"><span class="num">0</span><h2>Comece aqui: a pergunta central e o mapa</h2></div>
+  <p class="lead">A pergunta da aula é: <b>"Como calcular a viabilidade econômica de um projeto?"</b> A resposta: com <b>técnicas de análise de investimento</b>.</p>
+  <div class="block">
+    <h3>Legenda das caixas</h3>
+    <div class="grid g2">
+      <div class="callout memo"><b class="t">Memorize</b>Vai cair ou é base de cálculo.</div>
+      <div class="callout conf"><b class="t">Não confunda</b>Conceitos parecidos.</div>
+      <div class="callout trap"><b class="t">Pegadinha</b>Erro comum ou inconsistência dos slides.</div>
+      <div class="callout info"><b class="t">Por quê?</b>A lógica por trás da regra.</div>
+    </div>
+    <div class="toolbar"><button class="btn ghost" id="openAll">Abrir todos os acordeões</button><button class="btn ghost" id="closeAll">Fechar todos</button></div>
+  </div>
+  <div class="block">
+    <h3>Mapa conceitual</h3>
+    <div class="tw" style="padding:8px">
+    <svg viewBox="0 0 940 400" width="100%" role="img" aria-label="Mapa das técnicas de viabilidade">
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7a99"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <rect x="300" y="8" width="340" height="56" rx="14" fill="#1f3a5f"/><text x="470" y="32" fill="#fff" font-weight="700">Viabilidade econômica do projeto</text><text x="470" y="52" fill="#cfe0ff" font-size="12">técnicas de análise de investimento</text>
+        <path d="M400 64 L130 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M440 64 L300 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M470 64 L470 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M500 64 L640 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/><path d="M540 64 L810 110" stroke="#6b7a99" stroke-width="2" marker-end="url(#ah)"/>
+        <rect x="20" y="110" width="180" height="130" rx="12" fill="#e8f0fe" stroke="#2f6fdb"/><text x="110" y="134" font-weight="700" fill="#1f3a5f">1 · Fluxo de caixa</text><text x="110" y="158" font-size="12.5">entradas e saídas</text><text x="110" y="176" font-size="12.5">de recursos</text><text x="110" y="196" font-size="12.5">base de todas</text><text x="110" y="214" font-size="12.5">as outras técnicas</text>
+        <rect x="210" y="110" width="180" height="130" rx="12" fill="#e4f6ec" stroke="#14804a"/><text x="300" y="134" font-weight="700" fill="#0b5e35">2 · Payback</text><text x="300" y="158" font-size="12.5">em quanto tempo</text><text x="300" y="176" font-size="12.5">recupero o investimento?</text><text x="300" y="200" font-size="12" font-weight="700">PB = invest. ÷ resultado</text><text x="300" y="220" font-size="12">viável se PB &lt; prazo desejado</text>
+        <rect x="380" y="110" width="180" height="130" rx="12" fill="#fff3dc" stroke="#b26a00"/><text x="470" y="134" font-weight="700" fill="#7a4800">3 · VPL (NPV)</text><text x="470" y="158" font-size="12.5">traz tudo ao valor</text><text x="470" y="176" font-size="12.5">presente com taxa i</text><text x="470" y="200" font-size="12" font-weight="700">Σ FC ÷ (1+i)ⁿ</text><text x="470" y="220" font-size="12">viável se VPL &gt; 0</text>
+        <rect x="570" y="110" width="180" height="130" rx="12" fill="#fde9e6" stroke="#c0392b"/><text x="660" y="134" font-weight="700" fill="#8a2a20">4 · TIR (IRR)</text><text x="660" y="158" font-size="12.5">taxa que zera</text><text x="660" y="176" font-size="12.5">o VPL</text><text x="660" y="200" font-size="12" font-weight="700">VPL = 0 → i = TIR</text><text x="660" y="220" font-size="12">viável se TIR &gt; taxa de mercado</text>
+        <rect x="760" y="110" width="170" height="130" rx="12" fill="#efe9fb" stroke="#6b49b8"/><text x="845" y="134" font-weight="700" fill="#4a3185">5 · ROI</text><text x="845" y="158" font-size="12.5">retorno sobre</text><text x="845" y="176" font-size="12.5">o investimento</text><text x="845" y="200" font-size="12" font-weight="700">(ganho − gastos) ÷ gastos</text><text x="845" y="220" font-size="12">× 100 (%)</text>
+        <rect x="120" y="270" width="700" height="56" rx="12" fill="#fff" stroke="#9fb4dd" stroke-dasharray="5 4"/><text x="470" y="294" font-weight="700" fill="#1f3a5f">Valor do dinheiro no tempo</text><text x="470" y="314" font-size="12.5">Payback ignora os juros · VPL e TIR consideram o custo do dinheiro</text>
+        <rect x="120" y="342" width="700" height="48" rx="12" fill="#e8f0fe" stroke="#2f6fdb"/><text x="470" y="362" font-weight="700" fill="#1f3a5f">Primos do ROI: ROA (sobre ativos) · ROE (sobre patrimônio líquido)</text><text x="470" y="380" font-size="12">todos têm lucro/retorno no numerador</text>
+      </g>
+    </svg></div>
+  </div>
+  <div class="block">
+    <h3>Trilha de estudo sugerida</h3>
+    <div class="flow">
+      <div class="st"><b>1</b>Fluxo de caixa: o desenho do dinheiro</div><div class="ar">›</div>
+      <div class="st"><b>2</b>Payback: o mais simples</div><div class="ar">›</div>
+      <div class="st"><b>3</b>VPL: dinheiro no tempo</div><div class="ar">›</div>
+      <div class="st"><b>4</b>TIR: a taxa que zera o VPL</div><div class="ar">›</div>
+      <div class="st"><b>5</b>ROI, ROA, ROE</div><div class="ar">›</div>
+      <div class="st"><b>6</b>Comparar e praticar</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s1" data-title="1 · Fluxo de caixa" data-grp="Técnicas">
+  <div class="sechead"><span class="num">1</span><h2>Fluxo de caixa</h2></div>
+  <p class="lead">Antes de qualquer técnica, é preciso saber como o dinheiro entra e sai do projeto.</p>
+  <div class="block">
+    <h3>1.1 O que é</h3>
+    <p>A <b>saída e a entrada de recursos financeiros</b> no projeto é chamada de <b>fluxo de caixa</b>.</p>
+    <div class="grid g2">
+      <div class="cardx e"><h4>Durante o projeto</h4>O fluxo de caixa é <b>negativo</b>: só há <b>saída</b> de recursos financeiros (despesa/investimento).</div>
+      <div class="cardx o"><h4>Ao fim do projeto</h4>Com o produto/serviço pronto e comercializado, em tese o fluxo é <b>positivo</b>: há <b>entrada</b> de dinheiro (receita ou recuperação do investimento).</div>
+    </div>
+    <div class="callout memo"><b class="t">Memorize</b><b>Ciclo de vida do projeto</b> → despesa/investimento. <b>Ciclo de vida do produto/serviço</b> → receita ou recuperação do investimento feito no projeto.</div>
+    <div class="callout conf"><b class="t">Não confunda</b>Projeto (cria o produto, gasta dinheiro) × Produto/serviço (vendido, gera receita). O slide separa os dois ciclos de vida.</div>
+  </div>
+  <div class="block">
+    <h3>1.2 O diagrama do fluxo de caixa</h3>
+    <div class="tw" style="padding:8px">
+    <svg viewBox="0 0 760 330" width="100%" role="img" aria-label="Diagrama de fluxo de caixa">
+      <defs><marker id="up" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#14804a"/></marker><marker id="dn" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#c0392b"/></marker></defs>
+      <line x1="40" y1="170" x2="720" y2="170" stroke="#6b7a99" stroke-width="2"/><line x1="40" y1="20" x2="40" y2="320" stroke="#6b7a99" stroke-width="2"/>
+      <text x="725" y="190" font-size="12" fill="currentColor" text-anchor="end">Tempo (períodos iguais)</text><text x="50" y="30" font-size="12" fill="currentColor">Fluxo de caixa (moeda)</text>
+      <line x1="90" y1="170" x2="90" y2="305" stroke="#c0392b" stroke-width="3" marker-end="url(#dn)"/><text x="100" y="300" font-size="12.5" fill="#c0392b" font-weight="700">Investimento inicial</text>
+      <line x1="230" y1="170" x2="230" y2="215" stroke="#c0392b" stroke-width="3" marker-end="url(#dn)"/><line x1="290" y1="170" x2="290" y2="230" stroke="#c0392b" stroke-width="3" marker-end="url(#dn)"/><text x="170" y="250" font-size="12.5" fill="#c0392b" font-weight="700">Despesas do ciclo de vida</text><text x="170" y="266" font-size="11.5" fill="currentColor">(ex.: desenvolvimento, manutenção)</text>
+      <line x1="380" y1="170" x2="380" y2="130" stroke="#14804a" stroke-width="3" marker-end="url(#up)"/><line x1="440" y1="170" x2="440" y2="90" stroke="#14804a" stroke-width="3" marker-end="url(#up)"/><line x1="500" y1="170" x2="500" y2="60" stroke="#14804a" stroke-width="3" marker-end="url(#up)"/><line x1="560" y1="170" x2="560" y2="100" stroke="#14804a" stroke-width="3" marker-end="url(#up)"/><line x1="620" y1="170" x2="620" y2="135" stroke="#14804a" stroke-width="3" marker-end="url(#up)"/>
+      <text x="470" y="40" font-size="12.5" fill="#14804a" font-weight="700">Receitas repetidas das vendas</text>
+    </svg></div>
+    <p class="note">Redesenho do diagrama do slide 5: investimento inicial e despesas do ciclo de vida para baixo; receitas das vendas para cima; tempo em períodos iguais (por exemplo, trimestres).</p>
+  </div>
+  <div class="block">
+    <h3>1.3 Desenhe o seu fluxo</h3>
+    <p>Digite os valores (um por período, o primeiro é o ano 0; negativos são saídas) e veja o diagrama.</p>
+    <div class="calc"><div><label>Fluxos separados por espaço (ex.: -10000 2000 2500 3000 3500)<input id="fcIn" type="text" value="-10000 2000 2500 3000 3500"></label></div><div id="fcOut"></div></div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>Fluxo de caixa = <b>entradas e saídas</b> de recursos.</li><li>Projeto: fluxo <b>negativo</b>. Produto vendido: fluxo <b>positivo</b>.</li><li>É a <b>base</b> do Payback, VPL e TIR.</li></ul>
+    <div class="qa">
+      <details><summary>Por que o fluxo de caixa é negativo durante o projeto?</summary><div>Porque só há saída de recursos: o produto ainda não foi comercializado.</div></details>
+      <details><summary>Quando o fluxo de caixa passa a ser positivo, em tese?</summary><div>Ao fim do projeto, quando o produto/serviço está pronto e é comercializado.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 1</h4>Projeto gasta (negativo) → produto vende (positivo). O fluxo de caixa registra isso no tempo e alimenta todas as técnicas.</div>
+</section>
+
+<section class="sec" id="s2" data-title="2 · Payback" data-grp="Técnicas">
+  <div class="sechead"><span class="num">2</span><h2>Payback (período de retorno)</h2></div>
+  <p class="lead">A pergunta do Payback é simples: <b>em quanto tempo eu recupero o que investi?</b></p>
+  <div class="block">
+    <h3>2.1 A ideia</h3>
+    <ul>
+      <li>Método <b>simples e popular</b> para determinar <b>se e quando</b> um investimento trará retorno.</li>
+      <li>Os custos de desenvolvimento ocorrem <b>muito antes</b> dos benefícios; depois da implementação surgem <b>despesas operacionais adicionais</b> a recuperar.</li>
+      <li>Calcula o <b>prazo</b> para recuperar o capital investido, ou seja, quanto tempo para os <b>benefícios superarem os custos</b>.</li>
+      <li>Esse período é o <b>período de retorno (payback period)</b>.</li>
+    </ul>
+    <div class="callout memo"><b class="t">Critério de decisão</b>O projeto é <b>viável</b> quando o payback calculado for <b>menor</b> que o prazo desejado para recuperação do investimento.</div>
+  </div>
+  <div class="block">
+    <h3>2.2 Como calcular</h3>
+    <div class="flow">
+      <div class="st"><b>1</b>Planejar o fluxo de caixa: incluir <b>receitas</b></div><div class="ar">›</div>
+      <div class="st"><b>2</b>Subtrair <b>custos</b> (equipamentos, funcionários, despesas administrativas e operacionais)</div><div class="ar">›</div>
+      <div class="st"><b>3</b>Achar o <b>resultado médio</b> do fluxo em um período</div><div class="ar">›</div>
+      <div class="st"><b>4</b>Dividir o investimento inicial por esse resultado</div>
+    </div>
+    <div class="formula"><span class="k">PB</span> = investimento inicial ÷ resultado médio do fluxo de caixa</div>
+  </div>
+  <div class="block">
+    <h3>2.3 Exemplos da aula</h3>
+    <div class="tabs" id="pbTabs"><button class="on" data-tab="pb1">Exemplo 1</button><button data-tab="pb2">Exemplo 2 (viabilidade)</button><button data-tab="pb3">Exemplo 3 (A × B)</button></div>
+    <div class="panel on" id="pb1">
+      <p>Investimento de <b>R$ 80.000</b> em um software; resultado médio mensal do fluxo de caixa de <b>R$ 3.000</b>.</p>
+      <div class="stepper" data-stepper>
+        <div class="step show"><b class="h">Passo 1 · Fórmula</b>PB = investimento inicial ÷ resultado médio do fluxo.</div>
+        <div class="step"><b class="h">Passo 2 · Conta</b>PB = 80.000 ÷ 3.000 = <b>26,7 meses</b>.</div>
+        <div class="step"><b class="h">Passo 3 · Leitura</b>≈ 27 meses, ou seja, <b>2 anos e 3 meses</b>.</div>
+        <div class="toolbar"><button class="btn" data-next>Próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+      </div>
+    </div>
+    <div class="panel" id="pb2">
+      <p>Orçamento <b>10.000</b>; prazo do projeto <b>1 ano</b>; receita anual com a comercialização <b>3.000</b>; prazo desejado de recuperação <b>5 anos</b>. É viável?</p>
+      <div class="stepper" data-stepper>
+        <div class="step show"><b class="h">Passo 1 · Payback</b>10.000 ÷ 3.000 = <b>3,3 anos</b>.</div>
+        <div class="step"><b class="h">Passo 2 · Comparar</b>Prazo desejado = 5 anos. 3,3 &lt; 5.</div>
+        <div class="step"><b class="h">Conclusão</b>O projeto é <b>viável</b>.</div>
+        <div class="toolbar"><button class="btn" data-next>Próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+      </div>
+    </div>
+    <div class="panel" id="pb3">
+      <div class="tw"><table><tr><th></th><th>Projeto A</th><th>Projeto B</th></tr>
+      <tr><td>Orçamento</td><td>10.000</td><td>7.000</td></tr><tr><td>Prazo</td><td>1 ano</td><td>1 ano</td></tr><tr><td>Receita anual</td><td>3.000</td><td>2.000</td></tr>
+      <tr class="hl"><td>Payback</td><td>10.000 ÷ 3.000 = 3,3 anos</td><td>7.000 ÷ 2.000 = 3,5 anos</td></tr></table></div>
+      <div class="callout memo"><b class="t">Conclusão do slide</b>Payback de A (3,3) &lt; Payback de B (3,5) → <b>A é mais viável</b>. Entre dois projetos, vence o de <b>menor</b> payback.</div>
+    </div>
+    <div class="callout info"><b class="t">Observação nossa</b>Nos exemplos 2 e 3 o slide divide o orçamento pela receita anual e não soma o prazo de 1 ano do projeto ao resultado. Siga o método do slide.</div>
+  </div>
+  <div class="block">
+    <h3>2.4 Pontos negativos do Payback</h3>
+    <div class="grid g3">
+      <div class="cardx e"><h4>Só olha o tempo</h4>O enfoque é <b>somente na variável tempo</b>.</div>
+      <div class="cardx e"><h4>Ignora os juros</h4>Não considera o <b>custo do dinheiro ao longo do tempo</b>.</div>
+      <div class="cardx e"><h4>Ignora o que vem depois</h4>Não considera a <b>receita após</b> o período de recuperação.</div>
+    </div>
+    <div class="callout info"><b class="t">Por quê isso importa?</b>É exatamente por esses defeitos que existem VPL e TIR, que o slide chama de técnicas mais "sofisticadas". O VPL, aliás, trata o valor do dinheiro no tempo.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li><b>PB = investimento ÷ resultado médio</b>.</li><li>Viável se <b>PB &lt; prazo desejado</b>; entre projetos, <b>menor PB</b> é melhor.</li><li>Defeitos: só tempo, sem juros, ignora receita pós-payback.</li></ul>
+    <div class="qa">
+      <details><summary>Investimento 20.000 e resultado médio de 2.500 por mês. Payback?</summary><div>20.000 ÷ 2.500 = <b>8 meses</b>.</div></details>
+      <details><summary>Payback de 4 anos e prazo desejado de 3 anos. Viável?</summary><div>Não: 4 &gt; 3.</div></details>
+      <details><summary>Cite um ponto negativo do Payback.</summary><div>Não considera juros (valor do dinheiro no tempo), foca só no tempo ou ignora a receita após a recuperação.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 2</h4>Payback = <b>quanto tempo</b> para recuperar o investimento. Simples, porém cego aos juros e ao que acontece depois.</div>
+</section>
+
+<section class="sec" id="s3" data-title="3 · VPL" data-grp="Técnicas">
+  <div class="sechead"><span class="num">3</span><h2>VPL — Valor Presente Líquido (NPV)</h2></div>
+  <p class="lead">R$ 100 hoje valem mais que R$ 100 daqui a 3 anos. O VPL "traz" todos os valores do futuro para hoje, para compará-los de forma justa.</p>
+  <div class="block">
+    <h3>3.1 A ideia</h3>
+    <ul>
+      <li>VPL, em inglês <b>NPV (Net Present Value)</b>, é uma técnica <b>sofisticada</b> de análise de investimento.</li>
+      <li>É obtido <b>descontando o fluxo de caixa a uma taxa especificada</b>, trazendo todos os valores para a situação inicial (valor presente líquido).</li>
+      <li>Essa taxa normalmente é a <b>taxa de retorno mínimo</b> que o projeto deve obter.</li>
+      <li>Somam-se as <b>receitas líquidas futuras</b> descontadas ao valor presente com a taxa de desconto (ou <b>taxa mínima de atratividade</b>).</li>
+    </ul>
+    <div class="grid g2">
+      <div class="cardx b"><h4>Taxa de desconto</h4>Tem relação com a taxa de lucratividade do projeto: é o <b>retorno mínimo</b> esperado para o projeto ser aceito. Também chamada de <b>taxa mínima de atratividade</b>.</div>
+      <div class="cardx o"><h4>Critério</h4>Viável quando <b>VPL &gt; 0</b>: o projeto dá retorno <b>maior</b> que a taxa especificada.</div>
+    </div>
+    <div class="callout conf"><b class="t">Não confunda</b>"Valor presente" (cada parcela trazida para hoje) × "Valor presente <b>líquido</b>" (já com o investimento subtraído). Líquido = receitas descontadas − investimento.</div>
+  </div>
+  <div class="block">
+    <h3>3.2 A fórmula</h3>
+    <div class="formula">VPL = Σ ( FC<sub>t</sub> ÷ (1 + i)<sup>n</sup> ), n = 1 … N</div>
+    <div class="grid g3">
+      <div class="cardx"><h4>FC</h4>fluxo de caixa</div><div class="cardx"><h4>t</h4>momento em que o fluxo ocorreu</div><div class="cardx"><h4>i</h4>taxa de desconto (ou taxa mínima de atratividade)</div><div class="cardx"><h4>n</h4>período de tempo</div>
+    </div>
+    <p>Forma usada no exemplo da aula:</p>
+    <div class="formula">VPL = − Investimento + V₁/(1+i)¹ + V₂/(1+i)² + V₃/(1+i)³ + V₄/(1+i)⁴</div>
+    <div class="callout trap"><b class="t">Pegadinha</b>A fórmula do slide soma de n = 1, mas o investimento está no <b>ano 0</b> e entra no exemplo como <b>−10.000 sem desconto</b>. Não divida o investimento inicial por (1+i).</div>
+    <div class="callout info"><b class="t">Por quê dividir por (1+i)ⁿ?</b>Quanto mais distante a receita, mais ela é "encolhida". Isso reflete o custo do dinheiro no tempo, que o Payback ignora.</div>
+  </div>
+  <div class="block">
+    <h3>3.3 Exemplo da aula</h3>
+    <p>Orçamento <b>10.000</b> (ano 0). Receitas: <b>2.000</b> (1º ano), <b>2.500</b> (2º), <b>3.000</b> (3º), <b>3.500</b> (4º). Taxa de desconto <b>2% a.a.</b></p>
+    <div class="tw" style="padding:8px"><svg viewBox="0 0 700 250" width="100%" role="img" aria-label="Fluxo do exemplo de VPL">
+      <rect x="20" y="150" width="160" height="40" rx="6" fill="#fde9e6" stroke="#c0392b"/><text x="100" y="175" text-anchor="middle" font-size="14" fill="#8a2a20" font-weight="700">Projeto</text>
+      <rect x="200" y="150" width="480" height="40" rx="6" fill="#e4f6ec" stroke="#14804a"/><text x="440" y="175" text-anchor="middle" font-size="14" fill="#0b5e35" font-weight="700">Produto</text>
+      <text x="100" y="215" text-anchor="middle" font-size="12.5" fill="currentColor">investimento de 10.000 (ano 0)</text>
+      <g font-size="13" text-anchor="middle" fill="currentColor"><text x="270" y="140">2.000</text><text x="370" y="110">2.500</text><text x="470" y="80">3.000</text><text x="570" y="50">3.500</text>
+      <text x="270" y="235">ano 1</text><text x="370" y="235">ano 2</text><text x="470" y="235">ano 3</text><text x="570" y="235">ano 4</text></g>
+      <g stroke="#14804a" stroke-width="3"><line x1="270" y1="150" x2="270" y2="148"/><line x1="270" y1="150" x2="270" y2="125"/><line x1="370" y1="150" x2="370" y2="95"/><line x1="470" y1="150" x2="470" y2="65"/><line x1="570" y1="150" x2="570" y2="35"/></g>
+    </svg></div>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Passo 1 · 1º ano</b>2.000 ÷ 1,02¹ = <b>1.960,78</b></div>
+      <div class="step"><b class="h">Passo 2 · 2º ano</b>2.500 ÷ 1,02² = <b>2.402,92</b></div>
+      <div class="step"><b class="h">Passo 3 · 3º ano</b>3.000 ÷ 1,02³ = <b>2.826,97</b></div>
+      <div class="step"><b class="h">Passo 4 · 4º ano</b>3.500 ÷ 1,02⁴ = <b>3.233,46</b></div>
+      <div class="step"><b class="h">Passo 5 · Soma</b>1.960,78 + 2.402,92 + 2.826,97 + 3.233,46 = <b>10.424,13</b></div>
+      <div class="step"><b class="h">Passo 6 · VPL</b>VPL = −10.000 + 10.424,13 = <b>+424,13</b></div>
+      <div class="step"><b class="h">Conclusão</b>VPL &gt; 0 → o projeto é <b>viável</b>.</div>
+      <div class="toolbar"><button class="btn" data-next>Próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+    <div class="callout info"><b class="t">Leitura</b>A soma das receitas "sem desconto" é 11.000, mas, trazidas ao valor presente a 2%, valem 10.424,13. Como isso supera o investimento, sobra +424,13.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li>VPL = Σ FC ÷ (1+i)ⁿ − investimento; VPL = NPV.</li><li>Taxa de desconto = taxa mínima de atratividade (retorno mínimo).</li><li><b>VPL &gt; 0 → viável</b>.</li><li>Investimento no ano 0 não é descontado.</li></ul>
+    <div class="qa">
+      <details><summary>Investimento 1.000; receitas de 600 no ano 1 e 600 no ano 2; taxa 10%. VPL?</summary><div>600 ÷ 1,1 = 545,45; 600 ÷ 1,21 = 495,87; soma 1.041,32; VPL = <b>+41,32</b> → viável.</div></details>
+      <details><summary>O que significa um VPL maior que zero?</summary><div>O projeto dará retorno maior que a taxa especificada (de desconto).</div></details>
+      <details><summary>Qual a relação entre taxa de desconto e retorno mínimo?</summary><div>A taxa de desconto é o retorno mínimo esperado para o projeto ser aceito.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 3</h4>VPL = receitas trazidas a valor presente − investimento. <b>Positivo = viável</b>. Considera o valor do dinheiro no tempo.</div>
+</section>
+
+<section class="sec" id="s4" data-title="4 · TIR" data-grp="Técnicas">
+  <div class="sechead"><span class="num">4</span><h2>TIR — Taxa Interna de Retorno (IRR)</h2></div>
+  <p class="lead">E se, em vez de escolher a taxa e ver o VPL, eu perguntar: <b>qual taxa deixaria o VPL exatamente em zero?</b> Essa é a TIR.</p>
+  <div class="block">
+    <h3>4.1 A ideia</h3>
+    <ul>
+      <li>TIR, em inglês <b>IRR (Internal Rate of Return)</b>.</li>
+      <li>É a <b>taxa de juros que torna nulo o VPL</b> (VPL = 0).</li>
+      <li>É um número obtido <b>internamente</b> no projeto, a partir dos fluxos de caixa esperados.</li>
+      <li>Segundo o slide: a TIR tem foco na variável <b>tempo</b> e o VPL no <b>valor</b> do fluxo em uma data base.</li>
+    </ul>
+    <div class="formula">VPL = 0 &nbsp;→&nbsp; investimento = Σ FC<sub>n</sub> ÷ (1 + i)<sup>n</sup> &nbsp;→&nbsp; <span class="k">i = TIR</span></div>
+    <div class="callout conf"><b class="t">Não confunda VPL × TIR</b>VPL: você <b>escolhe</b> a taxa e obtém um <b>valor em dinheiro</b>. TIR: você obtém uma <b>taxa</b> que zera o VPL, sem escolher nada.</div>
+  </div>
+  <div class="block">
+    <h3>4.2 Exemplo da aula (mesmo projeto do VPL)</h3>
+    <p>Fazendo VPL = 0 no caso anterior: <b>10.000 = 2.000/(1+i)¹ + 2.500/(1+i)² + 3.000/(1+i)³ + 3.500/(1+i)⁴</b> → <b>i = 3,59% a.a. = TIR</b>.</p>
+    <div class="callout memo"><b class="t">Coerência</b>No VPL a 2% deu +424,13 (positivo). A TIR é 3,59%, <b>maior</b> que 2%. Se a taxa sobe até a TIR, o VPL desce até zero.</div>
+    <h4>Veja o VPL "caindo" até zero</h4>
+    <div class="calc"><div><label>Taxa i (% a.a.): <b id="irrVal">2,00</b>%<input id="irrSl" type="range" min="0" max="12" step="0.01" value="2"></label><p class="note">Fluxo: −10.000, 2.000, 2.500, 3.000, 3.500.</p></div><div class="res" id="irrRes"></div></div>
+  </div>
+  <div class="block">
+    <h3>4.3 Como calcular a TIR</h3>
+    <p>Nos slides (Alves, 2019) a TIR é a raiz de uma equação. Rumo à solução:</p>
+    <div class="flow">
+      <div class="st"><b>(1)</b>FC₀ = FC₁/(1+i)¹ + FC₂/(1+i)² + … + FCₙ/(1+i)ⁿ</div><div class="ar">›</div>
+      <div class="st"><b>(3)</b>−FC₀ + FC₁/(1+i)¹ + … + FCₙ/(1+i)ⁿ = 0</div><div class="ar">›</div>
+      <div class="st"><b>(4)</b>polinômio de grau <b>n</b> em i: P(i)</div>
+    </div>
+    <div class="callout info"><b class="t">Por quê é difícil?</b>É preciso resolver um <b>polinômio de grau n</b>. Para 2 períodos é uma equação do 2º grau (Báskara); para muitos períodos, usa-se tentativa e <b>interpolação</b>.</div>
+    <div class="tabs" id="tirTabs"><button class="on" data-tab="t1">2 períodos: Báskara</button><button data-tab="t2">Tentativa + interpolação</button></div>
+    <div class="panel on" id="t1">
+      <p>Visão de quem toma um empréstimo: recebe <b>11.500</b> no mês 0 (data focal) e paga <b>6.000</b> no mês 1 e <b>6.000</b> no mês 2.</p>
+      <div class="stepper" data-stepper>
+        <div class="step show"><b class="h">Passo 1 · Equação</b>11.500 = 6.000/(1+i) + 6.000/(1+i)²</div>
+        <div class="step"><b class="h">Passo 2 · MMC e simplificações</b>115i² + 170i − 5 = 0</div>
+        <div class="step"><b class="h">Passo 3 · Discriminante</b>Δ = 170² − 4·115·(−5) = <b>31.200</b></div>
+        <div class="step"><b class="h">Passo 4 · Báskara</b>i = (−85 ± 10√78) ÷ 115 → i₁ = −1,5071 e i₂ = 0,02885</div>
+        <div class="step"><b class="h">Passo 5 · Escolher a raiz</b>A raiz negativa é descartada (a taxa deve ser positiva). <b>TIR = 2,885% ao mês</b>.</div>
+        <div class="toolbar"><button class="btn" data-next>Próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+      </div>
+    </div>
+    <div class="panel" id="t2">
+      <p>App móvel: investimento <b>R$ 180.000</b>; fluxos de <b>R$ 120.000</b> no 1º ano e <b>R$ 140.000</b> no 2º ano.</p>
+      <div class="flow">
+        <div class="st"><b>1</b>Atribuir taxas até o VPL mudar de sinal</div><div class="ar">›</div>
+        <div class="st"><b>2</b>Pegar as duas taxas vizinhas (VPL + e VPL −)</div><div class="ar">›</div>
+        <div class="st"><b>3</b>Interpolar</div>
+      </div>
+      <div class="tw"><table><tr><th>Taxa tentada</th><th class="n">120.000 ÷ (1+i)</th><th class="n">140.000 ÷ (1+i)²</th><th class="n">VPL</th></tr>
+      <tr><td>10%</td><td class="n">109.090,91</td><td class="n">115.702,48</td><td class="n">+44.793,39</td></tr>
+      <tr><td>20%</td><td class="n">100.000,00</td><td class="n">97.222,22</td><td class="n">+17.222,22</td></tr>
+      <tr><td>30%</td><td class="n">92.307,69</td><td class="n">82.840,24</td><td class="n">−4.852,07</td></tr></table></div>
+      <p>O sinal muda entre 20% e 30%. Interpolação (fórmula do slide):</p>
+      <div class="formula">VPL₁ ÷ (TIR − TIR₁) = VPL₂ ÷ (TIR − TIR₂)<small>17.222,22 ÷ (TIR − 0,2) = −4.852,07 ÷ (TIR − 0,3)</small></div>
+      <div class="stepper" data-stepper>
+        <div class="step show"><b class="h">Passo 1</b>17.222,22 × (TIR − 0,3) = −4.852,07 × (TIR − 0,2)</div>
+        <div class="step"><b class="h">Passo 2</b>22.074,29 × TIR = 6.137,00 (slide)</div>
+        <div class="step"><b class="h">Passo 3</b>TIR = 6.137,00 ÷ 22.074,29 = 0,2780 → <b>27,80%</b></div>
+        <div class="toolbar"><button class="btn" data-next>Próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+      </div>
+      <div class="callout trap"><b class="t">Pegadinhas deste exemplo</b>
+        <p>• No slide, os denominadores aparecem como (1−0,1), (1−0,2), (1−0,3): é erro de digitação; o correto é (1<b>+</b>i).</p>
+        <p>• O 2º fluxo aparece como 180.000 nas fórmulas, mas o enunciado (e os resultados numéricos) usam <b>140.000</b>.</p>
+        <p>• Na linha de 20% aparece "10.000,00"; o certo é 100.000,00 (120.000 ÷ 1,2).</p>
+        <p>• A interpolação é <b>aproximada</b>: o valor exato dessa TIR é ≈ 27,61% (a calculadora abaixo confirma).</p></div>
+    </div>
+  </div>
+  <div class="block">
+    <h3>4.4 Quando a TIR diz "viável"?</h3>
+    <p>A TIR tem que ser <b>maior</b> que a taxa de remuneração recebida pela aplicação do valor do orçamento em outra aplicação (taxa de mercado).</p>
+    <div class="grid g3">
+      <div class="cardx o"><h4>TIR &gt; taxa de mercado</h4><b>Viável</b>.</div>
+      <div class="cardx s"><h4>TIR = taxa de mercado</h4><b>Indiferente</b>: a rentabilidade é nula.</div>
+      <div class="cardx e"><h4>TIR &lt; taxa de mercado</h4><b>Inviável</b>.</div>
+    </div>
+    <div class="callout memo"><b class="t">Exemplo do slide</b>Taxa de mercado hipotética de 2% e TIR de 3,59% → <b>viável</b>.</div>
+    <div class="callout conf"><b class="t">VPL × TIR: mesma resposta</b>Aqui, VPL a 2% = +424,13 (viável) e TIR 3,59% &gt; 2% (viável). As duas técnicas apontam no mesmo sentido.</div>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li><b>TIR = taxa que torna VPL = 0</b> (IRR).</li><li>Vem do próprio fluxo de caixa, resolvendo um polinômio de grau n.</li><li>Cálculo: Báskara (2 períodos) ou tentativa + interpolação.</li><li><b>TIR &gt; mercado</b> viável · <b>=</b> indiferente · <b>&lt;</b> inviável.</li></ul>
+    <div class="qa">
+      <details><summary>TIR de 4% e taxa de mercado de 6%. Decisão?</summary><div>Inviável (TIR &lt; taxa de mercado).</div></details>
+      <details><summary>O que acontece com o VPL quando i = TIR?</summary><div>Ele é zero.</div></details>
+      <details><summary>Por que a raiz negativa de Báskara foi descartada?</summary><div>Porque a taxa interna de retorno deve ser positiva, por hipótese.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 4</h4>TIR = taxa que zera o VPL. Compare com a taxa de mercado: maior viável, igual indiferente, menor inviável.</div>
+</section>
+
+<section class="sec" id="s5" data-title="5 · ROI, ROA e ROE" data-grp="Técnicas">
+  <div class="sechead"><span class="num">5</span><h2>ROI — Retorno sobre o Investimento (e ROA, ROE)</h2></div>
+  <p class="lead">O ROI responde: <b>quanto eu ganhei em relação ao que gastei?</b> Em porcentagem.</p>
+  <div class="block">
+    <h3>5.1 ROI</h3>
+    <p>Uma das metodologias mais usadas para aferir a possibilidade de conseguir <b>lucro</b> com um projeto ou negócio e até para <b>comparar vários</b>, escolhendo o melhor.</p>
+    <div class="formula">ROI = ( Ganho obtido − Gastos ) × 100 ÷ Gastos<small>forma equivalente: ROI = (valor arrecadado − investimento) ÷ investimento · em %: × 100</small></div>
+    <div class="stepper" data-stepper>
+      <div class="step show"><b class="h">Exemplo da aula · dados</b>Ferramenta de service desk custou <b>R$ 2 mil</b>; a empresa passou a faturar <b>R$ 20 mil</b> em novos negócios.</div>
+      <div class="step"><b class="h">Passo 1</b>ROI = (20.000 − 2.000) ÷ 2.000 = <b>9</b></div>
+      <div class="step"><b class="h">Passo 2 · em %</b>9 × 100 = <b>900%</b></div>
+      <div class="toolbar"><button class="btn" data-next>Próximo passo</button><button class="btn ghost" data-reset>Reiniciar</button></div>
+    </div>
+    <div class="callout trap"><b class="t">Pegadinha dos nomes</b>O slide diz que Leland Blank atribui o ROI à <b>taxa de retorno (ROR)</b>, também conhecida como <b>TIR, índice de lucratividade e índice de rendimento</b>. Porém, <b>na aula</b>, o cálculo do ROI e o da TIR são diferentes: ROI = (ganho − gastos) ÷ gastos; TIR = taxa que zera o VPL. Não troque as fórmulas.</div>
+  </div>
+  <div class="block">
+    <h3>5.2 ROA, ROE e ROI lado a lado</h3>
+    <div class="grid g3">
+      <div class="cardx b"><h4>ROA — Retorno sobre o Ativo</h4>Capacidade da empresa de ser lucrativa a partir dos <b>ativos</b> do balanço (ativo total). Mostra como o capital investido pelos acionistas retorna em <b>lucro líquido</b>.<div class="formula" style="font-size:14px">ROA = (lucro líquido ÷ ativo total) × 100</div></div>
+      <div class="cardx b"><h4>ROE — Retorno sobre o Patrimônio Líquido</h4>Mede a capacidade de <b>agregar valor</b> aos produtos/serviços com <b>recursos próprios</b>. Indicador de rentabilidade e eficiência. <b>Quanto mais alto, melhor.</b><div class="formula" style="font-size:14px">ROE = (lucro líquido ÷ patrimônio líquido) × 100</div></div>
+      <div class="cardx b"><h4>ROI — Retorno sobre o Investimento</h4>Indica o <b>custo-benefício</b> de uma estratégia ou processo: mostra se o investimento é sustentável.<div class="formula" style="font-size:14px">ROI = [(receita − custo) ÷ custo] × 100</div></div>
+    </div>
+    <div class="tw" style="margin-top:10px"><table><tr><th>Indicador</th><th>Denominador</th><th>Exemplo da aula</th><th class="n">Resultado</th></tr>
+      <tr><td><b>ROA</b></td><td>Ativo total</td><td>Lucro líquido 200 mil; ativos 1 milhão: (200.000 ÷ 1.000.000) × 100</td><td class="n">20%</td></tr>
+      <tr><td><b>ROE</b></td><td>Patrimônio líquido</td><td>Lucro líquido 200 mil; PL 500 mil: (200.000 ÷ 500.000) × 100</td><td class="n">40%</td></tr>
+      <tr><td><b>ROI</b></td><td>Custo (investimento)</td><td>Custo 20 mil; receita 60 mil: [(60 − 20) ÷ 20] × 100</td><td class="n">200%</td></tr></table></div>
+    <div class="callout memo"><b class="t">Memorize</b><b>Mesmo lucro de 200 mil</b>: ROA = 20% (sobre ativo total de 1 milhão) e ROE = 40% (sobre PL de 500 mil). O que muda é o <b>denominador</b>.</div>
+    <div class="callout conf"><b class="t">Não confunda</b>ROA: sobre <b>ativos</b> (tudo que a empresa tem). ROE: sobre <b>patrimônio líquido</b> (recursos próprios). ROI: sobre o <b>investimento/custo</b> de uma ação ou projeto.</div>
+    <details class="acc"><summary>Detalhes dos exemplos de ROE e ROI do slide</summary><div class="in">
+      <p><b>Patrimônio líquido</b> (slide 34): o texto o descreve como "a diferença entre a receita total e o custo total da companhia, isto é, entre os valores do ativo e do passivo". A segunda parte (ativo − passivo) é a definição contábil usual; a primeira (receita − custo) está imprecisa. Em prova, use <b>ativo − passivo</b>.</p>
+      <p><b>ROI da cultura paperless</b>: a receita vem da economia na compra de materiais, do ganho de tempo e da liberação de espaço; o custo vem de tecnologias (cloud, ERP, assinatura digital) e treinamento. Custo R$ 20 mil, receita R$ 60 mil em um ano → ROI = 200% (retorno financeiro de 200% ao ano).</p>
+    </div></details>
+  </div>
+  <div class="check"><h4>✅ Eu preciso saber isso</h4>
+    <ul><li><b>ROI = (ganho − gastos) ÷ gastos × 100</b>.</li><li><b>ROA</b> = lucro líquido ÷ ativo total; <b>ROE</b> = lucro líquido ÷ patrimônio líquido (× 100).</li><li>Exemplos: ROI 900%; ROA 20%; ROE 40%; ROI paperless 200%.</li></ul>
+    <div class="qa">
+      <details><summary>Investimento de 5.000 e ganho de 12.500. ROI?</summary><div>(12.500 − 5.000) ÷ 5.000 = 1,5 → <b>150%</b>.</div></details>
+      <details><summary>Qual indicador usa o patrimônio líquido?</summary><div>ROE.</div></details>
+      <details><summary>Lucro líquido 300 mil e ativo total 1,5 milhão. ROA?</summary><div>300.000 ÷ 1.500.000 × 100 = <b>20%</b>.</div></details>
+    </div></div>
+  <div class="review"><h4>Revisão relâmpago do assunto 5</h4>Três "retornos": o que muda é <b>sobre o quê</b> eu calculo (ativo, patrimônio líquido ou investimento). Todos × 100 para virar %.</div>
+</section>
+
+<section class="sec" id="s6" data-title="6 · Comparando as técnicas" data-grp="Técnicas">
+  <div class="sechead"><span class="num">6</span><h2>Comparando as técnicas</h2></div>
+  <div class="block">
+    <div class="tw"><table>
+      <tr><th>Técnica</th><th>Pergunta que responde</th><th>Fórmula</th><th>Critério de viabilidade</th><th>Considera juros?</th></tr>
+      <tr><td><b>Payback</b></td><td>Em quanto tempo recupero o investimento?</td><td>invest. ÷ resultado médio</td><td>PB &lt; prazo desejado</td><td>Não</td></tr>
+      <tr><td><b>VPL</b></td><td>Quanto vale hoje o projeto, descontada a taxa mínima?</td><td>Σ FC ÷ (1+i)ⁿ − invest.</td><td>VPL &gt; 0</td><td>Sim (taxa de desconto)</td></tr>
+      <tr><td><b>TIR</b></td><td>Que taxa zera o VPL?</td><td>VPL = 0 → i</td><td>TIR &gt; taxa de mercado</td><td>Sim (é uma taxa)</td></tr>
+      <tr><td><b>ROI</b></td><td>Quanto ganhei por real gasto?</td><td>(ganho − gastos) ÷ gastos × 100</td><td>o slide o usa para aferir lucro e comparar projetos, sem fixar limite</td><td>Não aparece na fórmula</td></tr>
+    </table></div>
+    <div class="callout info"><b class="t">Observação</b>A coluna "Considera juros?" para ROI é interpretação da fórmula apresentada, que não inclui taxa de desconto. O slide diz apenas que o Payback não considera juros e que o VPL desconta o fluxo a uma taxa.</div>
+    <div class="callout memo"><b class="t">Regra de bolso</b>Payback: <b>menor</b> é melhor. VPL: <b>positivo</b>. TIR: <b>maior que o mercado</b>. ROI: <b>maior</b> indica mais retorno por real gasto (comparando projetos).</div>
+  </div>
+</section>
+
+<section class="sec" id="s7" data-title="7 · Calculadoras" data-grp="Praticar">
+  <div class="sechead"><span class="num">7</span><h2>Calculadoras interativas</h2></div>
+  <p class="lead">Confira suas contas. Os valores iniciais são os exemplos da aula.</p>
+  <div class="block">
+    <div class="tabs" id="calcTabs"><button class="on" data-tab="c1">Payback</button><button data-tab="c2">VPL</button><button data-tab="c3">TIR</button><button data-tab="c4">ROI / ROA / ROE</button></div>
+    <div class="panel on" id="c1"><div class="calc"><div>
+      <label>Investimento inicial (A)<input type="number" id="pa1" value="10000"></label>
+      <label>Resultado médio por período (A)<input type="number" id="pa2" value="3000"></label>
+      <label>Prazo desejado (mesma unidade, opcional)<input type="number" id="pa3" value="5"></label>
+      <label>Investimento inicial (B, opcional)<input type="number" id="pb1v" value="7000"></label>
+      <label>Resultado médio por período (B)<input type="number" id="pb2v" value="2000"></label>
+    </div><div class="res" id="pbOut"></div></div></div>
+    <div class="panel" id="c2"><div class="calc"><div>
+      <label>Fluxos separados por espaço (primeiro = ano 0, negativo)<input type="text" id="vf" value="-10000 2000 2500 3000 3500"></label>
+      <label>Taxa de desconto (% a.a.)<input type="number" id="vi" value="2" step="0.01"></label>
+    </div><div class="res" id="vOut"></div></div></div>
+    <div class="panel" id="c3"><div class="calc"><div>
+      <label>Fluxos separados por espaço (primeiro = ano 0, negativo)<input type="text" id="tf" value="-10000 2000 2500 3000 3500"></label>
+      <label>Taxa de mercado / mínima (% a.a.)<input type="number" id="tm" value="2" step="0.01"></label>
+      <label>Interpolação: taxa 1 (%)<input type="number" id="t1v" value="3" step="0.01"></label>
+      <label>Interpolação: taxa 2 (%)<input type="number" id="t2v" value="4" step="0.01"></label>
+      <button class="btn ghost" id="tEx">Carregar exemplo do app móvel (−180000 120000 140000)</button>
+    </div><div><div class="res" id="tOut"></div><div id="tChart"></div></div></div></div>
+    <div class="panel" id="c4"><div class="calc"><div>
+      <h4>ROI</h4><label>Ganho/receita<input type="number" id="r1" value="20000"></label><label>Gastos/custo<input type="number" id="r2" value="2000"></label>
+      <h4>ROA / ROE</h4><label>Lucro líquido<input type="number" id="r3" value="200000"></label><label>Ativo total<input type="number" id="r4" value="1000000"></label><label>Patrimônio líquido<input type="number" id="r5" value="500000"></label>
+    </div><div class="res" id="rOut"></div></div></div>
+  </div>
+</section>
+
+<section class="sec" id="s8" data-title="Revisão geral" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R1</span><h2>Revisão geral</h2></div>
+  <div class="block">
+    <div class="tabs" id="revTabs"><button class="on" data-tab="r1">Fluxo de caixa</button><button data-tab="r2">Payback</button><button data-tab="r3">VPL</button><button data-tab="r4">TIR</button><button data-tab="r5">ROI/ROA/ROE</button></div>
+    <div class="panel on" id="r1"><ul><li>Entradas e saídas de recursos; projeto negativo, produto positivo.</li><li>Base das técnicas de viabilidade.</li></ul></div>
+    <div class="panel" id="r2"><ul><li>PB = investimento ÷ resultado médio. Viável se PB &lt; prazo desejado.</li><li>Ex.: 80.000 ÷ 3.000 = 26,7 meses; 10.000 ÷ 3.000 = 3,3 anos; A (3,3) × B (3,5).</li><li>Defeitos: só tempo, sem juros, ignora receita pós-payback.</li></ul></div>
+    <div class="panel" id="r3"><ul><li>VPL = Σ FC/(1+i)ⁿ − investimento. Viável se &gt; 0.</li><li>Ex.: −10.000 + 10.424,13 = +424,13 (2% a.a.).</li></ul></div>
+    <div class="panel" id="r4"><ul><li>TIR zera o VPL. Ex.: 3,59% a.a.</li><li>TIR &gt; mercado viável; = indiferente; &lt; inviável.</li><li>Cálculo: polinômio grau n; Báskara (2 períodos: 2,885% a.m.) ou interpolação (27,80%).</li></ul></div>
+    <div class="panel" id="r5"><ul><li>ROI = (ganho − gastos) ÷ gastos × 100. Ex.: 900%; 200%.</li><li>ROA = lucro líq. ÷ ativo total (20%). ROE = lucro líq. ÷ PL (40%).</li></ul></div>
+  </div>
+  <div class="block"><h3>Fluxo único para decidir</h3>
+    <div class="flow"><div class="st"><b>1</b>Montar o fluxo de caixa</div><div class="ar">›</div><div class="st"><b>2</b>Payback: PB &lt; prazo desejado?</div><div class="ar">›</div><div class="st"><b>3</b>VPL &gt; 0 na taxa mínima?</div><div class="ar">›</div><div class="st"><b>4</b>TIR &gt; taxa de mercado?</div><div class="ar">›</div><div class="st"><b>5</b>ROI para comparar</div></div></div>
+</section>
+
+<section class="sec" id="s9" data-title="Decore isto" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R2</span><h2>Decore isto</h2></div>
+  <div class="mem">
+    <div class="m"><b>Payback</b><br>PB = investimento ÷ resultado médio</div>
+    <div class="m"><b>Critério do Payback</b><br>Viável se PB &lt; prazo desejado</div>
+    <div class="m"><b>VPL (NPV)</b><br>Σ FC ÷ (1+i)ⁿ − investimento</div>
+    <div class="m"><b>Critério do VPL</b><br>VPL &gt; 0 → viável</div>
+    <div class="m"><b>TIR (IRR)</b><br>Taxa que faz VPL = 0</div>
+    <div class="m"><b>Critério da TIR</b><br>&gt; mercado viável · = indiferente · &lt; inviável</div>
+    <div class="m"><b>ROI</b><br>(ganho − gastos) ÷ gastos × 100</div>
+    <div class="m"><b>ROA</b><br>lucro líquido ÷ ativo total × 100</div>
+    <div class="m"><b>ROE</b><br>lucro líquido ÷ patrimônio líquido × 100</div>
+    <div class="m"><b>Taxa de desconto</b><br>= taxa mínima de atratividade = retorno mínimo</div>
+    <div class="m"><b>Defeitos do Payback</b><br>Só tempo · sem juros · ignora receita posterior</div>
+    <div class="m"><b>Números dos exemplos</b><br>26,7 meses · 3,3 e 3,5 anos · VPL +424,13 · TIR 3,59% · ROI 900%</div>
+    <div class="m"><b>Interpolação da TIR</b><br>VPL₁/(TIR−TIR₁) = VPL₂/(TIR−TIR₂) → 27,80%</div>
+    <div class="m"><b>Báskara</b><br>115i²+170i−5=0 → i = 2,885% a.m.</div>
+  </div>
+</section>
+
+<section class="sec" id="s10" data-title="Não confunda" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R3</span><h2>Conceitos que você não pode confundir</h2></div>
+  <div class="block"><div class="tw"><table><tr><th>Par</th><th>Diferença</th></tr>
+    <tr><td><b>VPL × TIR</b></td><td>VPL: valor (em dinheiro) obtido com uma taxa escolhida. TIR: a taxa que torna o VPL zero.</td></tr>
+    <tr><td><b>Taxa de desconto × TIR</b></td><td>Desconto/TMA é a taxa mínima exigida (você define). TIR é obtida do próprio fluxo.</td></tr>
+    <tr><td><b>Taxa de mercado × TIR</b></td><td>Taxa de mercado = remuneração de aplicar o dinheiro em outro lugar; é com ela que a TIR é comparada.</td></tr>
+    <tr><td><b>Payback × VPL</b></td><td>Payback mede tempo e ignora juros; VPL mede valor presente e usa taxa de desconto.</td></tr>
+    <tr><td><b>ROI × TIR</b></td><td>ROI = (ganho − gastos) ÷ gastos; TIR = taxa que zera o VPL, embora um slide cite TIR como outro nome do ROR.</td></tr>
+    <tr><td><b>ROA × ROE × ROI</b></td><td>Mesmo numerador "ganho", denominadores diferentes: ativo total, patrimônio líquido e investimento/custo.</td></tr>
+    <tr><td><b>Ciclo de vida do projeto × do produto</b></td><td>Projeto: despesa/investimento. Produto/serviço: receita ou recuperação do investimento.</td></tr>
+    <tr><td><b>Valor presente × valor presente líquido</b></td><td>Líquido = valor presente das receitas menos o investimento.</td></tr>
+    <tr><td><b>Fluxo negativo × positivo</b></td><td>Negativo: só saída (projeto). Positivo: entrada (comercialização).</td></tr></table></div></div>
+</section>
+
+<section class="sec" id="s11" data-title="Pegadinhas" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R4</span><h2>Possíveis pegadinhas</h2></div>
+  <details class="acc" open><summary>Erros de prova mais prováveis</summary><div class="in"><ul>
+    <li>Usar o critério do Payback invertido: viável é <b>menor</b> que o prazo desejado.</li>
+    <li>Esquecer que o investimento no <b>ano 0</b> não é descontado no VPL.</li>
+    <li>Trocar sinais: VPL negativo = inviável; zero = indiferente em relação à taxa.</li>
+    <li>Comparar a TIR com a taxa errada: é com a taxa de <b>mercado/mínima</b>.</li>
+    <li>Confundir unidades: payback em meses × anos (80.000 ÷ 3.000 = 26,7 <b>meses</b>).</li>
+    <li>Calcular ROI sem dividir pelos gastos, ou esquecer ×100 para %.</li>
+    <li>Usar ativo total no ROE (é patrimônio líquido) ou o contrário no ROA.</li>
+    <li>Usar (1 − i) em vez de (1 + i) nos denominadores.</li>
+  </ul></div></details>
+  <details class="acc"><summary>Inconsistências nos slides (confira com a professora)</summary><div class="in"><div class="tw"><table>
+    <tr><th>Onde</th><th>O que o slide traz</th><th>O correto / observação</th></tr>
+    <tr><td>TIR por interpolação</td><td>(1−0,1), (1−0,2), (1−0,3)</td><td>(1+i); os resultados numéricos já estão corretos</td></tr>
+    <tr><td>TIR por interpolação</td><td>2º fluxo 180.000 nas fórmulas</td><td>140.000 no enunciado e nas contas</td></tr>
+    <tr><td>TIR por interpolação</td><td>"10.000,00" na linha de 20%</td><td>100.000,00</td></tr>
+    <tr><td>TIR por interpolação</td><td>27,80% (aproximado)</td><td>Valor exato ≈ 27,61%</td></tr>
+    <tr><td>TIR do exemplo VPL</td><td>3,59% a.a.</td><td>Cálculo exato ≈ 3,58%; diferença de arredondamento</td></tr>
+    <tr><td>Fórmula do VPL</td><td>Σ de n = 1 a N</td><td>O investimento do ano 0 é somado sem desconto</td></tr>
+    <tr><td>Payback (ex. 2 e 3)</td><td>Prazo do projeto: 1 ano</td><td>Não entra na conta do slide</td></tr>
+    <tr><td>ROI e TIR</td><td>TIR citada como outro nome do ROR</td><td>Na aula, ROI e TIR têm fórmulas distintas</td></tr>
+    <tr><td>Patrimônio líquido (ROE)</td><td>"receita total − custo total"</td><td>Definição usual: ativo − passivo (o slide cita também)</td></tr>
+    <tr><td>TIR × VPL</td><td>TIR "com foco no tempo"</td><td>TIR é uma taxa; o foco em "tempo" é uma forma de dizer que ela é expressa por período</td></tr>
+  </table></div></div></details>
+</section>
+
+<section class="sec" id="s12" data-title="Simulado" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R5</span><h2>Bateria de questões prováveis</h2></div>
+  <div class="toolbar"><span class="score" id="score">Acertos: 0 / 0</span><button class="btn ghost" id="quizReset">Refazer simulado</button><select id="quizFilter" class="btn ghost"><option value="all">Todas</option><option value="c">Só conceituais</option><option value="n">Só cálculos</option></select></div>
+  <div id="quiz"></div>
+</section>
+
+<section class="sec" id="s13" data-title="Revisão rápida" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R6</span><h2>Revisão rápida (últimos minutos antes da prova)</h2></div>
+  <div class="block">
+    <div class="toolbar"><button class="btn" onclick="window.print()">Imprimir esta página</button></div>
+    <div class="grid g2">
+      <div class="cardx o"><h4>Payback</h4>PB = invest ÷ resultado médio<br>Viável: PB &lt; prazo desejado<br>Defeitos: só tempo, sem juros, ignora depois</div>
+      <div class="cardx o"><h4>VPL</h4>Σ FC/(1+i)ⁿ − invest.<br>Viável: VPL &gt; 0<br>Ano 0 sem desconto</div>
+      <div class="cardx o"><h4>TIR</h4>i que faz VPL = 0<br>&gt; mercado viável · = indiferente · &lt; inviável<br>Báskara ou interpolação</div>
+      <div class="cardx b"><h4>ROI / ROA / ROE</h4>ROI = (ganho − gastos) ÷ gastos × 100<br>ROA = lucro líq. ÷ ativo total × 100<br>ROE = lucro líq. ÷ PL × 100</div>
+    </div>
+    <h4>Valores dos exemplos para conferir</h4>
+    <div class="tw"><table><tr><th>Exemplo</th><th>Resultado</th></tr>
+      <tr><td>Payback: 80.000 ÷ 3.000</td><td>26,7 meses (≈ 2 anos e 3 meses)</td></tr>
+      <tr><td>Payback: 10.000 ÷ 3.000 (prazo desejado 5 anos)</td><td>3,3 anos → viável</td></tr>
+      <tr><td>Payback A × B</td><td>3,3 × 3,5 anos → A</td></tr>
+      <tr><td>VPL: −10.000; 2.000; 2.500; 3.000; 3.500; 2%</td><td>+424,13 → viável</td></tr>
+      <tr><td>TIR do mesmo fluxo</td><td>3,59% a.a.</td></tr>
+      <tr><td>TIR (interpolação, app móvel)</td><td>27,80%</td></tr>
+      <tr><td>TIR (Báskara)</td><td>2,885% a.m.</td></tr>
+      <tr><td>ROI: 2 mil → 20 mil</td><td>900%</td></tr>
+      <tr><td>ROA · ROE · ROI paperless</td><td>20% · 40% · 200%</td></tr></table></div>
+  </div>
+</section>
+
+<section class="sec" id="s14" data-title="Cobertura do PDF" data-grp="Revisão final">
+  <div class="sechead"><span class="num">R7</span><h2>Conferência: material × slides</h2></div>
+  <details class="acc"><summary>Mapa dos 37 slides</summary><div class="in"><div class="tw"><table>
+    <tr><th>Slides</th><th>Assunto</th><th>Onde está</th></tr>
+    <tr><td>1–3</td><td>Capa, sumário, pergunta central e as 5 técnicas</td><td>Início</td></tr>
+    <tr><td>4–5</td><td>Fluxo de caixa e diagrama</td><td>Seção 1</td></tr>
+    <tr><td>6–7</td><td>Payback: conceito, critério e fórmula</td><td>2.1 e 2.2</td></tr>
+    <tr><td>8–12</td><td>Exemplos de Payback (viabilidade e A × B)</td><td>2.3</td></tr>
+    <tr><td>13</td><td>Pontos negativos do Payback</td><td>2.4</td></tr>
+    <tr><td>14–16</td><td>VPL: conceito, taxa de desconto, fórmula</td><td>3.1 e 3.2</td></tr>
+    <tr><td>17–18</td><td>Exemplo de VPL</td><td>3.3</td></tr>
+    <tr><td>19–20</td><td>TIR: conceito e exemplo (3,59%)</td><td>4.1 e 4.2</td></tr>
+    <tr><td>21–22</td><td>Como calcular a TIR: equações e polinômio</td><td>4.3</td></tr>
+    <tr><td>23–24</td><td>Exemplo com Báskara (2,885% a.m.)</td><td>4.3 (aba Báskara)</td></tr>
+    <tr><td>25–27</td><td>Exemplo por interpolação (27,80%)</td><td>4.3 (aba Interpolação)</td></tr>
+    <tr><td>28</td><td>Critério da TIR × taxa de mercado</td><td>4.4</td></tr>
+    <tr><td>29–31</td><td>ROI: fórmula, outros nomes e exemplo (900%)</td><td>5.1</td></tr>
+    <tr><td>32–36</td><td>ROA, ROE e ROI: definições, fórmulas e exemplos</td><td>5.2</td></tr>
+    <tr><td>37</td><td>Referências</td><td>Rodapé</td></tr>
+  </table></div></div></details>
+</section>
+<p class="note" style="margin-top:40px">Material elaborado a partir de: Aula 9 – Técnicas de Análise e Viabilidade de Projetos (Engenharia Econômica para Software, PUC Minas). Referências citadas nos slides: Alves (2019), Blank (2010), Bordeaux-Rêgo et al. (2013), Godoy, Ribeiro.</p></main>
+<script>(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function fmt(n,d){if(!isFinite(n))return "—";d=d===undefined?2:d;return n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function nums(t){return String(t).split(/[\s;]+/).map(function(x){return parseFloat(x.replace(",","."))}).filter(function(x){return !isNaN(x)})}
+function num(id){var v=parseFloat(String($("#"+id).value).replace(",","."));return isNaN(v)?0:v}
+/* nav */
+var secs=$$("section.sec"),nav=$("#side .links"),done={};
+try{done=JSON.parse(store("via_done")||"{}")}catch(e){done={}}
+var last="";
+secs.forEach(function(s){var g=s.dataset.grp;if(g!==last){var d=document.createElement("div");d.className="grp";d.textContent=g;nav.appendChild(d);last=g}
+ var a=document.createElement("a");a.href="#"+s.id;a.dataset.id=s.id;a.innerHTML="<span class='dot'></span><span>"+s.dataset.title+"</span>";if(done[s.id])a.classList.add("done");nav.appendChild(a);
+ a.addEventListener("click",function(){$("#side").classList.remove("open")});
+ if(/^s[1-6]$/.test(s.id)){var lab=document.createElement("label");lab.className="done";lab.innerHTML="<input type='checkbox'> estudado";var cb=$("input",lab);cb.checked=!!done[s.id];cb.addEventListener("change",function(){if(cb.checked)done[s.id]=1;else delete done[s.id];store("via_done",JSON.stringify(done));a.classList.toggle("done",cb.checked);upd()});$(".sechead",s).appendChild(lab)}});
+function upd(){$("#progtxt").textContent=Object.keys(done).length+" de 6 assuntos marcados como estudados"}upd();
+$("#menuBtn").addEventListener("click",function(){$("#side").classList.toggle("open")});
+window.addEventListener("scroll",function(){var h=document.documentElement;$("#bar").style.width=h.scrollTop/(h.scrollHeight-h.clientHeight)*100+"%";var cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<140)cur=s.id});$$("#side a").forEach(function(a){a.classList.toggle("act",a.dataset.id===cur)})},{passive:true});
+$("#openAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=true})});
+$("#closeAll").addEventListener("click",function(){$$("details").forEach(function(d){d.open=false})});
+$$("[data-stepper]").forEach(function(st){var steps=$$(".step",st),i=1;function show(){steps.forEach(function(s,k){s.classList.toggle("show",k<i)});var nb=$("[data-next]",st);nb.disabled=i>=steps.length;nb.style.opacity=i>=steps.length?.4:1}
+ $("[data-next]",st).addEventListener("click",function(){if(i<steps.length){i++;show()}});$("[data-reset]",st).addEventListener("click",function(){i=1;show()});show()});
+function tabs(id){var box=$("#"+id);$$("button",box).forEach(function(b){b.addEventListener("click",function(){$$("button",box).forEach(function(x){x.classList.toggle("on",x===b)});$$("#"+id+" ~ .panel").forEach(function(p){p.classList.toggle("on",p.id===b.dataset.tab)})})})}
+["pbTabs","tirTabs","calcTabs","revTabs"].forEach(tabs);
+/* matemática */
+function vpl(r,f){var s=0;f.forEach(function(x,t){s+=x/Math.pow(1+r,t)});return s}
+function irr(f){var lo=-0.99,hi=20,a=vpl(lo,f),b=vpl(hi,f);if(isNaN(a)||isNaN(b)||a*b>0)return NaN;for(var k=0;k<300;k++){var m=(lo+hi)/2,v=vpl(m,f);if(v===0)return m;if(a*v<0){hi=m;b=v}else{lo=m;a=v}}return (lo+hi)/2}
+/* diagrama de fluxo */
+function drawFlow(f){var W=Math.max(360,70*f.length+40),H=240,mid=120,max=Math.max.apply(null,f.map(Math.abs))||1,bw=26,h="<svg viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='Fluxo de caixa'><line x1='20' y1='"+mid+"' x2='"+(W-10)+"' y2='"+mid+"' stroke='#6b7a99' stroke-width='2'/>";
+ f.forEach(function(v,i){var x=40+i*70,hh=Math.abs(v)/max*95,y=v>=0?mid-hh:mid,c=v>=0?"#14804a":"#c0392b";h+="<rect x='"+(x-bw/2)+"' y='"+y+"' width='"+bw+"' height='"+hh+"' fill='"+c+"' rx='3'/><text x='"+x+"' y='"+(v>=0?y-5:y+hh+14)+"' font-size='11' text-anchor='middle' fill='currentColor'>"+fmt(v,0)+"</text><text x='"+x+"' y='"+(H-6)+"' font-size='11' text-anchor='middle' fill='currentColor'>"+i+"</text>"});
+ return h+"<text x='"+(W-12)+"' y='"+(mid-6)+"' font-size='10' text-anchor='end' fill='currentColor'>tempo</text></svg>"}
+function fc(){var f=nums($("#fcIn").value);if(!f.length){$("#fcOut").innerHTML="<p class='note'>Digite ao menos um valor.</p>";return}var acc=0,rows="<div class='tw'><table><tr><th>Período</th><th class='n'>Fluxo</th><th class='n'>Acumulado</th></tr>";f.forEach(function(v,i){acc+=v;rows+="<tr><td>"+i+"</td><td class='n'>"+fmt(v)+"</td><td class='n'>"+fmt(acc)+"</td></tr>"});$("#fcOut").innerHTML="<div class='tw' style='padding:6px'>"+drawFlow(f)+"</div>"+rows+"</table></div><p class='note'>Verde = entrada, vermelho = saída. A coluna acumulada é só um apoio visual.</p>"}
+$("#fcIn").addEventListener("input",fc);fc();
+/* TIR slider */
+var F0=[-10000,2000,2500,3000,3500];
+function sl(){var r=parseFloat($("#irrSl").value)/100;$("#irrVal").textContent=fmt(r*100,2);var parts=F0.map(function(x,t){return t===0?"−10.000":fmt(x/Math.pow(1+r,t))}),v=vpl(r,F0);$("#irrRes").innerHTML="Valores presentes: "+parts.join(" + ")+"<br>VPL = <b>"+fmt(v)+"</b><br>"+(Math.abs(v)<5?"<span class='ok'>VPL ≈ 0 → esta taxa é a TIR (≈ 3,58–3,59%)</span>":v>0?"VPL &gt; 0 → viável para esta taxa":"VPL &lt; 0 → inviável para esta taxa")}
+$("#irrSl").addEventListener("input",sl);sl();
+/* calculadoras */
+function pb(){var a=num("pa1"),r=num("pa2"),d=num("pa3"),b=num("pb1v"),rb=num("pb2v"),pa=a/r,h="PB(A) = "+fmt(a,0)+" ÷ "+fmt(r,0)+" = <b>"+fmt(pa,2)+"</b> períodos<br>";if(d)h+=(pa<d?"<span class='ok'>PB &lt; prazo desejado ("+fmt(d,0)+") → viável</span>":"PB ≥ prazo desejado → inviável")+"<br>";if(b&&rb){var pbb=b/rb;h+="<br>PB(B) = "+fmt(b,0)+" ÷ "+fmt(rb,0)+" = <b>"+fmt(pbb,2)+"</b><br><span class='ok'>Mais viável: "+(pa<pbb?"A":pa>pbb?"B":"empate")+" (menor payback)</span>"}$("#pbOut").innerHTML=h}
+function vp(){var f=nums($("#vf").value),r=num("vi")/100,h="";f.forEach(function(x,t){h+="t="+t+": "+fmt(x)+(t?" ÷ (1+"+fmt(r,4)+")^"+t+" = "+fmt(x/Math.pow(1+r,t)):" (sem desconto)")+"<br>"});var v=vpl(r,f);$("#vOut").innerHTML=h+"<br>VPL = <b>"+fmt(v)+"</b><br>"+(v>0?"<span class='ok'>VPL &gt; 0 → viável</span>":v<0?"VPL &lt; 0 → inviável":"VPL = 0 → indiferente")}
+function chart(f,t){var pts=[],min=Infinity,max=-Infinity,N=60,top=Math.max(50,(isNaN(t)?0:t*100*2));for(var k=0;k<=N;k++){var r=k/N*top/100,v=vpl(r,f);pts.push([r*100,v]);min=Math.min(min,v);max=Math.max(max,v)}var W=420,H=200,pad=34,sx=function(x){return pad+x/top*(W-pad-8)},sy=function(y){return 10+(max-y)/(max-min||1)*(H-34)};var d=pts.map(function(p,i){return (i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)}).join(" ");var z=sy(0);return "<svg viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='VPL em função da taxa'><line x1='"+pad+"' y1='"+z+"' x2='"+(W-8)+"' y2='"+z+"' stroke='#6b7a99' stroke-dasharray='4 3'/><path d='"+d+"' fill='none' stroke='#2f6fdb' stroke-width='2.5'/>"+(isNaN(t)?"":"<circle cx='"+sx(t*100)+"' cy='"+z+"' r='5' fill='#c0392b'/><text x='"+sx(t*100)+"' y='"+(z-9)+"' font-size='11' text-anchor='middle' fill='currentColor'>TIR "+fmt(t*100,2)+"%</text>")+"<text x='"+(W/2)+"' y='"+(H-4)+"' font-size='11' text-anchor='middle' fill='currentColor'>taxa i (%)</text><text x='4' y='14' font-size='11' fill='currentColor'>VPL</text></svg>"}
+function ti(){var f=nums($("#tf").value),m=num("tm")/100,t=irr(f),h="";if(isNaN(t)){h="Não foi possível encontrar a TIR para este fluxo (precisa de mudança de sinal)."}else{h="TIR (cálculo numérico) = <b>"+fmt(t*100,3)+"%</b><br>Taxa de mercado = "+fmt(m*100,2)+"%<br>"+(t>m?"<span class='ok'>TIR &gt; taxa de mercado → viável</span>":t<m?"TIR &lt; taxa de mercado → inviável":"TIR = taxa de mercado → indiferente")}
+ var r1=num("t1v")/100,r2=num("t2v")/100,v1=vpl(r1,f),v2=vpl(r2,f);h+="<br><br><b>Interpolação</b><br>VPL("+fmt(r1*100,2)+"%) = "+fmt(v1)+"<br>VPL("+fmt(r2*100,2)+"%) = "+fmt(v2)+"<br>";if(v1*v2<0){var ip=r1+(r2-r1)*v1/(v1-v2);h+="TIR interpolada ≈ <b>"+fmt(ip*100,2)+"%</b>"}else h+="<span class='note'>Escolha taxas com VPL de sinais opostos.</span>";$("#tOut").innerHTML=h;$("#tChart").innerHTML="<div class='tw' style='padding:6px;margin-top:10px'>"+chart(f,t)+"</div>"}
+function ro(){var g=num("r1"),c=num("r2"),l=num("r3"),a=num("r4"),p=num("r5");$("#rOut").innerHTML="<b>ROI</b> = ("+fmt(g,0)+" − "+fmt(c,0)+") ÷ "+fmt(c,0)+" = "+fmt((g-c)/c,2)+" → <b>"+fmt((g-c)/c*100,1)+"%</b><br><br><b>ROA</b> = "+fmt(l,0)+" ÷ "+fmt(a,0)+" × 100 = <b>"+fmt(l/a*100,1)+"%</b><br><b>ROE</b> = "+fmt(l,0)+" ÷ "+fmt(p,0)+" × 100 = <b>"+fmt(l/p*100,1)+"%</b>"}
+$$("#c1 input").forEach(function(e){e.addEventListener("input",pb)});$$("#c2 input").forEach(function(e){e.addEventListener("input",vp)});$$("#c3 input").forEach(function(e){e.addEventListener("input",ti)});$$("#c4 input").forEach(function(e){e.addEventListener("input",ro)});
+$("#tEx").addEventListener("click",function(){$("#tf").value="-180000 120000 140000";$("#t1v").value=20;$("#t2v").value=30;$("#tm").value=10;ti()});
+pb();vp();ti();ro();
+/* simulado */
+var Q=[
+{t:"n",q:"Investimento de R$ 80.000 e resultado médio mensal de R$ 3.000. Qual o payback?",o:["≈ 26,7 meses","≈ 3,75 meses","≈ 240 meses","≈ 0,04 mês"],a:0,w:"PB = 80.000 ÷ 3.000 = 26,7 meses (≈ 2 anos e 3 meses)."},
+{t:"c",q:"Pelo Payback, um projeto é viável quando:",o:["O prazo calculado é maior que o desejado","O prazo calculado é menor que o prazo desejado para recuperar o investimento","O VPL é zero","A TIR é negativa"],a:1,w:"Viável quando o prazo encontrado for menor que o prazo desejado."},
+{t:"n",q:"Orçamento de 20.000; receita anual de 5.000; prazo desejado de recuperação de 5 anos. O que conclui o Payback?",o:["4 anos: viável","4 anos: inviável","0,25 ano: inviável","10 anos: viável"],a:0,w:"PB = 20.000 ÷ 5.000 = 4 anos; 4 < 5, então viável."},
+{t:"n",q:"Projeto A: orçamento 15.000, receita anual 4.000. Projeto B: orçamento 9.000, receita anual 2.000. Qual o mais viável pelo Payback?",o:["A (3,75 anos)","B (4,5 anos)","Empate","Não dá para comparar"],a:0,w:"A: 15.000 ÷ 4.000 = 3,75. B: 9.000 ÷ 2.000 = 4,5. Menor payback = mais viável."},
+{t:"c",q:"Qual NÃO é um ponto negativo do Payback apontado na aula?",o:["Considera apenas a variável tempo","Não considera o custo do dinheiro no tempo (juros)","Não considera a receita após a recuperação","Exige o cálculo de uma taxa interna"],a:3,w:"Os três primeiros são os pontos negativos do slide. Calcular taxa interna é a TIR, não o Payback."},
+{t:"c",q:"No fluxo de caixa de um projeto, durante o projeto o fluxo é:",o:["Positivo, com receitas","Negativo: só há saída de recursos","Sempre zero","Indiferente"],a:1,w:"Durante o projeto só há saída (despesa/investimento). Entrada ocorre quando o produto é comercializado."},
+{t:"c",q:"A taxa de desconto do VPL corresponde a:",o:["À TIR do projeto","Ao retorno mínimo esperado (taxa mínima de atratividade)","Ao ROI","Ao payback"],a:1,w:"É o retorno mínimo que se espera para o projeto ser aceito, também chamada de taxa mínima de atratividade."},
+{t:"n",q:"Investimento de 1.000 no ano 0; receitas de 600 no ano 1 e 600 no ano 2; taxa de 10% a.a. Qual o VPL?",o:["≈ +41,32","≈ −41,32","≈ +200","≈ −132,23"],a:0,w:"600 ÷ 1,1 = 545,45; 600 ÷ 1,21 = 495,87. Soma = 1.041,32. VPL = 1.041,32 − 1.000 = +41,32."},
+{t:"n",q:"Investimento de 1.000; receitas de 500 no ano 1 e 500 no ano 2; taxa de 10% a.a. Qual a conclusão?",o:["VPL ≈ −132,23: inviável","VPL ≈ +132,23: viável","VPL = 0: indiferente","VPL ≈ +1.000: viável"],a:0,w:"500 ÷ 1,1 = 454,55; 500 ÷ 1,21 = 413,22; soma 867,77; VPL = −132,23 (inviável)."},
+{t:"n",q:"No exemplo da aula (−10.000; 2.000; 2.500; 3.000; 3.500; 2% a.a.), qual o VPL?",o:["+424,13","−424,13","+1.000","+10.424,13"],a:0,w:"A soma dos valores presentes é 10.424,13; menos o investimento 10.000 = +424,13 (viável)."},
+{t:"c",q:"Se o VPL de um projeto é maior que zero, isso quer dizer que:",o:["O retorno é menor que a taxa especificada","O projeto dará retorno maior que a taxa especificada","O payback é infinito","A TIR é zero"],a:1,w:"VPL > 0 significa retorno maior que a taxa de desconto especificada."},
+{t:"c",q:"A TIR é definida como a taxa que:",o:["Torna o payback igual a zero","Torna o VPL igual a zero","Duplica o investimento","Iguala ROA e ROE"],a:1,w:"TIR (IRR) = taxa de juros que torna nulo o VPL."},
+{t:"c",q:"Se a TIR é igual à taxa de juros de mercado, o projeto é:",o:["Viável","Indiferente (rentabilidade nula)","Inviável","Obrigatório"],a:1,w:"TIR > mercado: viável; TIR = mercado: indiferente; TIR < mercado: inviável."},
+{t:"n",q:"A TIR de um projeto é 3,59% a.a. e a taxa de remuneração de mercado é 5% a.a. Decisão?",o:["Inviável","Viável","Indiferente","Depende do ROI"],a:0,w:"TIR (3,59%) < taxa de mercado (5%) → inviável."},
+{t:"n",q:"Na interpolação da TIR: VPL = +17.222,22 a 20% e VPL = −4.852,07 a 30%. A TIR aproximada é:",o:["≈ 27,8%","≈ 22,2%","≈ 25%","≈ 35%"],a:0,w:"17.222,22 ÷ (TIR − 0,2) = −4.852,07 ÷ (TIR − 0,3) → TIR ≈ 0,2780 = 27,80%."},
+{t:"c",q:"Para calcular a TIR em um fluxo com n períodos, é preciso resolver:",o:["Uma equação do 1º grau sempre","Um polinômio de grau n","Apenas uma soma simples","Uma regra de três"],a:1,w:"A equação −FC₀ + ΣFCⱼ/(1+i)ʲ = 0 é um polinômio de grau n em i."},
+{t:"n",q:"Equação 115i² + 170i − 5 = 0 (empréstimo de 11.500 pago em duas parcelas de 6.000). Qual a TIR?",o:["≈ 2,885% ao mês","≈ −150,71% ao mês","≈ 28,85% ao mês","≈ 0,2885% ao mês"],a:0,w:"Δ = 31.200; i = (−85 ± 10√78) ÷ 115. A raiz negativa é descartada; a positiva é 0,02885 = 2,885% a.m."},
+{t:"n",q:"Uma empresa gastou R$ 5.000 e obteve ganho de R$ 12.500. Qual o ROI?",o:["150%","250%","60%","2,5%"],a:0,w:"ROI = (12.500 − 5.000) ÷ 5.000 = 1,5 → 150%."},
+{t:"n",q:"Service desk: R$ 2 mil investidos e R$ 20 mil de faturamento novo. Qual o ROI?",o:["900%","1.000%","90%","10%"],a:0,w:"(20.000 − 2.000) ÷ 2.000 = 9 → 900%."},
+{t:"c",q:"Qual indicador relaciona o lucro líquido ao patrimônio líquido?",o:["ROA","ROE","ROI","TIR"],a:1,w:"ROE = lucro líquido ÷ patrimônio líquido × 100. ROA usa o ativo total."},
+{t:"n",q:"Lucro líquido de R$ 200 mil e ativo total de R$ 1 milhão. Qual o ROA?",o:["20%","40%","5%","200%"],a:0,w:"ROA = 200.000 ÷ 1.000.000 × 100 = 20%."},
+{t:"n",q:"Lucro líquido de R$ 200 mil e patrimônio líquido de R$ 500 mil. Qual o ROE?",o:["40%","20%","2,5%","250%"],a:0,w:"ROE = 200.000 ÷ 500.000 × 100 = 40%."},
+{t:"c",q:"Qual técnica NÃO leva em conta o custo do dinheiro no tempo?",o:["VPL","TIR","Payback","Todas levam"],a:2,w:"O Payback não considera juros. VPL desconta o fluxo e a TIR é a taxa que zera o VPL."},
+{t:"c",q:"No exemplo do VPL da aula, como entra o investimento de 10.000 (ano 0)?",o:["Descontado por (1+i)¹","Como −10.000, sem desconto","Como +10.000","Não entra"],a:1,w:"Está no ano 0: entra como −10.000 sem desconto; só as receitas dos anos 1 a 4 são descontadas."}
+];
+var qz=$("#quiz"),ans=0,ok=0;
+function sc(){$("#score").textContent="Acertos: "+ok+" / "+ans}
+function render(){qz.innerHTML="";ans=0;ok=0;sc();var f=$("#quizFilter").value;Q.forEach(function(q,i){if(f!=="all"&&q.t!==f)return;var d=document.createElement("div");d.className="q";d.innerHTML="<div class='lvl'>"+(q.t==="c"?"Conceitual":"Cálculo")+" · questão "+(i+1)+"</div><div class='qt'>"+q.q+"</div><div class='opts'></div><div class='why'><b>Explicação:</b> "+q.w+"</div>";var box=$(".opts",d),bs=[];q.o.forEach(function(t,k){var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=String.fromCharCode(65+k)+") "+t;b.addEventListener("click",function(){if(d.dataset.done)return;d.dataset.done=1;ans++;if(k===q.a){ok++;b.classList.add("right")}else{b.classList.add("wrong");bs[q.a].classList.add("right")}$(".why",d).classList.add("show");sc()});bs.push(b);box.appendChild(b)});qz.appendChild(d)})}
+$("#quizReset").addEventListener("click",render);$("#quizFilter").addEventListener("change",render);render();
+})();
+</script></body></html>
